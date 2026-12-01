@@ -3,6 +3,11 @@
 A run starts at the first route planned after the recorder starts and ends when the ball's center
 is inside the goal pocket (success), or when the caller gives up (timeout, Ctrl-C).
 
+Two sources of ball positions:
+- on_state: /ball/state, what perception estimates (sim and robot). wall_hits, cross_track_*.
+- on_truth: the sim's ground-truth ball pose in the board frame (/sim/ball/pose, /sim/board/pose;
+  sim only). wall_hits_truth, corridor_excursion_max_mm. On the robot these stay empty (NaN / None).
+
 Times are in seconds on one clock (the node's: sim time in the sim, wall time on the robot).
 """
 
@@ -39,6 +44,34 @@ def rect_distance(p: Sequence[float], rect: Rect) -> float:
     return float(np.hypot(max(x0 - p[0], 0.0, p[0] - x1), max(y0 - p[1], 0.0, p[1] - y1)))
 
 
+def corridor_excursion(p: Sequence[float], corridors: Sequence[Rect]) -> float:
+    """How far the ball's center is outside every corridor (0 inside one), m. NaN with no corridors."""
+    if not corridors:
+        return float("nan")
+    return min(rect_distance(p, r) for r in corridors)
+
+
+class ContactCounter:
+    """Counts wall contacts: one per approach within `tol` of a wall, ended only once the ball is
+    `release` farther out again (so a ball rolling along a wall with noise counts once)."""
+
+    def __init__(self, walls: Sequence[Rect], radius: float, tol: float, release: float):
+        self.walls, self.radius, self.tol, self.release = list(walls), radius, tol, release
+        self.count = 0
+        self.min_clearance = float("inf")
+        self._touching = False
+
+    def update(self, p: Sequence[float]) -> float:
+        clr = wall_clearance(p, self.walls, self.radius)
+        self.min_clearance = min(self.min_clearance, clr)
+        if not self._touching and clr < self.tol:
+            self.count += 1
+            self._touching = True
+        elif self._touching and clr > self.tol + self.release:
+            self._touching = False
+        return clr
+
+
 def wall_clearance(p: Sequence[float], walls: Sequence[Rect], radius: float) -> float:
     """Gap between the ball's surface and the nearest wall, m (negative = overlapping)."""
     if not walls:
@@ -53,6 +86,8 @@ class RunRecorder:
     ball_radius: float
     walls: List[Rect] = field(default_factory=list)
     contact_tol: float = 0.0005  # m; ball surface this close to a wall counts as touching it
+    contact_release: float = 0.0  # m; perception: as before (no hysteresis), so robot numbers match
+    truth_release: float = 0.0005  # m; ground truth must leave the wall by tol + this to end a contact
 
     start_time: Optional[float] = None
     goal_time: Optional[float] = None
@@ -69,6 +104,13 @@ class RunRecorder:
     max_cmd: List[float] = field(default_factory=lambda: [0.0, 0.0])
     max_state: List[float] = field(default_factory=lambda: [0.0, 0.0])
     samples: List[Tuple] = field(default_factory=list)  # t, stamp, x, y, vx, vy, ok, cross_track, clearance
+    truth_samples: List[Tuple] = field(default_factory=list)  # t, x, y, clearance, corridor excursion
+    _corridors: List[Rect] = field(default_factory=list)
+    _truth: Optional[ContactCounter] = None
+    excursion_max: float = float("nan")
+
+    def __post_init__(self):
+        self._truth = ContactCounter(self.walls, self.ball_radius, self.contact_tol, self.truth_release)
 
     @property
     def running(self) -> bool:
@@ -78,14 +120,26 @@ class RunRecorder:
     def done(self) -> bool:
         return self.goal_time is not None
 
-    def on_route(self, t: float, pts: np.ndarray) -> None:
-        """A new plan (or replan). The first one starts the run."""
+    def on_route(self, t: float, pts: np.ndarray, corridors: Sequence[Rect] = ()) -> None:
+        """A new plan (or replan). The first one starts the run. corridors: the route's ball-center
+        safe regions (x_min, x_max, y_min, y_max), for the corridor excursion."""
         if self.done:
             return
         if self.start_time is None:
             self.start_time = t
         self.plans += 1
         self._path = np.asarray(pts, float).reshape(-1, 2)
+        self._corridors = [tuple(map(float, c)) for c in corridors]
+
+    def on_truth(self, t: float, x: float, y: float) -> None:
+        """The sim's true ball center in the board frame, m (sim only)."""
+        if not self.running:
+            return
+        clr = self._truth.update((x, y))
+        exc = corridor_excursion((x, y), self._corridors)
+        if not np.isnan(exc):
+            self.excursion_max = exc if np.isnan(self.excursion_max) else max(self.excursion_max, exc)
+        self.truth_samples.append((t, x, y, clr, exc))
 
     def on_state(self, t: float, stamp: float, x: float, y: float, vx: float, vy: float, ok: bool) -> None:
         if not self.running:
@@ -102,10 +156,11 @@ class RunRecorder:
                 self.cross_track.append(xt)
             clr = wall_clearance(p, self.walls, self.ball_radius)
             self.min_clearance = min(self.min_clearance, clr)
-            touching = clr < self.contact_tol
-            if touching and not self._touching:
+            if not self._touching and clr < self.contact_tol:
                 self.wall_hits += 1
-            self._touching = touching
+                self._touching = True
+            elif self._touching and clr >= self.contact_tol + self.contact_release:
+                self._touching = False
             if np.hypot(x - self.goal[0], y - self.goal[1]) < self.goal_radius:
                 self.goal_time = t
         self.samples.append((t, stamp, x, y, vx, vy, int(ok), xt, clr))
@@ -132,6 +187,9 @@ class RunRecorder:
             "cross_track_max_mm": float(xt.max() * 1e3) if len(xt) else float("nan"),
             "wall_hits": self.wall_hits,
             "min_wall_clearance_mm": self.min_clearance * 1e3,
+            "wall_hits_truth": self._truth.count if self.truth_samples else None,
+            "min_wall_clearance_truth_mm": self._truth.min_clearance * 1e3 if self.truth_samples else float("nan"),
+            "corridor_excursion_max_mm": self.excursion_max * 1e3,
             "max_tilt_cmd_deg": float(np.degrees(max(self.max_cmd))),
             "max_tilt_state_deg": float(np.degrees(max(self.max_state))),
             "tracking_ok_pct": 100.0 * self.states_ok / self.states if self.states else float("nan"),

@@ -3,7 +3,8 @@ import math
 import numpy as np
 import pytest
 
-from maze_bringup.metrics import RunRecorder, polyline_distance, rect_distance, wall_clearance
+from maze_bringup.metrics import (ContactCounter, RunRecorder, corridor_excursion, polyline_distance, rect_distance,
+                                  wall_clearance)
 
 
 def test_polyline_distance():
@@ -85,3 +86,45 @@ def test_no_goal_is_a_failure_with_gaps():
     assert not s["success"] and math.isnan(s["time_to_goal_s"])
     assert s["state_gaps_over_0.2s"] == 1
     assert s["state_gap_max_s"] == pytest.approx(0.3)
+
+
+def test_corridor_excursion():
+    corridors = [(0.0, 0.1, -0.01, 0.01), (0.09, 0.11, -0.01, 0.1)]
+    assert corridor_excursion((0.05, 0.0), corridors) == 0.0
+    assert corridor_excursion((0.05, 0.015), corridors) == pytest.approx(0.005)
+    assert math.isnan(corridor_excursion((0.0, 0.0), []))
+
+
+def test_contact_counter_hysteresis():
+    wall = (-0.2, 0.2, 0.05, 0.06)
+    c = ContactCounter([wall], radius=0.0125, tol=0.0005, release=0.0005)
+    on = 0.05 - 0.0125
+    # touch, jitter just past tol (still the same contact), leave, touch again
+    for y in [0.0, on, on - 0.0006, on, on - 0.002, on]:
+        c.update((0.0, y))
+    assert c.count == 2
+    assert c.min_clearance == pytest.approx(0.0)
+
+
+def test_truth_counts_contacts_and_excursion_only_while_running():
+    rec = _recorder()
+    on_wall = 0.05 - 0.0125
+    rec.on_truth(0.0, 0.0, on_wall)                     # before the first route: ignored
+    rec.on_route(0.0, np.array([[-0.1, 0.0], [0.1, 0.0]]), [(-0.1, 0.1, -0.02, 0.02)])
+    for i, y in enumerate([0.0, on_wall, 0.0, on_wall - 0.0001]):
+        rec.on_truth(0.1 * i, 0.0, y)
+    s = rec.summary()
+    assert s["wall_hits_truth"] == 2
+    assert s["wall_hits"] == 0                          # perception saw nothing
+    assert s["corridor_excursion_max_mm"] == pytest.approx((on_wall - 0.02) * 1e3)
+    assert s["min_wall_clearance_truth_mm"] == pytest.approx(0.0, abs=1e-9)
+    assert len(rec.truth_samples) == 4
+
+
+def test_robot_run_has_no_truth():
+    rec = _recorder()
+    rec.on_route(0.0, np.array([[-0.1, 0.0], [0.1, 0.0]]))
+    rec.on_state(0.1, 0.1, -0.1, 0.0, 0.0, 0.0, True)
+    s = rec.summary()
+    assert s["wall_hits_truth"] is None
+    assert math.isnan(s["corridor_excursion_max_mm"])

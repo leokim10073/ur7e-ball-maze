@@ -492,6 +492,17 @@ ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=pid \
 
 The lab procedure that uses them, stage by stage with pass numbers and a results sheet: [docs/real_robot_test_plan.md](docs/real_robot_test_plan.md).
 
+### Controller comparison (C3, #8)
+
+`batch_sim` runs N MuJoCo runs per controller on one level: the chain without a ball controller stays up, and for each run it moves the ball's start by a random offset (disc of `--jitter-mm`, same offsets for every controller), calls `/sim/reset`, then starts `run_report`, the planner and the controller, and stops them after the goal or `--timeout`. Each run's `summary.yaml` also has `wall_hits_truth` (contacts from the sim's true ball pose, 0.5 mm from a CAD wall) and `corridor_excursion_max_mm` (true ball center outside the planned corridors). `batch_summary` puts sim batches and robot runs (their `run_report` folders, or a hand-filled CSV with the same columns) into one table and a plot.
+
 ```bash
-cd src/maze_bringup && python3 -m pytest test     # the metrics, without ROS
+export ROS_DOMAIN_ID=<yours>
+ros2 run maze_bringup batch_sim --controllers pid lqr mpc --runs 20 --out runs/batch_L1 \
+    --mpc-pythonpath <site-packages with casadi>           # lqr: lqr_sim.yaml unless --config lqr=<file>
+ros2 run maze_bringup batch_summary runs/batch_L1 runs/robot_<date> --out results/c3
+```
+
+```bash
+cd src/maze_bringup && python3 -m pytest test     # the metrics, the run log and the batch runner's plain parts, without ROS
 ```
