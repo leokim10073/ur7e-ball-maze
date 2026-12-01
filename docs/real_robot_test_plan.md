@@ -295,27 +295,27 @@ ros2 launch maze_bringup full_chain.launch.py controller:=lqr viewer:=false exit
 ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false exit_after_run:=true   # casadi
 ```
 
-Measured 2026-11-30 (3 runs each, sim real-time factor 1.00, `pid.yaml`, `lqr_sim.yaml`, `mpc.yaml` with `r_du` 0):
+Measured 2026-11-30 (3 runs each, sim real-time factor 1.00). Configs: `pid.yaml`, `lqr_sim.yaml`, and `mpc.yaml` as on main 4620a94 (`r_du` 2e4, PR #59):
 
-| | PID | LQR (`lqr_sim.yaml`) | MPC |
+| | PID | LQR (`lqr_sim.yaml`) | MPC (`r_du` 2e4) |
 |---|---|---|---|
 | Goal reached | 3 / 3 | 3 / 3 | 3 / 3 |
-| Time to goal (s) | 7.7 / 8.8 / 7.8 | 9.5 / 9.5 / 11.5 | 9.1 / 9.3 / 8.2 |
-| Replans | 1 / 2 / 2 | 6 / 4 / 8 | 8 / 7 / 7 |
-| Cross-track mean (mm) | 1.5–2.2 | 5.2–7.8 | 6.1–9.0 |
-| Cross-track max (mm) | 6.9–8.0 | 30–57 | 30–52 |
-| Wall contacts (ball within 0.5 mm of a CAD wall) | 0–2 | 6–7 | 7–8 |
+| Time to goal (s) | 7.7 / 8.8 / 7.8 | 9.5 / 9.5 / 11.5 | 10.2 / 9.2 / 8.5 |
+| Replans | 1 / 2 / 2 | 6 / 4 / 8 | 6 / 5 / 4 |
+| Cross-track mean (mm) | 1.5–2.2 | 5.2–7.8 | 7.4–8.8 |
+| Cross-track max (mm) | 6.9–8.0 | 30–57 | 30–44 |
+| Wall contacts (ball within 0.5 mm of a CAD wall) | 0–2 | 6–7 | 3–7 |
 | Max tilt command (°) | 3.4–4.0 | 4.58 (the limit) | 4.58 (the limit) |
-| `/ball/state` rate (Hz) | 22–28 | 23–26 | 23–26 |
-| Gaps > 0.2 s per run (max gap) | 0–2 (0.27 s) | 0–3 (0.27 s) | 2–3 (0.29 s) |
-| `/ball/state` latency median / p95 (ms) | 20–24 / 76–82 | 22–24 / 69–77 | 20 / 66–69 |
+| `/ball/state` rate (Hz) | 22–28 | 23–26 | 22–26 |
+| Gaps > 0.2 s per run (max gap) | 0–2 (0.27 s) | 0–3 (0.27 s) | 1–2 (0.43 s) |
+| `/ball/state` latency median / p95 (ms) | 20–24 / 76–82 | 22–24 / 69–77 | 20 / 66–72 |
 
 How to read it:
 - **Cross-track error** is measured against the newest route. The max for LQR and MPC comes right after replans, when the ball is far from the new route's start; the mean is the better number. Wall contacts are judged on the perceived ball position, which is ~1 mm off near walls (README, P3/P4), so a contact may be a near miss.
 - **LQR and MPC sit at the tilt limit**, hit walls and replan more than PID, and are not faster on L1 here. This is the sim behaviour of #58 / #61, not new.
 - **Time to goal** runs from the capture stamp of the run's first ball state. The planner stamps its first route 0 when it plans before its first `/clock`, so route stamps are not used.
-- **Spread:** extra runs recorded for the #29 video took 12.2 and 14.1 s (MPC), 9.9 s (LQR), 7.8 s (PID), and one PID run got stuck after a replan (no goal in 60 s). Treat 3 runs as a smoke test, not a comparison (#8).
-- **The MPC fell back 20–38 times per run** (solve over the 12 ms budget or not converged, `mpc: fallback` in the log) with perception and the sim on the same machine. Check its solve time on the lab machine.
+- **Spread:** extra runs recorded for the #29 video took 8.3 s (MPC), 9.9 s (LQR), 7.8 s (PID), and one PID run got stuck after a replan (no goal in 60 s). Treat 3 runs as a smoke test, not a comparison (#8).
+- **The MPC fell back 11–23 times per run** (solve over the 12 ms budget or not converged, `mpc: fallback` in the log) with perception and the sim on the same machine. Check its solve time on the lab machine. With `r_du` 0 (before PR #59) the same 3 runs took 9.1 / 9.3 / 8.2 s with 7–8 replans, 7–8 wall contacts and 20–38 fallbacks.
 - **`/ball/state` comes at 22–28 Hz, not 60**: the sim camera publishes ~46 Hz with 0.2–0.45 s stalls (#43), and `ball_tracker` takes 17–20 ms a frame next to the sim. The controllers level the board during each gap > 0.2 s (`status: timeout` in the log). The real C922 must do better (2.1).
 
 `tilt_probe` in the sim (`controller:=none`): 3° steps on x: dead time 35 ms, rise 10–90% 93 ms, overshoot 1%, settling to 0.2° in 0.15 s, fit `tau` 40 ms + `delay` 55 ms (the step fit includes `tilt_control`'s rate and acceleration limits). 3° 0.5 Hz sine on y: error max 0.25°, lag 22 ms. ArUco tilt lags `/board/tilt_state` by 2 ms and drifts < 0.25° from it. Joint velocity lag 4–6 ms on the moving joints. A 2° hold moves the ball 17 mm in 0.5 s at 0.78 × `5/7 g sin θ`.
