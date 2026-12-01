@@ -69,6 +69,12 @@ class PidNode(Node):
         # after abort_timeout (2 s) the run stops.
         if not msg.tracking_ok:
             return
+        # With use_sim_time the clock reads 0 until the first /clock. A state
+        # stamped 0 would look 2 s old as soon as sim time arrives, and the
+        # watchdog would stop the run before it starts (only a new path would
+        # restart it). Wait for the clock.
+        if self.now_s() <= 0.0:
+            return
         # Receive time drives the watchdog, so camera/robot clock offsets
         # cannot hide a stalled estimator.
         self.ctrl.on_state(self.now_s(), (msg.x, msg.y), (msg.vx, msg.vy))
@@ -84,6 +90,8 @@ class PidNode(Node):
         # A timer can still fire while Ctrl-C shuts the context down; publishing
         # then raises RCLError (publisher's context is invalid).
         if not self.context.ok():
+            return
+        if self.now_s() <= 0.0:   # use_sim_time, no /clock yet (see on_state)
             return
         tilt = self.ctrl.update(self.now_s())
         out = BoardTilt()
