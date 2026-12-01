@@ -229,7 +229,7 @@ corridors:
 pose_corridor: [0, 0, 1]
 ```
 
-**TODO:** set the ball radius for the corridor clearance once the real ball is bought (sim: 7 mm).
+The corridors leave room for a ball of radius `ball_radius` in `maze_planning/config/planner.yaml`: 12.5 mm, the Ø25 glass marble (#19), the same as `ball.radius` in `sim.yaml`. Update both once the real ball is measured.
 
 ---
 

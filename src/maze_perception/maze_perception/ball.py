@@ -26,8 +26,8 @@ the disc and some of the ring must be floor (not wall, not off the image) for a 
 The ring leaves out where the ball's own shadow shows (shadow_offset()); counted, the part of
 it beside the ball pulled the ball 1-3 mm toward the nadir.
 
-Color distance, not a color threshold: the sim ball is grey on a tan floor, the real ball is steel
-on whatever the C922 makes of the real board; neither color is assumed.
+Color distance, not a color threshold: the sim ball is grey on a tan floor, the real ball is a glass
+marble (color not picked yet) on whatever the C922 makes of the real board; neither color is assumed.
 """
 
 from dataclasses import dataclass, replace
