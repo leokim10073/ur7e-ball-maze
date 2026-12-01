@@ -33,9 +33,10 @@ def ros(monkeypatch):
     monkeypatch.setenv('ROS_DOMAIN_ID', str(150 + os.getpid() % 80))
     contexts = []
 
-    def init(config):
+    def init(config, *params):
+        extra = [a for p in params for a in ('-p', p)]
         rclpy.init(args=['--ros-args', '--params-file',
-                         os.path.join(CONFIG_DIR, config)])
+                         os.path.join(CONFIG_DIR, config), *extra])
         contexts.append(True)
     yield init
     if contexts:
@@ -130,6 +131,32 @@ def test_path_node_runs(ros, node_cls, config):
     try:
         h.spin(1.5)
         _check_tracks(h)
+    finally:
+        h.close()
+
+
+def test_sim_time_states_before_the_first_clock_do_not_stop_the_run(ros):
+    """With use_sim_time the node's clock reads 0 until /clock arrives. A ball
+    state taken in then used to be stamped 0, so the first update at sim time
+    ~8 s saw it 8 s old and stopped the run for good (full chain in the sim,
+    maze_bringup: about one start in two)."""
+    from rosgraph_msgs.msg import Clock
+
+    ros('pid.yaml', 'use_sim_time:=true')
+    h = Harness(PidNode(), route=False)
+    clock_pub = h.io.create_publisher(Clock, '/clock', 10)
+    try:
+        h.spin(0.5)                            # states, no /clock yet
+        assert h.ctrl_node.ctrl.t_state is None
+        t0 = time.monotonic()
+
+        def tick():
+            c = Clock()
+            c.clock.sec, c.clock.nanosec = divmod(int((8.0 + time.monotonic() - t0) * 1e9), 10**9)
+            clock_pub.publish(c)
+        h.spin(1.5, each=tick)
+        assert h.ctrl_node.ctrl.status == 'tracking'
+        assert max(t.tilt_x for t in h.tilts) > 0.0
     finally:
         h.close()
 

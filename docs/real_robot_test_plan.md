@@ -1,0 +1,413 @@
+# Real-robot test plan (UR7e + C922)
+
+The lab procedure for moving the sim pipeline to the real robot. It replaces the checklist in #32 with exact commands, and covers #47 (tilt_control on the UR7e), #45 (the C922), #7 / #41 (system ID), #46 (forward prediction) and #4 (the board and the grip). Results go to #49 (controller comparison) and #48 (robot video).
+
+**Rule:** the stages go bottom-up. A stage starts only when the one before it passed. When a number fails, stop, write it down, and fix it before going on; don't "try the full chain anyway".
+
+**Every stage measures something the sim or the controllers assume.** The table in [What the sim assumes](#what-the-sim-assumes) lists each value, where it lives in the repo and which stage measures it. Fill in [the results sheet](#results-sheet) as you go.
+
+---
+
+## Tools
+
+Everything runs inside `maze-sim` (or the lab machine's ROS 2 Humble), from the repo root, after `colcon build && source install/setup.bash`.
+
+| Tool | What it does |
+|---|---|
+| `ros2 launch maze_bringup full_chain.launch.py` | the whole chain in one launch: `sim:=true\|false`, `controller:=pid\|lqr\|mpc\|none` |
+| `ros2 run maze_bringup tilt_probe` | open-loop tilt profiles (step, sine, hold, level) on `/board/tilt_cmd`; prints step response, dead time and lag fits, ArUco-vs-FK tilt, ball acceleration, joint velocity tracking |
+| `ros2 run maze_bringup run_report` | one ball run: success, time, cross-track error, replans, wall contacts, max tilt, latency, frame gaps (started by `full_chain.launch.py`) |
+| `ros2 run maze_perception p6_check stream\|spots` | camera frame rate, gaps, latency, tracking; ball position at five corners (#45) |
+| `ros2 run maze_perception record.sh <name>` | a bag of the camera, perception and arm topics, for `replay_bag` and system ID at home |
+
+`tilt_probe` and `run_report` write to `runs/<time>_<label>/` (`summary.yaml` + CSVs, git-ignored). Copy that folder off the lab machine at the end of the session.
+
+`full_chain.launch.py` starts things in order and waits between steps:
+
+1. `sim:=true`: the sim and its start-up reset. `sim:=false`: the C922 only. **The UR driver is not in the launch**; it is started by hand first (stage 1).
+2. Perception (`ball_tracker` + `maze_cad_map`) and `tilt_control`. `tilt_control` checks the home pose and switches to `forward_velocity_controller` itself.
+3. Once `forward_velocity_controller` is active: the planner, the ball controller and `run_report` (skipped with `controller:=none`).
+
+---
+
+## Roles and safety (read before every session)
+
+- **Two people at least.** One holds the teach pendant with a hand on the e-stop the whole time the arm is under ROS control, and does nothing else. The other runs the commands. Swap roles only with the arm stopped.
+- **Before any ROS motion**, the pendant person checks: the arm is at the home pose, nothing in the workspace, the speed slider at the value the stage says, the External Control program running.
+- **Limits that are already in the code** (don't change them at the lab):
+  - `tilt_control`: tilt ≤ 0.087 rad (5°) and ≤ 0.5 rad/s per axis, board center held at home, twist ≤ 0.1 m/s / 1.0 rad/s, joint speed ≤ π rad/s and 20 rad/s². It refuses to start if the board is > 5 mm or 1° from `home_joints`.
+  - `tilt_control` watchdog: zero joint velocities if no `/board/tilt_cmd` for 0.2 s or the joint states are > 20 ms old. It holds the arm (zero velocities) while the speed scaling is below 100%.
+  - Ball controllers: tilt ≤ 0.08 rad (4.6°), ≤ 0.3 rad/s; level the board after 0.2 s without a good `/ball/state`; stop the run after 2 s.
+  - `tilt_probe` refuses amplitudes over ±5°.
+- **The velocity controller keeps the last command if `tilt_control` dies** (it has no timeout of its own). If `tilt_control` crashes while the arm moves: e-stop, don't Ctrl-C other nodes first.
+- **Stop right away (e-stop or protective stop) if:**
+  - any motion we did not command, or a protective stop;
+  - the board center moves > 10 mm, or the board tilts > 5°;
+  - ArUco tilt and `/board/tilt_state` differ by > 1° (the board is slipping in the gripper);
+  - the gripper opens or the board knocks against anything;
+  - camera drop-outs make the controller stop runs again and again (stage 5).
+- **Ending a stage:** Ctrl-C the ball controller first (the board levels), then `tilt_control`, then switch the driver back to `scaled_joint_trajectory_controller` (or stop the External Control program on the pendant).
+
+---
+
+## Stage 0: before the lab (no robot)
+
+| # | Check | Pass |
+|---|---|---|
+| 0.1 | #30 (A1 tilt control) and #31 (pid watchdog) are on `main`; this branch is merged | `git log` shows them |
+| 0.2 | The full chain runs in the sim for all three controllers (see [Sim reference](#sim-reference)) | goal reached on L1 |
+| 0.3 | Ball measured: diameter with calipers at 3 orientations, mass on a 0.1 g scale. Write both in #19 | diameter 25.0 ± 0.3 mm; if not, set `ball_radius` (perception, planner, launch) and `ball.radius` in `sim.yaml` |
+| 0.4 | Full L1 board printed, ArUco stickers on, goal ring on (#4) | board flat to < 1 mm over 300 mm (straight edge) |
+| 0.5 | Grip test at the bench: board in the Hand-E, tilted ±5° by hand on the closed gripper | no slip, no wobble |
+| 0.6 | `tilt_control_real.yaml` prepared: a copy of `src/maze_arm_control/config/tilt_control.yaml` with `topics.speed_scaling: /speed_scaling_state_broadcaster/speed_scaling`. `home_joints` is filled in at stage 1 | file exists |
+| 0.7 | The lab driver's controller config has `forward_velocity_controller` (ur_robot_driver's default `ur_controllers.yaml` does) | `ros2 control list_controllers` lists it at stage 1 |
+| 0.8 | `casadi` installed on the lab machine (`python3 -c "import casadi"`), for the MPC | imports |
+| 0.9 | Camera calibrated (`docs/perception_lab.md` §3), file copied to the lab machine | reprojection error < 0.5 px |
+| 0.10 | Book ~3 h of UR7e time. Pick a `ROS_DOMAIN_ID` no one else in the lab uses and export it in every terminal | |
+
+---
+
+## Stage 1: arm and tilt_control, no ball (#47)
+
+Speed slider at **30%** for 1.1–1.3, then **100%** (tilt_control holds the arm below 100%: scaled velocities move the pivot).
+
+**1.1 Driver up.** Start the UR driver as the lab does (for example `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur7e robot_ip:=<ip> launch_rviz:=false`), start External Control on the pendant.
+
+```bash
+ros2 control list_controllers          # forward_velocity_controller present (inactive)
+ros2 topic hz /joint_states            # 500 Hz
+ros2 topic echo --once /speed_scaling_state_broadcaster/speed_scaling
+```
+Pass: `/joint_states` at 500 Hz ± 1%, `forward_velocity_controller` listed. Record: joint state rate, driver version.
+
+**1.2 Home pose.** With the pendant, move the arm so the gripper holds the board level at the planned spot under the camera (spirit level on the board: bubble centered both ways). Then:
+```bash
+ros2 topic echo --once /joint_states   # copy the 6 positions (order: shoulder_pan .. wrist_3)
+```
+Put them in `tilt_control_real.yaml` as `home_joints`, and save the pose on the pendant as a waypoint (`maze_home`), so every later stage starts from exactly there. Record: the six values, the spirit-level reading.
+
+**1.3 tilt_control starts.** Gripper closed on the board.
+```bash
+ros2 launch maze_arm_control tilt_control.launch.py use_sim_time:=false params_file:=$PWD/tilt_control_real.yaml
+```
+Pass: logs `at home (... mm, ... deg off)`, then `running: 'forward_velocity_controller' active`. The arm does not move. `ros2 topic echo /board/tilt_state` reads 0° ± 0.2° on both axes.
+If it refuses (`refusing to run: ...`): it says why (home check, controller switch). Don't loosen `home_tolerance`; fix the pose.
+
+**1.4 Watchdog.** In a second terminal, publish a small tilt, then stop it:
+```bash
+ros2 topic pub -r 60 /board/tilt_cmd maze_interfaces/msg/BoardTilt "{tilt_x: 0.017, tilt_y: 0.0}"   # 1°; Ctrl-C after 2 s
+```
+Pass: the arm stops within 0.25 s of Ctrl-C (log: watchdog warning), board stays at ~1°. Then Ctrl-C `tilt_control` while it holds: joint velocities go to 0 (`ros2 topic echo /forward_velocity_controller/commands` shows zeros). Restart it (it starts from the measured tilt; if it refuses because the board is 1° off home, level it with the pendant first).
+
+**1.5 Speed scaling.** Lower the slider to 90% while `tilt_control` runs and a 1° command is published. Pass: the arm holds (log says speed scaling), and follows again at 100%.
+
+**1.6 Steps.** `tilt_control` running, no ball controller. For each axis:
+```bash
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=step -p axis:=x -p amplitude_deg:=1.0
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=step -p axis:=x -p amplitude_deg:=3.0
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=step -p axis:=x -p amplitude_deg:=5.0
+# same with axis:=y
+```
+Each run: 0 → +A → 0 → −A → 0, 2 s each, then level. Read `step_up`, `step_down`, `step_neg`, `fit`, `max_cross_axis_deg`, `joint_velocity` in the printout.
+
+Pass, every step:
+- settles to within 0.2° (`settling_s`) in < 0.5 s,
+- `overshoot_pct` < 10,
+- `final_error_deg` < 0.2,
+- `max_cross_axis_deg` < 0.3 (the other axis stays put),
+- board center moves < 5 mm (watch a ruler against the board edge, or the ArUco position in `/perception/board_pose` once stage 2 runs).
+
+Record per step: `dead_time_s`, `rise_10_90_s`, `overshoot_pct`, `settling_s`; per run: `fit.tau_s`, `fit.delay_s`, `fit.fit_rms_deg`; per joint: `joint_velocity.<joint>.error_rms` and `lag_ms`. **These are the arm half of the model in `lqr.yaml` / `mpc.yaml` (`model.tau`, `model.delay`) and the sim's arm response (#7).**
+
+Pass for joint velocity tracking: every joint's `lag_ms` < 20 and `error_rms` < 10% of its `cmd_peak`. More lag than that means the driver or the network adds delay; write it down, it adds to the dead time.
+
+**1.7 Sine.** Both axes:
+```bash
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=sine -p axis:=x -p amplitude_deg:=3.0 -p freq:=0.5
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=sine -p axis:=x -p amplitude_deg:=3.0 -p freq:=2.0
+```
+Pass at 0.5 Hz: `tracking.error_max_deg` ≤ 0.5. Record at both frequencies: `lag_state_behind_cmd_ms`, `tracking.error_rms_deg`, `fit`.
+
+**1.8 Full speed.** Slider to 100% (if it wasn't), repeat the 5° step on both axes. Same pass numbers.
+
+Sim reference for 1.6–1.7 (README, arm control): 5° steps settle to 0.015° with 0.05° overshoot; a 3° 0.5 Hz sine within 0.24°; center < 0.5 mm.
+
+---
+
+## Stage 2: camera and perception, ball by hand (#45)
+
+Follow `docs/perception_lab.md` §1–5 (preflight, focus and exposure lock, calibration, `real.launch.py`, the #45 checks). In short:
+
+```bash
+ros2 launch maze_perception real.launch.py video_device:=<dev> ball_radius:=<measured r> \
+    camera_info_url:=file://$PWD/c922_calibration.yaml
+ros2 run maze_perception c922_setup.sh <dev>
+ros2 run maze_perception record.sh p6                         # bag, third terminal
+ros2 run maze_perception p6_check stream --seconds 120        # ball rolled by hand
+ros2 run maze_perception p6_check stream --seconds 30         # no ball
+ros2 run maze_perception p6_check spots
+```
+
+| # | Check | Pass | Record |
+|---|---|---|---|
+| 2.1 | Frame rate and gaps over 2 min | ≥ 55 fps, 0 gaps > 0.2 s | fps, median gap, max gap, number of gaps > 50 ms |
+| 2.2 | `/ball/state` capture-to-receive latency (stamp vs receive) | median ≤ 50 ms | median, p95, max |
+| 2.3 | Ball rolled by hand | `tracking_ok` ≥ 98% | % |
+| 2.4 | No ball, 30 s | `tracking_ok` 0% | where any false detection was |
+| 2.5 | Ball at five corners | each within 3 mm | the five errors |
+| 2.6 | Per-frame noise: ball still in a corner for 10 s, `ros2 topic echo /ball/state` → CSV | std of x, y < 0.5 mm | std x, y (mm); speed noise (mm/s) |
+
+2.6 sets the filter's measurement noise and `accel_noise` (README, P4); the sim's camera noise should match it.
+
+**2.7 Camera on the moving board.** Start the arm again (stage 1 setup) next to `real.launch.py`, no ball:
+```bash
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=sine -p axis:=x -p amplitude_deg:=3.0 -p freq:=0.5
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=sine -p axis:=y -p amplitude_deg:=3.0 -p freq:=0.5
+```
+Now the probe also reads `/perception/board_pose`. Record `lag_aruco_behind_state_ms` and `board_pose_rate_hz`.
+
+`/board/tilt_state` is stamped with the joint states; `/perception/board_pose` with the image's stamp. If the image stamp were the true capture time, the lag would be ~0. **Whatever lag shows up is camera latency hidden from the stamps** (exposure, USB, MJPEG decode before stamping). Total camera dead time = this lag + the 2.2 latency.
+
+Pass: `lag_aruco_behind_state_ms` + 2.2 median ≤ 50 ms (#45's total latency). If it is more, it is not a fail by itself; it goes into `model.delay` (stage 4), and the controllers must be checked offline at that delay before stage 5.
+
+**2.8 Grip check (#4, #47).** Board level, then 5 min of motion, then level again:
+```bash
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=level -p duration:=30.0      # before
+for i in 1 2 3 4 5; do
+  ros2 run maze_bringup tilt_probe --ros-args -p mode:=sine -p axis:=x -p amplitude_deg:=4.0 -p freq:=0.5 -p duration:=30.0
+  ros2 run maze_bringup tilt_probe --ros-args -p mode:=sine -p axis:=y -p amplitude_deg:=4.0 -p freq:=0.5 -p duration:=30.0
+done
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=level -p duration:=30.0      # after
+```
+Each probe takes the ArUco orientation at its own start as zero, and `tilt_state` is relative to `home_joints`, so the two start apart by `aruco_minus_state_deg.start_offset` (how far the board was from home; in the sim ~0.6°, from the arm drooping when the velocity controller takes over). `drift_max_abs` is the change from that offset during the run.
+Pass: `drift_max_abs` < 0.5° in every run (it includes the camera lag: 4° at 0.5 Hz with 20 ms of lag adds ~0.25°), and the `start_offset` of the two `level` runs differs < 0.5°. More means the board slips in the gripper, which `tilt_control` can't see. **Stop if > 1°.**
+
+---
+
+## Stage 3: the ball, open loop (#7, #41)
+
+`tilt_control` + perception running, no ball controller: `ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=none tilt_params:=$PWD/tilt_control_real.yaml video_device:=<dev> camera_info_url:=file://$PWD/c922_calibration.yaml ball_radius:=<r>`. Ball at the start cell, held by hand until the probe starts; hand away after its first second (it holds level for 1 s first).
+
+**3.1 Sign check (Contract 4).**
+```bash
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=hold -p axis:=x -p amplitude_deg:=2.0 -p duration:=0.5
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=hold -p axis:=y -p amplitude_deg:=2.0 -p duration:=0.5
+```
+Pass: `ball.moved_mm` > 0 for both (+`tilt_x` rolls toward +x, +`tilt_y` toward +y). In the sim it rolls 11–13 mm. **If a sign is wrong, stop:** a flipped axis makes every controller diverge.
+
+**3.2 Rolling model and stiction.** Put the ball where it has a free straight of ≥ 10 cm in the probed direction (`p6_spots.png` from stage 2 shows the maze). For each axis and both signs (a negative `amplitude_deg` rolls the ball toward −x / −y), tilts:
+
+| tilt | 0.25° | 0.5° | 1° | 2° | 3° |
+|---|---|---|---|---|---|
+| duration | 2.0 s | 1.5 s | 1.0 s | 0.6 s | 0.5 s |
+
+```bash
+ros2 run maze_bringup tilt_probe --ros-args -p mode:=hold -p axis:=x -p amplitude_deg:=1.0 -p duration:=1.0
+```
+Record per run: `ball.accel_m_s2`, `ball.model_ratio` (1.0 = `a = 5/7 g sin θ`), `moved_mm`. Three repeats each.
+
+Results:
+- **Smallest tilt that starts the ball** (stiction on the printed floor): the first tilt with `moved_mm` > 2 mm.
+- **`model_ratio`** vs tilt: ≈ 1 at large tilts means the 5/7 model holds; less means rolling loss. Fit `a = k·(5/7)g·sin θ − c·v` from `ball.csv` (v from the filter) for `model.c` in the controllers' configs and the sim's rolling friction (`sim.yaml` `ball.friction`).
+- Rolling should be smooth: look at `ball.csv` `vx` for jumps (a ball catching on print lines).
+
+**3.3 Bag for system ID at home.** `record.sh sysid` during a 3° 0.5 Hz sine with the ball rolling free (catch it before a wall). This feeds #7's fit of the full model (arm lag + delay + ball), offline.
+
+---
+
+## Stage 4: update the model, check offline (no robot, ~20 min at the lab or that evening)
+
+From stages 1–3 (fill in [What the sim assumes](#what-the-sim-assumes)):
+
+- Total dead time `d` = arm `fit.delay_s` (1.6, median over runs) + camera dead time (2.7 lag + 2.2 median latency) + ~8 ms for one 60 Hz control period.
+- Arm lag `tau` = `fit.tau_s` (1.6, 1° and 3° steps; the 5° ones are rate limited).
+- Rolling loss `c` from 3.2.
+
+Then:
+1. Put `d`, `tau`, `c` in `src/maze_control/config/ball_sim.yaml` (`delay`, `tau`, `c`) and run the offline comparison:
+   ```bash
+   cd src/maze_control && python3 scripts/compare/compare_controllers.py --runs 50 --jobs 4
+   ```
+   Its delay sweep runs 30–110 ms. Check the measured `d` is inside the range where each controller stays in the corridor.
+2. Put `d` and `tau` in `lqr.yaml` and `mpc.yaml` (`model.delay`, `model.tau`).
+3. **MPC `r_du` (PR #59):** with `r_du` > 0 the MPC diverged offline at 110 ms of true delay (`r_du` 0 does not). If `d` > 90 ms, run the delay sweep with the `r_du` you plan to use, and use `r_du` 0 on the robot if it diverges at `d` + 20 ms.
+4. **Forward prediction (#46):** if the camera dead time is > 30 ms, PID has no predictor (LQR and MPC do). Expect PID to overshoot in U-turns; note it, don't fix it at the lab.
+5. Update the sim (#7, #41): camera latency and frame gaps, arm `tau`/`delay`, ball mass and radius, rolling friction. Rerun [Sim reference](#sim-reference) after, so the sim and robot numbers compare.
+
+---
+
+## Stage 5: closed loop, one controller at a time
+
+Pendant person ready, speed slider 100%. Start with PID (fewest assumptions), then LQR, then MPC.
+
+**5.1 Straight first.** Place the ball in a long straight corridor near the start (stage 3 picture). Run the full chain; Ctrl-C the controller if the ball goes the wrong way.
+
+```bash
+ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=pid \
+    tilt_params:=$PWD/tilt_control_real.yaml video_device:=<dev> \
+    camera_info_url:=file://$PWD/c922_calibration.yaml ball_radius:=<r> label:=robot_pid_L1
+```
+Pass: the ball follows the path; `/board/tilt_cmd` stays < 4.6° (it can't go over); no `status: stopped` from camera drop-outs.
+
+**5.2 Full L1, 10 runs per controller.** For each run: ball in the start cell, start the launch (or, with it running, put the ball back at the start: the planner replans, and restart `run_report` in a second terminal: `ros2 run maze_bringup run_report --ros-args -p label:=robot_pid_L1_<n>`). A run ends at the goal or after 60 s (`run_report` `timeout`). Record every run in [the results sheet](#results-sheet), also failures (where, why).
+
+Pass for the demo (#49): ≥ 7 / 10 for at least one controller.
+
+What to look at during a run: the controller's `status:` lines (`timeout` = camera gap; `stopped` = lost for 2 s), the planner's `plan N` lines (replans), and whether the board center stays put.
+
+**5.3 Video (#48).** One good run per controller, filmed from the side with the arm and the board in view, plus a screen recording of `rqt_image_view /perception/board_image`.
+
+**5.4 Bags.** `record.sh robot_<ctrl>` during at least 3 runs per controller; they replay offline and feed the #8 harness.
+
+If a controller overshoots U-turns: lower `v_ref` / `v_turn` (LQR, MPC) or the PID gains, one change per run, and write each change into the results sheet. Don't tune more than ~30 min per controller at the lab; take the bags home.
+
+---
+
+## What the sim assumes
+
+| Quantity | Assumed now (where) | Measured in | Measured value |
+|---|---|---|---|
+| Arm tilt lag `tau` | sim ~10 ms (`lqr_sim.yaml`); robot default 80 ms (`lqr.yaml`, `mpc.yaml`, `ball_sim.yaml`) | 1.6, 1.7 | |
+| Arm dead time | sim ~20 ms; robot default 50 ms total (`model.delay`) | 1.6 | |
+| Joint velocity tracking lag | sim: none (MuJoCo velocity actuators) | 1.6 `joint_velocity` | |
+| Camera frame rate | sim 62.5 fps nominal, ~46 fps with stalls (#43); `/ball/state` 22–28 Hz | 2.1 | |
+| Camera frame gaps | sim: 0.2–0.5 s stalls a few times / 10 s (#43) | 2.1 | |
+| `/ball/state` latency (stamp → receive) | sim: 8 ms capture-to-publish, 20–24 ms median at a subscriber | 2.2 | |
+| Hidden camera latency (before the stamp) | sim: 0 | 2.7 | |
+| Ball position noise | sim 0.5–0.8 mm rms | 2.6 | |
+| Board tilt vs `/board/tilt_state` | sim: weld, < 0.2° flex | 2.8 | |
+| Ball diameter | 25.0 mm (`sim.yaml`, `planner.yaml`, `perception.yaml`) | 0.3 | |
+| Ball mass | 0.064 kg "steel" (`sim.yaml`); the real ball is glass, ~20 g (#19) | 0.3 | |
+| Rolling model `a = 5/7 g sin θ` | all controllers, sim | 3.2 `model_ratio` | |
+| Rolling loss `c` | 0.3 /s (`ball_sim.yaml`), ~1 /s in the sim | 3.2 | |
+| Stiction (smallest tilt that starts the ball) | sim: none | 3.2 | |
+| Home pose | `sim.yaml` `initial_joints` | 1.2 | |
+
+---
+
+## Sim reference
+
+The same launch in the MuJoCo sim (`maze-sim`, headless, L1, Hand-E, Ø25 ball, perception from the sim camera, not ground truth). Rerun after any change, so the robot numbers have a baseline:
+
+```bash
+ros2 launch maze_bringup full_chain.launch.py controller:=pid viewer:=false exit_after_run:=true
+ros2 launch maze_bringup full_chain.launch.py controller:=lqr viewer:=false exit_after_run:=true
+ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false exit_after_run:=true   # casadi
+```
+
+Measured 2026-11-30 (3 runs each, sim real-time factor 1.00). Configs: `pid.yaml`, `lqr_sim.yaml`, and `mpc.yaml` as on main 4620a94 (`r_du` 2e4, PR #59):
+
+| | PID | LQR (`lqr_sim.yaml`) | MPC (`r_du` 2e4) |
+|---|---|---|---|
+| Goal reached | 3 / 3 | 3 / 3 | 3 / 3 |
+| Time to goal (s) | 7.7 / 8.8 / 7.8 | 9.5 / 9.5 / 11.5 | 10.2 / 9.2 / 8.5 |
+| Replans | 1 / 2 / 2 | 6 / 4 / 8 | 6 / 5 / 4 |
+| Cross-track mean (mm) | 1.5–2.2 | 5.2–7.8 | 7.4–8.8 |
+| Cross-track max (mm) | 6.9–8.0 | 30–57 | 30–44 |
+| Wall contacts (ball within 0.5 mm of a CAD wall) | 0–2 | 6–7 | 3–7 |
+| Max tilt command (°) | 3.4–4.0 | 4.58 (the limit) | 4.58 (the limit) |
+| `/ball/state` rate (Hz) | 22–28 | 23–26 | 22–26 |
+| Gaps > 0.2 s per run (max gap) | 0–2 (0.27 s) | 0–3 (0.27 s) | 1–2 (0.43 s) |
+| `/ball/state` latency median / p95 (ms) | 20–24 / 76–82 | 22–24 / 69–77 | 20 / 66–72 |
+
+How to read it:
+- **Cross-track error** is measured against the newest route. The max for LQR and MPC comes right after replans, when the ball is far from the new route's start; the mean is the better number. Wall contacts are judged on the perceived ball position, which is ~1 mm off near walls (README, P3/P4), so a contact may be a near miss.
+- **LQR and MPC sit at the tilt limit**, hit walls and replan more than PID, and are not faster on L1 here. This is the sim behaviour of #58 / #61, not new.
+- **Time to goal** runs from the capture stamp of the run's first ball state. The planner stamps its first route 0 when it plans before its first `/clock`, so route stamps are not used.
+- **Spread:** extra runs recorded for the #29 video took 8.3 s (MPC), 9.9 s (LQR), 7.8 s (PID), and one PID run got stuck after a replan (no goal in 60 s). Treat 3 runs as a smoke test, not a comparison (#8).
+- **The MPC fell back 11–23 times per run** (solve over the 12 ms budget or not converged, `mpc: fallback` in the log) with perception and the sim on the same machine. Check its solve time on the lab machine. With `r_du` 0 (before PR #59) the same 3 runs took 9.1 / 9.3 / 8.2 s with 7–8 replans, 7–8 wall contacts and 20–38 fallbacks.
+- **`/ball/state` comes at 22–28 Hz, not 60**: the sim camera publishes ~46 Hz with 0.2–0.45 s stalls (#43), and `ball_tracker` takes 17–20 ms a frame next to the sim. The controllers level the board during each gap > 0.2 s (`status: timeout` in the log). The real C922 must do better (2.1).
+
+`tilt_probe` in the sim (`controller:=none`): 3° steps on x: dead time 35 ms, rise 10–90% 93 ms, overshoot 1%, settling to 0.2° in 0.15 s, fit `tau` 40 ms + `delay` 55 ms (the step fit includes `tilt_control`'s rate and acceleration limits). 3° 0.5 Hz sine on y: error max 0.25°, lag 22 ms. ArUco tilt lags `/board/tilt_state` by 2 ms and drifts < 0.25° from it. Joint velocity lag 4–6 ms on the moving joints. A 2° hold moves the ball 17 mm in 0.5 s at 0.78 × `5/7 g sin θ`.
+
+---
+
+## Results sheet
+
+Copy into #32 (or a lab notes file) and fill in at the lab. Keep the `runs/` folders and bags with the date.
+
+**Session:** date ______ · people (pendant / commands) ______ · `ROS_DOMAIN_ID` ____ · commit ______ · ball Ø ____ mm, ____ g
+
+### Stage 1: arm
+
+| Check | Axis | 1° | 3° | 5° | Pass |
+|---|---|---|---|---|---|
+| dead time (s) | x | | | | |
+| | y | | | | |
+| rise 10–90 (s) | x | | | | |
+| | y | | | | |
+| overshoot (%) | x | | | | < 10 |
+| | y | | | | < 10 |
+| settling to 0.2° (s) | x | | | | < 0.5 |
+| | y | | | | < 0.5 |
+| fit `tau` / `delay` (ms) | x | | | | |
+| | y | | | | |
+| cross-axis max (°) | x | | | | < 0.3 |
+| | y | | | | < 0.3 |
+| board center moved (mm) | | | | | < 5 |
+
+| Check | Value | Pass |
+|---|---|---|
+| joint states rate (Hz) | | 500 |
+| home tilt_state at start (°) x / y | | ± 0.2 |
+| watchdog stop time (s) | | < 0.25 |
+| speed scaling < 100% holds the arm | yes / no | yes |
+| sine 0.5 Hz 3°: error max (°) x / y | | ≤ 0.5 |
+| sine 0.5 Hz: lag (ms) x / y | | |
+| sine 2 Hz: lag (ms), error rms (°) x / y | | |
+| joint velocity lag (ms), worst joint | | < 20 |
+| joint velocity error rms / peak, worst joint | | < 10% |
+| 5° step at 100% speed passes | yes / no | yes |
+
+### Stage 2: camera
+
+| Check | Value | Pass |
+|---|---|---|
+| fps | | ≥ 55 |
+| gaps > 0.2 s in 2 min / max gap (s) | | 0 |
+| `/ball/state` latency median / p95 (ms) | | ≤ 50 |
+| hidden latency: ArUco lag behind tilt_state (ms) | | |
+| total camera dead time (ms) | | ≤ 50 |
+| `tracking_ok` ball rolled (%) | | ≥ 98 |
+| `tracking_ok` no ball (%) | | 0 |
+| five corners: errors (mm) | | each ≤ 3 |
+| ball noise std x / y (mm), speed noise (mm/s) | | < 0.5 |
+| grip: `drift_max_abs` worst run (°); `start_offset` level before → after (°) | | < 0.5 |
+
+### Stage 3: ball
+
+| Tilt (°) | axis | moved (mm) | accel (m/s²) | model ratio | notes |
+|---|---|---|---|---|---|
+| 0.25 | x | | | | |
+| 0.5 | x | | | | |
+| 1 | x | | | | |
+| 2 | x | | | | |
+| 3 | x | | | | |
+| (same for y) | | | | | |
+
+Signs correct (+x → +x, +y → +y): ____ · smallest tilt that starts the ball: ____° · fitted `c`: ____ /s
+
+### Stage 4: model update
+
+| | value | went into |
+|---|---|---|
+| total dead time `d` (ms) | | `lqr.yaml`, `mpc.yaml` `model.delay`, `ball_sim.yaml` |
+| `tau` (ms) | | `model.tau`, `ball_sim.yaml` |
+| `c` (1/s) | | `model.c`, `ball_sim.yaml`, `sim.yaml` |
+| offline: each controller stays in the corridor at `d` | PID / LQR / MPC | |
+| MPC `r_du` used on the robot | | |
+
+### Stage 5: closed loop (one row per run)
+
+| Run | Controller | Config changes | Goal (y/n) | Time (s) | Cross-track mean / max (mm) | Wall contacts | Replans | Max tilt cmd (°) | Gaps > 0.2 s | Notes (where it failed) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | PID | | | | | | | | | |
+| … | | | | | | | | | | |
+
+**Per controller (for #49):**
+
+| Controller | Completion (n / 10) | Time median (s) | Wall contacts / run | Cross-track mean (mm) | Video (#48) |
+|---|---|---|---|---|---|
+| PID | | | | | |
+| LQR | | | | | |
+| MPC | | | | | |

@@ -472,3 +472,26 @@ python3 src/maze_arm_control/scripts/export_fk_fixture.py   # after a change to 
 ```
 
 The gtests check the FK against `maze_arm` (fixture), the Jacobian against finite differences, the tilt signs from the board's edge heights, the reference shaping, a kinematic closed loop (steps and sines on both axes), the watchdog, and the node against a fake arm and controller manager. `test_sim_tilt.py` runs the MuJoCo sim headless in its own ROS domain: contract 4's "How to check" on both axes, 5° steps and 3° sines tracked by the sim's ground-truth board pose, the watchdog, a sim reset, and `pid_node` driving the ball through this node. `TILT_RUN_DIR=<dir>` keeps its CSV runs; `scripts/plot_tilt_run.py <dir> out.png` plots them.
+
+## Full chain (sim or robot)
+
+`maze_bringup` starts the whole chain with one launch: camera → perception (+ CAD map) → planner → ball controller → `tilt_control` → arm. It includes each package's own launch file, and waits between steps: in the sim for `/sim/reset_done`, then for `tilt_control` to switch on `forward_velocity_controller`, before the planner and the ball controller start. Run it from the repo root, inside `maze-sim`:
+
+```bash
+colcon build && source install/setup.bash
+ros2 launch maze_bringup full_chain.launch.py                                   # sim, PID, L1, viewer on
+ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false     # lqr uses lqr_sim.yaml in the sim
+ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=pid \
+    tilt_params:=$PWD/tilt_control_real.yaml video_device:=/dev/video2 \
+    camera_info_url:=file://$PWD/c922_calibration.yaml                          # robot: start the UR driver first
+```
+
+`controller:=none` starts everything up to `tilt_control` only, for `tilt_probe`. `run_report` (started by the launch) writes each run's numbers to `runs/<time>_<label>/`: success, time to goal, cross-track error, replans, wall contacts (CAD walls), max tilt, `/ball/state` latency and gaps. `exit_after_run:=true` ends the launch with the run, for batches.
+
+`tilt_probe` sends open-loop tilt profiles (step, sine, hold, level) and reports the step response, a first-order + dead-time fit (`model.tau`, `model.delay`), the lag of the ArUco board tilt behind `/board/tilt_state` (camera latency), joint velocity tracking, and the ball's acceleration against `5/7 g sin θ`.
+
+The lab procedure that uses them, stage by stage with pass numbers and a results sheet: [docs/real_robot_test_plan.md](docs/real_robot_test_plan.md).
+
+```bash
+cd src/maze_bringup && python3 -m pytest test     # the metrics, without ROS
+```

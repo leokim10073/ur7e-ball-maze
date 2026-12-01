@@ -10,3 +10,7 @@ MUJOCO_LOG.TXT
 
 # outputs of src/maze_control/scripts/compare/
 results/
+
+# run_report / tilt_probe output (src/maze_bringup) and lab bags (maze_perception record.sh)
+runs/
+bags/
