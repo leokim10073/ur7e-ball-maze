@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>maze_bringup</name>
+  <version>0.1.0</version>
+  <description>One launch for the whole chain (camera, perception, planner, ball controller, tilt control), in the sim or on the robot, and a per-run report.</description>
+  <maintainer email="leotcchen@berkeley.edu">Leo Chen</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>maze_sim_bringup</exec_depend>
+  <exec_depend>maze_perception</exec_depend>
+  <exec_depend>maze_cad_map</exec_depend>
+  <exec_depend>maze_planning</exec_depend>
+  <exec_depend>maze_control</exec_depend>
+  <exec_depend>maze_arm_control</exec_depend>
+  <exec_depend>maze_interfaces</exec_depend>
+  <exec_depend>ros2controlcli</exec_depend>
+  <exec_depend>ros2topic</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
