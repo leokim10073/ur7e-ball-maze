@@ -24,14 +24,19 @@ maze_lqr_controller:
       tau: 0.08                   # arm tilt lag [s]
       delay: 0.05                 # camera + filter + arm dead time [s]; 0 turns the predictor off
 
-    # Cost per step: q_pos e^2 + q_vel v^2 + q_tilt theta^2 + q_int z^2 + r u^2
-    # (e = ball - target [m], v [m/s], theta = estimated tilt [rad], z = integral of e [m s]).
+    # Cost per step: q_pos e^2 + q_vel (v - v_ref)^2 + q_tilt (theta - u_ref)^2 + q_int z^2
+    #               + r (u - u_ref)^2 + r_du (u - u_prev)^2
+    # (e = ball - target [m], v [m/s], theta = estimated tilt [rad], z = integral of e [m s],
+    # v_ref / u_ref = reference velocity and the tilt that holds it, see reference below).
     lqr:
       q_pos: 2500.0               # (1 / 0.02 m)^2
       q_vel: 100.0                # (1 / 0.1 m/s)^2
       q_tilt: 0.0                 # no cost on the tilt itself
       r: 156.0                    # (1 / 0.08 rad)^2
       q_int: 0.0                  # integral state; 0 = off
+      # Smoothing of the command, as the MPC's r_du; 0 = off. Without it the command
+      # chattered at ~8 Hz in MuJoCo (issue #58); 10000 matches the MPC's smoothness there.
+      r_du: 10000.0
       i_zone: 0.02                # integrate only while |e| < i_zone [m]
       i_max: 0.0174533            # cap on the integral term [rad] (1 deg)
 
@@ -40,8 +45,21 @@ maze_lqr_controller:
       max_tilt: 0.08              # per axis [rad] (4.6 deg)
       max_rate: 0.3               # per axis [rad/s] (17 deg/s)
 
+    # Moving reference along the path (as the MPC's; v_ref 0 = off: the LQR then regulates
+    # onto the fixed look-ahead point, which at a U-turn lies past the wall tip and pins the
+    # ball against it, issue #58). The target is lookahead past the ball's progress, with the
+    # path's direction at this speed profile as v_ref. MuJoCo L1, Ø25 ball: goal in ~9 s.
+    # v_turn 0.04 and a_ref 0.15 keep the offline cross-track below 10 mm at 120 ms lag +
+    # 100 ms delay with noise (0.06 / 0.3: up to 19 mm).
+    reference:
+      v_ref: 0.1                  # reference speed on straights [m/s]; 0 = off
+      v_turn: 0.04                # at a 90 deg turn, > 0 [m/s]
+      a_ref: 0.15                 # speed changes at most this fast along the path, > 0 [m/s^2]
+      corner_window: 0.02         # turn angle between the chords 2w..w before and w..2w after [m]
+      slow_dist: 0.05             # the speed drops linearly to 0 over the last slow_dist [m]
+
     tracker:
-      lookahead: 0.05             # L [m]
+      lookahead: 0.02             # L [m]; with the reference: target this far past the progress
       goal_tol: 0.02              # within this of the goal: stop advancing [m]
       search_ahead: 0.15          # projection window ahead of progress [m]
       search_back: 0.02           # projection window behind progress [m]

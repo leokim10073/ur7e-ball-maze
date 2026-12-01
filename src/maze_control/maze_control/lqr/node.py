@@ -12,9 +12,10 @@ class LqrNode(PidNode):
 
     def __init__(self):
         super().__init__()
-        K = self.ctrl.law.K
+        law = self.ctrl.law
+        names = ['pos', 'vel', 'tilt'] + ['int'] * law.has_int + ['u_prev'] * law.has_du
         self.get_logger().info('LQR gain per axis: ' + ', '.join(
-            f'{n}={k:.3f}' for n, k in zip(('pos', 'vel', 'tilt', 'int'), K)))
+            f'{n}={k:.3f}' for n, k in zip(names, law.K)))
 
 
 def main(args=None):

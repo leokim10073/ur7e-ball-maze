@@ -73,6 +73,109 @@ def test_integral_adds_a_fourth_gain(lqr_params):
     assert len(K) == 4 and K[3] > 0
 
 
+def test_riccati_cross_term_matches_the_shifted_cost():
+    """x'Qx + u'Ru + 2x'Nu equals the cost of v = u + R^-1 N' x without a
+    cross term, so its gain is that one shifted by R^-1 N'."""
+    A, B = ball_model(c=0.3, tau=0.08)
+    Ad, Bd = c2d(A, B, 1 / 60)
+    Q, R = np.diag([2500.0, 100.0, 50.0]), np.array([[156.0]])
+    N = np.array([[3.0], [1.0], [20.0]])
+    K, _ = dlqr(Ad, Bd, Q, R, N)
+    F = np.linalg.solve(R, N.T)
+    K0, _ = dlqr(Ad - Bd @ F, Bd, Q - N @ F, R)
+    assert np.allclose(K, K0 + F, rtol=1e-6)
+
+
+def test_du_penalty_adds_a_last_command_gain(lqr_params):
+    """r_du > 0 appends the gain on the last command; the augmented loop
+    [x; u_prev] is stable and the gains shrink (smoother command)."""
+    m, w = lqr_params['model'], lqr_params['lqr']
+    dt = 1.0 / lqr_params['rate_hz']
+    K0, Ad, Bd = design_gain(m['c'], m['tau'], dt, w['q_pos'], w['q_vel'],
+                             w['q_tilt'], w['r'], g=m['g'])
+    K, _, _ = design_gain(m['c'], m['tau'], dt, w['q_pos'], w['q_vel'],
+                          w['q_tilt'], w['r'], g=m['g'], r_du=10000.0)
+    assert len(K) == 4 and 0.0 < K[3] < 1.0
+    Aa = np.block([[Ad, Bd], [np.zeros((1, 3)), np.ones((1, 1))]])
+    Ba = np.vstack([Bd, [[1.0]]])
+    assert np.all(np.abs(np.linalg.eigvals(Aa - Ba @ K.reshape(1, 4))) < 1.0)
+    # per-step change for a unit position error: r_du makes it smaller
+    assert K[0] < K0[0]
+    K, _, _ = design_gain(m['c'], m['tau'], dt, w['q_pos'], w['q_vel'],
+                          w['q_tilt'], w['r'], q_int=2000.0, g=m['g'], r_du=10000.0)
+    assert len(K) == 5
+
+
+def test_du_penalty_smooths_a_noisy_command(run_lqr, lqr_params):
+    """Same noisy, slow-arm case as test_tolerates_noise_and_extra_lag: the
+    command's step-to-step change is smaller with r_du than without (#58)."""
+    def du_rms(cmd):
+        return np.sqrt(np.mean(np.diff(cmd, axis=0) ** 2))
+    kw = dict(tau=0.12, delay=0.1, noise_pos=0.001, noise_vel=0.01)
+    off = copy.deepcopy(lqr_params)
+    off['lqr']['r_du'] = 0.0
+    on = copy.deepcopy(lqr_params)
+    on['lqr']['r_du'] = max(on['lqr']['r_du'], 10000.0)
+    log_off, _ = run_lqr('U', ctrl_params=off, **kw)
+    log_on, path = run_lqr('U', ctrl_params=on, **kw)
+    print(f"\n[LQR r_du] du rms {np.degrees(du_rms(log_off['cmd'])):.3f} -> "
+          f"{np.degrees(du_rms(log_on['cmd'])):.3f} deg")
+    assert du_rms(log_on['cmd']) < 0.7 * du_rms(log_off['cmd'])
+    assert dist_to_goal(log_on, path)[-1] < 0.01
+
+
+# ------------------------------------------------------------ moving reference
+def test_reference_moves_along_the_path(lqr_params):
+    """With a reference, the target is the point lookahead past the ball's
+    progress (advanced by the delay) and v_ref follows the path at the
+    profile speed; at the goal both stop."""
+    p = copy.deepcopy(lqr_params)
+    assert p['reference']['v_ref'] > 0.0, 'lqr.yaml should use the moving reference'
+    ctrl = LqrPathController.from_params(p)
+    ctrl.on_path([[0.0, 0.0], [0.3, 0.0]])
+    ctrl.on_state(0.0, (0.05, 0.0), (0.0, 0.0))
+    ctrl.update(0.0)
+    target, v_ref = ctrl.reference()
+    assert target[0] > 0.05 + p['tracker']['lookahead'] - 1e-9
+    assert target[1] == pytest.approx(0.0)
+    assert v_ref[0] == pytest.approx(p['reference']['v_ref'])
+    assert v_ref[1] == pytest.approx(0.0)
+    ctrl.on_state(0.1, (0.3, 0.0), (0.0, 0.0))
+    ctrl.update(0.1)
+    target, v_ref = ctrl.reference()
+    assert np.allclose(target, (0.3, 0.0)) and np.all(v_ref == 0.0)
+
+
+def test_reference_holds_speed_with_the_feedforward_tilt(lqr_params):
+    """At the reference speed on a straight, the command settles at the tilt
+    that balances the rolling loss (c v / k), not at zero."""
+    p = copy.deepcopy(lqr_params)
+    p['lqr']['r_du'] = 0.0
+    law = LqrPathController.from_params(p).law
+    v = np.array([0.1, 0.0])
+    u = law.steady_tilt(v)
+    assert u[0] == pytest.approx(p['model']['c'] * 0.1 / (5 / 7 * p['model']['g']))
+    dt = 1.0 / p['rate_hz']
+    law.u[:], law.theta[:] = u, u
+    law._pending = type(law._pending)([u.copy()] * law.n_delay)
+    # the reference is for the predicted state: the ball moves v * delay meanwhile
+    target = v * law.n_delay * dt
+    out = law.step(target, (0.0, 0.0), v, dt, v_ref=v)
+    assert np.allclose(out, u, atol=1e-9)
+
+
+def test_no_reference_keeps_the_fixed_target(run_lqr, lqr_params):
+    """Without the reference section (or v_ref 0) the LQR regulates onto the
+    tracker's look-ahead point as before (with the 5 cm look-ahead it had)."""
+    p = copy.deepcopy(lqr_params)
+    p.pop('reference')
+    p['tracker']['lookahead'] = 0.05
+    ctrl = LqrPathController.from_params(p)
+    assert not ctrl.moving_reference
+    log, path = run_lqr('L', ctrl_params=p)
+    assert dist_to_goal(log, path)[-1] < 0.002
+
+
 # ------------------------------------------------------------ closed loop
 def test_single_point_settles_on_target(run_lqr):
     log, path = run_lqr('point')
@@ -147,14 +250,16 @@ def test_limits_under_random_states(lqr_params):
 # ------------------------------------------------------------ delay predictor
 def test_predictor_handles_a_long_delay(run_lqr, lqr_params):
     """150 ms dead time: with the model's delay matched, the L path is still
-    tracked; with the predictor off (model delay 0) the loop goes unstable."""
+    tracked; with the predictor off (model delay 0) the loop goes unstable.
+    Without r_du, which on its own damps the loop enough to hide this."""
     on = copy.deepcopy(lqr_params)
+    on['lqr']['r_du'] = 0.0
     on['model']['delay'] = 0.15
     log, path = run_lqr('L', ctrl_params=on, delay=0.15)
     assert dist_to_goal(log, path)[-1] < 0.002
     assert log['cross_track'].max() < 0.015
 
-    off = copy.deepcopy(lqr_params)
+    off = copy.deepcopy(on)
     off['model']['delay'] = 0.0
     log, path = run_lqr('L', ctrl_params=off, delay=0.15)
     assert dist_to_goal(log, path)[-1] > 0.05
