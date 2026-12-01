@@ -433,13 +433,19 @@ def test_mpc_reaches_goal_on_all_scenarios(run_mpc, mpc_params, name, half_width
                lim['max_rate'])
 
 
-HALF_WIDTH_L = 0.005   # LQR (lqr.yaml) leaves this corridor at the L's corner (by ~4 mm)
+HALF_WIDTH_L = 0.005   # the fixed-target LQR leaves this corridor at the L's corner (by ~4 mm)
 
 
 def test_mpc_stays_in_corridor_on_L(run_mpc, lqr_params, sim_params):
     path, p0, T = SCENARIOS['L']
     _, corr, _ = corridors_for(path, HALF_WIDTH_L)
-    lqr = LqrPathController.from_params(lqr_params)
+    # precondition on the LQR as it was before #58 (fixed 5 cm look-ahead target,
+    # no smoothing): it cuts the corner, the MPC with corridors does not
+    old = copy.deepcopy(lqr_params)
+    old['reference']['v_ref'] = 0.0
+    old['lqr']['r_du'] = 0.0
+    old['tracker']['lookahead'] = 0.05
+    lqr = LqrPathController.from_params(old)
     lqr_log = run_closed_loop(lqr, BallSim.from_params(sim_params, pos0=p0),
                               path, T)
     lqr_v = corridor_violation(lqr_log['pos'], corr).max()

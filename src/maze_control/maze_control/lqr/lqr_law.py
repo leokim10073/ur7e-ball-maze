@@ -10,10 +10,17 @@ model with a positive sign):
     theta' = (u_delayed - theta) / tau  first-order arm lag
     u_delayed(t) = u(t - delay)         camera + filter + arm dead time
 
-State x = [p - p_ref, v, theta] (+ the integral of p - p_ref when
-``q_int > 0``), input u = commanded tilt. The gain K comes from the discrete
-algebraic Riccati equation for the model discretized at the control period
-(zero-order hold), and u = -K x.
+State x = [p - p_ref, v - v_ref, theta - u_ref] (+ the integral of p - p_ref
+when ``q_int > 0``), input u = commanded tilt. The gain K comes from the
+discrete algebraic Riccati equation for the model discretized at the control
+period (zero-order hold), and u = u_ref - K x. v_ref is the reference velocity
+(0 for a fixed target) and u_ref = c v_ref / k the tilt that holds it against
+the rolling loss.
+
+* Command smoothing (``r_du > 0``): the cost gets r_du (u_k - u_{k-1})^2 as
+  the MPC's (mpc_law.py). The design then augments the state with the last
+  command, w = u_{k-1} - u_ref, and the input is the step du = u_k - u_{k-1}:
+  cost r (w + du)^2 + r_du du^2, u_k = u_{k-1} - K [x; w].
 
 * theta is not measured: it is estimated by running the lag model on the
   commands this controller sent (open-loop observer).
@@ -60,14 +67,16 @@ def c2d(A, B, dt):
     return E[:n, :n], E[:n, n:]
 
 
-def dlqr(Ad, Bd, Q, R, tol=1e-12, max_iter=100000):
+def dlqr(Ad, Bd, Q, R, N=None, tol=1e-12, max_iter=100000):
     """Infinite-horizon discrete LQR gain K (u = -K x) and the Riccati
-    solution P, by iterating the Riccati recursion to convergence."""
+    solution P for the cost x'Qx + u'Ru + 2 x'Nu, by iterating the Riccati
+    recursion to convergence."""
+    N = np.zeros(Bd.shape) if N is None else np.asarray(N, float)
     P = np.array(Q, float)
     for _ in range(max_iter):
         BtP = Bd.T @ P
-        K = np.linalg.solve(R + BtP @ Bd, BtP @ Ad)
-        P_new = Q + Ad.T @ P @ (Ad - Bd @ K)
+        K = np.linalg.solve(R + BtP @ Bd, BtP @ Ad + N.T)
+        P_new = Q + Ad.T @ P @ Ad - (Ad.T @ P @ Bd + N) @ K
         if np.max(np.abs(P_new - P)) <= tol * max(1.0, np.max(np.abs(P))):
             P = P_new
             break
@@ -75,7 +84,7 @@ def dlqr(Ad, Bd, Q, R, tol=1e-12, max_iter=100000):
     else:
         raise RuntimeError('discrete Riccati iteration did not converge')
     BtP = Bd.T @ P
-    K = np.linalg.solve(R + BtP @ Bd, BtP @ Ad)
+    K = np.linalg.solve(R + BtP @ Bd, BtP @ Ad + N.T)
     return K, P
 
 
@@ -90,24 +99,32 @@ def ball_model(c, tau, g=G):
     return A, B
 
 
-def design_gain(c, tau, dt, q_pos, q_vel, q_tilt, r, q_int=0.0, g=G):
+def design_gain(c, tau, dt, q_pos, q_vel, q_tilt, r, q_int=0.0, g=G, r_du=0.0):
     """LQR gain for one axis.
 
-    Returns (K, Ad, Bd): K has 3 entries [pos, vel, tilt], or 4 with the
-    integral appended when q_int > 0; Ad, Bd are the 3-state model used by the
-    observer and the predictor."""
+    Returns (K, Ad, Bd): K has 3 entries [pos, vel, tilt], then the integral
+    gain when q_int > 0, then the last-command gain when r_du > 0; Ad, Bd are
+    the 3-state model used by the observer and the predictor."""
     A, B = ball_model(c, tau, g)
     Ad, Bd = c2d(A, B, dt)
+    n = 3 + (q_int > 0.0) + (r_du > 0.0)
+    Aa, Ba = np.zeros((n, n)), np.zeros((n, 1))
+    Aa[:3, :3], Ba[:3] = Ad, Bd
+    q = [q_pos, q_vel, q_tilt]
     if q_int > 0.0:
         # integral state z_{k+1} = z_k + dt * p_k (forward Euler)
-        Aa = np.zeros((4, 4))
-        Aa[:3, :3], Aa[3, 0], Aa[3, 3] = Ad, dt, 1.0
-        Ba = np.vstack([Bd, [[0.0]]])
-        Q = np.diag([q_pos, q_vel, q_tilt, q_int])
-        K, _ = dlqr(Aa, Ba, Q, np.array([[r]]))
+        Aa[3, 0], Aa[3, 3] = dt, 1.0
+        q.append(q_int)
+    N = np.zeros((n, 1))
+    if r_du > 0.0:
+        # last command w: x_{k+1} = Ad x + Bd (w + du), w_{k+1} = w + du
+        Aa[:3, -1:], Aa[-1, -1], Ba[-1] = Bd, 1.0, 1.0
+        q.append(r)                  # r (w + du)^2 = r w^2 + 2 r w du + r du^2
+        N[-1, 0] = r
+        R = np.array([[r + r_du]])
     else:
-        Q = np.diag([q_pos, q_vel, q_tilt])
-        K, _ = dlqr(Ad, Bd, Q, np.array([[r]]))
+        R = np.array([[r]])
+    K, _ = dlqr(Aa, Ba, np.diag(q), R, N)
     return K.ravel(), Ad, Bd
 
 
@@ -116,14 +133,19 @@ class LQRController:
     """Same interface as pid_law.PIDController: step / step_zero / reset."""
 
     def __init__(self, K, Ad, Bd, dt, delay, max_tilt, max_rate,
-                 i_zone=0.02, i_max=0.0):
+                 i_zone=0.02, i_max=0.0, du=False, k_ball=5.0 / 7.0 * G, c=0.0):
+        """``du``: K ends with the last-command gain (design with r_du > 0).
+        ``k_ball``, ``c``: the model's (5/7) g and rolling loss, for the tilt
+        that holds a reference speed."""
         self.K = np.asarray(K, float).ravel()
+        self.has_du = bool(du)
+        self.k_ball, self.c = float(k_ball), float(c)
         self.Ad, self.Bd = np.asarray(Ad, float), np.asarray(Bd, float)
         self.dt = float(dt)
         self.n_delay = int(round(float(delay) / self.dt))
         self.max_tilt, self.max_rate = float(max_tilt), float(max_rate)
         self.i_zone, self.i_max = float(i_zone), float(i_max)
-        self.has_int = len(self.K) == 4
+        self.has_int = len(self.K) - self.has_du == 4
         self.integral = np.zeros(2)
         self.u = np.zeros(2)          # last output (tilt_x, tilt_y)
         self.theta = np.zeros(2)      # estimated actual tilt per axis
@@ -135,13 +157,15 @@ class LQRController:
     @classmethod
     def from_params(cls, model, weights, limits, rate_hz, g=G):
         dt = 1.0 / float(rate_hz)
+        r_du = float(weights.get('r_du', 0.0))
         K, Ad, Bd = design_gain(model['c'], model['tau'], dt,
                                 weights['q_pos'], weights['q_vel'],
                                 weights['q_tilt'], weights['r'],
-                                q_int=weights['q_int'], g=g)
+                                q_int=weights['q_int'], g=g, r_du=r_du)
         return cls(K, Ad, Bd, dt, model['delay'], limits['max_tilt'],
                    limits['max_rate'], i_zone=weights['i_zone'],
-                   i_max=weights['i_max'])
+                   i_max=weights['i_max'], du=r_du > 0.0,
+                   k_ball=5.0 / 7.0 * g, c=model['c'])
 
     def reset(self):
         """Clear the integrator (the output and the observer keep going)."""
@@ -173,14 +197,30 @@ class LQRController:
         return x
 
     # -------------------------------------------------------------- interface
-    def step(self, target, pos, vel, dt):
-        """One control step. Returns np.array([tilt_x, tilt_y]) in rad."""
+    def steady_tilt(self, v_ref):
+        """Tilt that holds the ball at v_ref against the model's rolling loss."""
+        return self.c * np.asarray(v_ref, float) / self.k_ball
+
+    def step(self, target, pos, vel, dt, v_ref=None):
+        """One control step. Returns np.array([tilt_x, tilt_y]) in rad.
+
+        ``target`` and ``v_ref`` are the reference for the predicted state,
+        i.e. ``delay`` ahead (v_ref None: a fixed target)."""
         e = np.asarray(pos, float) - np.asarray(target, float)
         v = np.asarray(vel, float)
         x = self._predict(e, v)
+        u_ref = np.zeros(2)
+        if v_ref is not None:
+            u_ref = self.steady_tilt(v_ref)
+            x[1] -= np.asarray(v_ref, float)
+            x[2] -= u_ref
 
         in_zone = np.abs(e) < self.i_zone
-        u_des = -(self.K[:3] @ x)
+        if self.has_du:
+            # u_k = u_{k-1} + du, du = -K [x; z; u_{k-1} - u_ref]
+            u_des = self.u - self.K[:3] @ x - self.K[-1] * (self.u - u_ref)
+        else:
+            u_des = u_ref - self.K[:3] @ x
         if self.has_int:
             integral_new = np.where(in_zone, self.integral + e * dt, 0.0)
             if self.i_max > 0.0 and abs(self.K[3]) > 0.0:

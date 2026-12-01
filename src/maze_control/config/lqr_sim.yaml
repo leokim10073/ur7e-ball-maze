@@ -39,6 +39,7 @@ maze_lqr_controller:
       q_tilt: 0.0                 # no cost on the tilt itself
       r: 156.0                    # (1 / 0.08 rad)^2
       q_int: 2000.0               # integral state; 0 = off
+      r_du: 0.0                   # command smoothing (lqr.yaml); 0 = off
       i_zone: 0.02                # integrate only while |e| < i_zone [m]
       i_max: 0.0174533            # cap on the integral term [rad] (1 deg)
 
@@ -46,6 +47,14 @@ maze_lqr_controller:
     limits:
       max_tilt: 0.08              # per axis [rad] (4.6 deg)
       max_rate: 0.3               # per axis [rad/s] (17 deg/s)
+
+    # Moving reference: off here (see lqr.yaml, which uses it since issue #58).
+    reference:
+      v_ref: 0.0                  # 0 = off
+      v_turn: 0.04
+      a_ref: 0.15
+      corner_window: 0.02
+      slow_dist: 0.05
 
     # 3 cm, not the PID's 5 cm: a longer look-ahead point lies past the wall tip
     # at a U-turn, and the LQR pulls the ball straight into the tip (stuck in the sim).

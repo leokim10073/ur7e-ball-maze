@@ -9,19 +9,17 @@ and the horizon reference the MPC tracks.
 import numpy as np
 
 from ..common.path_tracker import PathTracker
+from ..common.speed_profile import PROFILE_DS, build_profile, check_positive, speed_at
 from ..pid.controller import PidPathController
 from .mpc_law import HorizonRef, MPCController
 
 
 class MpcPathController(PidPathController):
-    PROFILE_DS = 1e-3         # arc-length grid of the speed profile [m]
+    PROFILE_DS = PROFILE_DS   # arc-length grid of the speed profile [m]
 
     def __init__(self, tracker, law, v_ref, slow_dist, v_turn=None, a_ref=np.inf,
                  corner_window=0.02, **kw):
-        for name, val in (('v_turn', v_turn), ('a_ref', a_ref),
-                          ('corner_window', corner_window)):
-            if val is not None and not float(val) > 0.0:
-                raise ValueError(f'mpc.{name} must be > 0, got {val}')
+        check_positive('mpc', v_turn=v_turn, a_ref=a_ref, corner_window=corner_window)
         self.v_ref = float(v_ref)
         self.v_turn = self.v_ref if v_turn is None else min(float(v_turn), self.v_ref)
         self.a_ref = float(a_ref)
@@ -79,55 +77,13 @@ class MpcPathController(PidPathController):
 
     # -------------------------------------------------------------- reference
     def _build_profile(self):
-        """Reference speed over arc length: v_ref on straights, v_turn at a 90 deg
-        turn, and at most a_ref of speed change, so it brakes before a corner and
-        speeds up after it.
-
-        The turn at s is the angle phi between the chords [s - 2w, s - w] and
-        [s + w, s + 2w] (w = corner_window): they skip the corner itself, so a
-        90 deg bend straightened into two 45 deg bends (a diagonal shorter than
-        2w) still reads as 90 deg, and a 5 mm staircase averages out. The cap
-        keeps the velocity change of the turn, 2 v sin(phi / 2), at that of
-        v_turn through 90 deg: v_cap = v_turn sqrt(2) / (2 sin(phi / 2))."""
-        trk = self.tracker
-        if not trk.has_path:
-            return None
-        L = trk.length
-        n = max(int(np.ceil(L / self.PROFILE_DS)) + 1, 2)
-        s = np.linspace(0.0, L, n)
-        if self.v_turn >= self.v_ref or L == 0.0:
-            return s, np.full(n, self.v_ref)
-
-        def at(q):
-            q = np.clip(q, 0.0, L)
-            return np.stack([np.interp(q, trk._s, trk.points[:, k]) for k in (0, 1)], 1)
-
-        w = self.corner_window
-        back = at(s - w) - at(s - 2 * w)
-        fwd = at(s + 2 * w) - at(s + w)
-        nb, nf = np.linalg.norm(back, axis=1), np.linalg.norm(fwd, axis=1)
-        ok = (nb > 1e-9) & (nf > 1e-9)
-        cos_phi = np.ones(n)
-        cos_phi[ok] = np.einsum('ij,ij->i', back[ok], fwd[ok]) / (nb[ok] * nf[ok])
-        sin_half = np.sqrt(np.clip((1.0 - cos_phi) / 2.0, 0.0, 1.0))
-        with np.errstate(divide='ignore'):
-            v = np.minimum(self.v_ref, self.v_turn * np.sqrt(2.0) / (2.0 * sin_half))
-        if np.isfinite(self.a_ref):
-            dv2 = 2.0 * self.a_ref * (s[1] - s[0])
-            vl = v.tolist()
-            for i in range(n - 2, -1, -1):           # brake before corners
-                vl[i] = min(vl[i], (vl[i + 1] ** 2 + dv2) ** 0.5)
-            for i in range(1, n):                    # speed up after them
-                vl[i] = min(vl[i], (vl[i - 1] ** 2 + dv2) ** 0.5)
-            v = np.array(vl)
-        return s, v
+        """Reference speed over arc length (common/speed_profile.py)."""
+        return build_profile(self.tracker, self.v_ref, self.v_turn, self.a_ref,
+                             self.corner_window, self.PROFILE_DS)
 
     def _speed(self, s):
-        ramp = float(np.clip((self.tracker.length - s) / self.slow_dist, 0.0, 1.0))
-        if self.speed_profile is None:
-            return self.v_ref * ramp
-        grid, v = self.speed_profile
-        return float(np.interp(s, grid, v)) * ramp
+        return speed_at(self.speed_profile, s, self.tracker.length, self.v_ref,
+                        self.slow_dist)
 
     def _bounds(self, s):
         """(lo, hi) of the corridor at arc length s: that of the last route
