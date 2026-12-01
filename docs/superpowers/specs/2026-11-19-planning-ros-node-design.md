@@ -110,7 +110,7 @@ planner:
 ## Known risks
 
 - Backwards roll is not detected (Approach 1): see the comment above. Owner of the fix if it bites: planning, by switching to approach 2.
-- A ball resting just outside a narrow corridor edge (one-row corridors in tight passages are 0–5 mm wide) can trigger replans more often; `outside_margin` is the knob.
+- A ball resting just outside a narrow corridor edge (one-row corridors in tight passages are 0–5 mm wide) can trigger replans more often; `outside_margin` is the knob. (Seen in the closed loop as replan bursts; `replan.min_period` now bounds them, see `2026-11-30-planning-replan-min-period-design.md`.)
 
 ## Left to the builder
 

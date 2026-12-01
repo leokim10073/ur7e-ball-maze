@@ -18,6 +18,9 @@ ReplanMonitor::ReplanMonitor(const ReplanParams & params)
   if (!(std::isfinite(params.no_path_retry_period) && params.no_path_retry_period > 0.0)) {
     throw std::invalid_argument("replan.no_path_retry_period must be finite and > 0");
   }
+  if (!(std::isfinite(params.min_period) && params.min_period >= 0.0)) {
+    throw std::invalid_argument("replan.min_period must be finite and >= 0");
+  }
 }
 
 void ReplanMonitor::route_planned(const Route & route, double now)
@@ -36,6 +39,12 @@ bool ReplanMonitor::should_replan(double x, double y, double now)
   }
   if (no_path_) {
     return now - last_attempt_ >= params_.no_path_retry_period;
+  }
+  // A new route starts at the ball, but a ball still drifting just outside narrow corridors leaves it
+  // again within a few frames; without this pause that replans in bursts and resets controllers.
+  if (now - last_attempt_ < params_.min_period) {
+    outside_count_ = 0;
+    return false;
   }
   // Known risk: only "outside every corridor" triggers a replan. A ball that rolls backwards into an
   // earlier corridor of the same route is still "inside" and does not replan; controllers own
