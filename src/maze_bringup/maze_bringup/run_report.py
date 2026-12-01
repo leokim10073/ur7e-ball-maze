@@ -92,23 +92,31 @@ class RunReport(Node):
             self.get_logger().info(f"map {msg.source}: goal ({msg.goal.x:.3f}, {msg.goal.y:.3f}) "
                                    f"r {msg.goal.radius * 1e3:.0f} mm, {len(self.walls)} CAD walls")
             if self._pending_route is not None:
-                self.on_route(self._pending_route)
+                msg, received = self._pending_route
+                self._pending_route = None
+                self.on_route(msg, received)
 
-    def on_route(self, msg):
+    def on_route(self, msg, received=None):
+        # The run's clock is when the route arrives, not its stamp: with use_sim_time the planner can
+        # plan before its first /clock and stamp the route 0.
+        received = self._now() if received is None else received
+        if received <= 0.0:  # use_sim_time and no /clock yet: retried from the timer
+            self._pending_route = (msg, None)
+            return
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
-        if stamp < self.t0 or msg.status != PlannedRoute.STATUS_OK:
+        if 0.0 < stamp < self.t0 or msg.status != PlannedRoute.STATUS_OK:
             return  # planned before this report started (latched), or no path
         if self.rec is None:
-            self._pending_route = msg
+            self._pending_route = (msg, received)
             return
         pts = np.array([[p.pose.position.x, p.pose.position.y] for p in msg.path.poses])
         first = self.rec.start_time is None
-        self.rec.on_route(stamp, pts)
+        self.rec.on_route(received, pts)
         if first:
             self.get_logger().info(f"run started (plan {msg.plan_id})")
 
     def on_state(self, msg):
-        if self.rec is not None:
+        if self.rec is not None and self._now() > 0.0:  # no /clock yet: nothing to time it with
             stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
             self.rec.on_state(self._now(), stamp, msg.x, msg.y, msg.vx, msg.vy, msg.tracking_ok)
 
@@ -121,6 +129,10 @@ class RunReport(Node):
             self.rec.on_tilt_state(msg.tilt_x, msg.tilt_y)
 
     def on_timer(self):
+        if self.rec is not None and self._pending_route is not None and self._now() > 0.0:
+            msg, received = self._pending_route
+            self._pending_route = None
+            self.on_route(msg, received)
         if self.finished or self.rec is None or self.rec.start_time is None:
             return
         if self.rec.done:

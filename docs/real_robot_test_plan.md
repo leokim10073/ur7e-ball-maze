@@ -300,7 +300,7 @@ Measured 2026-11-30 (3 runs each, sim real-time factor 1.00, `pid.yaml`, `lqr_si
 | | PID | LQR (`lqr_sim.yaml`) | MPC |
 |---|---|---|---|
 | Goal reached | 3 / 3 | 3 / 3 | 3 / 3 |
-| Time to goal (s) | 10.6 / 12.2 / 10.6 | 9.4 / 12.9 / 15.1 | 9.1 / 9.4 / 8.2 |
+| Time to goal (s) | 7.7 / 8.8 / 7.8 | 9.5 / 9.5 / 11.5 | 9.1 / 9.3 / 8.2 |
 | Replans | 1 / 2 / 2 | 6 / 4 / 8 | 8 / 7 / 7 |
 | Cross-track mean (mm) | 1.5–2.2 | 5.2–7.8 | 6.1–9.0 |
 | Cross-track max (mm) | 6.9–8.0 | 30–57 | 30–52 |
@@ -312,7 +312,9 @@ Measured 2026-11-30 (3 runs each, sim real-time factor 1.00, `pid.yaml`, `lqr_si
 
 How to read it:
 - **Cross-track error** is measured against the newest route. The max for LQR and MPC comes right after replans, when the ball is far from the new route's start; the mean is the better number. Wall contacts are judged on the perceived ball position, which is ~1 mm off near walls (README, P3/P4), so a contact may be a near miss.
-- **LQR and MPC sit at the tilt limit** and hit walls more than PID: they go faster through the corners, then replan. This is the sim behaviour of #58 / #61, not new.
+- **LQR and MPC sit at the tilt limit**, hit walls and replan more than PID, and are not faster on L1 here. This is the sim behaviour of #58 / #61, not new.
+- **Time to goal** runs from the capture stamp of the run's first ball state. The planner stamps its first route 0 when it plans before its first `/clock`, so route stamps are not used.
+- **Spread:** extra runs recorded for the #29 video took 12.2 and 14.1 s (MPC), 9.9 s (LQR), 7.8 s (PID), and one PID run got stuck after a replan (no goal in 60 s). Treat 3 runs as a smoke test, not a comparison (#8).
 - **The MPC fell back 20–38 times per run** (solve over the 12 ms budget or not converged, `mpc: fallback` in the log) with perception and the sim on the same machine. Check its solve time on the lab machine.
 - **`/ball/state` comes at 22–28 Hz, not 60**: the sim camera publishes ~46 Hz with 0.2–0.45 s stalls (#43), and `ball_tracker` takes 17–20 ms a frame next to the sim. The controllers level the board during each gap > 0.2 s (`status: timeout` in the log). The real C922 must do better (2.1).
 
