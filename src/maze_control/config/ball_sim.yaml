@@ -1,7 +1,7 @@
 # Plant of the offline numpy simulator (maze_control.common.ball_sim) used by the
 # tests and plots. Not a controller config: <controller>.yaml is for the robot,
 # <controller>_sim.yaml for the MuJoCo sim.
-# Ball: 14 mm solid steel sphere, rolling without slipping -> a = (5/7) g sin(tilt).
+# Ball: solid sphere rolling without slipping -> a = (5/7) g sin(tilt), for any radius and mass.
 ball_sim:
   ros__parameters:
     c: 0.3              # viscous rolling loss [1/s]

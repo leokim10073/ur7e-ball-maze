@@ -191,7 +191,7 @@ The tool replaces every mesh and marker texture in `--out-dir` and writes `board
 | `board.mesh_dir`, `units` | Converted board meshes (`package://`, absolute, or relative to `sim.yaml`) and the STL units |
 | `board.grasp_offset` | Handle frame relative to `tool0` (`xyz` m, `rpy` rad) |
 | `board.mass`, `surface_friction`, `goal_hole` | Board mass (kg), felt friction (sliding, torsional, rolling), goal hole in the board frame |
-| `ball.radius`, `mass`, `start`, `friction` | Steel ball; `start` is xy in the board frame |
+| `ball.radius`, `mass`, `start`, `friction` | Ø25 glass marble (12.5 mm, ~20 g); `start` is xy in the board frame |
 | `physics.timestep`, `real_time_factor`, `noslip_iterations` | 2 ms steps, target speed (1.0 = wall clock), grasp contact solver iterations |
 
 ### Tests (inside `maze-sim`)
@@ -245,7 +245,7 @@ On the sim's own camera image, with the board tilted up to 6° and shifted up to
 - **On the ball's plane.** The image is rectified at z = ball radius, where the ball's center lies ([contract 2](docs/interfaces.md)), so a rectified pixel is directly the (x, y) of a ball centered there. The z = 0 floor would put it off by up to a millimeter at the board's edge.
 - **Only the floor counts:** inside the outer walls (`ball.floor`, checked against the CAD), inside the camera image, and not where a wall of the maze map (`/maze/map`) shows, from its foot to its top (`wall_height`, 22 mm) as the camera sees it. The ball is never in a wall; wall ends and blurred wall lines would otherwise look like it.
 - **Not floor, ball-shaped.** The image is smoothed a little (0.5 mm). Each pixel's CIELAB distance from the floor color (median over the floor), less twice the floor's own spread (camera noise, JPEG, uneven light), is divided by `not_floor` (20) and capped at 1, so a black wall counts no more than the grey ball. The ball is where a disc of its radius is most unlike the floor compared with the ring around it. Whether it is the ball is scored there on its core (0.8 radii) against the ring 1.2–1.7 radii out, leaving out the edge band that blur, JPEG's half-resolution color and motion smear. A ball scores about 0.8; at least `min_score` (0.5) counts.
-- **No ball color assumed.** The sim ball is grey on a tan floor; the real ball is steel on whatever the C922 makes of the real board. Tested also with dark steel on a light floor, a bright ball on a dark floor, and a green print.
+- **No ball color assumed.** The sim ball is grey on a tan floor; the real ball is a glass marble (color not picked yet, #19) on whatever the C922 makes of the real board. Tested also with dark steel on a light floor, a bright ball on a dark floor, and a green print.
 - **Floor-level things are shifted.** The image is rectified at the ball's center height, so anything at floor level shows shifted toward the camera's nadir by radius × distance / camera height: 3–4 mm at the board's edge for the 25 mm ball. Two things there pulled the ball that way, 2–4 mm at the corners (#53): its own shadow, peeking out beside it, and the walls' lower faces, which the finder left out and with them the ball's outer edge when it touched a wall. Now the ring leaves out where the shadow shows (`shadow_offset()`, from the board pose), a darker floor (down to 40% of its light) counts as floor, and walls are left out only from the ball's center height up (below it, a ball against the wall hides them).
 - **Seen whole or not at all:** a ball partly outside the camera image is not reported (`rectified_coverage()` marks what the camera saw).
 - **Coarse to fine:** square filters at half resolution, then the disc at full resolution around the best spot, refined to a fraction of a pixel. About 10 ms per frame on a laptop CPU, rectification included.
@@ -389,7 +389,7 @@ Per axis, `u = kp·e − kd·v + ki·∫e`. `e` is the look-ahead target minus t
 
 ![PID in the offline sim](docs/media/pid_trajectories.png)
 
-Offline sim with a 14 mm steel ball, `a = (5/7)·g·sin θ − c·v`, an 80 ms tilt lag and 50 ms command delay: within 2 cm of the goal after 3.9 s (straight), 5.8 s (L) and 7.1 s (U), with at most 7.9 mm off the path. With a 120 ms lag, 100 ms delay and KF-like noise it still reaches the goal; at 150 ms + 150 ms it oscillates, so retune once the arm's latency is measured.
+Offline sim with a solid ball rolling without slipping (any size or mass), `a = (5/7)·g·sin θ − c·v`, an 80 ms tilt lag and 50 ms command delay: within 2 cm of the goal after 3.9 s (straight), 5.8 s (L) and 7.1 s (U), with at most 7.9 mm off the path. With a 120 ms lag, 100 ms delay and KF-like noise it still reaches the goal; at 150 ms + 150 ms it oscillates, so retune once the arm's latency is measured.
 
 ### LQR
 

@@ -43,6 +43,13 @@ def test_start_keyframe_arm_at_initial_joints(model, data, cfg):
     assert np.allclose(q, cfg.robot.initial_joints, atol=1e-9)
 
 
+def test_ball_is_a_solid_sphere(model, cfg):
+    # the Ø25 glass marble (#19): mass from sim.yaml, inertia of a solid (not hollow) sphere
+    m, r = cfg.ball.mass, cfg.ball.radius
+    assert model.body("ball").mass[0] == pytest.approx(m)
+    assert np.allclose(model.body("ball").inertia, 0.4 * m * r * r, rtol=1e-6)
+
+
 def test_start_keyframe_ball_on_board(model, data, cfg):
     p = _board_frame(data, data.body("ball").xpos)
     assert np.allclose(p, [*cfg.ball.start, cfg.ball.radius], atol=1e-4)
