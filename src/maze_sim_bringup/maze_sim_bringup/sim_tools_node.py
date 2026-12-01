@@ -3,8 +3,9 @@ republished by the C++ pose_relay in maze_sim_nodes):
 
 - the static TF world -> camera_optical_frame from sim.yaml
 - /sim/reset (Trigger): arm controllers off, reset_world to keyframe "start", gripper closed,
-  controllers back on with their reference at initial_joints, ball placed at rest on the board,
-  then /sim/reset_done (latched)
+  controllers back on with their reference at initial_joints (forward_velocity_controller has none,
+  so forward_position_controller holds the arm there first and then hands it back), ball placed at
+  rest on the board, then /sim/reset_done (latched)
 - one reset as soon as the spawners are done: until the gripper controller gets a command the
   fingers hold position without squeezing and the arm sags with its controllers inactive, so the
   start state is only clean after this first reset
@@ -38,7 +39,9 @@ from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 from maze_sim_description.camera_math import look_at_quaternion
 from maze_sim_description.config import load_sim_config
 
-ARM_CONTROLLERS = ("scaled_joint_trajectory_controller", "forward_velocity_controller", "forward_position_controller")
+VEL_CONTROLLER = "forward_velocity_controller"
+POS_CONTROLLER = "forward_position_controller"
+ARM_CONTROLLERS = ("scaled_joint_trajectory_controller", VEL_CONTROLLER, POS_CONTROLLER)
 GRIPPER_CLOSED = 0.025  # m, ctrlrange max of the finger actuator (Hand-E fully closed): close with the force limit
 STARTUP_STATES = {
     "joint_state_broadcaster": "active",
@@ -148,6 +151,7 @@ class SimTools(Node):
 
     def _reset(self, response):
         released = []  # arm controllers switched off and not yet back on
+        borrowed = []  # controllers switched on only for the reset, in place of a released one
         try:
             states = self._call(self.list_cli, ListControllers.Request()).controller
             active = [c.name for c in states if c.name in ARM_CONTROLLERS and c.state == "active"]
@@ -161,19 +165,28 @@ class SimTools(Node):
             result = self._call(self.reset_cli, ResetWorld.Request(keyframe="start"))
             if not result.success:
                 raise RuntimeError(f"reset_world failed: {result.message}")
-            self._switch(active, [])
-            released = []
+            # The velocity controller has no position reference and lets the arm droop under the
+            # board: the position controller brings it to initial_joints and hands it back after.
+            via_position = VEL_CONTROLLER in active and POS_CONTROLLER not in active
+            holding = [POS_CONTROLLER if c == VEL_CONTROLLER else c for c in active] if via_position else active
+            self._switch(holding, [])
+            released = [VEL_CONTROLLER] if via_position else []
+            borrowed = [POS_CONTROLLER] if via_position else []
             # A controller holds wherever the arm is when it activates, and the arm sags a little
             # under the board while no controller runs: send its reference back to initial_joints,
             # then put the ball back at rest on the level board.
-            self._command_initial_joints(active)
+            self._command_initial_joints(holding)
             self._sleep_sim(SETTLE_S)
+            if via_position:
+                self._switch([VEL_CONTROLLER], [POS_CONTROLLER])
+                released = borrowed = []
+                self._command_initial_joints([VEL_CONTROLLER])
             self._place_ball()
         except Exception as e:  # report through the service instead of killing the node
             response.success, response.message = False, str(e)
             if released:  # a failed reset must not leave the arm sagging with no controller
                 try:
-                    self._switch(released, [])
+                    self._switch(released, borrowed)
                 except Exception as e2:
                     response.message += f"; reactivating {released} also failed: {e2}"
             return response
