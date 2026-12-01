@@ -66,6 +66,48 @@ TEST(ReplanMonitorTest, ReplansAfterFramesThenRestarts)
   EXPECT_TRUE(m.should_replan(kOutX, kOutY, 0.6));
 }
 
+// The burst seen in the closed loop: after a U-turn the ball drifts just outside narrow corridors,
+// every new route starts at the ball, and the ball leaves it again a few frames later.
+TEST(ReplanMonitorTest, DriftingBallDoesNotReplanInBursts)
+{
+  ReplanParams params;
+  params.min_period = 0.4;
+  ReplanMonitor m(params);
+  m.route_planned(two_corridors(), 0.0);
+  int replans = 0;
+  for (int i = 1; i <= 18; ++i) {  // from t = 1 s, 0.3 s of ball states at 60 Hz outside every route
+    const double t = 1.0 + i / 60.0;
+    if (m.should_replan(kOutX + 0.001 * i, kOutY, t)) {
+      ++replans;
+      m.route_planned(two_corridors(), t);
+    }
+  }
+  EXPECT_EQ(replans, 1);
+}
+
+TEST(ReplanMonitorTest, MinPeriodThenFramesAgain)
+{
+  ReplanParams params;
+  params.min_period = 0.4;
+  ReplanMonitor m(params);
+  m.route_planned(two_corridors(), 1.0);
+  EXPECT_FALSE(m.should_replan(kOutX, kOutY, 1.1));
+  EXPECT_FALSE(m.should_replan(kOutX, kOutY, 1.2));
+  EXPECT_FALSE(m.should_replan(kOutX, kOutY, 1.3));  // 3 frames outside, but within min_period
+  EXPECT_FALSE(m.should_replan(kOutX, kOutY, 1.45));  // min_period over: frames only start counting
+  EXPECT_FALSE(m.should_replan(kOutX, kOutY, 1.5));
+  EXPECT_TRUE(m.should_replan(kOutX, kOutY, 1.55));
+}
+
+TEST(ReplanMonitorTest, MinPeriodDoesNotDelayNoPathRetry)
+{
+  ReplanParams params;
+  params.min_period = 1.0;
+  ReplanMonitor m(params);
+  m.route_planned(Route{}, 1.0);
+  EXPECT_TRUE(m.should_replan(0.05, 0.01, 1.5));
+}
+
 TEST(ReplanMonitorTest, NoPathRetriesAfterPeriod)
 {
   ReplanMonitor m(ReplanParams{});
@@ -95,4 +137,7 @@ TEST(ReplanMonitorTest, RejectsBadParams)
   ReplanParams period;
   period.no_path_retry_period = 0.0;
   EXPECT_THROW(ReplanMonitor{period}, std::invalid_argument);
+  ReplanParams min_period;
+  min_period.min_period = -0.1;
+  EXPECT_THROW(ReplanMonitor{min_period}, std::invalid_argument);
 }

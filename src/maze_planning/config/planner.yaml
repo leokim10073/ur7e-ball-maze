@@ -11,3 +11,4 @@ planner:
       outside_margin: 0.003      # ball must be this far outside every corridor ...
       outside_frames: 3          # ... for this many consecutive usable ball states (~0.05 s at 60 Hz)
       no_path_retry_period: 0.5  # s, between retries after STATUS_NO_PATH
+      min_period: 0.4            # s after a plan before outside states count again (stops replan bursts)

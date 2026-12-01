@@ -36,6 +36,7 @@ PlannerNode::PlannerNode(const rclcpp::NodeOptions & options)
   replan.outside_margin = required<double>("replan.outside_margin");
   replan.outside_frames = static_cast<int>(required<int64_t>("replan.outside_frames"));
   replan.no_path_retry_period = required<double>("replan.no_path_retry_period");
+  replan.min_period = required<double>("replan.min_period");
   monitor_ = std::make_unique<ReplanMonitor>(replan);
 
   const auto latched = rclcpp::QoS(1).reliable().transient_local();

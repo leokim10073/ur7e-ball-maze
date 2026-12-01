@@ -30,7 +30,7 @@ std::vector<rclcpp::Parameter> yaml_params(const std::string & skip = "")
     {"ball_radius", 0.0125}, {"wall_margin", 0.003}, {"hole_margin", 0.003},
     {"preferred_clearance", 0.020}, {"clearance_weight", 2.0}, {"point_spacing", 0.005},
     {"replan.outside_margin", 0.003}, {"replan.outside_frames", 3},
-    {"replan.no_path_retry_period", 0.5}, {"use_sim_time", false}};
+    {"replan.no_path_retry_period", 0.5}, {"replan.min_period", 0.4}, {"use_sim_time", false}};
   std::vector<rclcpp::Parameter> out;
   for (const auto & p : all) {
     if (p.get_name() != skip) {
@@ -293,6 +293,7 @@ TEST_F(PlannerNodeTest, MapWithBadHoleIgnored)
 TEST_F(PlannerNodeTest, RequiredParamMissingThrows)
 {
   EXPECT_ANY_THROW(PlannerNode(rclcpp::NodeOptions().parameter_overrides(yaml_params("replan.outside_frames"))));
+  EXPECT_ANY_THROW(PlannerNode(rclcpp::NodeOptions().parameter_overrides(yaml_params("replan.min_period"))));
   EXPECT_ANY_THROW(PlannerNode(rclcpp::NodeOptions().parameter_overrides(yaml_params("ball_radius"))));
 }
 
