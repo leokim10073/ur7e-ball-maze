@@ -1,3 +1,4 @@
+import json
 import re
 from pathlib import Path
 
@@ -34,6 +35,7 @@ def test_default_file_loads():
         (lambda d: d["board"].update(units="inch"), "board.units"),
         (lambda d: d["ball"].update(radius=-0.01), "ball.radius"),
         (lambda d: d["physics"].update(timestep=0), "physics.timestep"),
+        (lambda d: d["levels"]["L2"]["goal_hole"].update(radius=-1), "levels.L2.goal_hole.radius"),
     ],
 )
 def test_bad_values_name_the_key(tmp_path, mutate, key):
@@ -73,3 +75,26 @@ def test_resolve_mesh_dir_unknown_package():
 
     with pytest.raises(ConfigError, match="board.mesh_dir"):
         resolve_path("package://nope/meshes", Path("/cfg"), lookup)
+
+
+def test_level_selects_values():
+    report = json.loads((PKG.parents[1] / "maze_CAD/levels/L2/sim/parts_report.json").read_text())
+    cfg = load_sim_config(DEFAULT, "L2")
+    assert cfg.level == "L2" and cfg.board.mesh_dir.endswith("board_L2")
+    assert cfg.board.goal_hole.center == pytest.approx(report["goal_hole"]["center_m"], abs=1e-4)
+    assert cfg.ball.start == pytest.approx(report["ball_start_m"], abs=1e-4)
+    l1 = load_sim_config(DEFAULT)
+    assert l1.level == "L1" and l1.board.mesh_dir.endswith("meshes/board")
+    assert l1.board.goal_hole.center == (0.12, -0.072) and l1.ball.start == (-0.12, 0.12)
+
+
+def test_unknown_level_names_known():
+    with pytest.raises(ConfigError, match=r"^level 'L3'.*L1, L2"):
+        load_sim_config(DEFAULT, "L3")
+
+
+def test_old_layout_says_where_keys_moved(tmp_path):
+    d = yaml.safe_load(DEFAULT.read_text())
+    d["board"]["mesh_dir"] = "package://x/y"
+    with pytest.raises(ConfigError, match=r"^board\.mesh_dir: moved to levels\."):
+        load_sim_config(write(tmp_path, d))
