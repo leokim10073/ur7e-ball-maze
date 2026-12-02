@@ -61,6 +61,7 @@ def keepouts(L):
     shapes += [sbox(x, y, x + S, y + S) for (x, y, S, _) in tag_pads().values()]      # ArUco pads
     shapes.append(Point(*cell_center(L, L["goal"])).buffer(P["goal_d"] / 2))          # goal pocket
     shapes.append(Point(*cell_center(L, L["start"])).buffer(P["start_ring"][1]))      # start ring
+    shapes += [Point(*cell_center(L, (r, c))).buffer(d / 2) for (r, c, d) in L["holes"]]   # trap holes
     return unary_union(shapes)
 
 
@@ -104,7 +105,8 @@ def tile_profiles(L):
     out = {}
     for name, (x, y, dx, dy) in TILE_REGIONS.items():
         poly = unary_union([sbox(x, y, x + dx, y + dy)] + plus[name]).difference(unary_union(minus[name]))
-        assert poly.geom_type == "Polygon" and not poly.interiors, f"{name}: tile outline is not one simple polygon"
+        if poly.geom_type != "Polygon" or poly.interiors:
+            raise ValueError(f"{name}: tile outline is not one simple polygon")
         out[name] = poly
     return out
 
