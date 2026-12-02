@@ -13,7 +13,7 @@ L1 stays exactly as printed. Re-running the L1 exports must not change L1's prin
 
 - `levels.py` gets an `L2` entry with the M3 layout below.
 - `maze_CAD/levels/L2/` holds:
-  - the print files: one-piece STEP/STL, 4 dovetail tiles, the tiles assembly STEP, the tab coupon, and a new dovetail test coupon (no splice strips: the team doesn't want them)
+  - the print files: one-piece STEP/STL, 4 dovetail tiles and the tiles assembly STEP. There are no splice strips and no dovetail test coupon; the team doesn't want them. `export_print.py` still writes the shared tab coupon for every level.
   - the sim parts and `parts_report.json`
   - `schematic.png`
 - The sim board meshes for L2 are in `src/maze_sim_description/meshes/board_L2/`.
@@ -139,7 +139,6 @@ levels:
   - flank angle 10–15°
 - **Fit.** The mating faces have a 0.1 mm total gap, made by offsetting the cutter. Tiles assemble by sliding one down onto the other (vertical insertion).
 - **No dowels and no splice strips on L2.** L1's dowel holes run horizontally across the seam, so a dowel already in one tile would stop the other from being lowered onto the dovetails. The dovetails hold the tiles in plane. To get a flush maze floor, glue the tiles face-down on a flat surface. The team doesn't want splice strips.
-- **Dovetail test coupon.** `maze_L2_dovetail_coupon_a.stl` and `_b.stl` are two small mating pieces, about 40 × 30 × 6 mm, with one tab at the production geometry and gap. The team prints these first to check the fit.
 - **Per-level settings.** The seam joint type, the goal chamfer and whether splice strips are exported go in the level dict, for example `joint="dovetail"`, `goal_chamfer=0.0` and `splice_strips=False`. L1 defaults to `joint="dowel"`, `goal_chamfer=1.0` and `splice_strips=True`, which is today's geometry.
 
 ## Software chain for L2
@@ -170,7 +169,6 @@ levels:
 ## Left to the builder
 
 - Dovetail dimensions within the limits above.
-- The coupon's exact size.
 - Test structure.
 - How per-level settings are read in the export scripts.
 - Schematic updates: the L2 schematic should show L2's numbers, and the three-level plan table should show L2 as built and L3 as "7 × 7 / ≈ 35 mm long routes".
