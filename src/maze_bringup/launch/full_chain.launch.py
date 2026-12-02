@@ -73,7 +73,7 @@ def _setup(context):
     # 1. the sim, or the real camera
     first = []
     if sim:
-        sim_args = {"viewer": cfg["viewer"], "camera": "true"}
+        sim_args = {"viewer": cfg["viewer"], "camera": "true", "level": cfg["level"]}
         if cfg["sim_config"]:
             sim_args["config"] = cfg["sim_config"]
         first.append(_launch("maze_sim_bringup", "sim.launch.py", sim_args))
