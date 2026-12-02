@@ -1,6 +1,7 @@
 // The planner on the real L2 maze: the CAD map exported by scripts/export_fixture.py.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 
 #include "maze_planning/clearance.hpp"
@@ -18,14 +19,12 @@ TEST(L2Test, RouteReachesGoalWithClearance)
   EXPECT_EQ(path.points.back(), (std::array<double, 2>{f.goal.x, f.goal.y}));
 
   // levels.py's route is the line drawn on the schematic; the planner must not take a longer way.
-  // Route cell 18 = (5, 1) is the entrance to the goal room.
-  for (size_t i : {18u}) {
-    double nearest = 1e9;
-    for (const auto & p : path.points) {
-      nearest = std::min(nearest, std::hypot(p[0] - f.route[i][0], p[1] - f.route[i][1]));
-    }
-    EXPECT_LE(nearest, 0.021) << "route cell " << i;
+  // Route cell 18 = (5, 1) is the entrance to the room.
+  double nearest = 1e9;
+  for (const auto & p : path.points) {
+    nearest = std::min(nearest, std::hypot(p[0] - f.route[18][0], p[1] - f.route[18][1]));
   }
+  EXPECT_LE(nearest, 0.021) << "route cell 18";
   auto length = [](const std::vector<std::array<double, 2>> & pts) {
       double sum = 0.0;
       for (size_t i = 1; i < pts.size(); ++i) {

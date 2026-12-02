@@ -1,6 +1,7 @@
 // The planner on the real L1 maze: the CAD map exported by scripts/export_fixture.py.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 
 #include "maze_planning/clearance.hpp"

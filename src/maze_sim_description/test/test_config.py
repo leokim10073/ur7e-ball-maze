@@ -98,3 +98,22 @@ def test_old_layout_says_where_keys_moved(tmp_path):
     d["board"]["mesh_dir"] = "package://x/y"
     with pytest.raises(ConfigError, match=r"^board\.mesh_dir: moved to levels\."):
         load_sim_config(write(tmp_path, d))
+
+
+@pytest.mark.parametrize("section,key,new", [("board", "goal_hole", "goal_hole"), ("ball", "start", "ball_start")])
+def test_moved_keys_say_where(tmp_path, section, key, new):
+    d = yaml.safe_load(DEFAULT.read_text())
+    d[section][key] = [0.0, 0.0]
+    with pytest.raises(ConfigError, match=rf"^{section}\.{key}: moved to levels\."):
+        load_sim_config(write(tmp_path, d))
+
+
+@pytest.mark.parametrize("levels", ["missing", "empty"])
+def test_levels_block_required(tmp_path, levels):
+    d = yaml.safe_load(DEFAULT.read_text())
+    if levels == "missing":
+        del d["levels"]
+    else:
+        d["levels"] = {}
+    with pytest.raises(ConfigError, match="levels"):
+        load_sim_config(write(tmp_path, d))
