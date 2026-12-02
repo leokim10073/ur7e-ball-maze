@@ -9,6 +9,10 @@ Grid: n x n cells of size `cell` (mm). Rows are counted from the TOP, columns fr
   holes:   (row, col, diameter) trap holes cut through the base
   start, goal: (row, col)
   path:    cells the intended route passes through, start to goal (drawn on the schematic)
+Optional print settings read by export_print.py (defaults keep L1's printed output):
+  joint:         "dowel" (default) cuts dowel holes at the tile seams
+  goal_chamfer:  chamfer on the goal pocket rim in mm (default 1.0; 0.0 = none)
+  splice_strips: export splice strips (default True)
 """
 
 LEVEL1 = dict(

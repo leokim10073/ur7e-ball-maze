@@ -28,6 +28,13 @@ DOWEL_D = 2.0        # holes for 1.75 mm filament dowels
 DOWEL_DEPTH = 8.0    # each side of the seam
 DOWEL_PITCH = 40.0
 
+# Optional per-level keys in the levels.py dict; L1 (already printed) relies on these defaults.
+PRINT_DEFAULTS = {"joint": "dowel", "goal_chamfer": 1.0, "splice_strips": True}
+
+
+def level_setting(L, key):
+    return L.get(key, PRINT_DEFAULTS[key])
+
 
 def box(x, y, z, dx, dy, dz):
     return cq.Workplane("XY").box(dx, dy, dz, centered=False).translate((x, y, z))
@@ -68,10 +75,12 @@ def build_maze(L):
     pocket = (cq.Workplane("XY").workplane(offset=bt - P["goal_depth"])
               .center(gx, gy).circle(P["goal_d"] / 2).extrude(P["goal_depth"] + 0.01))
     body = body.cut(pocket)
-    try:
-        body = body.faces(">Z").edges(cq.selectors.NearestToPointSelector((gx + P["goal_d"] / 2, gy, bt))).chamfer(1.0)
-    except Exception:
-        pass
+    c = level_setting(L, "goal_chamfer")
+    if c > 0:
+        try:
+            body = body.faces(">Z").edges(cq.selectors.NearestToPointSelector((gx + P["goal_d"] / 2, gy, bt))).chamfer(c)
+        except Exception:
+            pass
 
     # start marker: engraved ring (a ring, not a pocket, so the ball rolls off at a small tilt)
     sx, sy = cell_center(L, L["start"])
@@ -179,17 +188,18 @@ def main():
     print("tab coupon:", bbox_str(coupon))
 
     # 2) 4-tile version
-    holed = dowel_holes(maze)
+    holed = dowel_holes(maze) if level_setting(L, "joint") == "dowel" else maze
     tiles = split_tiles(holed)
     asm = cq.Assembly(name=f"maze_{tag}_tiles")
     for name, t in tiles.items():
         cq.exporters.export(t, f"{out}/maze_{tag}_tile_{name}.stl", tolerance=0.05, angularTolerance=0.1)
         asm.add(t, name=f"tile_{name}")
         print(f"tile {name}:", bbox_str(t))
-    for i, s in enumerate(splice_strips()):
-        cq.exporters.export(s, f"{out}/maze_{tag}_splice_strip_{i+1}.stl")
-        asm.add(s, name=f"splice_strip_{i+1}")
-        print(f"strip {i+1}:", bbox_str(s))
+    if level_setting(L, "splice_strips"):
+        for i, s in enumerate(splice_strips()):
+            cq.exporters.export(s, f"{out}/maze_{tag}_splice_strip_{i+1}.stl")
+            asm.add(s, name=f"splice_strip_{i+1}")
+            print(f"strip {i+1}:", bbox_str(s))
     asm.save(f"{out}/maze_{tag}_tiles_assembly.step")
     print("done ->", out)
 
