@@ -66,6 +66,9 @@ if(BUILD_TESTING)
   ament_add_gtest(test_l1 test/test_l1.cpp)
   target_link_libraries(test_l1 maze_planning_core yaml-cpp)
   target_compile_definitions(test_l1 PRIVATE MAZE_PLANNING_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/test/data")
+  ament_add_gtest(test_l2 test/test_l2.cpp)
+  target_link_libraries(test_l2 maze_planning_core yaml-cpp)
+  target_compile_definitions(test_l2 PRIVATE MAZE_PLANNING_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/test/data")
 
   # tests that also use the library's internal helpers (src/geometry.hpp) and the L1 fixture
   foreach(t test_shortcut test_corridors test_route)
