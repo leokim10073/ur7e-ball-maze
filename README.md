@@ -174,8 +174,11 @@ All parts in one shared frame: origin at the board center, z up, z = 0 on the ma
 
 ```bash
 build_board_assets maze_CAD/levels/L1/sim --units mm --out-dir src/maze_sim_description/meshes/board
+build_board_assets maze_CAD/levels/L2/sim --units mm --out-dir src/maze_sim_description/meshes/board_L2
 colcon build
 ```
+
+A new `meshes/board_<L>` directory also needs a `data_files` entry in `src/maze_sim_description/setup.py`, or colcon will not install it.
 
 The tool replaces every mesh and marker texture in `--out-dir` and writes `board.json`, which lists the meshes the sim loads and the units they came from. Set `board.units` in `sim.yaml` to the same units: the launch refuses a mismatch, and refuses a board whose size is 1000× off, both with a message about `board.units`.
 

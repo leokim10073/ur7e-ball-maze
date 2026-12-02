@@ -101,7 +101,9 @@ python3 -m maze_sim_description.board_assets <repo>/maze_CAD/levels/L1/sim --uni
 colcon build
 ```
 
-`sim.yaml` values for each level come from `parts_report.json`: `goal_hole.center_m` and `radius_m` → `board.goal_hole`, `ball_start_m` → `ball.start`.
+For L2 the same command takes `levels/L2/sim` and `--out-dir src/maze_sim_description/meshes/board_L2`. A new `meshes/board_<L>` directory also needs a `data_files` entry in `src/maze_sim_description/setup.py`, or colcon will not install it.
+
+`sim.yaml` values for each level come from `parts_report.json`: `goal_hole.center_m` and `radius_m` → `levels.<L>.goal_hole`, `ball_start_m` → `levels.<L>.ball_start`, in `src/maze_sim_description/config/sim.yaml`.
 
 ### Why the goal is a hole plus a disk
 
