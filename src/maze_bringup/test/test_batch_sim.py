@@ -24,7 +24,7 @@ def test_zero_jitter_is_the_nominal_start_every_run():
 def test_sim_configs_as_full_chain_picks_them(monkeypatch):
     import ament_index_python.packages as aip
     monkeypatch.setattr(aip, "get_package_share_directory", lambda pkg: f"/share/{pkg}")
-    assert batch_sim.controller_config("lqr", {}) == "/share/maze_control/config/lqr_sim.yaml"
+    assert batch_sim.controller_config("lqr", {}) == "/share/maze_control/config/lqr.yaml"
     assert batch_sim.controller_config("pid", {}) == "/share/maze_control/config/pid.yaml"
     assert batch_sim.controller_config("mpc", {}) == "/share/maze_control/config/mpc.yaml"
     assert batch_sim.controller_config("lqr", {"lqr": "/tmp/lqr.yaml"}) == "/tmp/lqr.yaml"

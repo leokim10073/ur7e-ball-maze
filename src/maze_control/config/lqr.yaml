@@ -17,7 +17,7 @@ maze_lqr_controller:
     # plant is config/ball_sim.yaml, so tests also cover a model mismatch. This is the
     # robust default (offline: stable up to 80 ms lag + 50 ms delay in every test case,
     # and on paths up to 120 + 100 ms) until the
-    # robot's latency is measured; config/lqr_sim.yaml is tuned for the MuJoCo sim.
+    # robot's latency is measured. The MuJoCo sim uses it too (docs/c3_results.md).
     model:
       g: 9.81                     # [m/s^2]
       c: 0.3                      # viscous rolling loss [1/s]

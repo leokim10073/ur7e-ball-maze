@@ -271,7 +271,7 @@ If a controller overshoots U-turns: lower `v_ref` / `v_turn` (LQR, MPC) or the P
 
 | Quantity | Assumed now (where) | Measured in | Measured value |
 |---|---|---|---|
-| Arm tilt lag `tau` | sim ~10 ms (`lqr_sim.yaml`); robot default 80 ms (`lqr.yaml`, `mpc.yaml`, `ball_sim.yaml`) | 1.6, 1.7 | |
+| Arm tilt lag `tau` | sim ~10 ms (identified on the MuJoCo chain); robot default 80 ms (`lqr.yaml`, `mpc.yaml`, `ball_sim.yaml`) | 1.6, 1.7 | |
 | Arm dead time | sim ~20 ms; robot default 50 ms total (`model.delay`) | 1.6 | |
 | Joint velocity tracking lag | sim: none (MuJoCo velocity actuators) | 1.6 `joint_velocity` | |
 | Camera frame rate | sim 62.5 fps nominal, ~46 fps with stalls (#43); `/ball/state` 22–28 Hz | 2.1 | |
@@ -299,7 +299,7 @@ ros2 launch maze_bringup full_chain.launch.py controller:=lqr viewer:=false exit
 ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false exit_after_run:=true   # casadi
 ```
 
-Measured 2026-11-30 (3 runs each, sim real-time factor 1.00). Configs: `pid.yaml`, `lqr_sim.yaml`, and `mpc.yaml` as on main 4620a94 (`r_du` 2e4, PR #59):
+Measured 2026-11-30 (3 runs each, sim real-time factor 1.00). Configs: `pid.yaml`, `lqr_sim.yaml` (the old sim-only LQR tuning, since removed: the sim now runs `lqr.yaml`), and `mpc.yaml` as on main 4620a94 (`r_du` 2e4, PR #59). The 50-run comparison is in [c3_results.md](c3_results.md):
 
 | | PID | LQR (`lqr_sim.yaml`) | MPC (`r_du` 2e4) |
 |---|---|---|---|

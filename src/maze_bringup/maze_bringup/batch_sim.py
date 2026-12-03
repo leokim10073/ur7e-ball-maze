@@ -58,13 +58,12 @@ def start_offsets(n: int, jitter_mm: float, seed: int) -> List[Tuple[float, floa
 
 
 def controller_config(controller: str, overrides: Dict[str, str]) -> str:
-    """The config file a controller runs with in the sim: as full_chain picks it (lqr_sim.yaml for
-    LQR, <controller>.yaml otherwise) unless --config overrides it."""
+    """The config file a controller runs with in the sim: <controller>.yaml as full_chain picks it,
+    unless --config overrides it."""
     if controller in overrides:
         return str(Path(overrides[controller]).resolve())
     from ament_index_python.packages import get_package_share_directory
-    name = "lqr_sim.yaml" if controller == "lqr" else f"{controller}.yaml"
-    return os.path.join(get_package_share_directory("maze_control"), "config", name)
+    return os.path.join(get_package_share_directory("maze_control"), "config", f"{controller}.yaml")
 
 
 def no_run_summary(controller, cfg, level, run, offset, label, why) -> Dict:

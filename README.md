@@ -359,8 +359,8 @@ src/maze_control/
   maze_control/common/   path_tracker.py (look-ahead target on the path), ball_sim.py (offline sim),
                          config.py (YAML loader), scenarios.py (test paths)
   maze_control/pid/      pid_law.py (two-axis PID), controller.py (tracker + PID + watchdog), node.py
-  config/                <controller>.yaml (pid, lqr: gains, limits, topics), lqr_sim.yaml (LQR tuned
-                         for the MuJoCo sim), ball_sim.yaml (offline sim plant)
+  config/                <controller>.yaml (pid, lqr: gains, limits, topics), ball_sim.yaml (offline
+                         sim plant)
   launch/                pid.launch.py, lqr.launch.py
   scripts/               plot_trajectories.py
   scripts/compare/       compare_controllers.py (PID vs LQR vs MPC plots), sweep_corner_speed.py
@@ -374,7 +374,7 @@ colcon build && source install/setup.bash
 ros2 launch maze_control pid.launch.py use_sim_time:=true   # false (default) on the robot
 ```
 
-Each controller's config is `<controller>.yaml`, used on the robot and in the sim. A controller gets a `<controller>_sim.yaml` with the same keys only when the sim needs different values, so sim tuning never changes what runs on the robot; today that is only `lqr_sim.yaml`.
+Each controller's config is `<controller>.yaml`, used on the robot and in the sim. A controller gets a `<controller>_sim.yaml` with the same keys only when the sim needs different values, so sim tuning never changes what runs on the robot; today there is none (`lqr_sim.yaml` was removed once `lqr.yaml` did better in the sim, see [docs/c3_results.md](docs/c3_results.md)).
 
 | Topic | Type | Notes |
 |---|---|---|
@@ -399,9 +399,8 @@ Offline sim with a solid ball rolling without slipping (any size or mass), `a = 
 ### LQR
 
 ```bash
-ros2 launch maze_control lqr.launch.py use_sim_time:=false                        # robot: robust default
-ros2 launch maze_control lqr.launch.py use_sim_time:=true \
-    config:=$(ros2 pkg prefix maze_control)/share/maze_control/config/lqr_sim.yaml   # MuJoCo sim
+ros2 launch maze_control lqr.launch.py use_sim_time:=false    # robot
+ros2 launch maze_control lqr.launch.py use_sim_time:=true     # MuJoCo sim, same config
 ```
 
 `lqr_node` is a drop-in for `pid_node`: same topics, QoS, path tracker and tracking-loss rules (it reuses `PidPathController` and only swaps the control law and the reference). Run one of the two, never both.
@@ -412,12 +411,9 @@ The reference (`reference` in the config) moves along the path like the MPC's: t
 
 Why `r_du`: pinned on the wall in MuJoCo, the ball stuck and slipped 0.1–0.2 mm every ~0.13 s. Each slip was a 5–10 mm/s velocity spike that the velocity gain turned into a ~0.5° dip of the command, and the arm's response unstuck the ball again: a ~8 Hz limit cycle (13–38 command reversals/s) that swung wrist_1 at up to 1.2 rad/s. The moving reference removes the wall contact; `r_du` 10000 halves the step-to-step change of a noisy command offline and brings the command's content above 4 Hz in MuJoCo to the MPC's level.
 
-Two configs, same keys:
+[`config/lqr.yaml`](src/maze_control/config/lqr.yaml), for the robot and the sim: a slow-arm model (80 ms lag, 50 ms delay), moving reference (`v_ref` 0.1, `v_turn` 0.04 m/s, `a_ref` 0.15 m/s², look-ahead 2 cm), `r_du` 10000, no integral. Offline it reaches the goal in 3.5 s (straight), 5.5 s (L) and 6.9 s (U), at most 3.7 mm off the path, and stays inside 5 mm corridors in all 20 randomized runs per path (with the fixed 5 cm look-ahead target: 4.2 / 6.2 / 7.6 s, 8.9 mm, and 0 % of the L and U runs inside). With a 120 ms lag, 100 ms delay and noise it stays within 9 mm of the path (PID: 16 mm). In the MuJoCo full chain (L1, perception, 50 runs) it reaches the goal every time in 8.3 ± 0.45 s with 1.1 wall contacts per run, better than the old sim-only `lqr_sim.yaml` (fast-arm model, fixed 3 cm target, integral: 10.8 s, 10 contacts; removed, last on main `2aeaed9`) and than the MPC ([docs/c3_results.md](docs/c3_results.md)). Retune it once the robot's latency is measured.
 
-- [`config/lqr.yaml`](src/maze_control/config/lqr.yaml), the default: a slow-arm model (80 ms lag, 50 ms delay), moving reference (`v_ref` 0.1, `v_turn` 0.04 m/s, `a_ref` 0.15 m/s², look-ahead 2 cm), `r_du` 10000, no integral. Offline it reaches the goal in 3.5 s (straight), 5.5 s (L) and 6.9 s (U), at most 3.7 mm off the path, and stays inside 5 mm corridors in all 20 randomized runs per path (with the fixed 5 cm look-ahead target: 4.2 / 6.2 / 7.6 s, 8.9 mm, and 0 % of the L and U runs inside). With a 120 ms lag, 100 ms delay and noise it stays within 9 mm of the path (PID: 16 mm). In MuJoCo (L1, Hand-E, Ø25 ball, ground-truth ball state) it reaches the goal in 8.6–8.8 s (3 runs; MPC: ~7.5 s). Use it on the robot until its latency is measured.
-- [`config/lqr_sim.yaml`](src/maze_control/config/lqr_sim.yaml), tuned on the MuJoCo full chain (sim → perception → planner → LQR → `maze_arm_control`, L1, sim slowed to 0.05× so perception keeps up on a laptop). The model is identified from that chain: the measured tilt follows the command with ~20 ms dead time and ~10 ms lag, perception adds ~10 ms, the ball's rolling loss is ~1/s. With the integral on and a 3 cm look-ahead it reaches the L1 goal in 8.9 s, never within 3 mm of a wall (PID: 8.9 s, 0.7 mm closest; `lqr.yaml`: 11.7 s, touching walls 33% of the time). It assumes that fast arm: offline it diverges on a 24 cm error at 30 ms + 50 ms, so it is for the sim only.
-
-Why 3 cm in `lqr_sim.yaml` (fixed target, `reference.v_ref` 0): with a 5 cm look-ahead the target point lies past the wall tip at a U-turn; after a replan from next to the tip the LQR pulled the ball straight into it and the ball stuck there. The predictor matters most with a long delay: at 150 ms of dead time `lqr.yaml` (without `r_du`) still tracks the L path when `model.delay` matches, and goes unstable with the predictor off. The LQR does not know the tilt limit, so heavier weights make it oscillate on large errors; that is what MPC adds.
+The predictor matters most with a long delay: at 150 ms of dead time `lqr.yaml` (without `r_du`) still tracks the L path when `model.delay` matches, and goes unstable with the predictor off. The LQR does not know the tilt limit, so heavier weights make it oscillate on large errors; that is what MPC adds.
 
 ### MPC
 
@@ -440,7 +436,7 @@ python3 scripts/compare/compare_controllers.py --runs 50 --jobs 4   # plots to r
 python3 scripts/compare/sweep_corner_speed.py --runs 20 --jobs 4    # table behind mpc.yaml's speeds
 ```
 
-`test_pid_closed_loop.py` covers a single target (and that a flipped sign fails), straight, L and U paths. `test_pid_limits_watchdog.py` covers the tilt and rate limits, the timeout and the stopped run. `test_path_tracker.py` covers the shared tracker. `test_lqr.py` covers the LQR: the matrix exponential, the Riccati solution (with a cross term) and a stable closed loop, the `r_du` gain and its smoothing, the moving reference and its holding tilt (and the fixed target without it), the same paths and limits as the PID, the delay predictor, the tilt observer, the watchdog, and `lqr_sim.yaml` (tracks on the fast sim arm; diverges on a slow one, which pins the warning in its header). `test_mpc.py` covers the MPC: the CFTOC (limits, corridors, agreement with the LQR without constraints, solve time), the delay predictor, the tilt observer, the solver fallback, the horizon reference and corridor lookup, the corner speed profile (straights, 90° and chamfered corners, U-turns, staircases, build time, invalid settings), and closed loops on all paths, with corridors, noise and a longer delay. It needs casadi (in the container).
+`test_pid_closed_loop.py` covers a single target (and that a flipped sign fails), straight, L and U paths. `test_pid_limits_watchdog.py` covers the tilt and rate limits, the timeout and the stopped run. `test_path_tracker.py` covers the shared tracker. `test_lqr.py` covers the LQR: the matrix exponential, the Riccati solution (with a cross term) and a stable closed loop, the `r_du` gain and its smoothing, the moving reference and its holding tilt (and the fixed target without it), the same paths and limits as the PID, the delay predictor, the tilt observer, the watchdog, and `lqr.yaml` on the fast MuJoCo arm. `test_mpc.py` covers the MPC: the CFTOC (limits, corridors, agreement with the LQR without constraints, solve time), the delay predictor, the tilt observer, the solver fallback, the horizon reference and corridor lookup, the corner speed profile (straights, 90° and chamfered corners, U-turns, staircases, build time, invalid settings), and closed loops on all paths, with corridors, noise and a longer delay. It needs casadi (in the container).
 
 ## Arm control (tilt)
 
@@ -486,7 +482,7 @@ The gtests check the FK against `maze_arm` (fixture), the Jacobian against finit
 colcon build && source install/setup.bash
 ros2 launch maze_bringup full_chain.launch.py                                   # sim, PID, L1, viewer on
 ros2 launch maze_bringup full_chain.launch.py level:=L2 controller:=pid viewer:=false  # maze Level 2
-ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false     # lqr uses lqr_sim.yaml in the sim
+ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false     # <controller>.yaml, as on the robot
 ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=pid \
     tilt_params:=$PWD/tilt_control_real.yaml video_device:=/dev/video2 \
     camera_info_url:=file://$PWD/c922_calibration.yaml                          # robot: start the UR driver first
@@ -505,7 +501,7 @@ The lab procedure that uses them, stage by stage with pass numbers and a results
 ```bash
 export ROS_DOMAIN_ID=<yours>
 ros2 run maze_bringup batch_sim --controllers pid lqr mpc --runs 20 --out runs/batch_L1 \
-    --mpc-pythonpath <site-packages with casadi>           # lqr: lqr_sim.yaml unless --config lqr=<file>
+    --mpc-pythonpath <site-packages with casadi>           # <controller>.yaml unless --config ctrl=<file>
 ros2 run maze_bringup batch_summary runs/batch_L1 runs/robot_<date> --out results/c3
 ```
 
