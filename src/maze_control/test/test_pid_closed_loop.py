@@ -48,6 +48,25 @@ def test_straight_line_reaches_end(run):
     assert (d < 0.02).any(), 'never got within goal_tol'
     assert d[-1] < 0.002
     assert log['cross_track'].max() < 0.015
+    # On the way (before goal_tol) a diagonal line stays on the path: the
+    # integrator must not wind up on the look-ahead lead of one axis.
+    k = int(np.argmax(d < 0.02))
+    assert log['cross_track'][:k].max() < 0.003
+
+
+def test_integrator_ignores_the_look_ahead_lead():
+    """i_zone is a distance to the target, not a per-axis band: a 3 cm lead
+    along a diagonal (27, 13) mm has one axis under 2 cm, and integrating
+    it there pushed the ball 11 mm off a straight line."""
+    from maze_control.pid.pid_law import PIDController
+    pid = PIDController(kp=1.4, ki=0.6, kd=0.55, i_zone=0.02, i_max=0.02,
+                        max_tilt=0.08, max_rate=10.0)
+    for _ in range(60):
+        pid.step((0.027, 0.013), (0.0, 0.0), (0.0, 0.0), 1 / 60)
+    assert np.all(pid.integral == 0.0)
+    for _ in range(60):
+        pid.step((0.012, 0.005), (0.0, 0.0), (0.0, 0.0), 1 / 60)
+    assert np.all(pid.integral > 0.0)
 
 
 # ------------------------------------------------------------- 3. L and U
