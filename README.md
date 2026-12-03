@@ -385,11 +385,11 @@ Tracking loss ([contract 2](docs/interfaces.md)): states with `tracking_ok = fal
 
 ### PID
 
-Per axis, `u = kp·e − kd·v + ki·∫e`. `e` is the look-ahead target minus the ball position. The D term uses the Kalman-filter velocity rather than differentiating the position. The integrator runs only within 2 cm of the target, is capped, and freezes while the output is limited. The output is clipped to the tilt limit first, then to the rate limit.
+Per axis, `u = kp·e − kd·v + ki·∫e`. `e` is the look-ahead target minus the ball position. The D term uses the Kalman-filter velocity rather than differentiating the position. The integrator runs only within 2 cm of the target (distance, not per axis), is capped, and freezes while the output is limited. The output is clipped to the tilt limit first, then to the rate limit.
 
 ![PID in the offline sim](docs/media/pid_trajectories.png)
 
-Offline sim with a solid ball rolling without slipping (any size or mass), `a = (5/7)·g·sin θ − c·v`, an 80 ms tilt lag and 50 ms command delay: within 2 cm of the goal after 3.9 s (straight), 5.8 s (L) and 7.1 s (U), with at most 7.9 mm off the path. With a 120 ms lag, 100 ms delay and KF-like noise it still reaches the goal; at 150 ms + 150 ms it oscillates, so retune once the arm's latency is measured.
+Offline sim with a solid ball rolling without slipping (any size or mass), `a = (5/7)·g·sin θ − c·v`, an 80 ms tilt lag and 50 ms command delay: within 2 cm of the goal after 6.3 s (straight), 9.4 s (L) and 11.6 s (U), with at most 5.0 mm off the path. With a 120 ms lag, 100 ms delay and KF-like noise it still reaches the goal; at 150 ms + 150 ms it oscillates, so retune once the arm's latency is measured. The look-ahead is 3 cm: with 5 cm the target lies past the wall tip at L1's U-turn and the ball got pinned on the tip in 21 of 50 MuJoCo runs; with 3 cm it reached the goal in 50 / 50 ([docs/c3_results.md](docs/c3_results.md)). A higher `kp` would win back the speed on the fast MuJoCo arm (kp 2.3, kd 0.70: 9.7 s, 50 / 50) but diverges offline at 120 ms + 100 ms, so it waits for the robot's latency.
 
 ### LQR
 

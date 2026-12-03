@@ -30,7 +30,7 @@ maze_pid_controller:
       i_max: 0.0174533            # cap on the integral term [rad] (1 deg)
 
     tracker:
-      lookahead: 0.05             # L [m]
+      lookahead: 0.03             # L [m]: 5 cm cuts through wall tips at U-turns (docs/c3_results.md)
       goal_tol: 0.02              # within this of the goal: stop advancing [m]
       search_ahead: 0.15          # projection window ahead of progress [m]
       search_back: 0.02           # projection window behind progress [m]

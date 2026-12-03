@@ -10,9 +10,13 @@ Per axis i in {x, y}:
   ``tilt_x`` / ``tilt_y`` of maze_interfaces/BoardTilt (docs/interfaces.md,
   contract 4), so the output needs no sign or axis conversion. It is clipped
   to +-max_tilt first and then rate limited to +-max_rate.
-* Anti-windup: the integrator only runs when |e_i| < i_zone (it is reset
-  outside), its contribution is clipped to +-i_max, and it is frozen whenever
-  the output is limited and integrating would push further into the limit.
+* Anti-windup: the integrator only runs within i_zone of the target,
+  |e| < i_zone with |e| the distance (it is reset outside), its contribution
+  is clipped to +-i_max, and it is frozen whenever the output is limited and
+  integrating would push further into the limit. The distance, not each axis
+  on its own: while tracking, e is the look-ahead lead along the path, and a
+  per-axis zone would integrate that lead on the axis where it is small,
+  pushing the ball off a diagonal path.
 """
 
 import numpy as np
@@ -42,7 +46,7 @@ class PIDController:
         e = np.asarray(target, float) - np.asarray(pos, float)
         v = np.asarray(vel, float)
 
-        in_zone = np.abs(e) < self.i_zone
+        in_zone = np.full(2, np.linalg.norm(e) < self.i_zone)
         integral_new = np.where(in_zone, self.integral + e * dt, 0.0)
         if self.ki > 0.0:
             lim = self.i_max / self.ki

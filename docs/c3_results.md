@@ -33,3 +33,20 @@ ros2 run maze_bringup batch_summary runs/c3_L1_50 runs/c3_L1_50_lqr58 --out runs
 - **Level hold before a run.** From the reset until the controller publishes, the runner sends a level `/board/tilt_cmd` at 50 Hz. Without it the board sags ~0.5° in those few seconds (the sim's velocity controller doesn't hold the arm), and the ball rolls ~20 mm from its start to (-100, 128.5) mm against the top wall before control starts. The robot's arm holds its pose, so the hold is closer to the robot.
 - **A/B, PID, nominal start, 10 runs each:** with the hold 4 / 10 (7.89 s); without it 10 / 10 (7.68 s). Without the hold every run starts from the wall at (-100, 128.5) mm and comes into the U-turn at y ≈ 70–72 mm, high enough to clear the tip. So the earlier single PID runs (7.7 s in #67) passed because of the pre-run roll, not because PID handles that turn; `real_robot_test_plan.md` already noted one PID run stuck for 60 s.
 - Robot runs: same table, see the end of stage 5.2 in [real_robot_test_plan.md](real_robot_test_plan.md).
+
+## PID look-ahead (2026-12-03)
+
+Same 50 start offsets and level hold as above. The 5 cm look-ahead puts the target past the wall tip at the U-turn, so the first step is a shorter one; the last row also has the integrator fix (`i_zone` as a distance to the target, not per axis: with a 3 cm lead along a diagonal one axis fell inside the zone and integrated the lead, 11 mm off a straight line offline). Offline robustness is the `ball_sim` L and U paths with a 120 ms lag, 100 ms delay and noise.
+
+| Look-ahead | kp / kd | `i_zone` | Goal / runs | Time mean ± std (s) | Wall hits / run, sim truth | Replans / run | Offline 120 + 100 ms |
+|---|---|---|---|---|---|---|---|
+| 5 cm (old `pid.yaml`) | 1.4 / 0.55 | per axis | 29 / 50 | 8.21 ± 1.22 | 1.3 | 1.7 | tracks |
+| 4 cm | 1.4 / 0.55 | per axis | 43 / 50 | 13.99 ± 10.65 | 0.9 | 1.5 | tracks |
+| 3 cm | 1.4 / 0.55 | per axis | 50 / 50 | 13.52 ± 0.34 | 1.3 | 1.8 | tracks |
+| 2 cm | 1.4 / 0.55 | per axis | 50 / 50 | 17.12 ± 0.51 | 0.9 | 2.1 | not run |
+| 3 cm | 2.3 / 0.70 | per axis | 50 / 50 | 9.68 ± 0.29 | 0.6 | 0.7 | diverges |
+| **3 cm (new `pid.yaml`)** | **1.4 / 0.55** | **distance** | **50 / 50** | **13.74 ± 0.14** | **0.1** | **0.4** | **tracks** |
+
+- `pid.yaml` now uses 3 cm, kp 1.4 and the distance `i_zone`: no stuck runs and the fewest wall contacts of any controller here, but ~5 s slower than LQR and MPC.
+- kp 2.3 / kd 0.70 is fast on MuJoCo's ~10 ms arm but every kp above 1.4 tried (1.8, 2.0, 2.3) diverges offline at 120 + 100 ms. Revisit once the robot's latency is measured (test plan 1.6).
+- At 4 cm some runs still sit on the tip for a while before they get free (the 10.6 s spread).
