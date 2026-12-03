@@ -62,7 +62,7 @@ RTF_PERIOD_S = 10.0
 class SimTools(Node):
     def __init__(self):
         super().__init__("sim_tools")
-        self.cfg = load_sim_config(self.declare_parameter("config", "").value)
+        self.cfg = load_sim_config(self.declare_parameter("config", "").value, self.declare_parameter("level", "L1").value)
         self.camera = self.declare_parameter("camera", True).value
         group = self.group = ReentrantCallbackGroup()
 

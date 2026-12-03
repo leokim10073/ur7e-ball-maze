@@ -9,11 +9,14 @@ maze_CAD/
 │   ├── levels.py            maze layouts (walls, holes, start, goal, path), one dict per level
 │   ├── export_print.py      -> levels/<L>/print/   printable STEP + STL (one piece and 4 tiles)
 │   ├── export_sim.py        -> levels/<L>/sim/     separate STL parts for the MuJoCo sim
+│   ├── dovetail.py          dovetail seams for the L2 tiles
+│   ├── check_tiles.py       printability check of a level's tiles
 │   ├── draw_schematic.py    -> levels/<L>/schematic.png
 │   └── aruco.py             -> aruco/              marker images + printable sticker sheet
 ├── aruco/                   ArUco stickers, the same four on every board
 └── levels/
-    └── L1/                  one folder per level, all generated
+    ├── L1/                  one folder per level, all generated
+    └── L2/
         ├── schematic.png
         ├── print/
         └── sim/
@@ -23,9 +26,23 @@ Everything under `levels/` and `aruco/` is generated. Change `scripts/`, rerun, 
 
 ## Adding a level
 
-1. Add a dict to `scripts/levels.py` (copy `LEVEL1`) and register it in `LEVELS`, e.g. `"L2": LEVEL2`.
+1. Add a dict to `scripts/levels.py` (copy `LEVEL1`) and register it in `LEVELS`, e.g. `"L2": LEVEL2`. Per-level options: `joint` (`"dowel"` or `"dovetail"`), `goal_chamfer` (mm) and `splice_strips`.
 2. Run the three exports with `--level L2` (see below). `export_sim.py` exits non-zero if a corridor is too narrow for the ball, or if the goal, start ring or a trap hole hits a wall.
 3. Commit `scripts/levels.py` and `levels/L2/`.
+
+## Level 2
+
+7 × 7 grid inside L1's frame: cell 246/7 ≈ 35.14 mm (pitch ≈ 41.14 mm), so the outer walls sit where L1's do. The route is 31 cells (around the edge, then into the open room), 3 dead ends, no trap holes, goal at (row 2, col 2) with three walls around it. Same ball (Ø25 glass marble), wall height, goal pocket, grip tab and finger recesses as L1. The goal pocket has **no top chamfer** (`goal_chamfer=0.0`): the Ø34 edge is only 0.57 mm from the goal cell's walls. L1 keeps 1.0 mm.
+
+Seams are dovetails, not dowels (L1's 1.75 mm dowels were too small). Tabs are 4 mm deep, head 12 mm, neck 10 mm, with a 0.1 mm gap between mating flanks; the seam halves have 3/5/4/4 tabs. There are no dowel holes and no splice strips. Tiles join by **lowering one tile straight down onto its neighbour** (vertical insertion), not by sliding in the plane. The largest tile with tabs is about 204 × 242 mm, within the X1C's 256 × 256 bed, and prints flat without supports.
+
+For a flush floor, glue the tiles **face-down on a flat surface** (the maze side down on a flat table or glass), so the floor faces line up while the glue sets. Sand a tight joint if needed.
+
+Check the tiles before printing (needs the cadquery venv; pass the print folder and the one-piece STL):
+
+```bash
+~/.venvs/maze-cad/bin/python maze_CAD/scripts/check_tiles.py maze_CAD/levels/L2/print maze_CAD/levels/L2/print/maze_L2_onepiece.stl
+```
 
 ## Running the scripts
 
@@ -84,7 +101,9 @@ python3 -m maze_sim_description.board_assets <repo>/maze_CAD/levels/L1/sim --uni
 colcon build
 ```
 
-`sim.yaml` values for each level come from `parts_report.json`: `goal_hole.center_m` and `radius_m` → `board.goal_hole`, `ball_start_m` → `ball.start`.
+For L2 the same command takes `levels/L2/sim` and `--out-dir src/maze_sim_description/meshes/board_L2`. A new `meshes/board_<L>` directory also needs a `data_files` entry in `src/maze_sim_description/setup.py`, or colcon will not install it.
+
+`sim.yaml` values for each level come from `parts_report.json`: `goal_hole.center_m` and `radius_m` → `levels.<L>.goal_hole`, `ball_start_m` → `levels.<L>.ball_start`, in `src/maze_sim_description/config/sim.yaml`.
 
 ### Why the goal is a hole plus a disk
 

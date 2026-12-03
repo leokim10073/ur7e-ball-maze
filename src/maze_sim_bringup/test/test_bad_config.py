@@ -11,7 +11,7 @@ def test_bad_config_stops_launch(tmp_path):
     default = os.path.join(get_package_share_directory("maze_sim_description"), "config", "sim.yaml")
     cfg = yaml.safe_load(open(default))
     cfg["camera"]["fps"] = "sixty"
-    cfg["board"]["mesh_dir"] = "package://maze_sim_description/meshes/board"
+    cfg["levels"]["L1"]["mesh_dir"] = "package://maze_sim_description/meshes/board"
     bad = tmp_path / "sim.yaml"
     bad.write_text(yaml.safe_dump(cfg))
     proc = subprocess.run(

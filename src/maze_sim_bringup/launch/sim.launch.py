@@ -70,7 +70,8 @@ def _setup(context):
     config_path = Path(LaunchConfiguration("config").perform(context)).expanduser().resolve()
     viewer = LaunchConfiguration("viewer").perform(context).lower() == "true"
     camera = LaunchConfiguration("camera").perform(context).lower() == "true"
-    cfg = load_sim_config(config_path)  # ConfigError stops the launch with the key in its message
+    level = LaunchConfiguration("level").perform(context)
+    cfg = load_sim_config(config_path, level)  # ConfigError stops the launch with the key in its message
     board_dir = resolve_path(cfg.board.mesh_dir, config_path.parent)
     scene = write_scene(cfg, board_dir, _out_dir() / "scene.xml")
     plugins = _write_plugins(cfg, camera, _out_dir() / "plugins.yaml")
@@ -126,7 +127,7 @@ def _setup(context):
             package="maze_sim_bringup",
             executable="sim_tools",
             output="both",
-            parameters=[{"use_sim_time": True, "config": str(config_path), "camera": camera}],
+            parameters=[{"use_sim_time": True, "config": str(config_path), "level": level, "camera": camera}],
         ),
         Node(
             package="maze_sim_bringup",
@@ -143,6 +144,7 @@ def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument("config", default_value=default_config, description="path to sim.yaml"),
+            DeclareLaunchArgument("level", default_value="L1", description="maze level in sim.yaml levels"),
             DeclareLaunchArgument("viewer", default_value="true", description="open the MuJoCo viewer"),
             DeclareLaunchArgument("camera", default_value="true", description="publish overhead camera images"),
             OpaqueFunction(function=_setup),

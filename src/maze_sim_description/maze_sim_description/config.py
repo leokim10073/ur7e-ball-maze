@@ -48,19 +48,19 @@ class GoalHole:
 
 @dataclass(frozen=True)
 class BoardConfig:
-    mesh_dir: str
+    mesh_dir: str  # from the selected level
     units: str
     grasp_offset: Pose
     mass: float
     surface_friction: tuple
-    goal_hole: GoalHole
+    goal_hole: GoalHole  # from the selected level
 
 
 @dataclass(frozen=True)
 class BallConfig:
     radius: float
     mass: float
-    start: tuple
+    start: tuple  # from the selected level
     friction: tuple
 
 
@@ -79,6 +79,7 @@ class SimConfig:
     board: BoardConfig
     ball: BallConfig
     physics: PhysicsConfig
+    level: str
 
 
 def _is_num(v):
@@ -185,17 +186,14 @@ SCHEMA = {
         "force_limit": _num(0.0),
     }, GripperConfig),
     "board": ({
-        "mesh_dir": _str,
         "units": _choice("mm", "m"),
         "grasp_offset": ({"xyz": _vec(3), "rpy": _vec(3)}, Pose),
         "mass": _num(0.0),
         "surface_friction": _friction,
-        "goal_hole": ({"center": _vec(2), "radius": _num(0.0)}, GoalHole),
     }, BoardConfig),
     "ball": ({
         "radius": _num(0.0),
         "mass": _num(0.0),
-        "start": _vec(2),
         "friction": _friction,
     }, BallConfig),
     "physics": ({
@@ -203,6 +201,21 @@ SCHEMA = {
         "real_time_factor": _num(0.0),
         "noslip_iterations": _nonneg_int,
     }, PhysicsConfig),
+}
+
+# One entry of the top-level `levels:` block; the selected one fills board.mesh_dir,
+# board.goal_hole and ball.start.
+LEVEL_SCHEMA = {
+    "mesh_dir": _str,
+    "goal_hole": ({"center": _vec(2), "radius": _num(0.0)}, GoalHole),
+    "ball_start": _vec(2),
+}
+
+# Keys that used to live in board / ball, and where they went.
+MOVED_KEYS = {
+    ("board", "mesh_dir"): "mesh_dir",
+    ("board", "goal_hole"): "goal_hole",
+    ("ball", "start"): "ball_start",
 }
 
 
@@ -217,7 +230,7 @@ def _check_camera_geometry(cam):
         raise ConfigError("camera.up: must not be parallel to the viewing direction")
 
 
-def load_sim_config(path):
+def load_sim_config(path, level="L1"):
     path = Path(path)
     try:
         raw = yaml.safe_load(path.read_text())
@@ -226,14 +239,33 @@ def load_sim_config(path):
     if not isinstance(raw, dict):
         raise ConfigError("sim.yaml: expected a mapping at the top level")
     for k in raw:
-        if k not in SCHEMA:
+        if k not in SCHEMA and k != "levels":
             raise ConfigError(f"{k}: unknown key")
+    for (section, key), new in MOVED_KEYS.items():
+        if isinstance(raw.get(section), dict) and key in raw[section]:
+            raise ConfigError(f"{section}.{key}: moved to levels.<level>.{new}")
+    if "levels" not in raw:
+        raise ConfigError("levels: missing")
+    if not isinstance(raw["levels"], dict) or not raw["levels"]:
+        raise ConfigError("levels: expected a mapping of level name to settings")
+    levels = {
+        name: _section(entry, f"levels.{name}", LEVEL_SCHEMA)
+        for name, entry in raw["levels"].items()
+    }
+    if level not in levels:
+        raise ConfigError(f"level {level!r}: not in sim.yaml levels (have {', '.join(map(str, levels))})")
+    chosen = levels[level]
     sections = {}
     for name, (schema, ctor) in SCHEMA.items():
         if name not in raw:
             raise ConfigError(f"{name}: missing")
-        sections[name] = ctor(**_section(raw[name], name, schema))
-    cfg = SimConfig(**sections)
+        kwargs = _section(raw[name], name, schema)
+        if name == "board":
+            kwargs.update(mesh_dir=chosen["mesh_dir"], goal_hole=chosen["goal_hole"])
+        elif name == "ball":
+            kwargs.update(start=chosen["ball_start"])
+        sections[name] = ctor(**kwargs)
+    cfg = SimConfig(**sections, level=level)
     _check_camera_geometry(cfg.camera)
     return cfg
 

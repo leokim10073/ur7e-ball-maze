@@ -12,7 +12,13 @@ from maze_cad_map.cad_map import FREE, WALL, build_map, path_cells_board
 
 REPO = Path(__file__).resolve().parents[3]
 CAD = REPO / "maze_CAD" / "scripts"
-REPORT = json.loads((REPO / "maze_CAD" / "levels" / "L1" / "sim" / "parts_report.json").read_text())
+
+
+def report(level):
+    return json.loads((REPO / "maze_CAD" / "levels" / level / "sim" / "parts_report.json").read_text())
+
+
+REPORT = report("L1")
 SIM = yaml.safe_load((REPO / "src" / "maze_sim_description" / "config" / "sim.yaml").read_text())
 
 
@@ -28,14 +34,19 @@ def test_grid_covers_the_plate(cad_map):
     assert cad_map.grid.dtype == np.int8 and set(np.unique(cad_map.grid)) == {FREE, WALL}
 
 
-def test_start_and_goal_match_the_sim_export(cad_map):
-    assert cad_map.start == pytest.approx(REPORT["ball_start_m"])
-    assert cad_map.start == pytest.approx(SIM["ball"]["start"])
-    g = REPORT["goal_hole"]
-    assert (cad_map.goal.x, cad_map.goal.y) == pytest.approx(g["center_m"])
-    assert cad_map.goal.radius == pytest.approx(g["radius_m"])
-    assert (cad_map.goal.x, cad_map.goal.y) == pytest.approx(SIM["board"]["goal_hole"]["center"])
-    assert cad_map.holes == []  # L1 has no trap holes
+@pytest.mark.parametrize("level", ["L1", "L2"])
+def test_start_and_goal_match_the_sim_export(level):
+    cad_map, rep, sim = build_map(CAD, level), report(level), SIM["levels"][level]
+    # the report and sim.yaml round to 0.1 mm, so L2's 246/7 mm cells need an absolute tolerance
+    assert cad_map.start == pytest.approx(rep["ball_start_m"], abs=1e-4)
+    assert cad_map.start == pytest.approx(sim["ball_start"], abs=1e-4)
+    g = rep["goal_hole"]
+    assert (cad_map.goal.x, cad_map.goal.y) == pytest.approx(g["center_m"], abs=1e-4)
+    assert cad_map.goal.radius == pytest.approx(g["radius_m"], abs=1e-4)
+    assert (cad_map.goal.x, cad_map.goal.y) == pytest.approx(sim["goal_hole"]["center"], abs=1e-4)
+    assert cad_map.goal.radius == pytest.approx(sim["goal_hole"]["radius"])
+    if level == "L1":
+        assert cad_map.holes == []  # L1 has no trap holes
 
 
 def test_every_exported_wall_is_in_the_grid(cad_map):
