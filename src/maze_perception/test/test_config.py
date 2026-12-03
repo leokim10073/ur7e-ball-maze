@@ -19,7 +19,7 @@ def test_rectified_size(cfg):
     assert cfg.rectified.size == (600, 600)
 
 
-@pytest.mark.parametrize("level", ["L1"])
+@pytest.mark.parametrize("level", ["L1", "L2"])
 def test_markers_match_cad(cfg, level):
     # the marker layout here must be the one the CAD prints and the sim draws
     report = REPO / "maze_CAD" / "levels" / level / "sim" / "parts_report.json"

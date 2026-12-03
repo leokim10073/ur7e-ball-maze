@@ -85,8 +85,8 @@ def draw_top(ax, L):
     dim_v(ax, B + 30, B, B + S, f"{S:.0f}")
     dim_v(ax, B + 30, -S, 0, f"{S:.0f}")
     ax.text(B + 46, B + S / 2, f"ArUco {P['tag_marker']:.0f} mm\n(貼紙 {tsz:.0f}×{tsz:.0f})", fontsize=7.5, va="center", color=INK)
-    x_c0 = line_pos(L, 1) + P["wall_t"]; x_c1 = line_pos(L, 2)
-    dim_h(ax, x_c0, x_c1, B + 22, f"{L['cell']:.0f} 通道", off=0)
+    x_c0 = line_pos(L, 2) + P["wall_t"]; x_c1 = line_pos(L, 3)
+    dim_h(ax, x_c0, x_c1, B + 22, f"{L['cell']:.1f} 通道", off=0)
     dim_h(ax, -P["handle_l"], 0, B / 2 - P["handle_w"] / 2 - 26, f'{P["handle_l"]:.0f}')
     dim_v(ax, -P["handle_l"] - 6, B / 2 - P["handle_w"] / 2, B / 2 + P["handle_w"] / 2, f'{P["handle_w"]:.0f}')
     ax.set_xlim(-110, B + 95); ax.set_ylim(-P["tag_pad"] - 40, B + P["tag_pad"] + 25)
@@ -120,43 +120,51 @@ def draw_section(ax, L):
     ax.set_aspect("equal"); ax.axis("off")
     ax.set_title("側視剖面 Side section", fontsize=11, loc="left", color=INK)
 
-def draw_plan(ax):
+def draw_plan(ax, L):
     ax.axis("off")
     ax.set_title("三階段迷宮規劃 Three-level plan", fontsize=11, loc="left", color=INK)
+    l2 = LEVELS["L2"]
     rows = [
         ["", "Level 1 簡單", "Level 2 中等", "Level 3 困難"],
-        ["格數 Grid", "6 × 6", "7 × 7", "8 × 8"],
-        ["通道寬 Corridor", "42 mm (1.7×球)", "36 mm (1.4×球)", "32 mm (1.3×球)"],
-        ["路徑", "3 條 S 型車道\n無死路", "多轉角\n3–4 條死路", "長路徑 + 窄彎\n死路多"],
-        ["陷阱洞 Holes", "無", "無", "2–3 個 Ø26 洞"],
+        ["格數 Grid", "6 × 6", f"{l2['n']} × {l2['n']}", "7 × 7"],
+        ["通道寬 Corridor", "42 mm (1.7×球)", f"{l2['cell']:.1f} mm (1.4×球)", "35.1 mm"],
+        ["路徑", "3 條 S 型車道\n無死路", f"路徑 {len(l2['path'])} 格\n3 條死路", "長路徑 38–43 格\n3–4 條死路"],
+        ["陷阱洞 Holes", "無", "無" if not l2["holes"] else f"{len(l2['holes'])} 個", "待定"],
         ["測試目標", "MPC 基本收斂\n視覺追蹤", "轉角精度\n路徑規劃", "安全邊界\n約束 MPC"],
     ]
     tb = ax.table(cellText=rows, loc="upper left", cellLoc="center", colWidths=[0.22, 0.26, 0.26, 0.26],
                   bbox=[0, 0, 1, 0.92])
     tb.auto_set_font_size(False); tb.set_fontsize(8)
+    cur = 2 if L["name"].startswith("Level 2") else 1
     for (r, c), cell in tb.get_celld().items():
         cell.set_edgecolor("#c9d2dc")
         if r == 0:
             cell.set_facecolor("#3d5a80"); cell.get_text().set_color("white"); cell.get_text().set_weight("bold")
         elif c == 0:
             cell.set_facecolor("#eef2f6")
-        if c == 1 and r > 0:
+        if c == cur and r > 0:
             cell.set_facecolor("#fbe9e3")
 
-def draw_notes(ax):
+def draw_notes(ax, L):
     ax.axis("off")
+    ch = L.get("goal_chamfer", 1.0)
+    chamfer = f"，頂緣倒角 {ch:g} mm" if ch else "，頂緣無倒角（銳邊，球仍會掉入）"
+    if L.get("joint", "dowel") == "dovetail":
+        split = "• 一體版含平板與四角平台共 350×416；台面不夠 → 用 4 片燕尾榫拼接版（最大 204×242），\n  由上往下垂直插入，無銷、無接合條；貼平面朝下膠合，地板才會平整"
+    else:
+        split = "• 一體版含平板與四角平台共 350×416；台面不夠 → 用 4 片拼接版（最大 200×238）"
     notes = (
         "共用規格（三關一致，方便換關）\n"
         f"• 底板 300×300×6，外框牆內距 294，牆厚 6、高 {P['wall_h']:g}\n"
         "• 夾取平板 50×60×12 在左側中央，夾爪側向進入、夾上下兩面\n"
         f"  上下各有 {P['pad_depth']:g} mm 指尖凹槽（{P['pad_x']:g}×{P['pad_y']:g}，從末端開口）；三關同位置 → 姿態不必重教\n"
-        f"• 起點 S 為 0.6 mm 刻環（不是凹槽，球才滾得出去）；終點 G 為 Ø{P['goal_d']:g}×{P['goal_depth']:g} 凹槽，球到達後會被留住\n"
+        f"• 起點 S 為 0.6 mm 刻環（不是凹槽，球才滾得出去）；終點 G 為 Ø{P['goal_d']:g}×{P['goal_depth']:g} 凹槽，球到達後會被留住\n  {chamfer[1:]}\n"
         "• 四角 ArUco 平台 58×58，頂面與迷宮地板同高（z=6），\n"
         "  有 0.4 mm 定位凹槽放 50×50 貼紙（標記 40 + 白邊 5）\n\n"
         "假設（請確認）\n"
         "• 夾爪 Robotiq Hand-E + V-groove 指尖（寬 21，夾持面長 40）\n"
         f"• 球 Ø{P['ball_d']:g}\n"
-        "• 一體版含平板與四角平台共 350×416；台面不夠 → 用 4 片拼接版（最大 200×238）"
+        f"{split}"
     )
     ax.text(0, 1, notes, va="top", ha="left", fontsize=8.3, color=INK, linespacing=1.55)
 
@@ -171,8 +179,8 @@ def main():
     gs = fig.add_gridspec(3, 2, width_ratios=[1.25, 1], height_ratios=[1, 0.95, 0.55], hspace=0.12, wspace=0.05)
     ax_top = fig.add_subplot(gs[0:2, 0]); draw_top(ax_top, L)
     ax_sec = fig.add_subplot(gs[2, 0]); draw_section(ax_sec, L)
-    ax_plan = fig.add_subplot(gs[0, 1]); draw_plan(ax_plan)
-    ax_note = fig.add_subplot(gs[1:3, 1]); draw_notes(ax_note)
+    ax_plan = fig.add_subplot(gs[0, 1]); draw_plan(ax_plan, L)
+    ax_note = fig.add_subplot(gs[1:3, 1]); draw_notes(ax_note, L)
     fig.suptitle(f"UR-aMAZE-ing 迷宮設計示意圖 {a.level}   (單位 mm)", fontsize=14, x=0.02, ha="left", color=INK, weight="bold")
     fig.savefig(out, bbox_inches="tight", facecolor="white")
     print("->", out)

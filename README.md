@@ -78,8 +78,9 @@ ros2 launch maze_sim_bringup sim.launch.py
 | `config` | `maze_sim_description/config/sim.yaml` | Scene and camera configuration |
 | `viewer` | `true` | Open the MuJoCo viewer; `false` runs headless |
 | `camera` | `true` | Render and publish the overhead camera |
+| `level` | `L1` | Maze level (`L1`, `L2`): picks the board meshes, goal hole and ball start from the `levels` block of `sim.yaml` |
 
-The launch validates `sim.yaml` first and stops with a message naming the bad key. A few seconds after start, the sim runs one `/sim/reset` so the gripper is squeezing the handle and the ball sits at rest on a level board; `/sim/reset_done` (latched) says when that is done.
+The launch validates `sim.yaml` first and stops with a message naming the bad key. Pick the maze with `ros2 launch maze_sim_bringup sim.launch.py level:=L2`; `maze_bringup`'s `full_chain.launch.py` takes the same `level:=L2` and passes it on to the sim, the CAD map and perception. A few seconds after start, the sim runs one `/sim/reset` so the gripper is squeezing the handle and the ball sits at rest on a level board; `/sim/reset_done` (latched) says when that is done.
 
 **Speed.** Every 10 s the sim logs `real-time factor: <x.xx>` (sim time ÷ wall time). On the owner's machine (RTX 5070 Ti) with `viewer:=true camera:=true` it reads **1.00**. If your machine cannot keep up, sim time slows down evenly (no physics steps are skipped) and the log warns. Lab-style nodes that run on the wall clock then see the arm move less per second than on the robot; close other programs or launch with `camera:=false`.
 
@@ -144,7 +145,7 @@ Sim only, no robot equivalent:
 | Name | Type | Notes |
 |---|---|---|
 | `/sim/ball/pose`, `/sim/board/pose` | `geometry_msgs/PoseStamped` | Ground truth in `world`, 100 Hz, for checking perception |
-| `/sim/reset` | `std_srvs/Trigger` | Arm to `initial_joints`, gripper closed, board in the grasp, ball at `ball.start`, at rest (~1.5 s) |
+| `/sim/reset` | `std_srvs/Trigger` | Arm to `initial_joints`, gripper closed, board in the grasp, ball at the level's `ball_start`, at rest (~1.5 s) |
 | `/sim/reset_done` | `std_msgs/Empty` (latched) | Published after each reset |
 | `/sim/camera/depth` | `sensor_msgs/Image` | Float depth, m |
 | `/clock` | `rosgraph_msgs/Clock` | Sim time; every sim node runs with `use_sim_time:=true` |
@@ -167,14 +168,17 @@ MuJoCo cannot read STEP, so export the board from CAD as STL. `maze_CAD/scripts/
 | Each wall | `wall_<n>.stl`, one per wall | Collides as its convex hull, so each wall must be one straight box: split an L-shaped or bent wall into straight pieces, or it fills its corner |
 | Shallow pocket (e.g. the goal) | a through hole in `base.stl` plus a convex `wall_<n>.stl` disk as its floor | CoACD fills a pocket that does not go through, and the ball rolls over it |
 | ArUco stickers (optional) | `aruco/aruco_<corner>.obj` + `.png` | Drawn with their texture, never collide |
-| Goal hole | center and radius | Typed into `sim.yaml` (`board.goal_hole`); `parts_report.json` has the values |
+| Goal hole | center and radius | Typed into `sim.yaml` (`levels.<L>.goal_hole`); `parts_report.json` has the values |
 
 All parts in one shared frame: origin at the board center, z up, z = 0 on the maze floor (the plate's top face), so the ball spawns at z = ball radius. State the units. Then convert (inside `maze-sim`):
 
 ```bash
 build_board_assets maze_CAD/levels/L1/sim --units mm --out-dir src/maze_sim_description/meshes/board
+build_board_assets maze_CAD/levels/L2/sim --units mm --out-dir src/maze_sim_description/meshes/board_L2
 colcon build
 ```
+
+A new `meshes/board_<L>` directory also needs a `data_files` entry in `src/maze_sim_description/setup.py`, or colcon will not install it.
 
 The tool replaces every mesh and marker texture in `--out-dir` and writes `board.json`, which lists the meshes the sim loads and the units they came from. Set `board.units` in `sim.yaml` to the same units: the launch refuses a mismatch, and refuses a board whose size is 1000× off, both with a message about `board.units`.
 
@@ -188,10 +192,11 @@ The tool replaces every mesh and marker texture in `--out-dir` and writes `board
 | `camera.resolution`, `fps`, `hfov_deg` | Image size, rate and horizontal field of view |
 | `robot.ur_type`, `initial_joints` | UR model and start/reset joint angles (rad); the default holds the board level |
 | `gripper.closed_position`, `force_limit` | Finger closure at the handle (0–1 of the Hand-E's 25 mm travel per finger) and grip force (N; Hand-E 20–185) |
-| `board.mesh_dir`, `units` | Converted board meshes (`package://`, absolute, or relative to `sim.yaml`) and the STL units |
+| `levels.<L>.mesh_dir`, `goal_hole`, `ball_start` | Per level (`L1`, `L2`): converted board meshes (`package://`, absolute, or relative to `sim.yaml`), goal hole in the board frame (`center`, `radius`), and the ball's start xy in the board frame. `level:=` picks the block |
+| `board.units` | The STL units of the converted meshes |
 | `board.grasp_offset` | Handle frame relative to `tool0` (`xyz` m, `rpy` rad) |
-| `board.mass`, `surface_friction`, `goal_hole` | Board mass (kg), felt friction (sliding, torsional, rolling), goal hole in the board frame |
-| `ball.radius`, `mass`, `start`, `friction` | Ø25 glass marble (12.5 mm, ~20 g); `start` is xy in the board frame |
+| `board.mass`, `surface_friction` | Board mass (kg), felt friction (sliding, torsional, rolling) |
+| `ball.radius`, `mass`, `friction` | Ø25 glass marble (12.5 mm, ~20 g) |
 | `physics.timestep`, `real_time_factor`, `noslip_iterations` | 2 ms steps, target speed (1.0 = wall clock), grasp contact solver iterations |
 
 ### Tests (inside `maze-sim`)
@@ -476,6 +481,7 @@ The gtests check the FK against `maze_arm` (fixture), the Jacobian against finit
 ```bash
 colcon build && source install/setup.bash
 ros2 launch maze_bringup full_chain.launch.py                                   # sim, PID, L1, viewer on
+ros2 launch maze_bringup full_chain.launch.py level:=L2 controller:=pid viewer:=false  # maze Level 2
 ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false     # <controller>.yaml, as on the robot
 ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=pid \
     tilt_params:=$PWD/tilt_control_real.yaml video_device:=/dev/video2 \

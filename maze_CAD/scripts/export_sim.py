@@ -25,6 +25,7 @@ Checks (the script exits non-zero if any fails):
   every wall's volume equals its convex hull's within 1 %;
   every gap between walls that do not touch is wider than MIN_CORRIDOR;
   the goal pocket, start ring and trap holes clear every wall and each other;
+  every wall rectangle lies inside the plate;
   the base's longest side is 200-1000 mm.
 
 Needs trimesh, shapely, mapbox_earcut and opencv (all in the maze-sim container).
@@ -230,6 +231,14 @@ def check(parts, walls2d, recesses):
     return problems, wall_checks, min_gap
 
 
+def walls_inside_plate(L, tol=1e-6):
+    """problem strings for wall rectangles that stick out of the base plate (empty when fine)"""
+    B = P["base"]
+    return [f"wall {name} ({x:.2f}, {y:.2f}, {w:.2f}, {h:.2f}) lies outside the {B} mm plate"
+            for name, (x, y, w, h) in wall_rects_named(L)
+            if x < -tol or y < -tol or x + w > B + tol or y + h > B + tol]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--level", default="L1", choices=sorted(LEVELS))
@@ -241,6 +250,7 @@ def main():
 
     parts, walls2d, recesses = build_parts(L)
     problems, wall_checks, min_gap = check(parts, walls2d, recesses)
+    problems += walls_inside_plate(L)
 
     cx, cy = plate_center()
     gx, gy = cell_center(L, L["goal"]); sx, sy = cell_center(L, L["start"])

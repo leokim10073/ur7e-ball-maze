@@ -393,8 +393,9 @@ def main():
     p.add_argument("config")
     p.add_argument("board_dir")
     p.add_argument("out")
+    p.add_argument("--level", default="L1")
     a = p.parse_args()
-    print(write_scene(load_sim_config(a.config), a.board_dir, a.out))
+    print(write_scene(load_sim_config(a.config, a.level), a.board_dir, a.out))
 
 
 if __name__ == "__main__":
