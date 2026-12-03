@@ -296,36 +296,11 @@ def test_no_path_outputs_zero(lqr_params):
     assert ctrl.status == 'no_path'
 
 
-# ------------------------------------------------------------ lqr_sim.yaml
-@pytest.fixture
-def lqr_sim_params():
-    from maze_control.common.config import load_params
-    return load_params('lqr_sim.yaml')
-
-
-def test_sim_config_same_keys_as_default(lqr_params, lqr_sim_params):
-    def keys(d, prefix=''):
-        out = set()
-        for k, v in d.items():
-            out |= keys(v, f'{prefix}{k}.') if isinstance(v, dict) else {prefix + k}
-        return out
-    assert keys(lqr_sim_params) == keys(lqr_params)
-
-
-def test_sim_config_tracks_on_a_fast_arm(run_lqr, lqr_sim_params):
-    """The MuJoCo arm as identified: ~10 ms lag, ~30 ms dead time, rolling loss ~1/s."""
-    log, path = run_lqr('L', ctrl_params=lqr_sim_params, tau=0.01, delay=0.03, c=1.0,
+# ------------------------------------------------------------ MuJoCo arm
+def test_default_config_tracks_on_the_fast_sim_arm(run_lqr, lqr_params):
+    """lqr.yaml also runs in MuJoCo, whose arm is faster than the model assumes:
+    ~10 ms lag, ~30 ms dead time, rolling loss ~1/s."""
+    log, path = run_lqr('L', ctrl_params=lqr_params, tau=0.01, delay=0.03, c=1.0,
                         noise_pos=3e-4, noise_vel=0.01)
     assert dist_to_goal(log, path)[-1] < 0.005
     assert log['cross_track'].max() < 0.015
-
-
-def test_sim_config_is_not_for_a_slow_arm(run_lqr, lqr_params, lqr_sim_params):
-    """Documents lqr_sim.yaml's limit (see its header): on the offline sim's slower
-    arm (80 ms lag, 50 ms delay) a large error (the 24 cm 'point' case) makes it
-    diverge, while the default lqr.yaml settles. If this starts passing for
-    lqr_sim.yaml, update the warning in the config."""
-    log, path = run_lqr('point', ctrl_params=lqr_sim_params)
-    assert dist_to_goal(log, path)[-1] > 0.05
-    log, path = run_lqr('point', ctrl_params=lqr_params)
-    assert dist_to_goal(log, path)[-1] < 0.002

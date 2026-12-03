@@ -17,8 +17,8 @@ Order (each step waits for the one before, so nothing commands an arm that is no
   3. Once forward_velocity_controller is active: the planner, the ball controller and run_report
      (not with controller:=none, for tilt_probe and the lab's open-loop stages).
 
-The ball controller's config: pid.yaml; lqr_sim.yaml in the sim and lqr.yaml on the robot; mpc.yaml
-(needs casadi). Override with controller_config:=<file>.
+The ball controller's config: <controller>.yaml (pid, lqr, mpc), the same in the sim and on the robot;
+mpc needs casadi. Override with controller_config:=<file>.
 """
 
 from launch import LaunchDescription
@@ -66,8 +66,7 @@ def _setup(context):
 
     ctrl_cfg = cfg["controller_config"]
     if not ctrl_cfg:
-        name = "lqr_sim.yaml" if (controller == "lqr" and sim) else f"{controller}.yaml"
-        ctrl_cfg = _share("maze_control", "config", name).perform(context)
+        ctrl_cfg = _share("maze_control", "config", f"{controller}.yaml").perform(context)
     tilt_params = cfg["tilt_params"] or _share("maze_arm_control", "config", "tilt_control.yaml").perform(context)
 
     # 1. the sim, or the real camera
