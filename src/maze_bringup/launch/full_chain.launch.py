@@ -101,7 +101,9 @@ def _setup(context):
     if cfg["report"].lower() == "true":
         third.append(Node(package="maze_bringup", executable="run_report", output="screen",
                           parameters=[{"use_sim_time": sim, "label": cfg["label"] or f"{controller}_{cfg['level']}",
-                                       "level": cfg["level"], "ball_radius": float(cfg["ball_radius"])}],
+                                       "level": cfg["level"], "ball_radius": float(cfg["ball_radius"]),
+                                       "platform": "sim" if sim else "robot", "controller": controller,
+                                       "controller_config": ctrl_cfg}],
                           on_exit=Shutdown() if cfg["exit_after_run"].lower() == "true" else None))
 
     wait_velocity = ExecuteProcess(cmd=["bash", "-c", WAIT_VELOCITY], name="wait_velocity_controller")

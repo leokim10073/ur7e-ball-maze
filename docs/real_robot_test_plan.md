@@ -17,6 +17,8 @@ Everything runs inside `maze-sim` (or the lab machine's ROS 2 Humble), from the 
 | `ros2 launch maze_bringup full_chain.launch.py` | the whole chain in one launch: `sim:=true\|false`, `controller:=pid\|lqr\|mpc\|none` |
 | `ros2 run maze_bringup tilt_probe` | open-loop tilt profiles (step, sine, hold, level) on `/board/tilt_cmd`; prints step response, dead time and lag fits, ArUco-vs-FK tilt, ball acceleration, joint velocity tracking |
 | `ros2 run maze_bringup run_report` | one ball run: success, time, cross-track error, replans, wall contacts, max tilt, latency, frame gaps (started by `full_chain.launch.py`) |
+| `ros2 run maze_bringup batch_summary <folders> [sheet.csv]` | collects `summary.yaml` files (sim batches and robot runs) and hand-filled rows into one table per controller: `runs.csv`, `summary.md`, `comparison.png` (#8, #49) |
+| `ros2 run maze_bringup batch_sim` | sim only: N runs per controller with `/sim/reset` between them, for the sim side of the same table |
 | `ros2 run maze_perception p6_check stream\|spots` | camera frame rate, gaps, latency, tracking; ball position at five corners (#45) |
 | `ros2 run maze_perception record.sh <name>` | a bag of the camera, perception and arm topics, for `replay_bag` and system ID at home |
 
@@ -249,9 +251,11 @@ ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=pid \
 ```
 Pass: the ball follows the path; `/board/tilt_cmd` stays < 4.6° (it can't go over); no `status: stopped` from camera drop-outs.
 
-**5.2 Full L1, 10 runs per controller.** For each run: ball in the start cell, start the launch (or, with it running, put the ball back at the start: the planner replans, and restart `run_report` in a second terminal: `ros2 run maze_bringup run_report --ros-args -p label:=robot_pid_L1_<n>`). A run ends at the goal or after 60 s (`run_report` `timeout`). Record every run in [the results sheet](#results-sheet), also failures (where, why).
+**5.2 Full L1, 10 runs per controller.** For each run: ball in the start cell, start the launch (or, with it running, put the ball back at the start: the planner replans, and restart `run_report` in a second terminal: `ros2 run maze_bringup run_report --ros-args -p label:=robot_pid_L1_<n> -p platform:=robot -p controller:=pid -p controller_config:=pid.yaml -p run:=<n> -p out_dir:=runs/robot_<date>/pid`). `full_chain.launch.py` sets `platform`, `controller` and `controller_config` itself; `run` and `notes` (`-p notes:="stuck at corner 2"`) are by hand. A run ends at the goal or after 60 s (`run_report` `timeout`). Record every run in [the results sheet](#results-sheet), also failures (where, why).
 
 Pass for the demo (#49): ≥ 7 / 10 for at least one controller.
+
+At the end of the session, one table for sim and robot (#8): `ros2 run maze_bringup batch_summary runs/robot_<date> runs/batch_L1 --out results/c3`. A run that has no `run_report` folder (crashed, not started) goes into a CSV with the `runs.csv` columns (`platform,level,controller,controller_config,run,success,time_to_goal_s,wall_hits,notes`, the rest may stay empty) passed as one more input. On the robot, `wall_hits` comes from `/ball/state` (perception); the sim's `wall_hits_truth` (true ball pose) has no robot counterpart, so compare robot against the sim's `wall_hits` column.
 
 What to look at during a run: the controller's `status:` lines (`timeout` = camera gap; `stopped` = lost for 2 s), the planner's `plan N` lines (replans), and whether the board center stays put.
 

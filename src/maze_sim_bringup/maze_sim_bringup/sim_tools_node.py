@@ -5,7 +5,9 @@ republished by the C++ pose_relay in maze_sim_nodes):
 - /sim/reset (Trigger): arm controllers off, reset_world to keyframe "start", gripper closed,
   controllers back on with their reference at initial_joints (forward_velocity_controller has none,
   so forward_position_controller holds the arm there first and then hands it back), ball placed at
-  rest on the board, then /sim/reset_done (latched)
+  rest on the board, then /sim/reset_done (latched). The ball goes to ball.start plus the
+  `ball_start_offset` parameter (board frame, m; default 0 0), read on every reset, so a batch runner
+  can set it before each /sim/reset to vary the start (maze_bringup batch_sim, #8)
 - one reset as soon as the spawners are done: until the gripper controller gets a command the
   fingers hold position without squeezing and the arm sags with its controllers inactive, so the
   start state is only clean after this first reset
@@ -64,6 +66,7 @@ class SimTools(Node):
         super().__init__("sim_tools")
         self.cfg = load_sim_config(self.declare_parameter("config", "").value, self.declare_parameter("level", "L1").value)
         self.camera = self.declare_parameter("camera", True).value
+        self.declare_parameter("ball_start_offset", [0.0, 0.0])
         group = self.group = ReentrantCallbackGroup()
 
         c = self.cfg.camera
@@ -214,7 +217,8 @@ class SimTools(Node):
         board = self._board_pose()
         p, q = board.pose.position, board.pose.orientation
         R = _quat_matrix(q.w, q.x, q.y, q.z)
-        ball = np.array([p.x, p.y, p.z]) + R @ np.array([*self.cfg.ball.start, self.cfg.ball.radius])
+        offset = self.get_parameter("ball_start_offset").value
+        ball = np.array([p.x, p.y, p.z]) + R @ ball_in_board(self.cfg.ball.start, self.cfg.ball.radius, offset)
         state = FreeJointState(name="ball")
         state.pose.header.frame_id = "world"
         state.pose.pose.position.x, state.pose.pose.position.y, state.pose.pose.position.z = (float(v) for v in ball)
@@ -258,6 +262,14 @@ class SimTools(Node):
         )
         if not self._call(self.switch_cli, req).ok:
             raise RuntimeError(f"switch_controllers failed (activate {activate}, deactivate {deactivate})")
+
+
+def ball_in_board(start, radius, offset):
+    """The ball's center in the board frame at a reset: ball.start + offset, resting on the board."""
+    offset = list(offset) if offset is not None else []
+    if len(offset) != 2:
+        raise RuntimeError(f"ball_start_offset: expected 2 values (dx, dy in m), got {offset}")
+    return np.array([start[0] + float(offset[0]), start[1] + float(offset[1]), radius])
 
 
 def rtf_message(rtf, target):

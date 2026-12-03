@@ -17,11 +17,13 @@ setup(
     entry_points={"console_scripts": [
         "run_report = maze_bringup.run_report:main",
         "tilt_probe = maze_bringup.tilt_probe:main",
+        "batch_sim = maze_bringup.batch_sim:main",
+        "batch_summary = maze_bringup.batch_log:main",
     ]},
     zip_safe=True,
     maintainer="Leo Chen",
     maintainer_email="leotcchen@berkeley.edu",
-    description="One launch for the whole chain, in the sim or on the robot, and a per-run report.",
+    description="One launch for the whole chain, in the sim or on the robot, a per-run report and batch runs.",
     license="MIT",
     tests_require=["pytest"],
 )
