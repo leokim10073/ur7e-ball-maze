@@ -1,4 +1,4 @@
-# C3 controller comparison: MuJoCo, L1 (#8, #49)
+# C3 controller comparison: MuJoCo, L1 and L2 (#8, #49)
 
 50 runs per controller, 2026-11-30, `ROS_DOMAIN_ID` 71. PID, `lqr_sim.yaml` and MPC at commit `2d850a1` (main `2aeaed9` + the harness); `lqr.yaml` at `6275600` (same code, results doc only).
 
@@ -50,3 +50,39 @@ Same 50 start offsets and level hold as above. The 5 cm look-ahead puts the targ
 - `pid.yaml` now uses 3 cm, kp 1.4 and the distance `i_zone`: no stuck runs and the fewest wall contacts of any controller here, but ~5 s slower than LQR and MPC.
 - kp 2.3 / kd 0.70 is fast on MuJoCo's ~10 ms arm but every kp above 1.4 tried (1.8, 2.0, 2.3) diverges offline at 120 + 100 ms. Revisit once the robot's latency is measured (test plan 1.6).
 - At 4 cm some runs still sit on the tip for a while before they get free (the 10.6 s spread).
+
+## L2 (2026-12-03)
+
+50 runs per controller on the Level 2 maze (#68), same method as L1: full chain, seed 1, 3 mm start jitter, level hold, `ROS_DOMAIN_ID` 73. Code: #68 + #70 merged locally; the 3 cm PID row also has `feat/pid-lookahead` (a9674cd). Ball start (-123.4, 123.4) mm, goal hole (-41.1, 41.1) mm r 17 mm, CAD map `cad:L2` (13 walls), all checked in a 1-run smoke test per controller. The path is about 3× as long as L1's, so the timeout is **90 s** of sim time (60 s on L1).
+
+```bash
+ros2 run maze_bringup batch_sim --level L2 --controllers pid lqr mpc --runs 50 --seed 1 --jitter-mm 3 --timeout 90 \
+    --config lqr=src/maze_control/config/lqr.yaml --mpc-pythonpath <casadi site-packages> --out runs/c3_L2_50
+# after merging feat/pid-lookahead and rebuilding maze_control:
+ros2 run maze_bringup batch_sim --level L2 --controllers pid --runs 50 --seed 1 --jitter-mm 3 --timeout 90 \
+    --out runs/c3_L2_50_pid3cm
+```
+
+| Platform | Level | Controller | Config | Goal / runs | Time mean ± std (s) | Time median (s) | Wall hits / run, sim truth | Wall hits / run, perception | Max corridor excursion (mm) | Max tilt cmd (°) | Replans / run |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| sim | L2 | pid | pid.yaml (5 cm, old) | 17 / 50 (34%) | 39.42 ± 26.92 | 29.73 | 4.7 ± 2.8 | 4.4 ± 2.4 | 5.6 | 3.8 | 3.9 |
+| sim | L2 | pid | pid.yaml (3 cm, a9674cd) | 50 / 50 (100%) | 18.99 ± 0.26 | 18.94 | 0.3 ± 0.6 | 0.5 ± 0.7 | 3.7 | 2.4 | 0.5 |
+| sim | L2 | lqr | lqr.yaml (#58) | 50 / 50 (100%) | 11.98 ± 0.29 | 11.92 | 1.3 ± 1.0 | 1.4 ± 1.0 | 4.3 | 4.3 | 2.2 |
+| sim | L2 | mpc | mpc.yaml | 50 / 50 (100%) | 19.88 ± 7.62 | 18.27 | 37.5 ± 5.2 | 31.5 ± 4.5 | 11.5 | 4.6 | 20.3 |
+
+![comparison](figures/c3_L2_sim_comparison.png)
+
+![paths](figures/c3_L2_sim_paths.png)
+
+- **LQR (`lqr.yaml`)** is again the best: 50 / 50, 12.0 ± 0.3 s, 1.3 wall contacts per run.
+- **Old PID (5 cm) fails 33 / 50, all on the inside of a turn**, the same way as L1's U-turn: the look-ahead target is past the corner, the tilt points through it, and the ball rests on the wall tip until the timeout. Where they stop:
+  - 19 at (118, -108) mm, the corner (105, -100) at the bottom-right turn;
+  - 5 at (-17, 77) mm, the tip (-20, 65) of the goal pocket's right wall;
+  - 4 at (-76, -55) mm, the left tip (-65, -60) of the wall at y = -60;
+  - 2 at (113, 116) mm, the top-right corner (105, 105);
+  - 2 at (75, -30) mm, the right tip (65, -20) of the wall at y = -20 (the U-turn);
+  - 1 on the bottom straight at (-15, -122) mm.
+  Even the runs that reach the goal sit on a tip for a while (8 of 17 take over 30 s, the slowest 84.7 s, close to the timeout).
+- **PID with the 3 cm look-ahead and distance `i_zone`** fixes all of them: 50 / 50, the tightest time (19.0 ± 0.26 s) and the fewest wall contacts (0.3 per run), but 7 s slower than LQR. It is the same change that fixed L1.
+- **MPC** reaches the goal 50 / 50 but bounces from wall to wall in the corridors: 37.5 contacts and 20 replans per run, 11.5 mm max corridor excursion. It swings wide after the U-turn around (65, -20) and circles at the mouth of the goal pocket before it drops in; 2 runs take over 30 s (the slowest 66.7 s). The L1 tuning (`r_du` 2e4) was not retuned for L2.
+- Compared with L1: LQR goes from 8.3 to 12.0 s, the 3 cm PID from 13.7 to 19.0 s; MPC's wall contacts go from 4.0 to 37.5 per run.
