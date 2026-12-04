@@ -84,6 +84,20 @@ def test_c922_config_matches_the_sim_camera():
     np.testing.assert_allclose(P[:, :3], K)
 
 
+def test_c922_calibration_is_usable():
+    # The launch files' default camera_info: usb_cam's camera_info_manager needs these keys, the
+    # name it checks, and the image size it streams; the intrinsics must be a C922's at 720p.
+    info = yaml.safe_load((PKG / "config" / "c922_calibration.yaml").read_text())
+    assert info["camera_name"] == "c922" and (info["image_width"], info["image_height"]) == (1280, 720)
+    assert info["distortion_model"] == "plumb_bob" and len(info["distortion_coefficients"]["data"]) == 5
+    K = np.array(info["camera_matrix"]["data"]).reshape(3, 3)
+    assert 850 < K[0, 0] < 1050 and K[1, 1] == pytest.approx(K[0, 0], rel=0.01)
+    assert abs(K[0, 2] - 640) < 60 and abs(K[1, 2] - 360) < 60
+    assert np.array(info["projection_matrix"]["data"]).shape == (12,)
+    for launch in ("camera.launch.py", "real.launch.py"):
+        assert "config/c922_calibration.yaml" in (PKG / "launch" / launch).read_text()
+
+
 def test_launch_files_compile():
     for f in (PKG / "launch").glob("*.launch.py"):
         compile(f.read_text(), str(f), "exec")

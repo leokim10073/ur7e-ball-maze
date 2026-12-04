@@ -1,6 +1,5 @@
 """The C922 on /camera/image_raw and /camera/camera_info (usb_cam), as the sim camera publishes them.
-    ros2 launch maze_perception camera.launch.py video_device:=/dev/video2 \\
-        camera_info_url:=file:///home/$USER/c922_calibration.yaml
+    ros2 launch maze_perception camera.launch.py video_device:=/dev/video2
 Then lock focus and exposure: ros2 run maze_perception c922_setup.sh (docs/perception_lab.md).
 """
 
@@ -17,8 +16,8 @@ def generate_launch_description():
         DeclareLaunchArgument("video_device", default_value="/dev/video0",
                               description="the C922's /dev/video* (v4l2-ctl --list-devices)"),
         DeclareLaunchArgument("camera_info_url",
-                              default_value=["package://maze_perception/config/c922_nominal.yaml"],
-                              description="calibration file (file:///...); default: nominal intrinsics"),
+                              default_value=["package://maze_perception/config/c922_calibration.yaml"],
+                              description="calibration file (file:///...); default: the C922 calibrated at FOCUS=10; config/c922_nominal.yaml for an uncalibrated camera"),
     ]
     camera = Node(
         package="usb_cam",

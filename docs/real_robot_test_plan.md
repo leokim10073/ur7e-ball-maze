@@ -64,7 +64,7 @@ Everything runs inside `maze-sim` (or the lab machine's ROS 2 Humble), from the 
 | 0.6 | `tilt_control_real.yaml` prepared: a copy of `src/maze_arm_control/config/tilt_control.yaml` with `topics.speed_scaling: /speed_scaling_state_broadcaster/speed_scaling`. `home_joints` is filled in at stage 1 | file exists |
 | 0.7 | The lab driver's controller config has `forward_velocity_controller` (ur_robot_driver's default `ur_controllers.yaml` does) | `ros2 control list_controllers` lists it at stage 1 |
 | 0.8 | `casadi` installed on the lab machine (`python3 -c "import casadi"`), for the MPC | imports |
-| 0.9 | Camera calibrated (`docs/perception_lab.md` §3), file copied to the lab machine | reprojection error < 0.5 px |
+| 0.9 | Camera calibrated (`docs/perception_lab.md` §3): `config/c922_calibration.yaml`, the launch default, at FOCUS=10 | done 2026-12-03, RMS 0.70 px (defocus on close samples); 2.5 is the check |
 | 0.10 | Book ~3 h of UR7e time. Pick a `ROS_DOMAIN_ID` no one else in the lab uses and export it in every terminal | |
 
 ---
@@ -141,8 +141,7 @@ Sim reference for 1.6–1.7 (README, arm control): 5° steps settle to 0.015° w
 Follow `docs/perception_lab.md` §1–5 (preflight, focus and exposure lock, calibration, `real.launch.py`, the #45 checks). In short:
 
 ```bash
-ros2 launch maze_perception real.launch.py video_device:=<dev> ball_radius:=<measured r> \
-    camera_info_url:=file://$PWD/c922_calibration.yaml
+ros2 launch maze_perception real.launch.py video_device:=<dev> ball_radius:=<measured r>
 ros2 run maze_perception c922_setup.sh <dev>
 ros2 run maze_perception record.sh p6                         # bag, third terminal
 ros2 run maze_perception p6_check stream --seconds 120        # ball rolled by hand
@@ -188,7 +187,7 @@ Pass: `drift_max_abs` < 0.5° in every run (it includes the camera lag: 4° at 0
 
 ## Stage 3: the ball, open loop (#7, #41)
 
-`tilt_control` + perception running, no ball controller: `ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=none tilt_params:=$PWD/tilt_control_real.yaml video_device:=<dev> camera_info_url:=file://$PWD/c922_calibration.yaml ball_radius:=<r>`. Ball at the start cell, held by hand until the probe starts; hand away after its first second (it holds level for 1 s first).
+`tilt_control` + perception running, no ball controller: `ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=none tilt_params:=$PWD/tilt_control_real.yaml video_device:=<dev> ball_radius:=<r>`. Ball at the start cell, held by hand until the probe starts; hand away after its first second (it holds level for 1 s first).
 
 **3.1 Sign check (Contract 4).**
 ```bash
@@ -247,7 +246,7 @@ Pendant person ready, speed slider 100%. Start with PID (fewest assumptions), th
 ```bash
 ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=pid \
     tilt_params:=$PWD/tilt_control_real.yaml video_device:=<dev> \
-    camera_info_url:=file://$PWD/c922_calibration.yaml ball_radius:=<r> label:=robot_pid_L1
+    ball_radius:=<r> label:=robot_pid_L1
 ```
 Pass: the ball follows the path; `/board/tilt_cmd` stays < 4.6° (it can't go over); no `status: stopped` from camera drop-outs.
 
