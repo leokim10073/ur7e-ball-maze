@@ -13,18 +13,26 @@ numpy 1.21.5, OpenCV 4.10.0, casadi 3.6.7, rclpy ok
 == colcon build
 Starting >>> maze_interfaces
 Starting >>> maze_sim_description
-Finished <<< maze_sim_description [3.87s]
+Finished <<< maze_sim_description [1.82s]
 Starting >>> maze_arm
 Starting >>> maze_sim_bringup
-[5.210s] ERROR:colcon.colcon_ros.task.ament_python.build:Failed to find the following files:
-- /home/cc/ee106a/fa26/class/ee106a-aeh/ur7e-ball-maze/install/maze_sim_nodes/share/maze_sim_nodes/package.sh
-Check that the following packages have been built:
-- maze_sim_nodes
-Failed   <<< maze_sim_bringup [0.03s, exited with code 1]
-Aborted  <<< maze_arm [0.07s]
-Aborted  <<< maze_interfaces [12.4s]
+Finished <<< maze_arm [2.12s]
+Finished <<< maze_sim_bringup [2.14s]
+Finished <<< maze_interfaces [7.35s]
+Starting >>> maze_cad_map
+Starting >>> maze_control
+Starting >>> maze_planning
+Finished <<< maze_cad_map [1.71s]
+Starting >>> maze_perception
+Finished <<< maze_control [2.13s]
+Starting >>> maze_arm_control
+Finished <<< maze_perception [1.87s]
+Finished <<< maze_planning [30.5s]
+Finished <<< maze_arm_control [44.8s]
+Starting >>> maze_bringup
+Finished <<< maze_bringup [1.66s]
 
-Summary: 1 package finished [13.4s]
-  1 package failed: maze_sim_bringup
-  2 packages aborted: maze_arm maze_interfaces
-  6 packages not processed
+Summary: 10 packages finished [56.9s]
+
+Done. In every terminal (inside distrobox ros2):  source /home/cc/ee106a/fa26/class/ee106a-aeh/maze_env.sh
+ROS_DOMAIN_ID is 28 here; the arm (ur7e_utils enable_comms) must use the same.
