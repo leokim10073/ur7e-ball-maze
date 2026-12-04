@@ -48,8 +48,11 @@ export PYTHONPATH="$PYLIBS\${PYTHONPATH:+:\$PYTHONPATH}"
 [ -f "$REPO/install/setup.bash" ] && source "$REPO/install/setup.bash"
 EOF
 
+# ROS setup files read unset variables, so set -u is off while sourcing them
+set +u
 # shellcheck disable=SC1090
 source "$ENV_FILE"
+set -u
 python3 - <<'EOF'
 import casadi, cv2, numpy, rclpy
 assert hasattr(cv2.aruco, "ArucoDetector"), f"OpenCV {cv2.__version__} has no ArucoDetector"
