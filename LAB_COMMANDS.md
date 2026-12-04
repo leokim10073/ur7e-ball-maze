@@ -108,6 +108,19 @@ Pass: the ball rolls toward **+y: to the left, seen from the handle side** looki
 | only `tilt_x` reversed | the gripper yaw is off by 180° (the model's board y and z point the wrong way, and `tilt_x` turns about board y): set `grasp_rpy` back to `[3.141593, -1.570796, 0.0]` |
 | `tilt_y` reversed, or both | something else in the model: stop and report |
 
+## 10. Option: the `maze-sim` image from Docker Hub (on the host, not in `ros2`)
+
+The laptop's image, pushed 2026-12-03. Public, so no login. It has no casadi (stage 5 MPC needs it).
+
+```bash
+df -h /run/user/$(id -u)   # needs ~4 GB free
+distrobox create --name maze-sim --image docker.io/leokim10073/maze-sim:latest --nvidia --additional-flags "--env PYTHONNOUSERSITE=1"
+distrobox enter maze-sim
+export ROS_DOMAIN_ID=28    # inside maze-sim, every terminal
+```
+
+podman's storage here is under `/run/user/...`, so the image may be gone after a reboot: pull it again.
+
 ## Notes
 
 - `tilt_control_real.yaml`: `home_joints` and `mount.grasp_rpy` fixed for the lab pose. At 1.3, `/board/tilt_state` should read 0 ± 0.2° on both axes; confirm the tilt signs against ArUco in 1.6 (`tilt_probe`) before any closed loop.
