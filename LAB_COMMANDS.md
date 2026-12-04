@@ -69,6 +69,45 @@ ros2 topic hz /joint_states            # ~500 Hz
 ros2 topic echo --once /speed_scaling_state_broadcaster/speed_scaling
 ```
 
+## 7. Stage 1.3: start tilt_control (terminal C; slider 30%, gripper closed on the board)
+
+```bash
+ros2 launch maze_arm_control tilt_control.launch.py use_sim_time:=false params_file:=$PWD/tilt_control_real.yaml
+ros2 topic echo /board/tilt_state      # terminal B
+```
+
+Pass: the log says `at home (...)`, then `running: 'forward_velocity_controller' active`; **the arm doesn't move**; `/board/tilt_state` reads 0 ± 0.2° on both axes. Below 100% speed it logs that it holds the arm: that's expected.
+If it says `refusing to run: ...`, read why; fix the pose, don't loosen `home_tolerance`.
+
+## 8. Stage 1.4: watchdog (slider 100%, hand on the e-stop)
+
+```bash
+ros2 topic pub -r 60 /board/tilt_cmd maze_interfaces/msg/BoardTilt "{tilt_x: 0.017, tilt_y: 0.0}"   # 1 deg; Ctrl-C after 2 s
+```
+
+Pass: the arm stops within 0.25 s of Ctrl-C (watchdog warning in the log); the board stays at ~1°. If it keeps moving: **e-stop**.
+Then Ctrl-C `tilt_control`: `ros2 topic echo /forward_velocity_controller/commands` shows zeros. Level the board with the pendant before restarting it.
+
+## 9. Early sign check with the ball (optional, ~1 min; stage 3.1 done early)
+
+Checks `mount.grasp_rpy` before any camera is up. `tilt_control` running, slider 100%, ball in the middle of the board, hand on the e-stop. Signs from `docs/interfaces.md` (Contract 4):
+
+```bash
+ros2 topic pub -r 60 /board/tilt_cmd maze_interfaces/msg/BoardTilt "{tilt_x: 0.017, tilt_y: 0.0}"   # Ctrl-C after 2 s
+```
+Pass: the ball rolls toward **+x, away from the handle**. Level the board again (publish `{tilt_x: 0.0, tilt_y: 0.0}` for 2 s), then:
+
+```bash
+ros2 topic pub -r 60 /board/tilt_cmd maze_interfaces/msg/BoardTilt "{tilt_x: 0.0, tilt_y: 0.017}"   # Ctrl-C after 2 s
+```
+Pass: the ball rolls toward **+y: to the left, seen from the handle side** looking across the board.
+
+| Result | Meaning |
+|---|---|
+| both right | `grasp_rpy` is right; go on with 1.5 / 1.6 |
+| only `tilt_x` reversed | the gripper yaw is off by 180° (the model's board y and z point the wrong way, and `tilt_x` turns about board y): set `grasp_rpy` back to `[3.141593, -1.570796, 0.0]` |
+| `tilt_y` reversed, or both | something else in the model: stop and report |
+
 ## Notes
 
 - `tilt_control_real.yaml`: `home_joints` and `mount.grasp_rpy` fixed for the lab pose. At 1.3, `/board/tilt_state` should read 0 ± 0.2° on both axes; confirm the tilt signs against ArUco in 1.6 (`tilt_probe`) before any closed loop.
