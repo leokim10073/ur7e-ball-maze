@@ -45,14 +45,14 @@ cat > "$ENV_FILE" <<EOF
 # Written by $REPO/docker/lab_ros2_setup.sh. Source in every terminal inside distrobox ros2.
 source /opt/ros/humble/setup.bash
 export PYTHONPATH="$PYLIBS\${PYTHONPATH:+:\$PYTHONPATH}"
-[ -f "$REPO/install/setup.bash" ] && source "$REPO/install/setup.bash"
+if [ -f "$REPO/install/setup.bash" ]; then source "$REPO/install/setup.bash"; fi
 EOF
 
-# ROS setup files read unset variables, so set -u is off while sourcing them
-set +u
+# ROS setup files read unset variables and return non-zero, so -e and -u are off while sourcing them
+set +eu
 # shellcheck disable=SC1090
 source "$ENV_FILE"
-set -u
+set -eu
 python3 - <<'EOF'
 import casadi, cv2, numpy, rclpy
 assert hasattr(cv2.aruco, "ArucoDetector"), f"OpenCV {cv2.__version__} has no ArucoDetector"
