@@ -1,0 +1,17 @@
+== host
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+VERSION_ID="22.04"
+x86_64
+== tools
+podman: docker: distrobox: nvidia-smi: NVIDIA-SMI version  : 595.99.02
+== podman can build?
+bash: podman: command not found
+== disk
+edge:/rpool/cc  6.3T  4.8T  1.6T  75% /home/cc
+== containers
+bash: distrobox: command not found
+== images
+bash: podman: command not found
+== inst-containers-setup
+
+cannot open `' (No such file or directory)

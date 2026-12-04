@@ -1,0 +1,70 @@
+== inside
+CONTAINER_ID=ros2
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+== ros
+ROS_DISTRO=humble RMW=default DOMAIN=28 PYTHONNOUSERSITE=unset
+== python
+Python 3.10.12
+numpy 1.21.5 /usr/lib/python3/dist-packages/numpy/__init__.py
+cv2 4.5.4 /usr/lib/python3/dist-packages/cv2.cpython-310-x86_64-linux-gnu.so
+casadi MISSING ModuleNotFoundError
+mujoco MISSING ModuleNotFoundError
+yaml 5.4.1 /usr/lib/python3/dist-packages/yaml/__init__.py
+matplotlib 3.5.1 /usr/lib/python3/dist-packages/matplotlib/__init__.py
+scipy 1.8.0 /usr/lib/python3/dist-packages/scipy/__init__.py
+aruco: False
+== ros pkgs
+usb_cam                      MISSING
+ur_robot_driver              /opt/ros/humble
+ur_description               /opt/ros/humble
+ur_moveit_config             /opt/ros/humble
+controller_manager           /opt/ros/humble
+forward_command_controller   /opt/ros/humble
+mujoco_ros2_control          MISSING
+realsense2_camera            /opt/ros/humble
+camera_calibration           MISSING
+image_transport_plugins      MISSING
+ur7e_utils                   /home/ff/ee106a/robot_workspaces/ur/install/ur7e_utils
+== ur7e_utils
+ur7e_utils enable_comms
+ur7e_utils enable_gripper
+ur7e_utils freedrive
+ur7e_utils keyboard_controller
+ur7e_utils reset_state
+ur7e_utils tuck
+ur7e_utils tuck_robot
+== apt
+ros-humble-camera-calibration-parsers 3.1.13-1jammy.20260724.031210
+ros-humble-ros2-control 2.54.0-1jammy.20260804.213423
+ros-humble-ros2-control-test-assets 2.54.0-1jammy.20260402.205739
+ros-humble-ros2-controllers-test-nodes 2.53.3-1jammy.20260804.203918
+ros-humble-ur 2.14.0-1jammy.20260804.230319
+ros-humble-ur-calibration 2.14.0-1jammy.20260804.224846
+ros-humble-ur-client-library 2.14.0-1jammy.20260717.233856
+ros-humble-ur-controllers 2.14.0-1jammy.20260804.213226
+ros-humble-ur-dashboard-msgs 2.14.0-1jammy.20260722.134024
+ros-humble-ur-description 2.13.0-1jammy.20260804.223320
+ros-humble-ur-moveit-config 2.14.0-1jammy.20260804.230239
+ros-humble-ur-msgs 2.6.0-1jammy.20260718.020606
+ros-humble-ur-robot-driver 2.14.0-1jammy.20260804.223708
+ros-humble-urdf 2.6.1-1jammy.20260718.005320
+ros-humble-urdf-parser-plugin 2.6.1-1jammy.20260304.201738
+ros-humble-urdfdom 3.0.2-2jammy.20260304.202852
+ros-humble-urdfdom-headers 1.0.6-2jammy.20260226.012553
+ros-humble-urdfdom-py 1.2.1-1jammy.20260724.025521
+== tools
+v4l2-ctl: missing
+colcon: /usr/bin/colcon
+g++: /usr/bin/g++
+cmake: /usr/bin/cmake
+== cameras
+bash: v4l2-ctl: command not found
+== venvs
+[0m[01;34mall[0m
+[01;34mlab8[0m
+[01;34mlab8_try2[0m
+[01;34msluo_test_lab8[0m
+[01;34mtesting[0m
+[01;34mturtlebot[0m
+== sudo?
+sudo ok
