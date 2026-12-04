@@ -3,15 +3,81 @@ PRETTY_NAME="Ubuntu 22.04.5 LTS"
 VERSION_ID="22.04"
 x86_64
 == tools
-podman: docker: distrobox: nvidia-smi: NVIDIA-SMI version  : 595.99.02
+podman: podman version 4.9.5+rhel
+docker: podman version 4.9.5+rhel
+distrobox: distrobox: 1.8.1.2
+nvidia-smi: NVIDIA-SMI version  : 595.99.02
 == podman can build?
-bash: podman: command not found
+/run/user/90976/inst-containers/graphroot rootless=true
 == disk
 edge:/rpool/cc  6.3T  4.8T  1.6T  75% /home/cc
 == containers
-bash: distrobox: command not found
+ID           | NAME                 | STATUS             | IMAGE                         
+55b6b79a344e | ros2                 | Up About an hour   | localhost/ros2-dbox:latest    
 == images
-bash: podman: command not found
+REPOSITORY           TAG         IMAGE ID      CREATED       SIZE        R/O
+localhost/ros2-dbox  latest      1600a68d5be3  3 months ago  5.67 GB     true
+localhost/ros2-dbox  2026081301  1600a68d5be3  3 months ago  5.67 GB     true
 == inst-containers-setup
+/usr/local/bin/inst-containers-setup
+/usr/local/bin/inst-containers-setup: symbolic link to /opt/inst-containers-unpriv/bin/inst-containers-setup
+#!/bin/sh
 
-cannot open `' (No such file or directory)
+# set up rootless Podman for this user on an inst-managed system
+
+GRAPHROOTBASE="$HOME/inst-containers"
+
+base="$(dirname $(readlink -f "$0"))"
+
+uid="$(id -u)"
+[ $uid -ne 0 ] || { echo "This script cannot be run as root." >&2; exit 1; }
+
+# Ensure the storage location exists
+mkdir -p "$GRAPHROOTBASE/graphroot/root" || {
+	echo "Failed to create container storage location." >&2
+	echo "Please contact inst@eecs.berkeley.edu for assistance." >&2
+	exit 1
+}
+chmod 0700 "$GRAPHROOTBASE"
+chmod 0711 "$GRAPHROOTBASE"/graphroot
+chmod 0755 "$GRAPHROOTBASE"/graphroot/root
+# ensure all of the directories are owned by a group that will be mapped in the
+# container userns
+gid="$(id -g)"
+chgrp $gid "$GRAPHROOTBASE" "$GRAPHROOTBASE"/graphroot "$GRAPHROOTBASE"/graphroot/root
+
+if [ ! -f "$GRAPHROOTBASE"/graphroot.fakeroot ] && ! getfattr -n user.containers.override_stat "$GRAPHROOTBASE"/graphroot/root > /dev/null 2>&1; then
+	# This is a brand-new graphroot -- select a storage stack for the user
+	case "$(id -un)" in
+		ee106a|ee106a-*|ee149|ee149-* )
+			# Use the legacy fakeroot storage stack
+			# Create an empty fakeroot database for the graphroot
+			touch "$GRAPHROOTBASE"/graphroot.fakeroot
+			chmod 0600 "$GRAPHROOTBASE"/graphroot.fakeroot
+			;;
+		* )
+			# Use the new xattr_permissions storage stack
+			# Set the xattr permissions that fuse-overlayfs uses on
+			# the graphroot, so that the new graphroot is writable
+			# when mounted with fuse-overlayfs
+			setfattr -n user.containers.override_stat -v "\"$uid:$gid:40755\"" "$GRAPHROOTBASE"/graphroot/root
+			;;
+	esac
+fi
+
+# Configure the Podman storage location and overlay driver
+echo_conf_only=0
+if [ -f ~/.config/containers/storage.conf ]; then
+	if grep -q '^# containers/storage\.conf managed by inst-containers-setup$' ~/.config/containers/storage.conf; then
+		# The current containers/storage.conf was installed by this
+		# script -- we're free to overwrite it
+		:
+	else
+		echo "You already have a ~/.config/containers/storage.conf file."
+		echo "Here is the configuration this script would have installed:"
+		echo
+		echo_conf_only=1
+	fi
+fi
+
+if [ $echo_conf_only -eq 0 ]; then
