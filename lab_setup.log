@@ -1,0 +1,147 @@
+== apt
+Reading package lists...
+Building dependency tree...
+Reading state information...
+python3-pip is already the newest version (22.0.2+dfsg-1ubuntu0.7).
+The following additional packages will be installed:
+  ffmpeg libv4l-0 libv4l2rds0 libv4lconvert0 python3-semver
+  ros-humble-compressed-depth-image-transport
+  ros-humble-compressed-image-transport ros-humble-theora-image-transport
+Suggested packages:
+  ffmpeg-doc
+The following NEW packages will be installed:
+  ffmpeg libv4l-0 libv4l2rds0 libv4lconvert0 python3-semver
+  ros-humble-camera-calibration ros-humble-compressed-depth-image-transport
+  ros-humble-compressed-image-transport ros-humble-image-transport-plugins
+  ros-humble-theora-image-transport ros-humble-usb-cam v4l-utils
+0 upgraded, 12 newly installed, 0 to remove and 619 not upgraded.
+Need to get 3228 kB of archives.
+After this operation, 8654 kB of additional disk space will be used.
+Get:1 http://mirrors.ocf.berkeley.edu/ubuntu jammy-updates/universe amd64 ffmpeg amd64 7:4.4.2-0ubuntu0.22.04.1 [1696 kB]
+Get:2 http://packages.ros.org/ros2/ubuntu jammy/main amd64 ros-humble-camera-calibration amd64 3.0.9-1jammy.20261110.113859 [55.9 kB]
+Get:3 http://packages.ros.org/ros2/ubuntu jammy/main amd64 ros-humble-compressed-depth-image-transport amd64 2.5.5-1jammy.20261110.114326 [121 kB]
+Get:4 http://packages.ros.org/ros2/ubuntu jammy/main amd64 ros-humble-compressed-image-transport amd64 2.5.5-1jammy.20261110.114334 [130 kB]
+Get:5 http://packages.ros.org/ros2/ubuntu jammy/main amd64 ros-humble-theora-image-transport amd64 2.5.5-1jammy.20261110.102558 [214 kB]
+Get:6 http://packages.ros.org/ros2/ubuntu jammy/main amd64 ros-humble-image-transport-plugins amd64 2.5.5-1jammy.20261110.122018 [6672 B]
+Get:7 http://packages.ros.org/ros2/ubuntu jammy/main amd64 ros-humble-usb-cam amd64 0.8.1-1jammy.20261110.122256 [168 kB]
+Get:8 http://mirrors.ocf.berkeley.edu/ubuntu jammy/main amd64 libv4lconvert0 amd64 1.22.1-2build1 [82.4 kB]
+Get:9 http://mirrors.ocf.berkeley.edu/ubuntu jammy/main amd64 libv4l-0 amd64 1.22.1-2build1 [44.9 kB]
+Get:10 http://mirrors.ocf.berkeley.edu/ubuntu jammy/main amd64 libv4l2rds0 amd64 1.22.1-2build1 [17.5 kB]
+Get:11 http://mirrors.ocf.berkeley.edu/ubuntu jammy/universe amd64 python3-semver all 2.10.2-3 [13.8 kB]
+Get:12 http://mirrors.ocf.berkeley.edu/ubuntu jammy/universe amd64 v4l-utils amd64 1.22.1-2build1 [678 kB]
+Fetched 3228 kB in 1s (5541 kB/s)
+Selecting previously unselected package ffmpeg.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 153257 files and directories currently installed.)
+Preparing to unpack .../00-ffmpeg_7%3a4.4.2-0ubuntu0.22.04.1_amd64.deb ...
+Unpacking ffmpeg (7:4.4.2-0ubuntu0.22.04.1) ...
+Selecting previously unselected package libv4lconvert0:amd64.
+Preparing to unpack .../01-libv4lconvert0_1.22.1-2build1_amd64.deb ...
+Unpacking libv4lconvert0:amd64 (1.22.1-2build1) ...
+Selecting previously unselected package libv4l-0:amd64.
+Preparing to unpack .../02-libv4l-0_1.22.1-2build1_amd64.deb ...
+Unpacking libv4l-0:amd64 (1.22.1-2build1) ...
+Selecting previously unselected package libv4l2rds0:amd64.
+Preparing to unpack .../03-libv4l2rds0_1.22.1-2build1_amd64.deb ...
+Unpacking libv4l2rds0:amd64 (1.22.1-2build1) ...
+Selecting previously unselected package python3-semver.
+Preparing to unpack .../04-python3-semver_2.10.2-3_all.deb ...
+Unpacking python3-semver (2.10.2-3) ...
+Selecting previously unselected package ros-humble-camera-calibration.
+Preparing to unpack .../05-ros-humble-camera-calibration_3.0.9-1jammy.20261110.113859_amd64.deb ...
+Unpacking ros-humble-camera-calibration (3.0.9-1jammy.20261110.113859) ...
+Selecting previously unselected package ros-humble-compressed-depth-image-transport.
+Preparing to unpack .../06-ros-humble-compressed-depth-image-transport_2.5.5-1jammy.20261110.114326_amd64.deb ...
+Unpacking ros-humble-compressed-depth-image-transport (2.5.5-1jammy.20261110.114326) ...
+Selecting previously unselected package ros-humble-compressed-image-transport.
+Preparing to unpack .../07-ros-humble-compressed-image-transport_2.5.5-1jammy.20261110.114334_amd64.deb ...
+Unpacking ros-humble-compressed-image-transport (2.5.5-1jammy.20261110.114334) ...
+Selecting previously unselected package ros-humble-theora-image-transport.
+Preparing to unpack .../08-ros-humble-theora-image-transport_2.5.5-1jammy.20261110.102558_amd64.deb ...
+Unpacking ros-humble-theora-image-transport (2.5.5-1jammy.20261110.102558) ...
+Selecting previously unselected package ros-humble-image-transport-plugins.
+Preparing to unpack .../09-ros-humble-image-transport-plugins_2.5.5-1jammy.20261110.122018_amd64.deb ...
+Unpacking ros-humble-image-transport-plugins (2.5.5-1jammy.20261110.122018) ...
+Selecting previously unselected package v4l-utils.
+Preparing to unpack .../10-v4l-utils_1.22.1-2build1_amd64.deb ...
+Unpacking v4l-utils (1.22.1-2build1) ...
+Selecting previously unselected package ros-humble-usb-cam.
+Preparing to unpack .../11-ros-humble-usb-cam_0.8.1-1jammy.20261110.122256_amd64.deb ...
+Unpacking ros-humble-usb-cam (0.8.1-1jammy.20261110.122256) ...
+Setting up python3-semver (2.10.2-3) ...
+Setting up ros-humble-compressed-depth-image-transport (2.5.5-1jammy.20261110.114326) ...
+Setting up ros-humble-compressed-image-transport (2.5.5-1jammy.20261110.114334) ...
+Setting up libv4lconvert0:amd64 (1.22.1-2build1) ...
+Setting up libv4l2rds0:amd64 (1.22.1-2build1) ...
+Setting up ros-humble-camera-calibration (3.0.9-1jammy.20261110.113859) ...
+Setting up ffmpeg (7:4.4.2-0ubuntu0.22.04.1) ...
+Setting up ros-humble-theora-image-transport (2.5.5-1jammy.20261110.102558) ...
+Setting up ros-humble-image-transport-plugins (2.5.5-1jammy.20261110.122018) ...
+Setting up libv4l-0:amd64 (1.22.1-2build1) ...
+Setting up v4l-utils (1.22.1-2build1) ...
+Setting up ros-humble-usb-cam (0.8.1-1jammy.20261110.122256) ...
+Processing triggers for man-db (2.10.2-1) ...
+Processing triggers for libc-bin (2.35-0ubuntu3.14) ...
+/sbin/ldconfig.real: File /usr/lib/x86_64-linux-gnu/vdpau/libvdpau_nvidia.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /usr/lib/x86_64-linux-gnu/vdpau/libvdpau_nvidia.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-fbc.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-tls.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-vksc-core.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-glsi.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-pkcs11-openssl3.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-allocator.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-cfg.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-present.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libGLX_nvidia.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-rtcore.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-pkcs11.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-nvvm.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libcuda.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libGLESv2_nvidia.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-present.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libcudadebugger.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-opencl.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-cfg.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libEGL_nvidia.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-glsi.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libGLESv2_nvidia.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-tileiras.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-opencl.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvoptix.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-pkcs11-openssl3.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvcuvid.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvcuvid.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libGLX_nvidia.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libcuda.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-opticalflow.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-glcore.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvoptix.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-vksc-core.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libGLESv1_CM_nvidia.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-ngx.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-encode.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-pkcs11.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-opticalflow.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libEGL_nvidia.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libcudadebugger.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-glcore.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-fbc.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-rtcore.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libGLESv1_CM_nvidia.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-encode.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-allocator.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-ml.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-tileiras.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-ngx.so.595.84 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-tls.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-nvvm.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.91.07 is empty, not checked.
+/sbin/ldconfig.real: File /lib/x86_64-linux-gnu/libnvidia-ml.so.595.91.07 is empty, not checked.
+== python packages in /home/cc/ee106a/fa26/class/ee106a-aeh/maze_pylibs
+/opt/ros/humble/setup.bash: line 8: AMENT_TRACE_SETUP_FILES: unbound variable
