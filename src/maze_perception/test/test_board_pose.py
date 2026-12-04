@@ -39,7 +39,7 @@ def test_pose_from_synthetic_image(cfg, camera, detector, tilt, yaw, offset):
     assert pose is not None
     assert pose.marker_ids == (0, 1, 2, 3)
     assert np.linalg.norm(pose.t - t) < 1e-3
-    assert _angle_deg(pose.R, R) < 0.3
+    assert _angle_deg(pose.R, R) < 0.35  # 0.31 deg at (-6, 3) with the 36 mm markers (0.3 held for 40 mm)
     assert pose.reprojection_px < 1.0
 
 

@@ -32,8 +32,11 @@ P = dict(
     # the fingertip meets the inner end, its mounting face is 2 mm off the tab tip (sim grasp_offset).
     # The chamfer on the side walls' top edge steers a finger up to ~1.5 mm off center back in.
     pad_x=38.0, pad_y=22.0, pad_depth=1.5, pad_chamfer=1.0,
-    tag_marker=40.0,   # ArUco black-square size
-    tag_border=5.0,    # white quiet zone on the printed sticker
+    # ArUco black-square size. 36, not the 40 first planned: the lab's stickers came out of the printer
+    # at 36 mm and are what the boards carry (2026-12-04). The quiet zone grew to keep the sticker at
+    # 50 mm, so the printed boards' sticker recesses (export_print) are unchanged.
+    tag_marker=36.0,
+    tag_border=7.0,    # white quiet zone on the printed sticker
     tag_pad=58.0,      # ArUco corner pad size, extends outward from the top/bottom edges
     tag_recess=0.4,    # sticker locating recess depth (print only)
 )
