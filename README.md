@@ -52,6 +52,14 @@ After `docker/` changes (yours or from a `git pull`), rebuild and recreate; an e
 distrobox rm -f maze-sim && ./docker/build.sh && distrobox assemble create --file docker/distrobox.ini
 ```
 
+**On the lab's UR station** there is no podman, so the image can't be built there. Use the lab's own `ros2` container instead; `docker/lab_ros2_setup.sh` adds what the robot side needs (usb_cam, OpenCV 4.10, casadi; no MuJoCo) and builds the workspace:
+
+```bash
+distrobox enter ros2
+./docker/lab_ros2_setup.sh      # once
+source ~/maze_env.sh            # in every terminal
+```
+
 ## Simulation
 
 A MuJoCo scene of the lab UR7e holding the maze board with its Robotiq Hand-E (V-groove fingertips), plus an overhead camera, behind the same ROS 2 interface as the real robot. Lab code switches between sim and robot by changing the launch file, not the code. The design is in [`docs/superpowers/specs/2026-11-08-simulation-s1-design.md`](docs/superpowers/specs/2026-11-08-simulation-s1-design.md).
