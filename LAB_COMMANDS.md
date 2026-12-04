@@ -25,7 +25,7 @@ To rebuild only (after a `git pull`):
 
 ```bash
 source ~/maze_env.sh
-colcon build --packages-up-to maze_bringup --packages-skip maze_sim_nodes
+colcon build --packages-up-to maze_bringup --packages-ignore maze_sim_nodes
 ```
 
 ## 3. Every new terminal

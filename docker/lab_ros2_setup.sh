@@ -13,8 +13,9 @@
 #     (4.5 has no cv2.aruco.ArucoDetector and misses the markers) and casadi for the MPC, same pins
 #     as docker/Containerfile. --no-deps keeps the system numpy 1.21 that the apt packages use.
 #     PYTHONPATH, not a venv: ros2 run starts our nodes with /usr/bin/python3, which ignores a venv.
-#   - colcon build of the robot packages. maze_sim_nodes (the MuJoCo plugin) is skipped: the lab
-#     container has no mujoco_ros2_control, and full_chain sim:=false doesn't use it.
+#   - colcon build of the robot packages. maze_sim_nodes (the MuJoCo plugin) is ignored: the lab
+#     container has no mujoco_ros2_control, and full_chain sim:=false doesn't use it. Ignore, not
+#     skip: with --packages-skip, maze_sim_bringup fails looking for maze_sim_nodes' install.
 # Safe to rerun.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -61,7 +62,7 @@ print(f"numpy {numpy.__version__}, OpenCV {cv2.__version__}, casadi {casadi.__ve
 EOF
 
 echo "== colcon build"
-colcon build --packages-up-to maze_bringup --packages-skip maze_sim_nodes
+colcon build --packages-up-to maze_bringup --packages-ignore maze_sim_nodes
 
 cat <<EOF
 
