@@ -44,21 +44,22 @@ def board_in_camera(height=1.0, tilt_deg=(0.0, 0.0), yaw_deg=90.0, offset=(0.0, 
     return R, t
 
 
-def render_board(cfg, camera, R, t, background=128, quiet_zone=0.005):
+def render_board(cfg, camera, R, t, background=128, quiet_zone=0.007):
     """Synthetic camera image (gray) of the board's markers, each on a white sticker with a
     `quiet_zone` m border, on a uniform background."""
     img = np.full((camera.height, camera.width), background, np.uint8)
     rvec = cv2.Rodrigues(R)[0]
     for mid in cfg.board.markers:
         side = 400
-        sticker = np.full((side + 2 * 50, side + 2 * 50), 255, np.uint8)
-        sticker[50:50 + side, 50:50 + side] = marker_image(cfg.board.dictionary, mid, side)
+        border = int(round(side * quiet_zone / cfg.board.marker_size))  # the same share as on the board
+        sticker = np.full((side + 2 * border, side + 2 * border), 255, np.uint8)
+        sticker[border:border + side, border:border + side] = marker_image(cfg.board.dictionary, mid, side)
         corners = cfg.board.marker_corners(mid)
         center = corners.mean(axis=0)
         scale = (cfg.board.marker_size / 2 + quiet_zone) / (cfg.board.marker_size / 2)
         outer = center + (corners - center) * scale
         dst, _ = cv2.projectPoints(outer, rvec, t, camera.K, camera.D)
-        e = side + 100 - 0.5  # outer edges of the sticker's pixels (pixel centers are integers)
+        e = side + 2 * border - 0.5  # outer edges of the sticker's pixels (pixel centers are integers)
         src = np.float32([[-0.5, -0.5], [e, -0.5], [e, e], [-0.5, e]])
         H = cv2.getPerspectiveTransform(src, dst.reshape(4, 2).astype(np.float32))
         cv2.warpPerspective(sticker, H, (camera.width, camera.height), dst=img, flags=cv2.INTER_LINEAR,

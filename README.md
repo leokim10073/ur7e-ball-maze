@@ -249,7 +249,7 @@ On the sim's own camera image, with the board tilted up to 6° and shifted up to
 
 - **3 of the 4 markers are enough** (points on the board within 1 mm), so one marker hidden by the gripper is fine. With only 2 the tilt is ambiguous (up to 7° off, 6.6 mm on the board), so `min_markers` is 3.
 - **OpenCV ≥ 4.7 is needed.** Ubuntu's OpenCV 4.5 found all four markers in only 0–7 of 8 synthetic board images, depending on the color around the stickers; 4.10 found them in 8 of 8. The `maze-sim` image now installs `opencv-contrib-python-headless` 4.10, so **rebuild the container** (see [Development environment](#development-environment-distrobox)); `test_markers.py` fails in an old one.
-- `DICT_4X4_50`, 40 mm markers: at the sim camera's 1 m a marker is about 45 px wide, which 4×4 handles with margin.
+- `DICT_4X4_50`, 36 mm markers (the lab's stickers): at the sim camera's 1 m a marker is about 33 px wide, which 4×4 handles with margin.
 
 ### Ball (P3)
 
