@@ -69,7 +69,7 @@ ros2 topic hz /joint_states            # ~500 Hz
 ros2 topic echo --once /speed_scaling_state_broadcaster/speed_scaling
 ```
 
-## Not yet
+## Notes
 
-- **Don't start `tilt_control` (stage 1.3) yet:** `home_joints` and `mount.grasp_rpy` in `tilt_control_real.yaml` still need fixing (joint order, wrist_2 sign, gripper turned 180° on the flange).
+- `tilt_control_real.yaml`: `home_joints` and `mount.grasp_rpy` fixed for the lab pose. At 1.3, `/board/tilt_state` should read 0 ± 0.2° on both axes; confirm the tilt signs against ArUco in 1.6 (`tilt_probe`) before any closed loop.
 - Camera calibration (stage 0.9) and perception: [docs/perception_lab.md](docs/perception_lab.md), with `video_device:=<dev>`.
