@@ -1,0 +1,29 @@
+{
+echo "== host"; cat /etc/os-release | grep -E '^(PRETTY_NAME|VERSION_ID)='; uname -m
+echo "== tools"; for t in podman docker distrobox nvidia-smi; do printf '%s: ' $t; ($t --version 2>/dev/null | head -1) || echo missing; done
+echo "== podman can build?"; podman info --format '{{.Store.GraphRoot}} rootless={{.Host.Security.Rootless}}' 2>&1 | head -2
+echo "== disk"; df -h ~ | tail -1
+echo "== containers"; distrobox list 2>&1
+echo "== images"; podman images 2>&1 | head -10
+echo "== inst-containers-setup"; T=$(command -v inst-containers-setup); echo "$T"; file "$T" 2>/dev/null; [ -n "$T" ] && head -60 "$T"
+} 2>&1 | tee ~/lab_host_info.txt
+
+{
+echo "== inside"; echo "CONTAINER_ID=${CONTAINER_ID:-host}"; grep PRETTY_NAME /etc/os-release
+echo "== ros"; echo "ROS_DISTRO=$ROS_DISTRO RMW=${RMW_IMPLEMENTATION:-default} DOMAIN=${ROS_DOMAIN_ID:-unset} PYTHONNOUSERSITE=${PYTHONNOUSERSITE:-unset}"
+echo "== python"; python3 --version; python3 - <<'EOF'
+import importlib
+for m in ["numpy","cv2","casadi","mujoco","yaml","matplotlib","scipy"]:
+    try:
+        x=importlib.import_module(m); print(m, getattr(x,"__version__","?"), getattr(x,"__file__",""))
+    except Exception as e: print(m, "MISSING", type(e).__name__)
+import cv2; print("aruco:", hasattr(cv2,"aruco") and hasattr(cv2.aruco,"ArucoDetector"))
+EOF
+echo "== ros pkgs"; for p in usb_cam ur_robot_driver ur_description ur_moveit_config controller_manager forward_command_controller mujoco_ros2_control realsense2_camera camera_calibration image_transport_plugins ur7e_utils; do printf '%-28s ' $p; ros2 pkg prefix $p 2>/dev/null || echo MISSING; done
+echo "== ur7e_utils"; ros2 pkg executables ur7e_utils 2>&1
+echo "== apt"; dpkg -l | grep -E 'ros-humble-(ur|ros2-control|ros2-controllers|usb-cam|mujoco|camera-calibration|rmw-cyclonedds)' | awk '{print $2, $3}'
+echo "== tools"; for t in v4l2-ctl colcon g++ cmake; do printf '%s: ' $t; command -v $t || echo missing; done
+echo "== cameras"; v4l2-ctl --list-devices 2>&1 | head -20
+echo "== venvs"; ls ~ee106a/venvs 2>&1 | head
+echo "== sudo?"; sudo -n true 2>&1 && echo "sudo ok" || echo "no passwordless sudo"
+} 2>&1 | tee ~/lab_ros2_info.txt
