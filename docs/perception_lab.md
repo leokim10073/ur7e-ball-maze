@@ -14,6 +14,10 @@ The kit (all in `maze_perception`):
 | `ros2 launch maze_perception real.launch.py` | camera + CAD maze map + `ball_tracker`, wall clock, the 25 mm marble |
 | `ros2 run maze_perception p6_check stream` | frame rate, drop-outs, board found, ball tracked, latency |
 | `ros2 run maze_perception p6_check spots` | ball in five maze corners against the CAD |
+| `ros2 run maze_perception p6_check noise` | still-ball noise of `/ball/state` (#32 2.6) |
+| `ros2 run maze_perception p6_check layout` | board not found? marker size, placement and turn, from one frame |
+| `ros2 run maze_perception p6_check overlay` | a top-down picture with the CAD walls and the ball found |
+| `ros2 run maze_perception p6_check calib` | RMS of a calibration, from its tarball |
 | `ros2 run maze_perception record.sh` | a bag for `replay_bag` at home |
 
 **At the lab, the commands to paste in order:** [PERCEPTION_COMMANDS.md](../PERCEPTION_COMMANDS.md). The sections below explain each step.
@@ -32,6 +36,10 @@ The kit (all in `maze_perception`):
 - [ ] The board with its four ArUco stickers (#4), the marble (#19), and a printed **checkerboard**
   for calibration (e.g. 9 × 6 inner corners of 25 mm, flat on cardboard; measure a square after
   printing).
+- [ ] **Measure a black square of a sticker.** `board.marker_size` in `config/perception.yaml` must
+  be what was printed: ours are 36 mm (`maze_params.py` → `tag_marker`). A print 4 mm off puts the
+  board fit at 7 px, over the 3 px limit, and the board is never found (`p6_check layout` names the
+  size that fits).
 - [ ] A way to hold the C922 about 1 m above the board, looking straight down (the sim camera sits
   1.0 m above the board center). All four markers must stay in view at ±5° of tilt.
 
@@ -63,15 +71,22 @@ Then tune by eye, rerunning with other values:
   calibration (step 3).
 - `EXPOSURE=<n>` (100 µs units, **≤ 166** for 60 fps; default 100): the floor bright but **never
   white**; the ball must not clip either. Turn the room light up rather than the exposure.
+- `GAIN=<n>` (0–255, default 100): in manual exposure the C922 sets gain to 0, and the black
+  printed board then comes out nearly black. Raise the gain before the exposure.
 
 ## 3. Calibrate (15 min, once per camera and focus)
 
 With focus and resolution as they will be used (calibrate after step 2):
 
 ```bash
+PYTHONPATH=/usr/lib/python3/dist-packages:$PYTHONPATH \
 ros2 run camera_calibration cameracalibrator --size 9x6 --square 0.025 --no-service-check \
     --ros-args -r image:=/camera/image_raw
 ```
+
+`--size` is the board's **inner** corners (a 8 × 7-square board is `7x6`). The `PYTHONPATH` puts
+apt's OpenCV first: the pip OpenCV that perception needs is headless, and the calibrator's window
+fails with `The function is not implemented. Rebuild the library with ... GTK+`.
 
 Move the checkerboard over the whole image, tilted and at several distances, until the X, Y, Size
 and Skew bars are green; **CALIBRATE**, then **SAVE**. The result is in
@@ -82,8 +97,15 @@ tar -xzf /tmp/calibrationdata.tar.gz -C /tmp ost.yaml && cp /tmp/ost.yaml ~/c922
 ```
 
 A good calibration reprojects within about 0.3 px; Humble's calibrator does not print it for a
-mono camera, so recompute it from the saved samples with OpenCV (`cv2.calibrateCamera` on the
-PNGs in the tarball). Rename `camera_name: narrow_stereo` to `c922` in the file, or usb_cam warns.
+mono camera, so recompute it from the saved samples:
+
+```bash
+ros2 run maze_perception p6_check calib /tmp/calibrationdata.tar.gz --size 9x6
+```
+
+It also lists the worst samples: ones much nearer than the board will be are out of focus at the
+locked focus and raise the RMS without harming the calibration at 1 m. Rename
+`camera_name: narrow_stereo` to `c922` in the file, or usb_cam warns.
 
 **Our C922 is calibrated:** `config/c922_calibration.yaml` (FOCUS=10, 7 × 6 board, RMS 0.70 px), the
 launch files' default. Skip this step with that camera at that focus. To use a new calibration,
@@ -105,6 +127,17 @@ ros2 run rqt_image_view rqt_image_view /perception/board_image   # the rectified
 log, look for `maze map 'cad:L1'` (needed before the ball is looked for) and, every 10 s, the share
 of frames with the board and the ball, and the capture-to-publish latency.
 
+`config:=<file>` runs perception with another `perception.yaml` (a trial threshold, say) without
+touching the installed one. Before the checks, look at the board once:
+
+```bash
+ros2 run maze_perception p6_check overlay --level L1    # writes p6_overlay.png
+```
+
+The real walls must sit on the red CAD outlines, and the green circle on the ball (or `no ball`
+with none on the board). Close the second `rqt_image_view` if the frame rate is low: each viewer
+costs the laptop frames.
+
 ## 5. The #45 checks (20 min)
 
 Keep a bag of all of it (third terminal): `ros2 run maze_perception record.sh p6`.
@@ -124,6 +157,12 @@ Keep a bag of all of it (third terminal): `ros2 run maze_perception record.sh p6
    It writes `p6_spots.png`, a map of the five spots (board +y up, handle on the left), then asks for
    the ball pushed into each: the maze's four corners and the wall corner nearest the middle. Two
    walls fix the ball's center to a fraction of a mm there. Pass: within 3 mm. In the sim it is under 1 mm, corners included.
+4. **Still ball** in a corner for 10 s:
+   ```bash
+   ros2 run maze_perception p6_check noise
+   ```
+   Pass: x and y std ≤ 0.5 mm. The larger std is the measured value for
+   `tracking.measurement_noise` (#32 2.6).
 
 Write the numbers into #45, with the bag's name.
 
@@ -141,8 +180,9 @@ size), with no camera or robot.
 | Symptom | Likely cause |
 |---|---|
 | ~30 fps | auto exposure still on, or the exposure over 166: rerun `c922_setup.sh`; a USB hub shared with other devices |
-| board not found | markers blurred (focus), clipped white (exposure), or out of view at a tilt |
+| board not found | markers blurred (focus), clipped white (exposure), or out of view at a tilt; with all four seen ("markers [0, 1, 2, 3] seen" in the log), the fit was over 3 px: `p6_check layout` (sticker size, a moved or turned sticker) |
+| image too dark | gain 0 in manual exposure: `GAIN=100` (or more) for `c922_setup.sh` |
 | board found, never the ball | no `/maze/map` yet (log), wrong `ball_radius`, the ball clipped white |
-| ball found where there is none | a reflection or the gripper: keep the bag, note the position, raise `ball.min_score` only if it is far below the ball's own score |
+| ball found where there is none | a reflection or the gripper: keep the bag, note the position, raise `ball.min_score` only if it is far below the ball's own score. |
 | ball jumps between frames | the exposure too long (smear) or too short (noise): see the scores in `replay_bag`'s CSV |
 | `numpy` / `cv2` import errors | numpy 2 from pip: `pip install --user "numpy<2"` |
