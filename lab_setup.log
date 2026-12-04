@@ -9,3 +9,22 @@ ros-humble-image-transport-plugins is already the newest version (2.5.5-1jammy.2
 ros-humble-usb-cam is already the newest version (0.8.1-1jammy.20261110.122256).
 0 upgraded, 0 newly installed, 0 to remove and 619 not upgraded.
 == python packages in /home/cc/ee106a/fa26/class/ee106a-aeh/maze_pylibs
+numpy 1.21.5, OpenCV 4.10.0, casadi 3.6.7, rclpy ok
+== colcon build
+Starting >>> maze_interfaces
+Starting >>> maze_sim_description
+Finished <<< maze_sim_description [3.87s]
+Starting >>> maze_arm
+Starting >>> maze_sim_bringup
+[5.210s] ERROR:colcon.colcon_ros.task.ament_python.build:Failed to find the following files:
+- /home/cc/ee106a/fa26/class/ee106a-aeh/ur7e-ball-maze/install/maze_sim_nodes/share/maze_sim_nodes/package.sh
+Check that the following packages have been built:
+- maze_sim_nodes
+Failed   <<< maze_sim_bringup [0.03s, exited with code 1]
+Aborted  <<< maze_arm [0.07s]
+Aborted  <<< maze_interfaces [12.4s]
+
+Summary: 1 package finished [13.4s]
+  1 package failed: maze_sim_bringup
+  2 packages aborted: maze_arm maze_interfaces
+  6 packages not processed
