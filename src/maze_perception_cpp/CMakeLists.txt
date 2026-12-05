@@ -10,24 +10,28 @@ find_package(ament_cmake REQUIRED)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
 find_package(yaml_cpp_vendor REQUIRED)
 find_package(yaml-cpp REQUIRED)
+find_package(eigen3_cmake_module REQUIRED)
+find_package(Eigen3 REQUIRED)
 
 # the perception algorithms, free of ROS so they can be tested on their own
 add_library(maze_perception_cpp_core STATIC
   src/config.cpp
+  src/ball_filter.cpp
 )
 target_compile_features(maze_perception_cpp_core PUBLIC cxx_std_17)
 set_target_properties(maze_perception_cpp_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(maze_perception_cpp_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
-  ${OpenCV_INCLUDE_DIRS})
+  ${OpenCV_INCLUDE_DIRS}
+  ${EIGEN3_INCLUDE_DIR})
 target_link_libraries(maze_perception_cpp_core PUBLIC ${OpenCV_LIBS} yaml-cpp)
 
 install(DIRECTORY include/ DESTINATION include)
 install(TARGETS maze_perception_cpp_core EXPORT export_maze_perception_cpp
   ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)
 ament_export_targets(export_maze_perception_cpp HAS_LIBRARY_TARGET)
-ament_export_dependencies(OpenCV yaml_cpp_vendor)
+ament_export_dependencies(OpenCV yaml_cpp_vendor eigen3_cmake_module Eigen3)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
@@ -43,6 +47,12 @@ if(BUILD_TESTING)
   target_link_libraries(test_board_pose maze_perception_cpp_core)
   target_include_directories(test_board_pose PRIVATE test)
   target_compile_definitions(test_board_pose PRIVATE
+    MAZE_PERCEPTION_CPP_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/test/data/golden")
+
+  ament_add_gtest(test_ball_filter test/test_ball_filter.cpp)
+  target_link_libraries(test_ball_filter maze_perception_cpp_core)
+  target_include_directories(test_ball_filter PRIVATE test)
+  target_compile_definitions(test_ball_filter PRIVATE ${defs}
     MAZE_PERCEPTION_CPP_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/test/data/golden")
 endif()
 
