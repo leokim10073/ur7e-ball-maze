@@ -6,6 +6,8 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <string>
 #include <vector>
 
 #include <opencv2/imgproc.hpp>
@@ -20,7 +22,7 @@ using namespace maze_perception_cpp;
 namespace {
 
 // the cases with a pose (two_markers has none)
-const char* const kPoseCases[] = {"level", "tilted", "wall_corner", "distorted", "no_ball"};
+const char* const kPoseCases[] = {"level", "tilted", "wall_corner", "distorted", "no_ball", "dark_ball"};
 
 constexpr double kBallTolMm = 0.2;
 constexpr double kScoreTol = 0.02;
@@ -143,7 +145,14 @@ TEST(Ball, LocateBallMatchesPython) {
   }
 }
 
+// A wall-clock gate: run only on request (MAZE_PERCEPTION_PERF=1) and in an optimized build, so
+// Debug, sanitizer or coverage builds and a loaded machine do not fail the default test run.
 TEST(Ball, LocateBallTime) {
+#ifndef NDEBUG
+  GTEST_SKIP() << "timing needs an optimized build (NDEBUG)";
+#endif
+  const char* perf = std::getenv("MAZE_PERCEPTION_PERF");
+  if (perf == nullptr || std::string(perf) != "1") GTEST_SKIP() << "set MAZE_PERCEPTION_PERF=1 to run";
   const GoldenCase c = load_case("distorted");
   ASSERT_TRUE(c.pose_found);
   const WallGrid grid = walls_of(c);

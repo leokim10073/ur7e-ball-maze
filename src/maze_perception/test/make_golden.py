@@ -27,7 +27,9 @@ import numpy as np
 import yaml
 
 from conftest import PKG, REPO, board_image_with_ball, board_in_camera
-from maze_perception.ball import ball_resolution, floor_outline, locate_ball, rectified_coverage, wall_mask
+from maze_perception import ball as ball_module
+from maze_perception.ball import (LIGHTNESS_MIN, ball_resolution, floor_outline, locate_ball, rectified_coverage,
+                                  wall_mask)
 from maze_perception.ball_filter import BallFilter
 from maze_perception.board_pose import Camera, estimate_board_pose, rectify
 from maze_perception.config import load_perception_config
@@ -59,7 +61,10 @@ def clearance(grid, x, y):
     return float(np.min(np.hypot(cx - x, cy - y)))
 
 
-# name -> camera, tilt, yaw, offset, ball (None: no ball), markers painted out
+DARK_BALL_XY = (-0.05, 0.075)
+PARITY_MM = 0.2  # test_ball.cpp's tolerance on the ball's x and y
+
+# name -> camera, tilt, yaw, offset, ball (None: no ball), markers painted out, ball color (default grey)
 CASES = {
     "level": dict(cam="sim", tilt=(0, 0), yaw=90, offset=(0, 0), ball=(0.05, -0.075)),
     "tilted": dict(cam="sim", tilt=(5, 0), yaw=75, offset=(0, 0), ball=(-0.0475, 0.1)),
@@ -67,6 +72,10 @@ CASES = {
     "distorted": dict(cam="c922", tilt=(0, -5), yaw=90, offset=(0, 0), ball=(0.0725, 0.0925)),
     "no_ball": dict(cam="sim", tilt=(0, 0), yaw=90, offset=(0, 0), ball=None),
     "two_markers": dict(cam="sim", tilt=(0, 0), yaw=90, offset=(0, 0), ball=(0.05, -0.075), drop=(1, 2)),
+    # a ball darker than the floor: its lightness score is >= LIGHTNESS_MIN, so find_ball places it
+    # by lightness (the branch for the real marble on the C922's MJPEG). Dark green: placed by color
+    # instead, it lands more than PARITY_MM away, so the C++ parity test sees a skipped branch.
+    "dark_ball": dict(cam="sim", tilt=(0, 0), yaw=90, offset=(0, 0), ball=DARK_BALL_XY, ball_rgb=(40, 90, 40)),
 }
 
 
@@ -84,7 +93,8 @@ def write_case(name, spec, cfg, out, detector, grid):
         board = dataclasses.replace(board, markers={k: v for k, v in board.markers.items() if k not in spec["drop"]})
     render_cfg = dataclasses.replace(cfg, board=board)
     far = (10.0, 10.0)  # a ball outside the image: none drawn
-    rgb = board_image_with_ball(render_cfg, camera, R, t, ball if ball is not None else far)
+    colors = {"ball_rgb": spec["ball_rgb"]} if "ball_rgb" in spec else {}
+    rgb = board_image_with_ball(render_cfg, camera, R, t, ball if ball is not None else far, **colors)
 
     cv2.imwrite(str(out / f"case_{name}.png"), cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
     fs = cv2.FileStorage(str(out / f"case_{name}.yml"), cv2.FILE_STORAGE_WRITE)
@@ -101,7 +111,8 @@ def write_case(name, spec, cfg, out, detector, grid):
     pose = estimate_board_pose(corners, cfg.board, camera, cfg.pose)
     fs.write("pose_found", int(pose is not None))
     keys.append("pose_found")
-    result = dict(name=name, markers=sorted(corners), pose=pose is not None, ball=None, err_mm=None)
+    result = dict(name=name, markers=sorted(corners), pose=pose is not None, ball=None, err_mm=None, lightness=None,
+                  by_color_mm=None)
 
     if pose is not None:
         for key, val in (("R", pose.R), ("t", pose.t.reshape(3, 1)), ("quat", np.array([pose.quaternion()])),
@@ -123,7 +134,22 @@ def write_case(name, spec, cfg, out, detector, grid):
                          ("floor_outline", floor_outline(pose, camera, cfg.ball, z))):
             fs.write(key, val)
             keys.append(key)
-        det = locate_ball(rgb, pose, camera, cfg.ball, cfg.rectified, grid)
+        scores = []  # every _score_at locate_ball makes: [0] the score, [1] the lightness score
+        score_at = ball_module._score_at
+        ball_module._score_at = lambda *a: scores.append(score_at(*a)) or scores[-1]
+        try:
+            det = locate_ball(rgb, pose, camera, cfg.ball, cfg.rectified, grid)
+        finally:
+            ball_module._score_at = score_at
+        result["lightness"] = scores[1] if len(scores) > 1 else None
+        if det is not None:  # where color alone would have placed it
+            light_min = ball_module.LIGHTNESS_MIN
+            ball_module.LIGHTNESS_MIN = np.inf
+            try:
+                by_color = locate_ball(rgb, pose, camera, cfg.ball, cfg.rectified, grid)
+            finally:
+                ball_module.LIGHTNESS_MIN = light_min
+            result["by_color_mm"] = 1000 * float(np.hypot(det.x - by_color.x, det.y - by_color.y))
         fs.write("ball_found", int(det is not None))
         keys.append("ball_found")
         if ball is not None:
@@ -224,11 +250,17 @@ def main():
         b = res["ball"]
         print(f"{name:12s} markers={res['markers']} pose={int(res['pose'])} "
               + ("ball=none" if b is None else f"ball=({b[0]:+.4f}, {b[1]:+.4f}) score={b[2]:.2f}")
-              + ("" if res["err_mm"] is None else f" err={res['err_mm']:.3f} mm"))
+              + ("" if res["err_mm"] is None else f" err={res['err_mm']:.3f} mm")
+              + ("" if res["lightness"] is None else f" lightness={res['lightness']:.3f}")
+              + ("" if res["by_color_mm"] is None else f" by_color={res['by_color_mm']:.3f} mm"))
         print("             keys:", " ".join(keys))
-    for name in ("level", "tilted", "wall_corner", "distorted"):
+    for name in ("level", "tilted", "wall_corner", "distorted", "dark_ball"):
         r = results[name]
         assert r["pose"] and r["ball"] is not None and r["err_mm"] < 1.0, (name, r)
+    for name in ("level", "tilted", "wall_corner", "distorted"):  # placed by color
+        assert results[name]["lightness"] < LIGHTNESS_MIN, (name, results[name])
+    assert results["dark_ball"]["lightness"] >= LIGHTNESS_MIN, results["dark_ball"]  # placed by lightness
+    assert results["dark_ball"]["by_color_mm"] > PARITY_MM, results["dark_ball"]  # and it matters
     assert results["no_ball"]["pose"] and results["no_ball"]["ball"] is None
     assert not results["two_markers"]["pose"], results["two_markers"]
     n, ret, used = filter_sequence(cfg, out)

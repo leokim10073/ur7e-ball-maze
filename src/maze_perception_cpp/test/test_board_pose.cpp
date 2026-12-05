@@ -9,7 +9,7 @@
 using namespace maze_perception_cpp;
 
 TEST(Golden, LoadsEveryCase) {
-  for (const char* name : {"level", "tilted", "wall_corner", "distorted", "no_ball", "two_markers"}) {
+  for (const char* name : {"level", "tilted", "wall_corner", "distorted", "no_ball", "two_markers", "dark_ball"}) {
     SCOPED_TRACE(name);
     GoldenCase c = load_case(name);
     EXPECT_EQ(c.image_bgr.cols, 1280);
@@ -60,7 +60,7 @@ TEST(Golden, LoadsTheFilterSequence) {
 
 namespace {
 
-const char* const kCases[] = {"level", "tilted", "wall_corner", "distorted", "no_ball", "two_markers"};
+const char* const kCases[] = {"level", "tilted", "wall_corner", "distorted", "no_ball", "two_markers", "dark_ball"};
 
 const PerceptionConfig& config() {
   static const PerceptionConfig c = load_perception_config(MAZE_PERCEPTION_CONFIG);
