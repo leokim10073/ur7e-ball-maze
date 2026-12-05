@@ -12,7 +12,9 @@ Order (each step waits for the one before, so nothing commands an arm that is no
   1. sim:=true: the sim (its camera on) and its start-up reset, /sim/reset_done.
      sim:=false: the C922 (usb_cam). The UR driver is NOT started here: start it first, with the
      External Control program running on the pendant (docs/real_robot_test_plan.md).
-  2. Perception (ball_tracker + maze_cad_map) and tilt_control. tilt_control checks the home pose
+  2. Perception (ball_tracker + maze_cad_map) and tilt_control. On the robot with tracker:=cpp (default)
+     the camera and perception are one container from real.launch.py, started in step 1; tracker:=py keeps
+     usb_cam and the Python ball_tracker as separate processes. tilt_control checks the home pose
      and switches to forward_velocity_controller itself.
   3. Once forward_velocity_controller is active: the planner, the ball controller and run_report
      (not with controller:=none, for tilt_probe and the lab's open-loop stages).
@@ -31,6 +33,7 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 CONTROLLERS = ("pid", "lqr", "mpc", "none")
+TRACKERS = ("cpp", "py")
 
 # Waits for the sim's latched start-up reset (std_msgs/Empty, transient local).
 WAIT_RESET = ("ros2 topic echo --once --qos-durability transient_local --qos-reliability reliable "
@@ -57,11 +60,14 @@ def _share(pkg, *parts):
 def _setup(context):
     cfg = {k: LaunchConfiguration(k).perform(context) for k in (
         "sim", "controller", "controller_config", "level", "ball_radius", "viewer", "sim_config",
-        "video_device", "camera_info_url", "tilt_params", "report", "label", "exit_after_run")}
+        "video_device", "camera_info_url", "tracker", "tilt_params", "report", "label", "exit_after_run")}
     sim = cfg["sim"].lower() == "true"
     controller = cfg["controller"].lower()
     if controller not in CONTROLLERS:
         raise RuntimeError(f"controller:={controller}: use one of {', '.join(CONTROLLERS)}")
+    tracker = cfg["tracker"].lower()
+    if tracker not in TRACKERS:
+        raise RuntimeError(f"tracker:={tracker}: use one of {', '.join(TRACKERS)}")
     t = "true" if sim else "false"
 
     ctrl_cfg = cfg["controller_config"]
@@ -76,17 +82,24 @@ def _setup(context):
         if cfg["sim_config"]:
             sim_args["config"] = cfg["sim_config"]
         first.append(_launch("maze_sim_bringup", "sim.launch.py", sim_args))
-    else:
+    elif tracker == "cpp":
+        # the layout that was measured: usb_cam and the C++ tracker in one container (intra-process),
+        # plus the CAD map. real.launch.py is camera + perception, so perception is not started again below.
+        first.append(_launch("maze_perception", "real.launch.py", {
+            "video_device": cfg["video_device"], "camera_info_url": cfg["camera_info_url"],
+            "level": cfg["level"], "ball_radius": cfg["ball_radius"], "tracker": "cpp",
+            "config": _share("maze_perception", "config", "perception.yaml").perform(context)}))
+    else:  # tracker:=py: the old layout, the camera as its own process and the Python ball_tracker
         first.append(_launch("maze_perception", "camera.launch.py", {
             "video_device": cfg["video_device"], "camera_info_url": cfg["camera_info_url"]}))
 
     # 2. perception and tilt control
-    perception = _launch("maze_perception", "perception.launch.py", {
-        "use_sim_time": t, "level": cfg["level"], "ball_radius": cfg["ball_radius"],
-        "config": _share("maze_perception", "config", "perception.yaml").perform(context)})
     tilt = _launch("maze_arm_control", "tilt_control.launch.py", {"use_sim_time": t, "params_file": tilt_params})
-
-    second = [perception, tilt]
+    second = [tilt]
+    if sim or tracker == "py":
+        second.insert(0, _launch("maze_perception", "perception.launch.py", {
+            "use_sim_time": t, "level": cfg["level"], "ball_radius": cfg["ball_radius"], "tracker": tracker,
+            "config": _share("maze_perception", "config", "perception.yaml").perform(context)}))
     if controller == "none":  # tilt_control without a ball controller: for tilt_probe and the lab stages
         return [*first, *_after_reset(sim, second)]
 
@@ -142,6 +155,9 @@ def generate_launch_description():
         DeclareLaunchArgument("sim_config", default_value="", description="sim: sim.yaml; empty = the package's"),
         # robot only
         DeclareLaunchArgument("video_device", default_value="/dev/video0", description="robot: the C922's /dev/video*"),
+        DeclareLaunchArgument("tracker", default_value="cpp",
+                              description="cpp | py. Robot: cpp = usb_cam and the C++ tracker in one container "
+                                          "(real.launch.py); py = usb_cam as its own process and the Python ball_tracker"),
         DeclareLaunchArgument("camera_info_url",
                               default_value="package://maze_perception/config/c922_calibration.yaml",
                               description="robot: calibration file (file:///...); default: the committed C922 calibration"),
