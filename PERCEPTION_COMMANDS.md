@@ -1,6 +1,7 @@
 # Perception at the lab: the commands for every run
 
 Background and troubleshooting: [docs/perception_lab.md](docs/perception_lab.md).
+Finding exposure/gain for 60 fps, step by step: [C922_60FPS_COMMANDS.md](C922_60FPS_COMMANDS.md).
 
 ## 1. Every terminal (A, B, C)
 
