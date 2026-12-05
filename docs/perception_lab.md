@@ -129,6 +129,43 @@ Measured (home, dim room, 30 fps camera; the C922 drops to 30 fps below roughly 
 `component_container` (one thread) 14.8, `component_container_mt` 29.7, `component_container_isolated` 29.7 (the default; `container:=` picks), Python node (`tracker:=py`) 22.5, camera alone 29.7.
 One thread halves the rate: usb_cam's blocking grab and the tracker share it.
 
+**Measured, C++ tracker vs Python (2026-12-05, home, C922 at `/dev/video0`, no board).**
+
+| | `tracker:=cpp` | `tracker:=py` |
+|---|---|---|
+| camera (`p6_check stream`, 30 s) | 29.7 / 29.5 fps | 29.7 fps |
+| tracker frames/s (its 10 s log) | 29.7–29.8 | 20.7–25.8 (drops frames) |
+| ms per frame (no board, ArUco search only) | 6.5–7.7 | 4.9–5.5 |
+| capture-to-publish, true (see below) | 22.9 ms median, 30.8 worst | 27 ms median, 37 worst |
+| sim parity: error vs truth, median / p95 | 0.27 / 0.48 mm | 0.24 / 0.42 mm |
+| sim parity: `tracking_ok` | 100 % | 100 % |
+
+- **60 fps not reached at home, so the ≥ 55 fps gate moves to the lab.** Even at exposure 166 and gain 255 the
+  frame mean was 81 (needs ~120), and the C922 stays at 30 fps; raw `v4l2-ctl --stream-mmap` MJPG 1280x720
+  gives 29.8 fps at any exposure from 10 to 166. Use `C922_60FPS_COMMANDS.md` (branch `wip/c922-sweep-221df5`)
+  at the lab. The ≤ 6 ms per frame gate was not met at 30 fps (6.5–7.7 ms); check it at the lab with the board,
+  where the work is different (ArUco finds the markers, plus the ball). The Python figures used OpenCV 4.10, the
+  C++ ones the system's 4.5.4. Board found 0 %: no board at home, expected.
+- **Latency: the 0.4–1 s that the tracker log and `p6_check` showed is a usb_cam bug, not queueing.**
+  usb_cam 0.8.1 (`usb_cam/utils.hpp`, `get_epoch_time_shift_us`) adds `tv_usec / 1000.0` where it means
+  `tv_usec`, so every image stamp is early by 0.999 × (the microseconds of the wall clock when usb_cam
+  started): a constant offset, random in 0–1 s, new on every launch. Evidence: stamp age at `/camera/image_raw`
+  receipt equals the age at `/ball/state` (416.6 / 416.6 ms; 720.6 / 720.1 ms), so the tracker adds nothing;
+  the same launch gave 416, 720, 499, 80, 978 and 23 ms on six starts, always 0.999 × (usb_cam start
+  microseconds), mod 1 s, minus a fixed 25 ms (starting the launch at a chosen wall-clock fraction moves it at will);
+  OpenCV on the raw v4l2 buffers (no ROS) gives 4 ms from buffer stamp to dequeue and 10 ms MJPEG decode.
+  True figures (a launch whose offset is ≈ 0): C++ 22.9 ms median buffer stamp to `/ball/state`, Python 27 ms.
+  Frame-to-frame stamp differences are right, so the filter's velocities are not affected; any check of
+  stamp age (the tracker's capture-to-publish line, `p6_check`'s latency ≤ 50 ms) is off by that random
+  offset until usb_cam is fixed. Not fixable from our launch, config or node. Restart the launch until the
+  latency reads under ~100 ms, or patch the one line in a source build of usb_cam. Sensor exposure and
+  readout before the v4l2 buffer stamp come on top and need the arm test (#32 stage 2).
+- **Sim parity** (maze-sim container, mujoco 3.12): one 30 s full-chain run (PID controller, ball path 904 mm)
+  recorded to a bag, replayed at half speed into `perception.launch.py tracker:=cpp` and then `tracker:=py`,
+  scored against `/sim/ball/pose` and `/sim/board/pose` with `replay.Truth`. On the 815 frames both
+  trackers saw: cpp 0.27 mm, py 0.24 mm median error (difference 0.03 mm, gate 0.2 mm); `tracking_ok`
+  100 % both; cpp and py differ by 0.067 mm median, 0.54 mm max. Passes.
+
 `ball_radius` defaults to 0.0125 (the 25 mm marble); pass the measured radius once #19 has it. In the
 log, look for `maze map 'cad:L1'` (needed before the ball is looked for) and, every 10 s, the share
 of frames with the board and the ball, and the capture-to-publish latency.
