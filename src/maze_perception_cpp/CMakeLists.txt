@@ -36,6 +36,22 @@ install(TARGETS maze_perception_cpp_core EXPORT export_maze_perception_cpp
 ament_export_targets(export_maze_perception_cpp HAS_LIBRARY_TARGET)
 ament_export_dependencies(OpenCV yaml_cpp_vendor eigen3_cmake_module Eigen3)
 
+# the ROS component: the core around the camera topics, TF and the log
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_components REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(maze_interfaces REQUIRED)
+find_package(ament_index_cpp REQUIRED)
+add_library(ball_tracker_component SHARED src/ball_tracker_node.cpp src/image.cpp)
+target_link_libraries(ball_tracker_component maze_perception_cpp_core)
+ament_target_dependencies(ball_tracker_component rclcpp rclcpp_components sensor_msgs geometry_msgs tf2_ros
+  maze_interfaces ament_index_cpp)
+rclcpp_components_register_node(ball_tracker_component
+  PLUGIN "maze_perception_cpp::BallTracker" EXECUTABLE ball_tracker_cpp)
+install(TARGETS ball_tracker_component ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION bin)
+
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   # the config the tests read is the Python package's, which stays the single copy
@@ -62,6 +78,13 @@ if(BUILD_TESTING)
   target_link_libraries(test_ball maze_perception_cpp_core)
   target_include_directories(test_ball PRIVATE test)
   target_compile_definitions(test_ball PRIVATE ${defs}
+    MAZE_PERCEPTION_CPP_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/test/data/golden")
+
+  # the component in-process; its own DDS domain so a running camera does not interfere
+  ament_add_gtest(test_node test/test_node.cpp ENV ROS_DOMAIN_ID=80 ROS_LOCALHOST_ONLY=1 TIMEOUT 120)
+  target_link_libraries(test_node ball_tracker_component)
+  target_include_directories(test_node PRIVATE test)
+  target_compile_definitions(test_node PRIVATE ${defs}
     MAZE_PERCEPTION_CPP_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/test/data/golden")
 endif()
 
