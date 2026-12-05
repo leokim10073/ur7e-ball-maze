@@ -103,6 +103,18 @@ def test_pixel_board_round_trip_with_distortion(camera):
     np.testing.assert_allclose(pose.pixel_to_board(pose.board_to_pixel(pts, cam), cam), pts, atol=1e-6)
 
 
+@pytest.mark.parametrize("D", [[0.053139, -0.166353, -0.007786, -0.002983, 0.0],  # the C922's calibration
+                               [0.08, -0.15, 0.001, -0.0005, 0.03], [0.1, -0.2, 0.0, 0.0]])
+def test_board_to_pixel_matches_opencv(camera, D):
+    # board_to_pixel distorts in numpy (fast enough for rectify's every pixel); it must be OpenCV's model.
+    cam = dataclasses.replace(camera, D=np.array(D))
+    pose = _pose()
+    pts = np.array([[x, y, z] for x in np.linspace(-0.18, 0.18, 7) for y in np.linspace(-0.18, 0.18, 7)
+                    for z in (0.0, 0.0125, 0.022)])
+    ref, _ = cv2.projectPoints(pts.reshape(-1, 1, 3), pose.rvec, pose.t, cam.K, cam.D)
+    np.testing.assert_allclose(pose.board_to_pixel(pts, cam), ref.reshape(-1, 2), atol=1e-6)
+
+
 def test_quaternion_matches_rotation():
     pose = _pose()
     x, y, z, w = pose.quaternion()

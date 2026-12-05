@@ -1,0 +1,32 @@
+# C922 calibration (camera_calibration, mono pinhole), 1280 x 720, 2026-12-03.
+# Valid only with the focus it was taken at: c922_setup.sh's default FOCUS=10 (EXPOSURE=100).
+# A refocused or different C922 needs a new one (docs/perception_lab.md, step 3).
+# Board: 7 x 6 inner corners, 25 mm squares; 64 samples, RMS reprojection 0.70 px (refit with
+# OpenCV); most of it is defocus blur on samples held at 0.25-0.4 m, the principal point agrees with
+# the refit within 2 px. p6_check spots (#45) is the check that counts.
+image_width: 1280
+image_height: 720
+camera_name: c922
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [962.56408,   0.     , 626.71029,
+           0.     , 963.93365, 324.40691,
+           0.     ,   0.     ,   1.     ]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.053139, -0.166353, -0.007786, -0.002983, 0.000000]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1., 0., 0.,
+         0., 1., 0.,
+         0., 0., 1.]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [952.28992,   0.     , 620.65492,   0.     ,
+           0.     , 966.63586, 320.26106,   0.     ,
+           0.     ,   0.     ,   1.     ,   0.     ]

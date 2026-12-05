@@ -56,9 +56,25 @@ class BoardPose:
         return tuple(float(v) for v in q / np.linalg.norm(q))
 
     def board_to_pixel(self, points: np.ndarray, camera: Camera) -> np.ndarray:
-        """(N, 3) board points -> (N, 2) pixels, with the camera's distortion."""
-        px, _ = cv2.projectPoints(np.asarray(points, float).reshape(-1, 1, 3), self.rvec, self.t, camera.K, camera.D)
-        return px.reshape(-1, 2)
+        """(N, 3) board points -> (N, 2) pixels, with the camera's distortion.
+
+        plumb_bob (k1, k2, p1, p2[, k3]) in numpy, as cv2.projectPoints computes it: rectify()
+        projects every pixel of the rectified image (~110k points) several times a frame, and
+        projectPoints, which also builds the Jacobians, takes ~50 ms for that against ~3 ms here."""
+        pts = np.asarray(points, float).reshape(-1, 3)
+        d = np.asarray(camera.D, float).ravel()
+        if len(d) > 5:  # rational / thin-prism models: leave them to OpenCV
+            px, _ = cv2.projectPoints(pts.reshape(-1, 1, 3), self.rvec, self.t, camera.K, d)
+            return px.reshape(-1, 2)
+        k1, k2, p1, p2, k3 = np.concatenate([d, np.zeros(5 - len(d))])
+        c = pts @ self.R.T + self.t
+        x, y = c[:, 0] / c[:, 2], c[:, 1] / c[:, 2]
+        r2 = x * x + y * y
+        radial = 1 + r2 * (k1 + r2 * (k2 + r2 * k3))
+        xd = x * radial + 2 * p1 * x * y + p2 * (r2 + 2 * x * x)
+        yd = y * radial + p1 * (r2 + 2 * y * y) + 2 * p2 * x * y
+        K = camera.K
+        return np.column_stack([K[0, 0] * xd + K[0, 1] * yd + K[0, 2], K[1, 1] * yd + K[1, 2]])
 
     def pixel_to_board(self, pixels: np.ndarray, camera: Camera, z: float = 0.0) -> np.ndarray:
         """(N, 2) pixels -> (N, 3) board points where each pixel's ray meets the plane at height z
@@ -133,10 +149,37 @@ def rectify(image: np.ndarray, pose: BoardPose, camera: Camera, settings: Rectif
     if not camera.has_distortion:
         M = pose.plane_homography(camera, z) @ A
         return cv2.warpPerspective(image, M, (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
-    cols, rows = np.meshgrid(np.arange(w, dtype=float), np.arange(h, dtype=float))
-    xy = rectified_to_board(np.column_stack([cols.ravel(), rows.ravel()]), settings)
-    px = pose.board_to_pixel(np.column_stack([xy, np.full(len(xy), z)]), camera).astype(np.float32)
-    return cv2.remap(image, px[:, 0].reshape(h, w), px[:, 1].reshape(h, w), cv2.INTER_LINEAR)
+    map_x, map_y = _distorted_map(pose, camera, settings, z)
+    return cv2.remap(image, map_x, map_y, cv2.INTER_LINEAR)
+
+
+_MAP_CACHE: Dict[tuple, Tuple[np.ndarray, np.ndarray]] = {}
+_GRID_CACHE: Dict[str, np.ndarray] = {}
+
+
+def _board_grid(settings: RectifiedSettings) -> np.ndarray:
+    """(h * w, 2) board (x, y) of every rectified pixel, row by row; fixed for the settings."""
+    key = repr(settings)
+    if key not in _GRID_CACHE:
+        w, h = settings.size
+        cols, rows = np.meshgrid(np.arange(w, dtype=float), np.arange(h, dtype=float))
+        _GRID_CACHE[key] = rectified_to_board(np.column_stack([cols.ravel(), rows.ravel()]), settings)
+    return _GRID_CACHE[key]
+
+
+def _distorted_map(pose: BoardPose, camera: Camera, settings: RectifiedSettings, z: float):
+    """rectify()'s pixel map for a distorted camera: the camera pixel of every rectified pixel.
+    The last one is kept: in a frame, the ball finder rectifies the image and its coverage with
+    the same pose, and the map is most of the cost."""
+    key = (pose.R.tobytes(), np.asarray(pose.t, float).tobytes(), camera.K.tobytes(),
+           np.asarray(camera.D, float).tobytes(), repr(settings), float(z))
+    if key not in _MAP_CACHE:
+        w, h = settings.size
+        xy = _board_grid(settings)
+        px = pose.board_to_pixel(np.column_stack([xy, np.full(len(xy), z)]), camera).astype(np.float32)
+        _MAP_CACHE.clear()
+        _MAP_CACHE[key] = (px[:, 0].reshape(h, w), px[:, 1].reshape(h, w))
+    return _MAP_CACHE[key]
 
 
 def rectified_coverage(pose: BoardPose, camera: Camera, settings: RectifiedSettings, z: float = 0.0) -> np.ndarray:

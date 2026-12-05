@@ -484,8 +484,7 @@ ros2 launch maze_bringup full_chain.launch.py                                   
 ros2 launch maze_bringup full_chain.launch.py level:=L2 controller:=pid viewer:=false  # maze Level 2
 ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false     # <controller>.yaml, as on the robot
 ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=pid \
-    tilt_params:=$PWD/tilt_control_real.yaml video_device:=/dev/video2 \
-    camera_info_url:=file://$PWD/c922_calibration.yaml                          # robot: start the UR driver first
+    tilt_params:=$PWD/tilt_control_real.yaml video_device:=/dev/video2           # robot: start the UR driver first
 ```
 
 `controller:=none` starts everything up to `tilt_control` only, for `tilt_probe`. `run_report` (started by the launch) writes each run's numbers to `runs/<time>_<label>/`: success, time to goal, cross-track error, replans, wall contacts (CAD walls), max tilt, `/ball/state` latency and gaps. `exit_after_run:=true` ends the launch with the run, for batches.

@@ -54,7 +54,9 @@ hunting autofocus blurs the markers until the board is lost, auto exposure drops
 light and lets the board clip to white, and a drifting white balance changes the floor color.
 
 Then tune by eye, rerunning with other values:
-- `FOCUS=<n>` (0 far … 250 near; the board is ~1 m away, try 0–30): the marker edges sharp.
+- `FOCUS=<n>` (0 far … 250 near; the board is ~1 m away, try 0–30): the marker edges sharp. The
+  default, 10, is the focus `config/c922_calibration.yaml` was taken at; another focus needs a new
+  calibration (step 3).
 - `EXPOSURE=<n>` (100 µs units, **≤ 166** for 60 fps; default 100): the floor bright but **never
   white**; the ball must not clip either. Turn the room light up rather than the exposure.
 
@@ -75,17 +77,22 @@ and Skew bars are green; **CALIBRATE**, then **SAVE**. The result is in
 tar -xzf /tmp/calibrationdata.tar.gz -C /tmp ost.yaml && cp /tmp/ost.yaml ~/c922_calibration.yaml
 ```
 
-A good calibration reprojects within about 0.3 px (printed in the terminal). Without one, the
-launch files fall back to `config/c922_nominal.yaml` (the sim's pinhole), which puts the ball a few
-mm off near the image edges.
+A good calibration reprojects within about 0.3 px; Humble's calibrator does not print it for a
+mono camera, so recompute it from the saved samples with OpenCV (`cv2.calibrateCamera` on the
+PNGs in the tarball). Rename `camera_name: narrow_stereo` to `c922` in the file, or usb_cam warns.
+
+**Our C922 is calibrated:** `config/c922_calibration.yaml` (FOCUS=10, 7 × 6 board, RMS 0.70 px), the
+launch files' default. Skip this step with that camera at that focus. To use a new calibration,
+copy it over that file, or pass `camera_info_url:=file://$HOME/c922_calibration.yaml`.
+`config/c922_nominal.yaml` (the sim's pinhole, a few mm off near the image edges) is for a camera
+without one.
 
 ## 4. Perception (5 min)
 
 Stop `camera.launch.py` (Ctrl-C), then everything in one go:
 
 ```bash
-ros2 launch maze_perception real.launch.py video_device:=<dev> \
-    camera_info_url:=file://$HOME/c922_calibration.yaml
+ros2 launch maze_perception real.launch.py video_device:=<dev>
 ros2 run maze_perception c922_setup.sh <dev>                    # again: the camera restarted
 ros2 run rqt_image_view rqt_image_view /perception/board_image   # the rectified board
 ```

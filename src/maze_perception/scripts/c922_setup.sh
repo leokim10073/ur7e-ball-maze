@@ -9,7 +9,8 @@
 # white balance changes the floor color under the ball finder. Run it after the camera has started
 # (usb_cam sets controls of its own at start); the values stay until the camera is unplugged.
 #
-# FOCUS     focus_absolute, 0 (far) .. 250 (near); the board is about 1 m away. Default 0.
+# FOCUS     focus_absolute, 0 (far) .. 250 (near); the board is about 1 m away. Default 10,
+#           the focus config/c922_calibration.yaml was taken at: change it and recalibrate.
 # EXPOSURE  exposure time in 100 us units; at most 166 for 60 fps. Default 100 (10 ms: a ball at
 #           0.3 m/s smears 3 mm). Raise it if the image is too dark, keep the floor below white.
 # WB        white balance temperature, K. Default 4000.
@@ -17,7 +18,7 @@
 # each setting tries every name it is known by.
 set -euo pipefail
 
-FOCUS="${FOCUS:-0}"
+FOCUS="${FOCUS:-10}"
 EXPOSURE="${EXPOSURE:-100}"
 WB="${WB:-4000}"
 

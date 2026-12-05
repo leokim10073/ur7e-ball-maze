@@ -5,7 +5,7 @@ maze_CAD/scripts there). It includes the packages' own launch files, so each sta
     ros2 launch maze_bringup full_chain.launch.py                          # sim, PID, L1
     ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false
     ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=pid \\
-        video_device:=/dev/video2 camera_info_url:=file:///home/$USER/c922_calibration.yaml \\
+        video_device:=/dev/video2 \\
         tilt_params:=/path/to/tilt_control_real.yaml
 
 Order (each step waits for the one before, so nothing commands an arm that is not ready):
@@ -143,7 +143,7 @@ def generate_launch_description():
         # robot only
         DeclareLaunchArgument("video_device", default_value="/dev/video0", description="robot: the C922's /dev/video*"),
         DeclareLaunchArgument("camera_info_url",
-                              default_value="package://maze_perception/config/c922_nominal.yaml",
-                              description="robot: calibration file (file:///...)"),
+                              default_value="package://maze_perception/config/c922_calibration.yaml",
+                              description="robot: calibration file (file:///...); default: the committed C922 calibration"),
         OpaqueFunction(function=_setup),
     ])

@@ -1,7 +1,6 @@
 """Perception on the real camera, in one command (P6, docs/perception_lab.md): the C922 (camera.launch.py),
 the CAD maze map and ball_tracker (perception.launch.py) on the wall clock. Run from the repo root.
-    ros2 launch maze_perception real.launch.py video_device:=/dev/video2 ball_radius:=0.0125 \\
-        camera_info_url:=file:///home/$USER/c922_calibration.yaml
+    ros2 launch maze_perception real.launch.py video_device:=/dev/video2 ball_radius:=0.0125
 """
 
 from launch import LaunchDescription
@@ -16,7 +15,7 @@ def generate_launch_description():
     args = [
         DeclareLaunchArgument("video_device", default_value="/dev/video0"),
         DeclareLaunchArgument("camera_info_url",
-                              default_value=["package://maze_perception/config/c922_nominal.yaml"]),
+                              default_value=["package://maze_perception/config/c922_calibration.yaml"]),
         DeclareLaunchArgument("ball_radius", default_value="0.0125", description="m; the 25 mm marble (#19)"),
         DeclareLaunchArgument("level", default_value="L1"),
         DeclareLaunchArgument("rectified_rate", default_value="5.0"),
