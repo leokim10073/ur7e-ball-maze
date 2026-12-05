@@ -19,6 +19,7 @@ add_library(maze_perception_cpp_core STATIC
   src/ball_filter.cpp
   src/markers.cpp
   src/board_pose.cpp
+  src/ball.cpp
 )
 target_compile_features(maze_perception_cpp_core PUBLIC cxx_std_17)
 set_target_properties(maze_perception_cpp_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -55,6 +56,12 @@ if(BUILD_TESTING)
   target_link_libraries(test_ball_filter maze_perception_cpp_core)
   target_include_directories(test_ball_filter PRIVATE test)
   target_compile_definitions(test_ball_filter PRIVATE ${defs}
+    MAZE_PERCEPTION_CPP_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/test/data/golden")
+
+  ament_add_gtest(test_ball test/test_ball.cpp)
+  target_link_libraries(test_ball maze_perception_cpp_core)
+  target_include_directories(test_ball PRIVATE test)
+  target_compile_definitions(test_ball PRIVATE ${defs}
     MAZE_PERCEPTION_CPP_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/test/data/golden")
 endif()
 

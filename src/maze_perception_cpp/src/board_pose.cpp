@@ -137,9 +137,6 @@ std::optional<BoardPose> estimate_board_pose(const std::map<int, cv::Matx<double
   return BoardPose{R, t, ids, err};
 }
 
-namespace {
-
-// 3x3 A with (x, y, 1) = A * (col, row, 1); pixel centers, board +y up the image.
 cv::Matx33d rectified_to_board_matrix(const RectifiedSettings& settings) {
   const double s = settings.px_per_m;
   const double x0 = settings.x_range[0], y1 = settings.y_range[1];
@@ -147,6 +144,8 @@ cv::Matx33d rectified_to_board_matrix(const RectifiedSettings& settings) {
                      0, -1 / s, y1 - 0.5 / s,
                      0, 0, 1);
 }
+
+namespace {
 
 cv::Mat apply_affine(const cv::Mat& pts_Nx2, const cv::Matx33d& A) {
   const cv::Mat p = to_64f(pts_Nx2, 2);
