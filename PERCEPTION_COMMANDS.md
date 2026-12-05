@@ -22,6 +22,8 @@ export BALL_R=0.0125
 ros2 launch maze_perception real.launch.py video_device:=$DEV level:=$LEVEL ball_radius:=$BALL_R
 ```
 
+**Required lab checkpoint:** run this once with the board in view on the real C922 before trusting the C++ tracker (never run there under OpenCV 4.5.4, which has a segfault history). If it crashes (usb_cam goes down with it) or misdetects, relaunch with `tracker:=py`.
+
 This runs usb_cam and the C++ tracker in one container; `tracker:=py` falls back to the Python node. `p6_check`, `replay_bag` and `record.sh` are unchanged.
 
 ## 3. Lock the camera (B, after every launch)
