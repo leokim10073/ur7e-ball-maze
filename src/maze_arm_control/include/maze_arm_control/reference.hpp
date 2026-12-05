@@ -1,5 +1,7 @@
-// The tilt reference the arm follows, shaped from the ~60 Hz /board/tilt_cmd:
-// clamp to max_tilt -> first-order low-pass (smoothing_tau) -> second-order follower with a rate limit
+// The tilt reference the arm follows, shaped from /board/tilt_cmd (30-500 Hz):
+// clamp to max_tilt -> first-order hold (each new command is reached linearly over the measured command
+// period, so a 30-60 Hz staircase becomes a ramp instead of a velocity pulse per stair; on the robot those
+// pulses faulted wrist_1, C306A3) -> first-order low-pass (smoothing_tau) -> second-order follower with a rate limit
 // (max_rate) and an acceleration limit (max_accel) that brakes in time to stop on its target.
 // The limits come last so the hard limits hold on the reference itself; the low-pass and the
 // acceleration limit make the rate (used as feed-forward) continuous instead of a spike at every 60 Hz
@@ -26,17 +28,29 @@ public:
 
   // Start (or restart) from the measured tilt, at rest. The command is set to it too.
   void reset(const Eigen::Vector2d & measured);
-  // A new command; non-finite values are ignored (returns false), others are clamped.
+  // A new command; non-finite values are ignored (returns false), others are clamped. A repeat of the
+  // current command changes nothing (it carries no timing: the hold measures the period between changes).
   bool set_command(const Eigen::Vector2d & tilt);
   void step(double dt);
 
   Eigen::Vector2d value() const {return value_;}
   Eigen::Vector2d rate() const {return rate_;}
   Eigen::Vector2d command() const {return command_;}
+  // The first-order hold's output, which the low-pass follows; the measured command period (0: none yet).
+  Eigen::Vector2d held() const {return held_;}
+  double command_period() const {return period_;}
+
+  // Commands farther apart than this are separate steps, not samples of one signal: they don't update
+  // the period. Half the watchdog's 0.2 s command timeout.
+  static constexpr double kMaxCommandPeriod = 0.1;  // s
 
 private:
   ReferenceParams p_;
   Eigen::Vector2d command_ = Eigen::Vector2d::Zero();
+  // first-order hold: from ramp_from_ (at ramp_start_) to command_ over period_
+  Eigen::Vector2d ramp_from_ = Eigen::Vector2d::Zero();
+  Eigen::Vector2d held_ = Eigen::Vector2d::Zero();
+  double time_ = 0.0, ramp_start_ = 0.0, last_change_ = -1.0, period_ = 0.0;
   Eigen::Vector2d filtered_ = Eigen::Vector2d::Zero();
   Eigen::Vector2d filtered_rate_ = Eigen::Vector2d::Zero();
   Eigen::Vector2d value_ = Eigen::Vector2d::Zero();
