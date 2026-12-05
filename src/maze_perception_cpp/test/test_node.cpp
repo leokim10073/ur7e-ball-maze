@@ -17,6 +17,7 @@
 #include <maze_interfaces/msg/maze_map.hpp>
 #include <sensor_msgs/msg/camera_info.hpp>
 #include <sensor_msgs/msg/image.hpp>
+#include <tf2_msgs/msg/tf_message.hpp>
 
 #include "golden.hpp"
 #include "maze_perception_cpp/ball_tracker.hpp"
@@ -43,59 +44,36 @@ Image make_image(const cv::Mat& m, const std::string& encoding, int step_pad = 0
   return msg;
 }
 
-TEST(Node, ImageToRgbEncodings) {
-  cv::Mat rgb(3, 4, CV_8UC3);
-  cv::randu(rgb, 0, 256);
-  // rgb8 with a padded step
-  const Image padded = make_image(rgb, "rgb8", 5);  // the result is a view of it
-  cv::Mat got = image_to_rgb(padded);
-  ASSERT_EQ(got.type(), CV_8UC3);
-  EXPECT_EQ(cv::norm(got, rgb, cv::NORM_INF), 0);
-  // bgr8
-  cv::Mat bgr;
-  cv::cvtColor(rgb, bgr, cv::COLOR_RGB2BGR);
-  EXPECT_EQ(cv::norm(image_to_rgb(make_image(bgr, "bgr8", 2)), rgb, cv::NORM_INF), 0);
-  // bgra8 / rgba8 drop alpha
-  cv::Mat bgra, rgba;
-  cv::cvtColor(rgb, bgra, cv::COLOR_RGB2BGRA);
-  cv::cvtColor(rgb, rgba, cv::COLOR_RGB2RGBA);
-  EXPECT_EQ(cv::norm(image_to_rgb(make_image(bgra, "bgra8", 3)), rgb, cv::NORM_INF), 0);
-  EXPECT_EQ(cv::norm(image_to_rgb(make_image(rgba, "rgba8")), rgb, cv::NORM_INF), 0);
-  // mono8 stays one channel
-  cv::Mat gray(3, 4, CV_8UC1);
-  cv::randu(gray, 0, 256);
-  const Image mono = make_image(gray, "mono8", 1);
-  cv::Mat g = image_to_rgb(mono);
-  ASSERT_EQ(g.type(), CV_8UC1);
-  EXPECT_EQ(cv::norm(g, gray, cv::NORM_INF), 0);
-  // anything else, and data too short
-  EXPECT_THROW(image_to_rgb(make_image(rgb, "yuv422")), std::invalid_argument);
-  Image shortmsg = make_image(rgb, "rgb8");
-  shortmsg.data.resize(5);
-  EXPECT_THROW(image_to_rgb(shortmsg), std::invalid_argument);
-}
-
-class NodeTest : public ::testing::Test {
+class Node : public ::testing::Test {
  protected:
   static void SetUpTestSuite() { rclcpp::init(0, nullptr); }
   static void TearDownTestSuite() { rclcpp::shutdown(); }
 
-  void SetUp() override {
+  // ipc: both nodes with intra-process communication, as in Task 7's component container
+  void start(std::vector<rclcpp::Parameter> params = {}, bool ipc = false) {
     c_ = load_case("level");
-    tracker_ = std::make_shared<BallTracker>(rclcpp::NodeOptions().append_parameter_override(
-        "config", std::string(MAZE_PERCEPTION_CONFIG)));
-    tester_ = std::make_shared<rclcpp::Node>("tester");
+    params.emplace_back("config", std::string(MAZE_PERCEPTION_CONFIG));
+    rclcpp::NodeOptions opts;
+    opts.parameter_overrides(params).use_intra_process_comms(ipc);
+    tracker_ = std::make_shared<BallTracker>(opts);
+    tester_ = std::make_shared<rclcpp::Node>("tester", rclcpp::NodeOptions().use_intra_process_comms(ipc));
     rclcpp::QoS sensor(1);
     sensor.best_effort();
     rclcpp::QoS latched(1);
     latched.reliable().transient_local();
+    rclcpp::PublisherOptions no_ipc;  // non-volatile durability is not allowed intra-process
+    no_ipc.use_intra_process_comm = rclcpp::IntraProcessSetting::Disable;
     info_pub_ = tester_->create_publisher<CameraInfo>("/camera/camera_info", sensor);
     image_pub_ = tester_->create_publisher<Image>("/camera/image_raw", sensor);
-    map_pub_ = tester_->create_publisher<MazeMap>("/maze/map", latched);
+    map_pub_ = tester_->create_publisher<MazeMap>("/maze/map", latched, no_ipc);
     state_sub_ = tester_->create_subscription<BallState>("/ball/state", sensor,
                                                          [this](BallState::ConstSharedPtr m) { states_.push_back(*m); });
     pose_sub_ = tester_->create_subscription<geometry_msgs::msg::PoseStamped>(
         "/perception/board_pose", 10, [this](geometry_msgs::msg::PoseStamped::ConstSharedPtr m) { poses_.push_back(*m); });
+    board_image_sub_ = tester_->create_subscription<Image>(
+        "/perception/board_image", 1, [this](Image::ConstSharedPtr m) { board_images_.push_back(m); });
+    tf_sub_ = tester_->create_subscription<tf2_msgs::msg::TFMessage>(
+        "/tf", 100, [this](tf2_msgs::msg::TFMessage::ConstSharedPtr m) { tfs_.push_back(*m); });
     exec_.add_node(tracker_);
     exec_.add_node(tester_);
     // wait for discovery both ways: best effort drops what it cannot yet deliver
@@ -106,8 +84,8 @@ class NodeTest : public ::testing::Test {
   }
 
   void TearDown() override {
-    exec_.remove_node(tracker_);
-    exec_.remove_node(tester_);
+    if (tracker_) exec_.remove_node(tracker_);
+    if (tester_) exec_.remove_node(tester_);
   }
 
   template <class F>
@@ -166,11 +144,48 @@ class NodeTest : public ::testing::Test {
   rclcpp::Publisher<MazeMap>::SharedPtr map_pub_;
   rclcpp::Subscription<BallState>::SharedPtr state_sub_;
   rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr pose_sub_;
+  rclcpp::Subscription<Image>::SharedPtr board_image_sub_;
+  rclcpp::Subscription<tf2_msgs::msg::TFMessage>::SharedPtr tf_sub_;
+  std::vector<Image::ConstSharedPtr> board_images_;
+  std::vector<tf2_msgs::msg::TFMessage> tfs_;
   std::vector<BallState> states_;
   std::vector<geometry_msgs::msg::PoseStamped> poses_;
 };
 
-TEST_F(NodeTest, PublishesPoseAndBallState) {
+TEST_F(Node, ImageToRgbEncodings) {
+  cv::Mat rgb(3, 4, CV_8UC3);
+  cv::randu(rgb, 0, 256);
+  // rgb8 with a padded step
+  const Image padded = make_image(rgb, "rgb8", 5);  // the result is a view of it
+  cv::Mat got = image_to_rgb(padded);
+  ASSERT_EQ(got.type(), CV_8UC3);
+  EXPECT_EQ(cv::norm(got, rgb, cv::NORM_INF), 0);
+  // bgr8
+  cv::Mat bgr;
+  cv::cvtColor(rgb, bgr, cv::COLOR_RGB2BGR);
+  EXPECT_EQ(cv::norm(image_to_rgb(make_image(bgr, "bgr8", 2)), rgb, cv::NORM_INF), 0);
+  // bgra8 / rgba8 drop alpha
+  cv::Mat bgra, rgba;
+  cv::cvtColor(rgb, bgra, cv::COLOR_RGB2BGRA);
+  cv::cvtColor(rgb, rgba, cv::COLOR_RGB2RGBA);
+  EXPECT_EQ(cv::norm(image_to_rgb(make_image(bgra, "bgra8", 3)), rgb, cv::NORM_INF), 0);
+  EXPECT_EQ(cv::norm(image_to_rgb(make_image(rgba, "rgba8")), rgb, cv::NORM_INF), 0);
+  // mono8 stays one channel
+  cv::Mat gray(3, 4, CV_8UC1);
+  cv::randu(gray, 0, 256);
+  const Image mono = make_image(gray, "mono8", 1);
+  cv::Mat g = image_to_rgb(mono);
+  ASSERT_EQ(g.type(), CV_8UC1);
+  EXPECT_EQ(cv::norm(g, gray, cv::NORM_INF), 0);
+  // anything else, and data too short
+  EXPECT_THROW(image_to_rgb(make_image(rgb, "yuv422")), std::invalid_argument);
+  Image shortmsg = make_image(rgb, "rgb8");
+  shortmsg.data.resize(5);
+  EXPECT_THROW(image_to_rgb(shortmsg), std::invalid_argument);
+}
+
+TEST_F(Node, PublishesPoseAndBallState) {
+  start();
   ASSERT_TRUE(c_.pose_found && c_.ball.has_value());
   map_pub_->publish(map());
   spin_for(300ms);  // the map before the image, so the ball is looked for
@@ -197,7 +212,8 @@ TEST_F(NodeTest, PublishesPoseAndBallState) {
   EXPECT_LT(std::abs(by), 1.0);
 }
 
-TEST_F(NodeTest, MapArrivesLate) {
+TEST_F(Node, MapArrivesLate) {
+  start();
   info_pub_->publish(info());
   spin_for(200ms);
   ASSERT_TRUE(spin_until([this] {
@@ -218,7 +234,8 @@ TEST_F(NodeTest, MapArrivesLate) {
   EXPECT_TRUE(states_.back().tracking_ok);
 }
 
-TEST_F(NodeTest, OlderFrameSkipped) {
+TEST_F(Node, OlderFrameSkipped) {
+  start();
   info_pub_->publish(info());
   spin_for(200ms);
   ASSERT_TRUE(spin_until([this] {
@@ -235,7 +252,8 @@ TEST_F(NodeTest, OlderFrameSkipped) {
   EXPECT_EQ(states_.size(), 1u);
 }
 
-TEST_F(NodeTest, NoCameraInfoNoOutput) {
+TEST_F(Node, NoCameraInfoNoOutput) {
+  start();
   for (int i = 0; i < 5; ++i) {
     image_pub_->publish(image(1.0 + i));
     spin_for(100ms);
@@ -243,6 +261,91 @@ TEST_F(NodeTest, NoCameraInfoNoOutput) {
   spin_for(1s);
   EXPECT_TRUE(states_.empty());
   EXPECT_TRUE(poses_.empty());
+}
+
+
+TEST_F(Node, ConfigParameterIsUsed) {
+  // the given config is read (not the default, which is looked up only when `config` is empty)
+  rclcpp::NodeOptions opts;
+  opts.append_parameter_override("config", std::string("/nonexistent/perception.yaml"));
+  EXPECT_ANY_THROW(BallTracker{opts});
+}
+
+TEST_F(Node, ConstructsWithIntraProcess) {
+  start({}, true);
+  map_pub_->publish(map());
+  spin_for(300ms);
+  double t = 1.0;
+  ASSERT_TRUE(spin_until([&] {
+    info_pub_->publish(info());
+    image_pub_->publish(image(t += 0.1));
+    exec_.spin_some(50ms);
+    return !states_.empty() && states_.back().tracking_ok;
+  }, 5s));
+  EXPECT_TRUE(states_.back().tracking_ok);
+}
+
+TEST_F(Node, DoesNotWriteToTheImage) {
+  start({}, true);  // intra-process: the camera's message object itself reaches the node
+  std::vector<Image::ConstSharedPtr> seen;
+  auto spy = tester_->create_subscription<Image>("/camera/image_raw", rclcpp::QoS(1).best_effort(),
+                                                 [&](Image::ConstSharedPtr m) { seen.push_back(m); });
+  map_pub_->publish(map());
+  spin_for(300ms);
+  const Image original = image(5.0);
+  ASSERT_TRUE(spin_until([&] {
+    info_pub_->publish(info());
+    image_pub_->publish(std::make_unique<Image>(original));
+    exec_.spin_some(50ms);
+    return !states_.empty() && !seen.empty();
+  }, 5s));
+  EXPECT_TRUE(states_.back().tracking_ok);  // it did process the frame
+  for (const auto& m : seen) EXPECT_EQ(m->data, original.data);
+}
+
+TEST_F(Node, PublishesBoardImage) {
+  start();
+  info_pub_->publish(info());
+  spin_for(200ms);
+  image_pub_->publish(image(1.0));
+  exec_.spin_some(10ms);
+  image_pub_->publish(image(1.1));  // within 50 ms of the first: throttled at rectified_rate 5
+  spin_for(600ms);
+  ASSERT_EQ(board_images_.size(), 1u);
+  const cv::Size want = load_perception_config(MAZE_PERCEPTION_CONFIG).rectified.size();
+  EXPECT_EQ(board_images_[0]->encoding, "rgb8");
+  EXPECT_EQ(static_cast<int>(board_images_[0]->width), want.width);
+  EXPECT_EQ(static_cast<int>(board_images_[0]->height), want.height);
+  EXPECT_EQ(rclcpp::Time(board_images_[0]->header.stamp).nanoseconds(), 1000000000);
+}
+
+TEST_F(Node, BroadcastsTf) {
+  start();
+  ASSERT_TRUE(spin_until([this] {
+    info_pub_->publish(info());
+    image_pub_->publish(image(1.0));
+    exec_.spin_some(50ms);
+    return !tfs_.empty();
+  }, 5s));
+  const auto& t = tfs_.front().transforms.at(0);
+  EXPECT_EQ(t.child_frame_id, "maze_board");
+  EXPECT_EQ(t.header.frame_id, "camera_optical");
+}
+
+TEST_F(Node, BallRadiusOverride) {
+  start({rclcpp::Parameter("ball_radius", 0.0125)});
+  EXPECT_DOUBLE_EQ(tracker_->get_parameter("ball_radius").as_double(), 0.0125);
+  map_pub_->publish(map());
+  spin_for(300ms);
+  double t = 1.0;
+  ASSERT_TRUE(spin_until([&] {
+    info_pub_->publish(info());
+    image_pub_->publish(image(t += 0.1));
+    exec_.spin_some(50ms);
+    return !states_.empty() && states_.back().tracking_ok;
+  }, 5s));
+  EXPECT_LT(std::abs(states_.back().x - c_.ball->x) * 1000, 1.0);
+  EXPECT_LT(std::abs(states_.back().y - c_.ball->y) * 1000, 1.0);
 }
 
 }  // namespace
