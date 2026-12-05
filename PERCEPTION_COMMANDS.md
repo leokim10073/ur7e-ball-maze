@@ -16,7 +16,18 @@ export LEVEL=L1
 export BALL_R=0.0125
 ```
 
-## 2. Perception (A)
+## 2. Exposure and gain for this room (A, once per session, before the launch)
+
+The C922 runs at 30 fps when the image is too dark (frame mean below ~120 of 255), even with the
+exposure ≤ 166. With the board under the camera and nothing else using it (no `real.launch.py` yet):
+
+```bash
+ros2 run maze_perception c922_sweep $DEV
+```
+
+Note the `EXPOSURE=.. GAIN=..` it recommends for step 3. "NO SETTING REACHES 60 fps": add light, rerun.
+
+## 2b. Perception (A)
 
 ```bash
 ros2 launch maze_perception real.launch.py video_device:=$DEV level:=$LEVEL ball_radius:=$BALL_R
@@ -29,8 +40,10 @@ This runs usb_cam and the C++ tracker in one container; `tracker:=py` falls back
 ## 3. Lock the camera (B, after every launch)
 
 ```bash
-ros2 run maze_perception c922_setup.sh $DEV
+EXPOSURE=<exp> GAIN=<gain> ros2 run maze_perception c922_setup.sh $DEV   # step 2's values
 ```
+
+It ends with the measured frame rate; `WARN ... not 60` means too dark: back to step 2.
 
 ## 4. Image (C)
 
@@ -70,9 +83,12 @@ source ~/maze_env.sh
 ros2 launch maze_perception real.launch.py video_device:=/dev/video6 level:=L1 ball_radius:=0.0125
 ```
 
+Before the launch, with nothing on the camera: `ros2 run maze_perception c922_sweep /dev/video6`
+(60 fps needs a frame mean of ~120, not only exposure ≤ 166) and use its EXPOSURE/GAIN below.
+
 Terminal B, after the launch has started the camera (usb_cam overwrites the camera's controls at start):
 
 ```bash
 source ~/maze_env.sh
-ros2 run maze_perception c922_setup.sh /dev/video6
+EXPOSURE=<exp> GAIN=<gain> ros2 run maze_perception c922_setup.sh /dev/video6
 ```
