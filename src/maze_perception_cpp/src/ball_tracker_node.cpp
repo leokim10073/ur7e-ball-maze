@@ -32,7 +32,10 @@ rclcpp::QoS sensor_qos() { return rclcpp::QoS(rclcpp::KeepLast(1)).best_effort()
 double seconds_of(const builtin_interfaces::msg::Time& t) { return t.sec + t.nanosec * 1e-9; }
 
 PerceptionConfig load_config(rclcpp::Node& node, double ball_radius) {
-  const std::string path = node.get_parameter("config").as_string();
+  // the default is looked up only when no config was given: maze_perception need not be installed
+  std::string path = node.declare_parameter("config", std::string());
+  if (path.empty())
+    path = ament_index_cpp::get_package_share_directory("maze_perception") + "/config/perception.yaml";
   PerceptionConfig cfg = load_perception_config(path);
   if (ball_radius > 0) {  // the real ball, while perception.yaml still has the sim's
     cfg.ball.radius = ball_radius;
@@ -55,8 +58,6 @@ WallGrid walls_from_map(const MazeMap& msg) {
 }
 
 BallTracker::BallTracker(const rclcpp::NodeOptions& options) : rclcpp::Node("ball_tracker", options) {
-  declare_parameter("config", ament_index_cpp::get_package_share_directory("maze_perception") +
-                                  "/config/perception.yaml");
   cfg_ = load_config(*this, declare_parameter("ball_radius", 0.0));
   filter_.emplace(cfg_.tracking);
   const std::string image_topic = declare_parameter("image_topic", "/camera/image_raw");
@@ -79,8 +80,11 @@ BallTracker::BallTracker(const rclcpp::NodeOptions& options) : rclcpp::Node("bal
   image_sub_ = create_subscription<Image>(image_topic, sensor_qos(),
                                           [this](Image::ConstSharedPtr m) { on_image(std::move(m)); });
   // contract 1: /maze/map is published once, latched
+  // Humble's intra-process path rejects non-volatile durability: this subscription stays on DDS
+  rclcpp::SubscriptionOptions map_options;
+  map_options.use_intra_process_comm = rclcpp::IntraProcessSetting::Disable;
   map_sub_ = create_subscription<MazeMap>("/maze/map", rclcpp::QoS(rclcpp::KeepLast(1)).reliable().transient_local(),
-                                          [this](MazeMap::ConstSharedPtr m) { on_map(std::move(m)); });
+                                          [this](MazeMap::ConstSharedPtr m) { on_map(std::move(m)); }, map_options);
   stats_timer_ = create_wall_timer(kStatsPeriod, [this] { log_stats(); });
   RCLCPP_INFO(get_logger(), "ball_tracker on %s, ArUco %s, %zu marker ids, min_markers %d", image_topic.c_str(),
               cfg_.board.dictionary.c_str(), ids.size(), cfg_.pose.min_markers);
