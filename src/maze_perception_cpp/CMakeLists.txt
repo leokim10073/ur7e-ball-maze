@@ -7,7 +7,7 @@ endif()
 add_compile_options(-Wall -Wextra -Wpedantic)
 
 find_package(ament_cmake REQUIRED)
-find_package(OpenCV REQUIRED COMPONENTS core)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
 find_package(yaml_cpp_vendor REQUIRED)
 find_package(yaml-cpp REQUIRED)
 
@@ -37,6 +37,13 @@ if(BUILD_TESTING)
   ament_add_gtest(test_config test/test_config.cpp)
   target_link_libraries(test_config maze_perception_cpp_core)
   target_compile_definitions(test_config PRIVATE ${defs})
+
+  # the Python modules' outputs (src/maze_perception/test/make_golden.py), compared against
+  ament_add_gtest(test_board_pose test/test_board_pose.cpp)
+  target_link_libraries(test_board_pose maze_perception_cpp_core)
+  target_include_directories(test_board_pose PRIVATE test)
+  target_compile_definitions(test_board_pose PRIVATE
+    MAZE_PERCEPTION_CPP_GOLDEN="${CMAKE_CURRENT_SOURCE_DIR}/test/data/golden")
 endif()
 
 ament_package()
