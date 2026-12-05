@@ -124,4 +124,4 @@ podman's storage here is under `/run/user/...`, so the image may be gone after a
 ## Notes
 
 - `tilt_control_real.yaml`: `home_joints` and `mount.grasp_rpy` fixed for the lab pose. At 1.3, `/board/tilt_state` should read 0 ± 0.2° on both axes; confirm the tilt signs against ArUco in 1.6 (`tilt_probe`) before any closed loop.
-- Camera calibration (stage 0.9) and perception: [docs/perception_lab.md](docs/perception_lab.md), with `video_device:=<dev>`.
+- Perception (camera, ball tracking, the #45 checks): [PERCEPTION_COMMANDS.md](PERCEPTION_COMMANDS.md), one block at a time; background in [docs/perception_lab.md](docs/perception_lab.md).

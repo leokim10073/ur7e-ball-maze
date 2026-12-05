@@ -16,12 +16,16 @@ The kit (all in `maze_perception`):
 | `ros2 run maze_perception p6_check spots` | ball in five maze corners against the CAD |
 | `ros2 run maze_perception record.sh` | a bag for `replay_bag` at home |
 
+**At the lab, the commands to paste in order:** [PERCEPTION_COMMANDS.md](../PERCEPTION_COMMANDS.md). The sections below explain each step.
+
 ## Before the lab
 
 - [ ] The lab machine has Ubuntu 22.04 and ROS 2 Humble, plus `ros-humble-usb-cam`, `v4l-utils`,
   `ros-humble-camera-calibration` and `ros-humble-image-transport-plugins` (ask the lab staff if
   there is no sudo). OpenCV ≥ 4.7 for the ArUco detector:
   `pip install --user "opencv-contrib-python-headless==4.10.0.84" "numpy<2"`.
+  On the UR station's `ros2` distrobox, `docker/lab_ros2_setup.sh` does all of this instead (OpenCV in
+  `~/maze_pylibs`, not `~/.local`).
 - [ ] Clone the repo on the lab machine and build: `colcon build --packages-up-to maze_perception`,
   then `source install/setup.bash`. Run everything below **from the repo root** (the CAD map reads
   `maze_CAD/scripts`).
