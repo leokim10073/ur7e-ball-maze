@@ -85,7 +85,7 @@ ros2 run rqt_image_view rqt_image_view /perception/board_image
 ros2 run maze_perception p6_check layout
 ```
 
-It prints the marker size that fits best and each sticker's offset and turn. Our stickers are **36 mm** (`aruco.marker_size: 0.036`); if `layout` says 40, the build is old: `git pull`, step 2 again.
+It prints the marker size that fits best and each sticker's offset and turn. Our stickers are **36 mm** (`aruco.marker_size: 0.036`). If the config it reports is still 40 mm, the build is old: `git pull`, step 2 again.
 
 ---
 
