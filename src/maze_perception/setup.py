@@ -21,6 +21,7 @@ setup(
         "ball_tracker = maze_perception.ball_node:main",
         "replay_bag = maze_perception.replay:main",
         "p6_check = maze_perception.p6_check:main",
+        "c922_sweep = maze_perception.c922_sweep:main",
     ]},
     zip_safe=True,
     maintainer="Zhuoren Li",

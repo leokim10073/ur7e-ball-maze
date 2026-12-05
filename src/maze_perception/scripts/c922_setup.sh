@@ -11,12 +11,16 @@
 #
 # FOCUS     focus_absolute, 0 (far) .. 250 (near); the board is about 1 m away. Default 10,
 #           the focus config/c922_calibration.yaml was taken at: change it and recalibrate.
-# EXPOSURE  exposure time in 100 us units; at most 166 for 60 fps. Default 100 (10 ms: a ball at
+# EXPOSURE  exposure time in 100 us units; at most 166 for 60 fps (and see below). Default 100 (10 ms: a ball at
 #           0.3 m/s smears 3 mm). Raise it if the image is too dark, keep the floor below white.
 # GAIN      0 .. 255. Default 100: in manual exposure the C922 drops gain to 0, and the black
 #           printed board then comes out too dark to find the ball on. Raise it before EXPOSURE,
 #           which costs motion blur and, past 166, the frame rate.
 # WB        white balance temperature, K. Default 4000.
+# Exposure <= 166 is not enough for 60 fps: the C922 also drops to 30 fps when the image is too dark
+# (frame mean below ~120 of 255). Find values for the room with c922_sweep (before the launch).
+# At the end the frame rate is measured (from /camera/camera_info while usb_cam runs, else by
+# streaming the device) and a WARN printed below 55 fps.
 # Kernel versions name the controls differently (focus_auto / focus_automatic_continuous, ...);
 # each setting tries every name it is known by.
 set -euo pipefail
@@ -60,3 +64,25 @@ set_ctrl 2 power_line_frequency                           # 60 Hz mains (US): no
 
 echo
 v4l2-ctl -d "$DEV" --list-ctrls | grep -E "focus|exposure|gain|white_balance|power_line"
+
+# measure the frame rate: the C922 takes about a second to switch between 30 and 60 fps
+sleep 1.5
+FPS=""
+if v4l2-ctl -d "$DEV" --set-fmt-video=width=1280,height=720,pixelformat=MJPG --set-parm=60 >/dev/null 2>&1; then
+  FPS="$(v4l2-ctl -d "$DEV" --stream-mmap --stream-count=180 2>&1 | grep -oE '[0-9.]+ fps' | tail -1 | cut -d' ' -f1 || true)"
+  SRC="streaming $DEV"
+fi
+if [[ -z "$FPS" ]] && command -v ros2 >/dev/null; then  # the device is busy: usb_cam has it
+  FPS="$(timeout 6 ros2 topic hz /camera/camera_info 2>/dev/null | awk '/average rate/ {r=$3} END {print r}' || true)"
+  SRC="/camera/camera_info"
+fi
+echo
+if [[ -z "$FPS" ]]; then
+  echo "frame rate not measured (device busy and no /camera/camera_info): check with p6_check stream"
+elif awk -v f="$FPS" 'BEGIN {exit !(f < 55)}'; then
+  echo "WARN ${FPS} fps (${SRC}), not 60: the image is too dark for the C922 (it needs a frame mean of"
+  echo "     ~120 of 255) or EXPOSURE is over 166. Raise GAIN/EXPOSURE or add light;"
+  echo "     c922_sweep (with usb_cam stopped) finds values for this room."
+else
+  echo "${FPS} fps (${SRC})"
+fi

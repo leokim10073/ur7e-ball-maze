@@ -10,6 +10,7 @@ The kit (all in `maze_perception`):
 |---|---|
 | `ros2 run maze_perception preflight.sh` | is the lab machine ready (ROS, usb_cam, OpenCV, the camera, the repo) |
 | `ros2 launch maze_perception camera.launch.py` | the C922 alone, on `/camera/image_raw` and `/camera/camera_info` like the sim camera |
+| `ros2 run maze_perception c922_sweep` | exposure and gain that keep 60 fps under this room's light (camera not launched) |
 | `ros2 run maze_perception c922_setup.sh` | lock focus, exposure and white balance |
 | `ros2 launch maze_perception real.launch.py` | camera + CAD maze map + `ball_tracker`, wall clock, the 25 mm marble |
 | `ros2 run maze_perception p6_check stream` | frame rate, drop-outs, board found, ball tracked, latency |
@@ -55,13 +56,38 @@ Fix every `FAIL`. It prints the camera's device, e.g. `/dev/video2`; use it belo
 
 ## 2. Camera, focus and exposure (10 min)
 
+**The C922 drops to 30 fps when the image is too dark**, whatever the exposure: measured 2026-12-05,
+it gives 60 fps only at a frame mean of about 120 of 255 or more (30 fps at ≤ ~116), and only with the
+exposure ≤ 166. `exposure_dynamic_framerate=0` does not stop the drop. In a dim room the defaults
+(`EXPOSURE=100 GAIN=100`, frame mean ~80–100) run at 30 fps. So first find values for this room's
+light, with the board (all four markers) under the camera, lit as for the runs, and **before
+launching the camera** (only one program can open it; stop `real.launch.py` / `camera.launch.py`):
+
+```bash
+ros2 run maze_perception c922_sweep <dev>                     # ~2.5 min, nothing else on the camera
+```
+
+It locks focus and white balance, steps gain (0–255) × exposure (20–166), and for each measures the
+real frame rate over 2 s, the frame mean, the share of saturated pixels (on the board, once 3+ markers
+are seen; else the whole frame) and the markers found. It prints the table, writes `c922_sweep.csv`
+and `c922_sweep.png` (the chosen setting's frame, saturated pixels in red), and recommends the
+setting with ≥ 55 fps, ≤ 1% saturated and all four markers, then the **shortest exposure** (least
+blur on the rolling ball), then the **lowest gain** (least noise), with the command to apply it, e.g.
+`EXPOSURE=80 GAIN=200 ros2 run maze_perception c922_setup.sh <dev>`. If no setting reaches 60 fps it
+says so: add light (room lights, a desk lamp over the board) and run it again; if 60 fps comes only
+with clipping or missing markers it warns and names the best compromise. `--gains` and `--exposures`
+take other grids, e.g. a finer one around the boundary.
+
+Then:
+
 ```bash
 ros2 launch maze_perception camera.launch.py video_device:=<dev>
 ros2 run rqt_image_view rqt_image_view /camera/image_raw        # second terminal
 ros2 run maze_perception c922_setup.sh <dev>                    # third terminal
 ```
 
-`c922_setup.sh` turns autofocus, auto exposure and auto white balance off. Why it matters (P5): a
+`c922_setup.sh` turns autofocus, auto exposure and auto white balance off, then measures the frame
+rate (from `/camera/camera_info`) and prints a `WARN` below 55 fps. Why it matters (P5): a
 hunting autofocus blurs the markers until the board is lost, auto exposure drops 60 fps to 30 in dim
 light and lets the board clip to white, and a drifting white balance changes the floor color.
 
@@ -69,8 +95,9 @@ Then tune by eye, rerunning with other values:
 - `FOCUS=<n>` (0 far … 250 near; the board is ~1 m away, try 0–30): the marker edges sharp. The
   default, 10, is the focus `config/c922_calibration.yaml` was taken at; another focus needs a new
   calibration (step 3).
-- `EXPOSURE=<n>` (100 µs units, **≤ 166** for 60 fps; default 100): the floor bright but **never
-  white**; the ball must not clip either. Turn the room light up rather than the exposure.
+- `EXPOSURE=<n>` (100 µs units, default 100): **≤ 166** for 60 fps, and with the gain bright enough
+  for a frame mean of ~120 (the 60 fps limit above); `c922_sweep` finds the pair. The floor bright
+  but **never white**; the ball must not clip either. Turn the room light up rather than the exposure.
 - `GAIN=<n>` (0–255, default 100): in manual exposure the C922 sets gain to 0, and the black
   printed board then comes out nearly black. Raise the gain before the exposure.
 
@@ -179,7 +206,7 @@ size), with no camera or robot.
 
 | Symptom | Likely cause |
 |---|---|
-| ~30 fps | auto exposure still on, or the exposure over 166: rerun `c922_setup.sh`; a USB hub shared with other devices |
+| ~30 fps | the image too dark (frame mean below ~120): more light, or the `c922_sweep` values; auto exposure still on, or the exposure over 166: rerun `c922_setup.sh`; a USB hub shared with other devices |
 | board not found | markers blurred (focus), clipped white (exposure), or out of view at a tilt; with all four seen ("markers [0, 1, 2, 3] seen" in the log), the fit was over 3 px: `p6_check layout` (sticker size, a moved or turned sticker) |
 | image too dark | gain 0 in manual exposure: `GAIN=100` (or more) for `c922_setup.sh` |
 | board found, never the ball | no `/maze/map` yet (log), wrong `ball_radius`, the ball clipped white |
