@@ -333,34 +333,40 @@ Copy into #32 (or a lab notes file) and fill in at the lab. Keep the `runs/` fol
 
 ### Stage 1: arm
 
+**Lab 2026-12-05** · `ROS_DOMAIN_ID` 28 · commit 1dbc26d + tilt_probe at 500 Hz (a8068fb) · 100% speed · `runs/20261205_0101*`–`0136*` on the lab machine. Each cell: the range over step_up / step_down / step_neg.
+
 | Check | Axis | 1° | 3° | 5° | Pass |
 |---|---|---|---|---|---|
-| dead time (s) | x | | | | |
-| | y | | | | |
-| rise 10–90 (s) | x | | | | |
-| | y | | | | |
-| overshoot (%) | x | | | | < 10 |
-| | y | | | | < 10 |
-| settling to 0.2° (s) | x | | | | < 0.5 |
-| | y | | | | < 0.5 |
-| fit `tau` / `delay` (ms) | x | | | | |
-| | y | | | | |
-| cross-axis max (°) | x | | | | < 0.3 |
-| | y | | | | < 0.3 |
-| board center moved (mm) | | | | | < 5 |
+| dead time (s) | x | 0.038–0.040 | 0.045–0.048 | 0.038–0.056 | |
+| | y | 0.025–0.039 | 0.033–0.049 | 0.039–0.055 | |
+| rise 10–90 (s) | x | 0.050–0.054 | 0.090–0.094 | 0.140–0.142 | |
+| | y | 0.044 | 0.090–0.092 | 0.140–0.142 | |
+| overshoot (%) | x | 6.8–8.9 | 3.0–3.4 | 1.3–2.1 | < 10 ✓ |
+| | y | 7.4–8.4 | 3.3–3.8 | 1.9–2.0 | < 10 ✓ |
+| settling to 0.2° (s) | x | 0.08 | 0.15–0.16 | 0.21–0.23 | < 0.5 ✓ |
+| | y | 0.07–0.08 | 0.14–0.16 | 0.21–0.22 | < 0.5 ✓ |
+| fit `tau` / `delay` (ms) | x | 20 / 40 | 45 / 55 | 65 / 70 | |
+| | y | 15 / 40 | 40 / 55 | 70 / 65 | |
+| cross-axis max (°) | x | 0.011 | 0.011 | 0.013 | < 0.3 ✓ |
+| | y | 0.011 | 0.007 | 0.006 | < 0.3 ✓ |
+| board center moved (mm) | | | | none seen (by eye) | < 5 ✓ |
 
 | Check | Value | Pass |
 |---|---|---|
-| joint states rate (Hz) | | 500 |
-| home tilt_state at start (°) x / y | | ± 0.2 |
-| watchdog stop time (s) | | < 0.25 |
-| speed scaling < 100% holds the arm | yes / no | yes |
-| sine 0.5 Hz 3°: error max (°) x / y | | ≤ 0.5 |
-| sine 0.5 Hz: lag (ms) x / y | | |
-| sine 2 Hz: lag (ms), error rms (°) x / y | | |
-| joint velocity lag (ms), worst joint | | < 20 |
-| joint velocity error rms / peak, worst joint | | < 10% |
-| 5° step at 100% speed passes | yes / no | yes |
+| joint states rate (Hz) | 500.01 | 500 ✓ |
+| home tilt_state at start (°) x / y | 0.005 / −0.001 (home 0.08 mm, 0.007° off) | ± 0.2 ✓ |
+| watchdog stop time (s) | 0.202, 0.205 | < 0.25 ✓ |
+| speed scaling < 100% holds the arm | yes (90%: held at 0.97° while 2° was commanded; followed at 100%) | yes ✓ |
+| sine 0.5 Hz 3°: error max (°) x / y | 0.165 / 0.150 | ≤ 0.5 ✓ |
+| sine 0.5 Hz: lag (ms) x / y | 16 / 14 | |
+| sine 2 Hz: lag (ms), error rms (°) x / y | 84, 1.75 / 84, 1.73 (rate-limited at max_rate 0.5 rad/s: 2.77° reached) | |
+| joint velocity lag (ms), worst joint | 8 (steps, joints with peak > 0.05 rad/s) | < 20 ✓ |
+| joint velocity error rms / peak, worst joint | 3.5% (wrist_3, y 1°; joints with peak > 0.05 rad/s) | < 10% ✓ |
+| 5° step at 100% speed passes | yes (all of 1.6 ran at 100%) | yes ✓ |
+
+**Fault during 1.7 (fixed in tilt_probe only):** the first 3° 0.5 Hz sine, with tilt_probe still at 60 Hz, faulted the UR after 9.4 s: C306A3, wrist 1, *joint acceleration failed to pass sanity check* (also C281A3). tilt_control at 500 Hz saw the 60 Hz command as a staircase and turned each stair into a joint-velocity pulse (wrist_1: 15–16.5 rad/s² every 1/60 s; measured 50–70 Hz ripple 0.030–0.056 rad/s). tilt_probe now publishes at 500 Hz (ripple about 40x lower). **Before stage 5**, tilt_control must smooth low-rate commands itself: the ball controllers publish at the camera rate (about 30 Hz).
+
+**Camera notes (stage 2):** during the steps the ArUco tilt differed from `/board/tilt_state` by a median of 0.24°, but single frames were off by up to 4–8° (wrong poses). The ArUco timestamps lagged by about 0.3–0.4 s, and the board pose rate dropped to 14.7 Hz at 5°.
 
 ### Stage 2: camera
 
