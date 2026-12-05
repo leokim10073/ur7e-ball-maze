@@ -90,8 +90,19 @@ BallTracker::BallTracker(const rclcpp::NodeOptions& options) : rclcpp::Node("bal
               cfg_.board.dictionary.c_str(), ids.size(), cfg_.pose.min_markers);
 }
 
+// on_info and on_image catch everything: in the real-camera container a throw out of a callback
+// would take usb_cam down with the tracker, so a bad frame or camera_info is logged and skipped.
 void BallTracker::on_info(CameraInfo::ConstSharedPtr msg) {
-  const auto& m = *msg;
+  try {
+    handle_info(*msg);
+  } catch (const cv::Exception& e) {
+    RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 1000, "camera_info skipped (OpenCV): %s", e.what());
+  } catch (const std::exception& e) {
+    RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 1000, "camera_info skipped: %s", e.what());
+  }
+}
+
+void BallTracker::handle_info(const CameraInfo& m) {
   if (m.distortion_model != "" && m.distortion_model != "plumb_bob" && m.distortion_model != "rational_polynomial") {
     RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 10000, "unsupported distortion model '%s'",
                           m.distortion_model.c_str());
@@ -117,6 +128,16 @@ void BallTracker::on_map(MazeMap::ConstSharedPtr msg) {
 }
 
 void BallTracker::on_image(Image::ConstSharedPtr msg) {
+  try {
+    handle_image(msg);
+  } catch (const cv::Exception& e) {
+    RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 1000, "frame skipped (OpenCV): %s", e.what());
+  } catch (const std::exception& e) {
+    RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 1000, "frame skipped: %s", e.what());
+  }
+}
+
+void BallTracker::handle_image(const Image::ConstSharedPtr& msg) {
   if (!camera_) {
     RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000, "no camera_info yet");
     return;
