@@ -53,3 +53,22 @@ ros2 launch maze_bringup full_chain.launch.py sim:=false controller:=none level:
 ```
 
 Then step 3 again. `controller:=pid` for the closed loop.
+
+## 7. Conclusion:
+
+#perception command
+
+Terminal A (keep open). Source `~/maze_env.sh`, not only `install/setup.bash`: without it the system OpenCV 4.5.4 loads, whose old ArUco detector misses markers and which segfaults on NaN (`ball_tracker` exit -11).
+
+```bash
+colcon build --packages-ignore maze_sim_nodes
+source ~/maze_env.sh
+ros2 launch maze_perception real.launch.py video_device:=/dev/video6 level:=L1 ball_radius:=0.0125
+```
+
+Terminal B, after the launch has started the camera (usb_cam overwrites the camera's controls at start):
+
+```bash
+source ~/maze_env.sh
+ros2 run maze_perception c922_setup.sh /dev/video6
+```
