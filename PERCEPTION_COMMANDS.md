@@ -60,10 +60,13 @@ Run again **every time the camera restarts** (after every launch).
 ros2 run maze_perception c922_setup.sh $DEV
 ```
 
-Floor white (clipped): lower the exposure. Too dark: raise it (max 166). Keep the focus at 10, the calibrated focus.
+Sets FOCUS=10 (the calibrated focus, don't change it), EXPOSURE=100, GAIN=100. Check the values it prints at the end (`gain ... value=100`).
+
+Too dark: raise GAIN first, then EXPOSURE (max 166). Floor white (clipped): lower them.
 
 ```bash
-EXPOSURE=80 ros2 run maze_perception c922_setup.sh $DEV
+GAIN=150 ros2 run maze_perception c922_setup.sh $DEV
+EXPOSURE=80 GAIN=100 ros2 run maze_perception c922_setup.sh $DEV
 ```
 
 ---
@@ -75,6 +78,14 @@ ros2 run rqt_image_view rqt_image_view /perception/board_image
 ```
 
 ✅ The board straight and square in the window. Then close it, or leave it open and use terminal B below.
+
+**Window empty, log says `board not found: markers [0, 1, 2, 3] seen`?** All four markers are found but the fit rejects them: the marker size or a sticker's position or turn does not match `perception.yaml`. Measure it (terminal B):
+
+```bash
+ros2 run maze_perception p6_check layout
+```
+
+It prints the marker size that fits best and each sticker's offset and turn. Our stickers are **36 mm** (`aruco.marker_size: 0.036`); if `layout` says 40, the build is old: `git pull`, step 2 again.
 
 ---
 
@@ -161,7 +172,8 @@ Then step 4 again in terminal B.
 | What you see | Do |
 |---|---|
 | ~30 fps | step 4 again; the C922 on its own USB port, no hub |
-| board not found | markers blurred or white: step 4; all four markers in view |
+| board not found, markers `[]` or fewer than 3 | markers blurred or white: step 4; all four markers in view |
+| board not found, markers `[0, 1, 2, 3]` | `p6_check layout` (step 5): marker size, sticker offset or turn |
 | board found, no ball | no `maze map` line in the log yet; wrong `BALL_R`; the ball white |
 | ball found with no ball | a reflection or the gripper: note where, keep the bag |
 | `cv2` / `numpy` errors | `source ~/maze_env.sh` was not run in that terminal |
