@@ -20,7 +20,7 @@ The kit (all in `maze_perception`):
 
 The lab machine's `ros2` distrobox, set up once with `docker/lab_ros2_setup.sh` ([LAB_COMMANDS.md](../LAB_COMMANDS.md) §2). Sections 1–5 below explain each step; this is the short version. Nothing here moves the arm.
 
-**Bring from the laptop:** `c922_calibration.yaml` (the calibration done there; still valid for the same C922 at the same resolution and focus) → copy it to `~/c922_calibration.yaml` on the lab machine. Without it, skip `camera_info_url:=` (nominal pinhole, a few mm off at the edges) or calibrate there (§3).
+**Calibration:** nothing to bring. Our C922's calibration is in the repo (`config/c922_calibration.yaml`, FOCUS=10) and is the launch files' default, so no `camera_info_url:=` below. Keep FOCUS at 10 (`c922_setup.sh`'s default); another focus needs a new calibration (§3).
 
 **Every terminal:**
 
@@ -38,14 +38,12 @@ git pull && colcon build --packages-up-to maze_bringup --packages-ignore maze_si
 python3 -c "import cv2; print(cv2.__version__, hasattr(cv2.aruco, 'ArucoDetector'))"   # 4.10.0 True
 v4l2-ctl --list-devices                # the C922's first /dev/videoN = <dev> below
 ros2 run maze_perception preflight.sh  # no FAIL
-ls -l ~/c922_calibration.yaml
 ```
 
 **P1. Perception up (terminal A, keep open):**
 
 ```bash
-ros2 launch maze_perception real.launch.py video_device:=<dev> level:=L1 ball_radius:=0.0125 \
-    camera_info_url:=file://$HOME/c922_calibration.yaml
+ros2 launch maze_perception real.launch.py video_device:=<dev> level:=L1 ball_radius:=0.0125
 ```
 
 Pass: the log says `maze map 'cad:L1'`. `level:=` is the printed board; `ball_radius:=` the measured radius in m.
@@ -53,8 +51,8 @@ Pass: the log says `maze map 'cad:L1'`. `level:=` is the printed board; `ball_ra
 **P2. Lock the camera (terminal B, after every camera start):**
 
 ```bash
-ros2 run maze_perception c922_setup.sh <dev>
-FOCUS=10 EXPOSURE=80 ros2 run maze_perception c922_setup.sh <dev>   # if the laptop needed other values
+ros2 run maze_perception c922_setup.sh <dev>                        # FOCUS=10, EXPOSURE=100
+EXPOSURE=80 ros2 run maze_perception c922_setup.sh <dev>            # floor clipping white: lower; too dark: raise (≤ 166)
 ```
 
 **P3. Look (terminal C):**
@@ -87,7 +85,7 @@ ros2 run maze_perception p6_check spots --level L1 --radius 0.0125  # ball pushe
 | `tracking_ok`, ball rolled / no ball | ≥ 98% / 0% |
 | five corners | each within 3 mm |
 
-**P6. Hand over to the full chain.** Ctrl-C `real.launch.py` and `record.sh`: `full_chain.launch.py sim:=false` starts the camera and perception itself, with the same `video_device`, `camera_info_url`, `ball_radius` and `level` ([real_robot_test_plan.md](real_robot_test_plan.md) stage 3). Run `c922_setup.sh <dev>` again after it starts.
+**P6. Hand over to the full chain.** Ctrl-C `real.launch.py` and `record.sh`: `full_chain.launch.py sim:=false` starts the camera and perception itself, with the same `video_device`, `ball_radius` and `level` ([real_robot_test_plan.md](real_robot_test_plan.md) stage 3). Run `c922_setup.sh <dev>` again after it starts.
 
 **Take home:** `bags/p6_*`, `p6_spots.png` and the numbers above (into #45).
 
