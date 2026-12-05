@@ -244,7 +244,7 @@
   },
   "aruco": {
     "dictionary": "DICT_4X4_50",
-    "marker_mm": 40.0,
+    "marker_mm": 36.0,
     "sticker_mm": 50.0,
     "marker_up": "+y",
     "markers": {

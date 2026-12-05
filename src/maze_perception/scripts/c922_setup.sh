@@ -2,7 +2,7 @@
 # Lock the C922's focus, exposure and white balance for perception (P6, docs/perception_lab.md).
 #
 #   ros2 run maze_perception c922_setup.sh [/dev/videoN]        # default: the first C922 found
-#   FOCUS=10 EXPOSURE=80 ros2 run maze_perception c922_setup.sh  # other values
+#   FOCUS=10 EXPOSURE=80 GAIN=150 ros2 run maze_perception c922_setup.sh  # other values
 #
 # Why: autofocus hunting blurs the ArUco markers past reading (P5: from 2.5 px of blur the board is
 # lost), auto exposure drops 60 fps to 30 in dim light and lets the board clip to white, and auto
@@ -13,6 +13,9 @@
 #           the focus config/c922_calibration.yaml was taken at: change it and recalibrate.
 # EXPOSURE  exposure time in 100 us units; at most 166 for 60 fps. Default 100 (10 ms: a ball at
 #           0.3 m/s smears 3 mm). Raise it if the image is too dark, keep the floor below white.
+# GAIN      0 .. 255. Default 100: in manual exposure the C922 drops gain to 0, and the black
+#           printed board then comes out too dark to find the ball on. Raise it before EXPOSURE,
+#           which costs motion blur and, past 166, the frame rate.
 # WB        white balance temperature, K. Default 4000.
 # Kernel versions name the controls differently (focus_auto / focus_automatic_continuous, ...);
 # each setting tries every name it is known by.
@@ -20,6 +23,7 @@ set -euo pipefail
 
 FOCUS="${FOCUS:-10}"
 EXPOSURE="${EXPOSURE:-100}"
+GAIN="${GAIN:-100}"
 WB="${WB:-4000}"
 
 command -v v4l2-ctl >/dev/null || { echo "v4l2-ctl missing: sudo apt install v4l-utils" >&2; exit 1; }
@@ -49,9 +53,10 @@ set_ctrl "$FOCUS" focus_absolute
 set_ctrl 1 auto_exposure exposure_auto                    # 1 = manual
 set_ctrl 0 exposure_dynamic_framerate exposure_auto_priority  # keep 60 fps
 set_ctrl "$EXPOSURE" exposure_time_absolute exposure_absolute
+set_ctrl "$GAIN" gain
 set_ctrl 0 white_balance_automatic white_balance_temperature_auto
 set_ctrl "$WB" white_balance_temperature
 set_ctrl 2 power_line_frequency                           # 60 Hz mains (US): no flicker bands
 
 echo
-v4l2-ctl -d "$DEV" --list-ctrls | grep -E "focus|exposure|white_balance|power_line"
+v4l2-ctl -d "$DEV" --list-ctrls | grep -E "focus|exposure|gain|white_balance|power_line"
