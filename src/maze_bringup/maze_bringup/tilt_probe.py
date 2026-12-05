@@ -1,6 +1,6 @@
 """Open-loop tilt probe for the lab (docs/real_robot_test_plan.md, stages 1-4) and the sim.
 
-Publishes a tilt profile on /board/tilt_cmd at 60 Hz (tilt_control must be running, no ball controller),
+Publishes a tilt profile on /board/tilt_cmd at `rate` Hz, default 500 (tilt_control must be running, no ball controller),
 records /board/tilt_state (FK), the ArUco board tilt from /perception/board_pose (if perception runs),
 /ball/state, /joint_states and /forward_velocity_controller/commands, then prints and writes the numbers.
 
@@ -38,7 +38,10 @@ from std_msgs.msg import Float64MultiArray
 
 from . import probe_metrics as pm
 
-RATE = 60.0
+# 500 Hz, tilt_control's own rate: at 60 Hz a sine reached it as a staircase whose steps came through as
+# 60 Hz joint-velocity pulses; at the lab (2026-12-05) a 3 deg 0.5 Hz sine shook the arm and the UR faulted
+# (C306A3 wrist 1: joint acceleration failed to pass sanity check). Steps are unaffected.
+RATE = 500.0
 MAX_DEG = 5.0
 BEST_EFFORT = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=10, reliability=ReliabilityPolicy.BEST_EFFORT)
 RELIABLE = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE)
@@ -63,8 +66,11 @@ class TiltProbe(Node):
         default_dur = {"sine": 10.0, "hold": 1.0, "level": 60.0}.get(self.mode, 0.0)
         self.duration = float(self.declare_parameter("duration", default_dur).value)
         self.out_dir = self.declare_parameter("out_dir", "runs").value
+        self.rate = float(self.declare_parameter("rate", RATE).value)
         if self.mode not in ("step", "sine", "hold", "level") or self.axis not in ("x", "y"):
             raise ValueError(f"mode {self.mode!r} / axis {self.axis!r}: modes step|sine|hold|level, axes x|y")
+        if not 1.0 <= self.rate <= 1000.0:
+            raise ValueError(f"rate {self.rate}: 1..1000 Hz")
         if not abs(amp) <= MAX_DEG:
             raise ValueError(f"amplitude_deg {amp}: -{MAX_DEG}..{MAX_DEG} (contract 4)")
         self.amp = math.radians(amp)
@@ -79,7 +85,7 @@ class TiltProbe(Node):
         self._R0 = None
         self.t0 = None
         self.finished = False
-        self.create_timer(1.0 / RATE, self.tick)
+        self.create_timer(1.0 / self.rate, self.tick)
 
     def now(self):
         return self.get_clock().now().nanoseconds * 1e-9
