@@ -252,6 +252,34 @@ TEST_F(Node, OlderFrameSkipped) {
   EXPECT_EQ(states_.size(), 1u);
 }
 
+TEST_F(Node, SurvivesMalformedInput) {
+  start();
+  map_pub_->publish(map());
+  spin_for(300ms);
+  // a camera_info with K all zeros and a 3-long d, then a frame under it, and a frame whose data is short
+  CameraInfo bad = info();
+  bad.k.fill(0.0);
+  bad.d = {0.1, 0.2, 0.3};
+  Image shortimg = image(1.0);
+  shortimg.data.resize(7);
+  for (int i = 0; i < 5; ++i) {
+    info_pub_->publish(bad);
+    image_pub_->publish(image(1.0 + i));
+    image_pub_->publish(shortimg);
+    spin_for(100ms);
+  }
+  // still alive: a good camera_info and frame are processed
+  states_.clear();
+  double t = 10.0;
+  const bool got = spin_until([&] {
+    info_pub_->publish(info());
+    image_pub_->publish(image(t += 0.1));
+    exec_.spin_some(50ms);
+    return !states_.empty() && states_.back().tracking_ok;
+  }, 5s);
+  EXPECT_TRUE(got);
+}
+
 TEST_F(Node, NoCameraInfoNoOutput) {
   start();
   for (int i = 0; i < 5; ++i) {

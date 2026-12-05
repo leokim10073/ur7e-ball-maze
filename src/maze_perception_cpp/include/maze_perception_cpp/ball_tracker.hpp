@@ -34,9 +34,11 @@ class BallTracker : public rclcpp::Node {
   explicit BallTracker(const rclcpp::NodeOptions& options);
 
  private:
-  void on_info(sensor_msgs::msg::CameraInfo::ConstSharedPtr msg);
+  void on_info(sensor_msgs::msg::CameraInfo::ConstSharedPtr msg);  // try/catch around handle_info
+  void handle_info(const sensor_msgs::msg::CameraInfo& msg);
   void on_map(maze_interfaces::msg::MazeMap::ConstSharedPtr msg);
-  void on_image(sensor_msgs::msg::Image::ConstSharedPtr msg);
+  void on_image(sensor_msgs::msg::Image::ConstSharedPtr msg);  // try/catch around handle_image
+  void handle_image(const sensor_msgs::msg::Image::ConstSharedPtr& msg);
   void publish_pose(const std_msgs::msg::Header& header, const BoardPose& pose);
   void log_stats();
 
