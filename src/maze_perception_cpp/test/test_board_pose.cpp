@@ -236,3 +236,44 @@ TEST(BoardPose, RationalModelUsesProjectPoints) {
     for (int j = 0; j < 2; ++j) EXPECT_NEAR(got.at<double>(i, j), want.at<double>(i, j), 1e-9);
   }
 }
+
+// ---- Task 5: rectification, against the Python module's output (with the Python pose) ----
+
+#include "maze_perception_cpp/ball.hpp"
+
+TEST(Rectify, MatchesPython) {
+  for (const char* name : kCases) {
+    SCOPED_TRACE(name);
+    const GoldenCase c = load_case(name);
+    if (!c.pose_found) continue;
+    const Camera cam = camera_of(c);
+    const BoardPose pose{cv::Matx33d(c.R), cv::Vec3d(c.t.at<double>(0), c.t.at<double>(1), c.t.at<double>(2)), {}, 0};
+    const RectifiedSettings rs = ball_resolution(config().ball, config().rectified);
+    ASSERT_EQ(rs.px_per_m, c.rect_px_per_m);
+    ASSERT_EQ(config().ball.radius, c.rect_z);
+
+    cv::Mat rgb, want_rgb;
+    cv::cvtColor(c.image_bgr, rgb, cv::COLOR_BGR2RGB);
+    cv::cvtColor(c.rect, want_rgb, cv::COLOR_BGR2RGB);
+    const cv::Mat got = rectify(rgb, pose, cam, rs, c.rect_z);
+    ASSERT_EQ(got.size(), want_rgb.size());
+    ASSERT_EQ(got.type(), want_rgb.type());
+    cv::Mat diff;
+    cv::absdiff(got, want_rgb, diff);
+    double max_diff;
+    cv::minMaxLoc(diff.reshape(1), nullptr, &max_diff);
+    const cv::Scalar m = cv::mean(diff);
+    const double mean_diff = (m[0] + m[1] + m[2]) / 3.0;
+
+    const cv::Mat cov = rectified_coverage(pose, cam, rs, c.rect_z);
+    ASSERT_EQ(cov.size(), c.coverage.size());
+    cv::Mat cov_want = c.coverage / 255, cov_diff;
+    cv::compare(cov, cov_want, cov_diff, cv::CMP_NE);
+    const double cov_pct = 100.0 * cv::countNonZero(cov_diff) / static_cast<double>(cov.total());
+    std::printf("[numbers] %-12s rect mean |diff| %.3g  max %.0f  coverage differs %.3g %%\n", name, mean_diff,
+                max_diff, cov_pct);
+    EXPECT_LE(mean_diff, 0.5);
+    EXPECT_LE(max_diff, 3.0);
+    EXPECT_LE(cov_pct, 0.5);
+  }
+}
