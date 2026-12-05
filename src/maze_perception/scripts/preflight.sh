@@ -13,7 +13,7 @@ warn() { echo "  warn  $*"; }
 
 echo "ROS"
 [[ "${ROS_DISTRO:-}" == "humble" ]] && ok "ROS 2 humble sourced" || bad "ROS_DISTRO='${ROS_DISTRO:-}', want humble (source /opt/ros/humble/setup.bash)"
-for pkg in maze_perception maze_interfaces maze_cad_map; do
+for pkg in maze_perception maze_perception_cpp maze_interfaces maze_cad_map; do
   ros2 pkg prefix "$pkg" >/dev/null 2>&1 && ok "$pkg built" || bad "$pkg not found: colcon build && source install/setup.bash"
 done
 ros2 pkg prefix usb_cam >/dev/null 2>&1 && ok "usb_cam" || bad "usb_cam missing: sudo apt install ros-humble-usb-cam"
@@ -21,6 +21,9 @@ ros2 pkg prefix camera_calibration >/dev/null 2>&1 && ok "camera_calibration" \
   || warn "camera_calibration missing (only for step 3): sudo apt install ros-humble-camera-calibration"
 ros2 pkg prefix compressed_image_transport >/dev/null 2>&1 && ok "compressed images (for recording)" \
   || warn "no compressed_image_transport: bags hold raw images, 160 MB/s (sudo apt install ros-humble-image-transport-plugins)"
+
+[[ -f /usr/include/opencv4/opencv2/aruco.hpp ]] && ok "OpenCV aruco headers (the C++ tracker)" \
+  || bad "no /usr/include/opencv4/opencv2/aruco.hpp: sudo apt install libopencv-contrib-dev, then rebuild maze_perception_cpp"
 
 echo "Python"
 python3 - <<'EOF' && ok "OpenCV with the new ArUco detector" || bad "OpenCV >= 4.7 needed (P1): pip install --user 'opencv-contrib-python-headless==4.10.0.84' 'numpy<2'"

@@ -11,7 +11,7 @@ The kit (all in `maze_perception`):
 | `ros2 run maze_perception preflight.sh` | is the lab machine ready (ROS, usb_cam, OpenCV, the camera, the repo) |
 | `ros2 launch maze_perception camera.launch.py` | the C922 alone, on `/camera/image_raw` and `/camera/camera_info` like the sim camera |
 | `ros2 run maze_perception c922_setup.sh` | lock focus, exposure and white balance |
-| `ros2 launch maze_perception real.launch.py` | camera + CAD maze map + `ball_tracker`, wall clock, the 25 mm marble |
+| `ros2 launch maze_perception real.launch.py` | camera + C++ `ball_tracker` in one container + CAD maze map, wall clock, the 25 mm marble; `tracker:=py` falls back to the Python node |
 | `ros2 run maze_perception p6_check stream` | frame rate, drop-outs, board found, ball tracked, latency |
 | `ros2 run maze_perception p6_check spots` | ball in five maze corners against the CAD |
 | `ros2 run maze_perception p6_check noise` | still-ball noise of `/ball/state` (#32 2.6) |
@@ -122,6 +122,8 @@ ros2 launch maze_perception real.launch.py video_device:=<dev>
 ros2 run maze_perception c922_setup.sh <dev>                    # again: the camera restarted
 ros2 run rqt_image_view rqt_image_view /perception/board_image   # the rectified board
 ```
+
+`real.launch.py` runs usb_cam and the C++ tracker in one container (intra-process, no DDS copy of the frames); `tracker:=py` falls back to the Python node. `p6_check`, `replay_bag` and `record.sh` are unchanged.
 
 `ball_radius` defaults to 0.0125 (the 25 mm marble); pass the measured radius once #19 has it. In the
 log, look for `maze map 'cad:L1'` (needed before the ball is looked for) and, every 10 s, the share

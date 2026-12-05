@@ -1,14 +1,26 @@
-"""Perception on the real camera, in one command (P6, docs/perception_lab.md): the C922 (camera.launch.py),
-the CAD maze map and ball_tracker (perception.launch.py) on the wall clock. Run from the repo root.
+"""Perception on the real camera, in one command (P6, docs/perception_lab.md), on the wall clock. Run from the repo root.
+tracker:=cpp (default): usb_cam and the C++ BallTracker are components of one container (perception_container),
+so the 2.7 MB frames pass by pointer (intra-process), not over DDS; the CAD maze map is its own process.
+tracker:=py: today's layout, the C922 (camera.launch.py) and the Python ball_tracker (perception.launch.py).
     ros2 launch maze_perception real.launch.py video_device:=/dev/video2 ball_radius:=0.0125
     ros2 launch maze_perception real.launch.py config:=$HOME/perception_test.yaml   # a trial config
 """
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.conditions import LaunchConfigurationEquals
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch_ros.actions import ComposableNodeContainer
+from launch_ros.descriptions import ComposableNode
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
+
+
+def check_tracker(context):
+    value = LaunchConfiguration("tracker").perform(context)
+    if value not in ("cpp", "py"):
+        raise RuntimeError(f"tracker:={value!r}: use tracker:=cpp (C++ container) or tracker:=py (Python ball_tracker)")
 
 
 def generate_launch_description():
@@ -22,16 +34,61 @@ def generate_launch_description():
         DeclareLaunchArgument("rectified_rate", default_value="5.0"),
         DeclareLaunchArgument("config", default_value=PathJoinSubstitution([share, "config", "perception.yaml"]),
                               description="perception.yaml for board_tracker and ball_tracker"),
+        DeclareLaunchArgument("tracker", default_value="cpp",
+                              description="cpp: usb_cam + C++ tracker in one container; py: separate Python ball_tracker"),
     ]
     camera = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(PathJoinSubstitution([share, "launch", "camera.launch.py"])),
         launch_arguments={"video_device": LaunchConfiguration("video_device"),
                           "camera_info_url": LaunchConfiguration("camera_info_url")}.items(),
+        condition=LaunchConfigurationEquals("tracker", "py"),
     )
     perception = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(PathJoinSubstitution([share, "launch", "perception.launch.py"])),
         launch_arguments={"use_sim_time": "false", "ball_radius": LaunchConfiguration("ball_radius"),
                           "level": LaunchConfiguration("level"), "config": LaunchConfiguration("config"),
-                          "rectified_rate": LaunchConfiguration("rectified_rate")}.items(),
+                          "rectified_rate": LaunchConfiguration("rectified_rate"),
+                          "tracker": "py"}.items(),
+        condition=LaunchConfigurationEquals("tracker", "py"),
     )
-    return LaunchDescription([*args, camera, perception])
+    container = ComposableNodeContainer(
+        name="perception_container",
+        namespace="",
+        package="rclcpp_components",
+        executable="component_container",
+        output="screen",
+        composable_node_descriptions=[
+            ComposableNode(
+                package="usb_cam",
+                plugin="usb_cam::UsbCamNode",
+                namespace="camera",
+                name="c922",
+                parameters=[
+                    PathJoinSubstitution([share, "config", "c922.yaml"]),
+                    {"video_device": LaunchConfiguration("video_device"),
+                     "camera_info_url": LaunchConfiguration("camera_info_url")},
+                ],
+                extra_arguments=[{"use_intra_process_comms": True}],
+            ),
+            ComposableNode(
+                package="maze_perception_cpp",
+                plugin="maze_perception_cpp::BallTracker",
+                name="ball_tracker",
+                parameters=[{
+                    "use_sim_time": False,
+                    "config": LaunchConfiguration("config"),
+                    "rectified_rate": ParameterValue(LaunchConfiguration("rectified_rate"), value_type=float),
+                    "ball_radius": ParameterValue(LaunchConfiguration("ball_radius"), value_type=float),
+                }],
+                extra_arguments=[{"use_intra_process_comms": True}],
+            ),
+        ],
+        condition=LaunchConfigurationEquals("tracker", "cpp"),
+    )
+    cad_map = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(PathJoinSubstitution(
+            [FindPackageShare("maze_cad_map"), "launch", "cad_map.launch.py"])),
+        launch_arguments={"use_sim_time": "false", "level": LaunchConfiguration("level")}.items(),
+        condition=LaunchConfigurationEquals("tracker", "cpp"),
+    )
+    return LaunchDescription([*args, OpaqueFunction(function=check_tracker), camera, perception, container, cad_map])
