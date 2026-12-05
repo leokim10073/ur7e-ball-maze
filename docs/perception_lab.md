@@ -16,12 +16,89 @@ The kit (all in `maze_perception`):
 | `ros2 run maze_perception p6_check spots` | ball in five maze corners against the CAD |
 | `ros2 run maze_perception record.sh` | a bag for `replay_bag` at home |
 
+## At the UR station: the commands in order
+
+The lab machine's `ros2` distrobox, set up once with `docker/lab_ros2_setup.sh` ([LAB_COMMANDS.md](../LAB_COMMANDS.md) §2). Sections 1–5 below explain each step; this is the short version. Nothing here moves the arm.
+
+**Bring from the laptop:** `c922_calibration.yaml` (the calibration done there; still valid for the same C922 at the same resolution and focus) → copy it to `~/c922_calibration.yaml` on the lab machine. Without it, skip `camera_info_url:=` (nominal pinhole, a few mm off at the edges) or calibrate there (§3).
+
+**Every terminal:**
+
+```bash
+distrobox enter ros2
+source ~/maze_env.sh
+cd ~/ur7e-ball-maze                    # the repo root: the CAD map reads maze_CAD/scripts
+echo $ROS_DOMAIN_ID                    # the same in every terminal (28)
+```
+
+**P0. Check (terminal A, once):**
+
+```bash
+git pull && colcon build --packages-up-to maze_bringup --packages-ignore maze_sim_nodes && source ~/maze_env.sh
+python3 -c "import cv2; print(cv2.__version__, hasattr(cv2.aruco, 'ArucoDetector'))"   # 4.10.0 True
+v4l2-ctl --list-devices                # the C922's first /dev/videoN = <dev> below
+ros2 run maze_perception preflight.sh  # no FAIL
+ls -l ~/c922_calibration.yaml
+```
+
+**P1. Perception up (terminal A, keep open):**
+
+```bash
+ros2 launch maze_perception real.launch.py video_device:=<dev> level:=L1 ball_radius:=0.0125 \
+    camera_info_url:=file://$HOME/c922_calibration.yaml
+```
+
+Pass: the log says `maze map 'cad:L1'`. `level:=` is the printed board; `ball_radius:=` the measured radius in m.
+
+**P2. Lock the camera (terminal B, after every camera start):**
+
+```bash
+ros2 run maze_perception c922_setup.sh <dev>
+FOCUS=10 EXPOSURE=80 ros2 run maze_perception c922_setup.sh <dev>   # if the laptop needed other values
+```
+
+**P3. Look (terminal C):**
+
+```bash
+ros2 run rqt_image_view rqt_image_view /perception/board_image     # rectified board, 4 markers found
+ros2 topic hz /camera/image_raw                                     # ~60 Hz
+ros2 topic echo /ball/state --field tracking_ok                     # true with the ball on the board
+```
+
+**P4. Record (terminal C, keep open during the checks):**
+
+```bash
+ros2 run maze_perception record.sh p6                               # bags/p6_<time>, Ctrl-C to stop
+```
+
+**P5. The #45 checks (terminal B):**
+
+```bash
+ros2 run maze_perception p6_check stream --seconds 120              # ball rolled by hand
+ros2 run maze_perception p6_check stream --seconds 30               # no ball on the board
+ros2 run maze_perception p6_check spots --level L1 --radius 0.0125  # ball pushed into the five corners
+```
+
+| Check | Pass |
+|---|---|
+| fps | ≥ 55 |
+| gaps > 0.2 s | 0 |
+| `/ball/state` latency median | ≤ 50 ms |
+| `tracking_ok`, ball rolled / no ball | ≥ 98% / 0% |
+| five corners | each within 3 mm |
+
+**P6. Hand over to the full chain.** Ctrl-C `real.launch.py` and `record.sh`: `full_chain.launch.py sim:=false` starts the camera and perception itself, with the same `video_device`, `camera_info_url`, `ball_radius` and `level` ([real_robot_test_plan.md](real_robot_test_plan.md) stage 3). Run `c922_setup.sh <dev>` again after it starts.
+
+**Take home:** `bags/p6_*`, `p6_spots.png` and the numbers above (into #45).
+
 ## Before the lab
 
 - [ ] The lab machine has Ubuntu 22.04 and ROS 2 Humble, plus `ros-humble-usb-cam`, `v4l-utils`,
   `ros-humble-camera-calibration` and `ros-humble-image-transport-plugins` (ask the lab staff if
   there is no sudo). OpenCV ≥ 4.7 for the ArUco detector:
   `pip install --user "opencv-contrib-python-headless==4.10.0.84" "numpy<2"`.
+  On the UR station's `ros2` distrobox, `docker/lab_ros2_setup.sh` does all of this instead (OpenCV in
+  `~/maze_pylibs`, not `~/.local`).
 - [ ] Clone the repo on the lab machine and build: `colcon build --packages-up-to maze_perception`,
   then `source install/setup.bash`. Run everything below **from the repo root** (the CAD map reads
   `maze_CAD/scripts`).
