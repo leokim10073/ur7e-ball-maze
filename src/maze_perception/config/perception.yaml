@@ -4,7 +4,7 @@
 
 aruco:
   dictionary: DICT_4X4_50            # maze_CAD/scripts/maze_params.py -> ARUCO
-  marker_size: 0.040                 # black square side, m (the white quiet zone is not part of it)
+  marker_size: 0.036                 # black square side, m (maze_params tag_marker; the white quiet zone is not part of it)
   # Marker centers in the board frame (maze_CAD/levels/<L>/sim/parts_report.json -> aruco.markers).
   # Each marker's image top edge faces board +y. The same four markers go on every level.
   markers:

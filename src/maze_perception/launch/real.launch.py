@@ -1,6 +1,7 @@
 """Perception on the real camera, in one command (P6, docs/perception_lab.md): the C922 (camera.launch.py),
 the CAD maze map and ball_tracker (perception.launch.py) on the wall clock. Run from the repo root.
     ros2 launch maze_perception real.launch.py video_device:=/dev/video2 ball_radius:=0.0125
+    ros2 launch maze_perception real.launch.py config:=$HOME/perception_test.yaml   # a trial config
 """
 
 from launch import LaunchDescription
@@ -19,6 +20,8 @@ def generate_launch_description():
         DeclareLaunchArgument("ball_radius", default_value="0.0125", description="m; the 25 mm marble (#19)"),
         DeclareLaunchArgument("level", default_value="L1"),
         DeclareLaunchArgument("rectified_rate", default_value="5.0"),
+        DeclareLaunchArgument("config", default_value=PathJoinSubstitution([share, "config", "perception.yaml"]),
+                              description="perception.yaml for board_tracker and ball_tracker"),
     ]
     camera = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(PathJoinSubstitution([share, "launch", "camera.launch.py"])),
@@ -28,7 +31,7 @@ def generate_launch_description():
     perception = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(PathJoinSubstitution([share, "launch", "perception.launch.py"])),
         launch_arguments={"use_sim_time": "false", "ball_radius": LaunchConfiguration("ball_radius"),
-                          "level": LaunchConfiguration("level"),
+                          "level": LaunchConfiguration("level"), "config": LaunchConfiguration("config"),
                           "rectified_rate": LaunchConfiguration("rectified_rate")}.items(),
     )
     return LaunchDescription([*args, camera, perception])

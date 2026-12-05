@@ -17,7 +17,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from maze_params import ARUCO, P, sticker_size  # noqa: E402
 
-PX_PER_MM = 10          # sticker image resolution (400 px across the 40 mm marker)
+PX_PER_MM = 10          # sticker image resolution (360 px across the 36 mm marker)
 OUT = Path(__file__).resolve().parents[1] / "aruco"
 
 

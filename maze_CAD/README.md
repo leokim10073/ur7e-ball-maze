@@ -148,4 +148,4 @@ Only friction holds the board against being pulled out along −x.
 
 ## ArUco stickers (`aruco/`)
 
-`aruco_stickers_A4.pdf` prints the four stickers at 1:1 (40 mm marker + 5 mm white border = 50 mm). Print at 100 %, check the 50 mm scale bar, cut on the dashed lines, and stick each one in its corner recess with the labelled edge toward the board's bottom edge. Dictionary and ids (`DICT_4X4_50`, TL 0, TR 1, BR 2, BL 3) are in `scripts/maze_params.py` → `ARUCO`; **confirm them with perception before printing**, then rerun `aruco.py` and `export_sim.py` if they change.
+`aruco_stickers_A4.pdf` prints the four stickers at 1:1 (36 mm marker + 7 mm white border = 50 mm; 36 mm is what the lab's stickers measure, see `tag_marker`). Print at 100 %, check the 50 mm scale bar, cut on the dashed lines, and stick each one in its corner recess with the labelled edge toward the board's bottom edge. Dictionary and ids (`DICT_4X4_50`, TL 0, TR 1, BR 2, BL 3) are in `scripts/maze_params.py` → `ARUCO`; **confirm them with perception before printing**, then rerun `aruco.py` and `export_sim.py` if they change.
