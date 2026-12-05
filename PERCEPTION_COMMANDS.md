@@ -22,6 +22,8 @@ export BALL_R=0.0125
 ros2 launch maze_perception real.launch.py video_device:=$DEV level:=$LEVEL ball_radius:=$BALL_R
 ```
 
+This runs usb_cam and the C++ tracker in one container; `tracker:=py` falls back to the Python node. `p6_check`, `replay_bag` and `record.sh` are unchanged.
+
 ## 3. Lock the camera (B, after every launch)
 
 ```bash

@@ -35,6 +35,7 @@ sudo apt-get install -y --no-install-recommends \
     ros-humble-camera-calibration \
     ros-humble-image-transport-plugins \
     v4l-utils \
+    libopencv-contrib-dev \
     python3-pip
 
 echo "== python packages in $PYLIBS"
