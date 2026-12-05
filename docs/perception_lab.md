@@ -125,6 +125,10 @@ ros2 run rqt_image_view rqt_image_view /perception/board_image   # the rectified
 
 `real.launch.py` runs usb_cam and the C++ tracker in one container (intra-process, no DDS copy of the frames); `tracker:=py` falls back to the Python node. `p6_check`, `replay_bag` and `record.sh` are unchanged.
 
+Measured (home, dim room, 30 fps camera; the C922 drops to 30 fps below roughly 120 mean brightness, so 60 needs light), tracker's own frames/s:
+`component_container` (one thread) 14.8, `component_container_mt` 29.7, `component_container_isolated` 29.7 (the default; `container:=` picks), Python node (`tracker:=py`) 22.5, camera alone 29.7.
+One thread halves the rate: usb_cam's blocking grab and the tracker share it.
+
 `ball_radius` defaults to 0.0125 (the 25 mm marble); pass the measured radius once #19 has it. In the
 log, look for `maze map 'cad:L1'` (needed before the ball is looked for) and, every 10 s, the share
 of frames with the board and the ball, and the capture-to-publish latency.

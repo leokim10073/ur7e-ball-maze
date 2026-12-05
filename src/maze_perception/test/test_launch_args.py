@@ -60,3 +60,10 @@ def test_perception_launch_has_cpp_and_py_tracker_nodes():
              for e in _walk(ld.entities) if isinstance(e, Node)]
     assert "ball_tracker_cpp" in names
     assert "ball_tracker" in names
+
+
+def test_container_default_is_not_single_threaded():
+    ld = _load("real.launch.py")
+    args = {e.name: e for e in ld.entities if isinstance(e, DeclareLaunchArgument)}
+    default = perform_substitutions(LaunchContext(), args["container"].default_value)
+    assert default in ("component_container_isolated", "component_container_mt")
