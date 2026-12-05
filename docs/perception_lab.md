@@ -115,6 +115,8 @@ without one.
 
 ## 4. Perception (5 min)
 
+**Required checkpoint (first run of the C++ tracker):** the C++ tracker has never run with the board in view on the real C922 under the system OpenCV 4.5.4 (which has a segfault history, see PERCEPTION_COMMANDS.md). Before anything else in this section, run `real.launch.py` with the board in view. If the container crashes (usb_cam goes down with it) or the board or ball is misdetected, fall back with `tracker:=py` and note it in the results.
+
 Stop `camera.launch.py` (Ctrl-C), then everything in one go:
 
 ```bash
@@ -123,11 +125,13 @@ ros2 run maze_perception c922_setup.sh <dev>                    # again: the cam
 ros2 run rqt_image_view rqt_image_view /perception/board_image   # the rectified board
 ```
 
-`real.launch.py` runs usb_cam and the C++ tracker in one container (intra-process, no DDS copy of the frames); `tracker:=py` falls back to the Python node. `p6_check`, `replay_bag` and `record.sh` are unchanged.
+`real.launch.py` runs usb_cam and the C++ tracker in one container (intra-process: no DDS serialization when only the tracker subscribes, one in-process copy; any other subscriber such as `p6_check`, rqt or `record.sh` brings DDS back for that subscriber); `tracker:=py` falls back to the Python node. `p6_check`, `replay_bag` and `record.sh` are unchanged.
 
 Measured (home, dim room, 30 fps camera; the C922 drops to 30 fps below roughly 120 mean brightness, so 60 needs light), tracker's own frames/s:
-`component_container` (one thread) 14.8, `component_container_mt` 29.7, `component_container_isolated` 29.7 (the default; `container:=` picks), Python node (`tracker:=py`) 22.5, camera alone 29.7.
+`component_container` (one thread) 14.8, `component_container_mt` 29.7, `component_container_isolated` 29.7 (the default; `container:=` picks), Python node (`tracker:=py`) 22.5, camera alone 29.7.[^stray]
 One thread halves the rate: usb_cam's blocking grab and the tracker share it.
+
+[^stray]: These figures may have been taken while a stray Python `ball_tracker` was still running on domain 82, loading the CPU and the topic. The later, clean measurements (Task 8, the table below) are the ones to trust: C++ 29.7-29.8, Python 20.7-25.8 frames/s.
 
 **Measured, C++ tracker vs Python (2026-12-05, home, C922 at `/dev/video0`, no board).**
 
@@ -136,7 +140,7 @@ One thread halves the rate: usb_cam's blocking grab and the tracker share it.
 | camera (`p6_check stream`, 30 s) | 29.7 / 29.5 fps | 29.7 fps |
 | tracker frames/s (its 10 s log) | 29.7–29.8 | 20.7–25.8 (drops frames) |
 | ms per frame (no board, ArUco search only) | 6.5–7.7 | 4.9–5.5 |
-| capture-to-publish, true (see below) | 22.9 ms median, 30.8 worst | 27 ms median, 37 worst |
+| capture-to-publish, true (one launch each, upper bound; see below) | 22.9 ms median, 30.8 worst | 27 ms median, 37 worst |
 | sim parity: error vs truth, median / p95 | 0.27 / 0.48 mm | 0.24 / 0.42 mm |
 | sim parity: `tracking_ok` | 100 % | 100 % |
 
@@ -154,11 +158,11 @@ One thread halves the rate: usb_cam's blocking grab and the tracker share it.
   the same launch gave 416, 720, 499, 80, 978 and 23 ms on six starts, always 0.999 × (usb_cam start
   microseconds), mod 1 s, minus a fixed 25 ms (starting the launch at a chosen wall-clock fraction moves it at will);
   OpenCV on the raw v4l2 buffers (no ROS) gives 4 ms from buffer stamp to dequeue and 10 ms MJPEG decode.
-  True figures (a launch whose offset is ≈ 0): C++ 22.9 ms median buffer stamp to `/ball/state`, Python 27 ms.
+  True figures (one launch each, whose offset was ≈ 0, so an upper bound, not a distribution): C++ 22.9 ms median buffer stamp to `/ball/state`, Python 27 ms.
   Frame-to-frame stamp differences are right, so the filter's velocities are not affected; any check of
   stamp age (the tracker's capture-to-publish line, `p6_check`'s latency ≤ 50 ms) is off by that random
   offset until usb_cam is fixed. Not fixable from our launch, config or node. Restart the launch until the
-  latency reads under ~100 ms, or patch the one line in a source build of usb_cam. Sensor exposure and
+  latency reads under 50 ms (the `p6_check` gate), or patch the one line in a source build of usb_cam. Sensor exposure and
   readout before the v4l2 buffer stamp come on top and need the arm test (#32 stage 2).
 - **Sim parity** (maze-sim container, mujoco 3.12): one 30 s full-chain run (PID controller, ball path 904 mm)
   recorded to a bag, replayed at half speed into `perception.launch.py tracker:=cpp` and then `tracker:=py`,

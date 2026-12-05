@@ -1,6 +1,6 @@
 """Perception on the real camera, in one command (P6, docs/perception_lab.md), on the wall clock. Run from the repo root.
 tracker:=cpp (default): usb_cam and the C++ BallTracker are components of one container (perception_container),
-so the 2.7 MB frames pass by pointer (intra-process), not over DDS; the CAD maze map is its own process.
+so there is no DDS serialization of the 2.7 MB frames when only the tracker subscribes (one in-process copy; an outside subscriber such as p6_check, rqt or record.sh brings DDS back); the CAD maze map is its own process.
 tracker:=py: today's layout, the C922 (camera.launch.py) and the Python ball_tracker (perception.launch.py).
     ros2 launch maze_perception real.launch.py video_device:=/dev/video2 ball_radius:=0.0125
     ros2 launch maze_perception real.launch.py config:=$HOME/perception_test.yaml   # a trial config
