@@ -247,3 +247,40 @@ TEST(Reference, StepAfterAPauseIsNotStretched)
   ref.step(kDt);
   EXPECT_EQ(ref.held()[0], 0.02);
 }
+
+TEST(Reference, IrregularCommandTimesGiveNoRateRipple)
+{
+  // A ball controller's messages don't come on a clean 60 Hz grid: camera frame jitter, a dropped frame.
+  // 1 deg, 1 Hz sine at 60 Hz, each message up to 4 ms early or late and 5% of them lost: the rate's
+  // content at the command rate stays near the clean 60 Hz run's, the error within a lost message.
+  ReferenceShaper ref(test_support::reference_params());
+  ref.reset({0, 0});
+  const double amp = M_PI / 180.0;
+  uint32_t seed = 1;
+  const auto uniform = [&seed]() {  // deterministic, in [0, 1)
+      seed = seed * 1664525u + 1013904223u;
+      return static_cast<double>(seed >> 8) / 16777216.0;
+    };
+  std::vector<double> rate;
+  double max_error = 0.0, next_msg = 0.0;
+  for (int k = 0; k < 2500; ++k) {  // 5 s: five whole periods of the sine in the window
+    const double t = k * kDt;
+    if (t + 1e-9 >= next_msg) {
+      const double sample_t = std::max(next_msg + 0.008 * (uniform() - 0.5), 0.0);
+      if (uniform() >= 0.05) {
+        ref.set_command({amp * std::sin(2.0 * M_PI * sample_t), 0.0});
+      }
+      next_msg += 1.0 / 60.0;
+    }
+    ref.step(kDt);
+    if (k >= 500) {
+      rate.push_back(ref.rate()[0]);
+      max_error = std::max(max_error, std::abs(ref.value()[0] - amp * std::sin(2.0 * M_PI * (t + kDt))));
+    }
+  }
+  const double ripple = band_rms(rate, 50.0, 70.0);
+  std::printf("irregular 60 Hz: rate ripple %.5f rad/s RMS (50-70 Hz), max error %.3f deg\n", ripple,
+    max_error * 180 / M_PI);
+  EXPECT_LT(ripple, 0.006);                        // before the hold, a clean 60 Hz staircase: 0.0148
+  EXPECT_LT(max_error, 0.4 * M_PI / 180.0);        // a lost message adds one more period of lag
+}
