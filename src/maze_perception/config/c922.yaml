@@ -23,6 +23,6 @@
     autoexposure: false              # auto exposure halves the frame rate in dim light;
     exposure: 100                    # c922_setup.sh sets the exposure for real
     auto_white_balance: false
-    white_balance: 4000
+    white_balance: 2000              # c922_setup.sh sets it for real (WB; 4000 clips the yellow floor's red)
     autofocus: false
     focus: -1
