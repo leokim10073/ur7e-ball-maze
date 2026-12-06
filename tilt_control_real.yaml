@@ -69,5 +69,9 @@ tilt_control:
       command_timeout: 0.2       # no tilt_cmd for this long -> zero velocities, s (Contract 4)
       state_timeout: 0.02        # joint states older than this -> zero velocities, s
       period: 0.005              # steady (wall) timer of the watchdog and the start-up steps, s
+    feedback_position_tau: 0.02  # the feedback's joint positions: the measured velocity integrated, pulled toward
+                                 # the measured positions with this time constant, s; 0: the raw positions. The UR
+                                 # sometimes sends a position one cycle off (0.4 mrad at 0.2 rad/s), which k turned
+                                 # into an audible one-step command spike (2026-12-06)
     joint_jump_threshold: 0.1    # a joint moving more than this between two joint states = reset; resync, rad
     yaw_warn: 0.0087             # warn when the board yaw drifts more than this from home (0.5 deg), rad
