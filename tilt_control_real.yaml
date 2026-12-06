@@ -51,6 +51,10 @@ tilt_control:
       feedforward_tau: 0.008     # low-pass on the reference's rate before it is the controller's feed-forward, s:
                                  # without it every one-step rate change (up to max_accel * dt = 16 mrad/s:
                                  # a late command, real-time jitter) made the joints ring audibly (2026-12-06)
+      filter_position: false     # true: the position the arm tracks gets the same feedforward_tau low-pass, so it
+                                 # agrees with the lagged feed-forward (false: steps overshoot ~0.2 deg, also past
+                                 # max_tilt in test_sim_tilt test_4), at feedforward_tau (8 ms) more lag.
+                                 # false = the lab's quiet 2026-12-06 build; try true at the lab (A/B) before changing it
 
     gains:                       # twist = k * pose error (+ reference rate feed-forward)
       k_pos: 20.0                # 1/s

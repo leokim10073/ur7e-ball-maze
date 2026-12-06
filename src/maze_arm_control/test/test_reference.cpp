@@ -362,3 +362,35 @@ TEST(Reference, SettlesOnAStillCommand)
   EXPECT_NEAR(ref.rate().cwiseAbs().maxCoeff(), 0.0, 1e-9);
   EXPECT_NEAR(ref.feedforward().cwiseAbs().maxCoeff(), 0.0, 1e-9);
 }
+
+TEST(Reference, FilteredPositionMovesAtTheFeedforwardRate)
+{
+  // filter_position: target() is value() low-passed with feedforward_tau, so its rate is feedforward()
+  // (the controller's position and feed-forward agree); without it target() is value().
+  auto p = test_support::reference_params();
+  p.filter_position = false;
+  ReferenceShaper plain(p);
+  p.filter_position = true;
+  ReferenceShaper ref(p);
+  plain.reset({0, 0});
+  ref.reset({0, 0});
+  double worst = 0.0, lag_peak = 0.0;
+  Eigen::Vector2d last = ref.target();
+  for (int k = 0; k < 2000; ++k) {
+    const double t = k * kDt;
+    const Eigen::Vector2d cmd(0.05 * std::sin(2 * M_PI * 0.5 * t), t > 1.0 ? 0.087 : 0.0);  // sine x, step y
+    plain.set_command(cmd);
+    ref.set_command(cmd);
+    plain.step(kDt);
+    ref.step(kDt);
+    EXPECT_EQ(plain.target(), plain.value());
+    worst = std::max(worst, ((ref.target() - last) / kDt - ref.feedforward()).cwiseAbs().maxCoeff());
+    EXPECT_LE(std::abs(ref.target()[1]), p.max_tilt + 1e-12);  // the step to the limit: not past it
+    lag_peak = std::max(lag_peak, std::abs(ref.target()[0] - ref.value()[0]));
+    last = ref.target();
+  }
+  std::printf("filtered position: rate - feedforward %.2g rad/s, lag behind value %.2f mrad\n", worst,
+    lag_peak * 1e3);
+  EXPECT_LT(worst, 1e-9);
+  EXPECT_LT(lag_peak, 0.05 * 2 * M_PI * 0.5 * p.feedforward_tau * 1.05);  // ~amplitude * omega * tau
+}

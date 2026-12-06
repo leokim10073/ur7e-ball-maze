@@ -12,7 +12,7 @@ ReferenceShaper::ReferenceShaper(const ReferenceParams & params)
 void ReferenceShaper::reset(const Eigen::Vector2d & measured)
 {
   // the arm may sit past max_tilt (a droop, an overshoot); the reference starts inside the limit
-  command_ = ramp_from_ = held_ = filtered_ = value_ = measured.cwiseMax(-p_.max_tilt).cwiseMin(p_.max_tilt);
+  command_ = ramp_from_ = held_ = filtered_ = value_ = target_ = measured.cwiseMax(-p_.max_tilt).cwiseMin(p_.max_tilt);
   ramp_start_ = time_;
   last_change_ = -1.0;  // the next command starts no period; period_ (the publisher's rate) is kept
   rate_.setZero();
@@ -92,6 +92,8 @@ void ReferenceShaper::step(double dt)
   }
   const double gamma = p_.feedforward_tau > 0.0 ? 1.0 - std::exp(-dt / p_.feedforward_tau) : 1.0;
   feedforward_ += gamma * (rate_ - feedforward_);
+  // the same filter on the position: its difference quotient follows the same recursion as feedforward_
+  target_ += gamma * (value_ - target_);
 }
 
 }  // namespace maze_arm_control
