@@ -57,3 +57,16 @@ def test_min_markers_bounded(tmp_path):
     src = (PKG / "config" / "perception.yaml").read_text().replace("min_markers: 3", "min_markers: 5")
     with pytest.raises(ValueError, match="pose.min_markers"):
         load_perception_config(_write(tmp_path, src))
+
+
+def test_real_config_differs_only_in_marker_size_and_fit_limit():
+    # perception_real.yaml is perception.yaml with the printed stickers' size and a looser fit limit:
+    # nothing else may drift
+    import yaml
+
+    sim = yaml.safe_load((PKG / "config" / "perception.yaml").read_text())
+    real = yaml.safe_load((PKG / "config" / "perception_real.yaml").read_text())
+    for section, key in (("aruco", "marker_size"), ("pose", "max_reprojection_px")):
+        real[section][key] = sim[section][key]
+    assert real == sim
+    load_perception_config(PKG / "config" / "perception_real.yaml")

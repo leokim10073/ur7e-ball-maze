@@ -88,7 +88,7 @@ def _setup(context):
         first.append(_launch("maze_perception", "real.launch.py", {
             "video_device": cfg["video_device"], "camera_info_url": cfg["camera_info_url"],
             "level": cfg["level"], "ball_radius": cfg["ball_radius"], "tracker": "cpp",
-            "config": _share("maze_perception", "config", "perception.yaml").perform(context)}))
+            "config": _share("maze_perception", "config", "perception_real.yaml").perform(context)}))
     else:  # tracker:=py: the old layout, the camera as its own process and the Python ball_tracker
         first.append(_launch("maze_perception", "camera.launch.py", {
             "video_device": cfg["video_device"], "camera_info_url": cfg["camera_info_url"]}))
@@ -99,7 +99,8 @@ def _setup(context):
     if sim or tracker == "py":
         second.insert(0, _launch("maze_perception", "perception.launch.py", {
             "use_sim_time": t, "level": cfg["level"], "ball_radius": cfg["ball_radius"], "tracker": tracker,
-            "config": _share("maze_perception", "config", "perception.yaml").perform(context)}))
+            "config": _share("maze_perception", "config",
+                             "perception.yaml" if sim else "perception_real.yaml").perform(context)}))
     if controller == "none":  # tilt_control without a ball controller: for tilt_probe and the lab stages
         return [*first, *_after_reset(sim, second)]
 
