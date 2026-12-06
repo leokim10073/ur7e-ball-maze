@@ -1,6 +1,6 @@
 """Find C922 exposure and gain values that keep 60 fps under this room's light (docs/perception_lab.md).
 
-    ros2 run maze_perception c922_sweep [/dev/videoN] [--gains 0,64,..] [--exposures 20,40,..]
+    ros2 run maze_perception c922_sweep [/dev/videoN] [--gains 0,64,..] [--exposures 20,40,..] [--wb 2000]
 
 Run it BEFORE real.launch.py, with usb_cam stopped: only one program can stream the camera.
 Put the board (with its four markers) under the camera first, lit as it will be for the runs.
@@ -10,6 +10,12 @@ Why: the C922 firmware drops from 60 to 30 fps when the image is too dark (frame
 exposure at most 166 (16.6 ms) for 60 fps. Brightness comes from exposure times gain: a short
 exposure blurs the rolling ball less, a low gain is less noisy, and neither may clip the floor or
 the ball to white or lose the ArUco markers.
+
+Clipping is counted per color channel, not on the gray level: the yellow floor (2026-12-06) had its
+red channel at 255 on 80% of the board while its gray level stayed near 214, and a clipped channel
+turns the floor's shadow along the walls into another hue, which the ball finder takes for the ball
+(ball found in 31% of frames). The white balance (--wb) moves that: a low temperature takes red
+down and blue up at the same brightness, so a warm floor reaches 60 fps without clipping.
 
 For each gain x exposure the sweep discards 0.5 s of frames, counts frames over --seconds to get
 the real frame rate, then decodes a few frames for the mean brightness, the share of saturated
@@ -33,12 +39,13 @@ import cv2
 import numpy as np
 
 MIN_FPS = 55.0
-SATURATED = 250  # gray level counted as clipped
-MAX_SATURATED_PCT = 1.0  # % of pixels at or above SATURATED before a setting counts as clipping
+SATURATED = 250  # level counted as clipped, in any one color channel
+MAX_SATURATED_PCT = 1.0  # % of pixels with a channel at or above SATURATED before a setting counts as clipping
 DEFAULT_GAINS = (0, 50, 100, 150, 200, 255)
 DEFAULT_EXPOSURES = (20, 40, 60, 80, 100, 125, 166)
 EXPOSURE_MAX = 166  # 100 us units; above this the C922 cannot do 60 fps
-FOCUS, WB = 10, 4000  # c922_setup.sh defaults (FOCUS: the one c922_calibration.yaml was taken at)
+FOCUS = 10  # c922_setup.sh default: the focus c922_calibration.yaml was taken at
+DEFAULT_WB = 2000  # K; lab value for the yellow floor (2026-12-06), see the module doc
 
 
 @dataclass
@@ -83,13 +90,13 @@ class Controls:
                 return
         print(f"  (none of {', '.join(names)} on this camera)", file=sys.stderr)
 
-    def lock(self) -> None:
+    def lock(self, wb: int) -> None:
         self.set(0, "focus_automatic_continuous", "focus_auto")
         self.set(FOCUS, "focus_absolute")
         self.set(1, "auto_exposure", "exposure_auto")  # 1 = manual
         self.set(0, "exposure_dynamic_framerate", "exposure_auto_priority")
         self.set(0, "white_balance_automatic", "white_balance_temperature_auto")
-        self.set(WB, "white_balance_temperature")
+        self.set(wb, "white_balance_temperature")
         self.set(2, "power_line_frequency")  # 60 Hz mains
 
     def apply(self, gain: int, exposure: int) -> None:
@@ -122,16 +129,21 @@ def board_mask(shape, corners) -> Optional[np.ndarray]:
     return mask.astype(bool)
 
 
-def saturated_pct(gray: np.ndarray, mask: Optional[np.ndarray] = None) -> float:
-    """% of pixels (in mask, if given) whose gray level is >= SATURATED."""
-    px = gray if mask is None else gray[mask]
-    return 100.0 * float(np.count_nonzero(px >= SATURATED)) / max(px.size, 1)
+def clipped(image: np.ndarray) -> np.ndarray:
+    """Per pixel: any channel (or the gray level, for a gray image) >= SATURATED."""
+    return (image.max(axis=2) if image.ndim == 3 else image) >= SATURATED
+
+
+def saturated_pct(image: np.ndarray, mask: Optional[np.ndarray] = None) -> float:
+    """% of pixels (in mask, if given) with a channel >= SATURATED (image: BGR or gray)."""
+    px = clipped(image) if mask is None else clipped(image)[mask]
+    return 100.0 * float(np.count_nonzero(px)) / max(px.size, 1)
 
 
 def preview(frame: np.ndarray) -> np.ndarray:
-    """Half-size copy with the saturated pixels painted red."""
+    """Half-size copy with the saturated pixels (any channel) painted magenta."""
     small = cv2.resize(frame, (frame.shape[1] // 2, frame.shape[0] // 2), interpolation=cv2.INTER_AREA)
-    small[cv2.cvtColor(small, cv2.COLOR_BGR2GRAY) >= SATURATED] = (0, 0, 255)
+    small[clipped(small)] = (255, 0, 255)
     return small
 
 
@@ -160,7 +172,7 @@ def measure(cap: cv2.VideoCapture, detector, seconds: float, settle: float = 1.0
         found = detector.detect(gray) if detector is not None else {}
         markers = max(markers, len(found))
         means.append(float(frame.mean()))
-        sats.append(saturated_pct(gray, board_mask(gray.shape, found)))
+        sats.append(saturated_pct(frame, board_mask(gray.shape, found)))
         last = frame
     if not means:
         return fps, float("nan"), float("nan"), 0, None
@@ -206,17 +218,19 @@ def main(argv=None):
         description="Sweep the C922's gain x exposure and recommend values that keep 60 fps. "
                     "Run it before real.launch.py, with usb_cam stopped: the camera can only be "
                     "open in one program at a time.",
-        epilog="Then: ros2 launch ... real.launch.py, and EXPOSURE=.. GAIN=.. "
+        epilog="Then: ros2 launch ... real.launch.py, and EXPOSURE=.. GAIN=.. WB=.. "
                "ros2 run maze_perception c922_setup.sh <dev> with the printed values.")
     ap.add_argument("device", nargs="?", default=None, help="default: the first C922 found")
     ap.add_argument("--gains", default=",".join(map(str, DEFAULT_GAINS)), help="0..255, comma-separated")
     ap.add_argument("--exposures", default=",".join(map(str, DEFAULT_EXPOSURES)),
                     help=f"100 us units, comma-separated, each <= {EXPOSURE_MAX}")
+    ap.add_argument("--wb", type=int, default=DEFAULT_WB,
+                    help=f"white balance temperature held during the sweep, K (2000..6500, default {DEFAULT_WB})")
     ap.add_argument("--seconds", type=float, default=2.0, help="frame-rate window per setting")
     ap.add_argument("--config", default=None, help="perception.yaml (default: the installed one)")
     ap.add_argument("--csv", default="c922_sweep.csv", help="where to write the table")
     ap.add_argument("--png", default="c922_sweep.png",
-                    help="the recommended setting's frame, saturated pixels in red")
+                    help="the recommended setting's frame, saturated pixels in magenta")
     args = ap.parse_args(argv)
 
     gains, exposures = _ints(args.gains), _ints(args.exposures)
@@ -224,16 +238,18 @@ def main(argv=None):
         ap.error("gains must be 0..255")
     if any(not 3 <= e <= EXPOSURE_MAX for e in exposures):
         ap.error(f"exposures must be 3..{EXPOSURE_MAX}: above {EXPOSURE_MAX} the C922 cannot do 60 fps")
+    if not 2000 <= args.wb <= 6500:
+        ap.error("--wb must be 2000..6500")
     dev = args.device or find_c922()
     if dev is None:
         sys.exit("no C922 found (v4l2-ctl --list-devices); pass the device")
 
     detector, n_markers = make_detector(args.config)
     n = len(gains) * len(exposures)
-    print(f"C922 at {dev}: {n} settings, about {n * (args.seconds + 1.2) / 60:.1f} min")
+    print(f"C922 at {dev}, white balance {args.wb} K: {n} settings, about {n * (args.seconds + 1.2) / 60:.1f} min")
     cap = open_camera(dev)
     ctrls = Controls(dev)
-    ctrls.lock()
+    ctrls.lock(args.wb)
 
     results: List[Result] = []
     previews = {}
@@ -286,7 +302,7 @@ def main(argv=None):
             why.append(f"none sees all {n_markers} markers (is the board under the camera, lit?)")
         if not any(r.saturated_pct <= MAX_SATURATED_PCT for r in fast):
             where = "the board" if best.markers >= 3 else "the frame (no board found)"
-            why.append(f"all clip over {MAX_SATURATED_PCT:g}% of {where}: see the red in {args.png}; "
+            why.append(f"all clip over {MAX_SATURATED_PCT:g}% of {where}: see the magenta in {args.png}; "
                        "a lamp or window in view only matters if it is on the board")
         print("\nWARN no 60 fps setting passes: " + "; ".join(why or ["markers and clipping trade off"]))
         print("     More light lets a shorter exposure and a lower gain reach 60 fps.")
@@ -299,7 +315,7 @@ def main(argv=None):
           f"{best.fps:.1f} fps, mean {best.mean:.0f}, {best.saturated_pct:.2f}% saturated, "
           f"{best.markers}/{n_markers} markers (left applied)")
     print("after starting real.launch.py:")
-    print(f"  EXPOSURE={best.exposure} GAIN={best.gain} ros2 run maze_perception c922_setup.sh {dev}")
+    print(f"  EXPOSURE={best.exposure} GAIN={best.gain} WB={args.wb} ros2 run maze_perception c922_setup.sh {dev}")
     return status
 
 

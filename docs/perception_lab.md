@@ -67,13 +67,13 @@ launching the camera** (only one program can open it; stop `real.launch.py` / `c
 ros2 run maze_perception c922_sweep <dev>                     # ~2.5 min, nothing else on the camera
 ```
 
-It locks focus and white balance, steps gain (0–255) × exposure (20–166), and for each measures the
-real frame rate over 2 s, the frame mean, the share of saturated pixels (on the board, once 3+ markers
+It locks focus and white balance (`--wb`, default 2000 K), steps gain (0–255) × exposure (20–166), and for each measures the
+real frame rate over 2 s, the frame mean, the share of saturated pixels (any color channel ≥ 250, on the board, once 3+ markers
 are seen; else the whole frame) and the markers found. It prints the table, writes `c922_sweep.csv`
-and `c922_sweep.png` (the chosen setting's frame, saturated pixels in red), and recommends the
+and `c922_sweep.png` (the chosen setting's frame, saturated pixels in magenta), and recommends the
 setting with ≥ 55 fps, ≤ 1% saturated and all four markers, then the **shortest exposure** (least
 blur on the rolling ball), then the **lowest gain** (least noise), with the command to apply it, e.g.
-`EXPOSURE=80 GAIN=200 ros2 run maze_perception c922_setup.sh <dev>`. If no setting reaches 60 fps it
+`EXPOSURE=80 GAIN=200 WB=2000 ros2 run maze_perception c922_setup.sh <dev>`. If no setting reaches 60 fps it
 says so: add light (room lights, a desk lamp over the board) and run it again; if 60 fps comes only
 with clipping or missing markers it warns and names the best compromise. `--gains` and `--exposures`
 take other grids, e.g. a finer one around the boundary.
@@ -100,6 +100,12 @@ Then tune by eye, rerunning with other values:
   but **never white**; the ball must not clip either. Turn the room light up rather than the exposure.
 - `GAIN=<n>` (0–255, default 100): in manual exposure the C922 sets gain to 0, and the black
   printed board then comes out nearly black. Raise the gain before the exposure.
+- `WB=<K>` (2000–6500, default 2000): a lower temperature takes red down and blue up. The yellow
+  floor (2026-12-06) at 4000 K had its red channel at 255 on 80% of the board while its gray level
+  stayed ~214: the shadow along every wall then shows in another hue, the ball finder counts it as
+  not floor, and the ball was found in only 31% of frames (lost along walls and in corners, false
+  balls at wall junctions). At `EXPOSURE=125 GAIN=140 WB=2000`: 0.2% clipped, 59.4 fps, the ball
+  tracked 95.5%. Check one channel, not the gray level: `c922_sweep` does.
 
 ## 3. Calibrate (15 min, once per camera and focus)
 

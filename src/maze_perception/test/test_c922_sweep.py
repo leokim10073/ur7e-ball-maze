@@ -29,3 +29,12 @@ def test_saturation_counts_only_the_board_when_markers_are_seen():
     assert saturated_pct(gray) == 1.0
     assert saturated_pct(gray, mask) == 0.0
     assert board_mask(gray.shape, {0: corners[0]}) is None
+
+
+def test_saturation_counts_a_single_clipped_channel():
+    # the yellow floor (2026-12-06): red at 255, gray level ~214, under SATURATED
+    bgr = np.zeros((10, 10, 3), np.uint8)
+    bgr[:] = (101, 215, 255)
+    assert saturated_pct(bgr) == 100.0
+    bgr[:] = (101, 215, 240)
+    assert saturated_pct(bgr) == 0.0

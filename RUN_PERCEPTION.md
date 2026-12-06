@@ -47,7 +47,10 @@ Board with all 4 markers under the camera, lights as for the runs. Writes `c922_
 
 | Lab values | Date | Light | Notes |
 |---|---|---|---|
-| `EXPOSURE=125 GAIN=255` | 2026-12-05 | room lights on | camera 50–55 cm above; 59.4 fps, 4/4 markers ([sweep](docs/figures/c922_sweep_2026-12-05.png)) |
+| `EXPOSURE=125 GAIN=140 WB=2000` | 2026-12-06 | room lights on, yellow floor | 59.4 fps, red clipped on 0.2% of the floor; ball tracked 95.5% (`p6_check stream`, 120 s) |
+| `EXPOSURE=125 GAIN=255` (WB 4000) | 2026-12-05 | room lights on, old floor | camera 50–55 cm above; 59.4 fps, 4/4 markers ([sweep](docs/figures/c922_sweep_2026-12-05.png)). **Not for the yellow floor**: red clips on 80% of it, ball found 31% |
+
+Yellow floor: GAIN 115 gives 57 fps, GAIN 100 drops to 30 fps; keep GAIN ≥ 130. The sweep holds WB at `--wb` (default 2000).
 
 ## 2. Launch (A, keep open)
 
@@ -60,7 +63,7 @@ C++ tracker + usb_cam in one container (default). `tracker:=py`: old Python trac
 ## 3. Lock the camera (B, after every launch)
 
 ```bash
-EXPOSURE=125 GAIN=255 ros2 run maze_perception c922_setup.sh $DEV   # last line: ~59 fps
+EXPOSURE=125 GAIN=140 WB=2000 ros2 run maze_perception c922_setup.sh $DEV   # last line: ~59 fps
 ```
 
 ## 4. View (C)
@@ -106,5 +109,6 @@ Then step 3. `controller:=pid` for the closed loop.
 |---|---|
 | ~30 fps | too dark: step 1 again, more light; rerun step 3 |
 | `board not found` | `p6_check layout` |
+| ball lost along the walls / in corners, false ball at wall junctions | the floor clips (one color channel at 255): lower `WB`, then `GAIN`; rerun step 3 |
 | `cannot open /dev/videoN` | something else has the camera: stop the launch / rqt |
 | latency jumps between launches | `ros2 pkg prefix usb_cam` is `/opt/ros`: rebuild (stamp fix) |
