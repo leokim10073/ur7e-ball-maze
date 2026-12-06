@@ -60,8 +60,8 @@ def test_min_markers_bounded(tmp_path):
 
 
 def test_real_config_differs_only_in_marker_size_and_fit_limit():
-    # perception_real.yaml is perception.yaml with the printed stickers' size and a looser fit limit:
-    # nothing else may drift
+    # perception_real.yaml is perception.yaml with an effective marker size (the detected corners')
+    # and a looser fit limit: nothing else may drift
     import yaml
 
     sim = yaml.safe_load((PKG / "config" / "perception.yaml").read_text())
