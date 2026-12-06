@@ -44,8 +44,10 @@ tilt_control:
     reference:
       max_accel: 8.0             # per axis, rad/s^2: the reference's rate ramps up and down (no abrupt
                                  # stop for the arm to overshoot), and it brakes in time to stop on the command
-      smoothing_tau: 0.015       # first-order filter on the ~60 Hz command before its rate is used, s
-                               # (longer smooths more but lags: ~tau * tilt rate of error)
+      smoothing_tau: 0.012       # first-order filter after the first-order hold, before the command's rate is used, s:
+                                 # the hold already ramps 30-60 Hz commands, this only rounds its corners
+                                 # (longer smooths more but lags: ~tau * tilt rate of error; 15 -> 12 ms: 30 -> 26 ms
+                                 # of reference lag at 60 Hz, same rate ripple; at 10 ms the ripple doubles, at 8 ms it is 5x)
 
     gains:                       # twist = k * pose error (+ reference rate feed-forward)
       k_pos: 20.0                # 1/s
