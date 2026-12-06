@@ -2,7 +2,10 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <cstdio>
 #include <limits>
+#include <string>
+#include <vector>
 
 #include "maze_arm_control/reference.hpp"
 #include "test_support.hpp"
@@ -138,4 +141,146 @@ TEST(Reference, ResetOutsideTheLimitStartsInsideIt)
     ref.step(kDt);
     EXPECT_LE(ref.rate().cwiseAbs().maxCoeff(), p.max_rate + 1e-9) << i;
   }
+}
+
+namespace
+{
+// RMS of x's content between f_lo and f_hi (Hz), x sampled every kDt: a direct DFT over the band.
+double band_rms(const std::vector<double> & x, double f_lo, double f_hi)
+{
+  const double n = static_cast<double>(x.size()), df = 1.0 / (n * kDt);
+  double power = 0.0;
+  for (int b = static_cast<int>(std::ceil(f_lo / df)); b * df <= f_hi; ++b) {
+    double re = 0.0, im = 0.0;
+    for (size_t k = 0; k < x.size(); ++k) {
+      const double ph = 2.0 * M_PI * b * static_cast<double>(k) / n;
+      re += x[k] * std::cos(ph);
+      im -= x[k] * std::sin(ph);
+    }
+    power += 2.0 * (re * re + im * im) / (n * n);  // one-sided: the bin's share of the mean square
+  }
+  return std::sqrt(power);
+}
+
+struct SineRun
+{
+  double ripple_lo;   // 25-35 Hz rate RMS, rad/s
+  double ripple_hi;   // 50-70 Hz rate RMS, rad/s
+  double max_error;   // reference vs the true sine, rad
+};
+
+// tilt_probe's 3 deg, 0.5 Hz sine on x, published at rate_hz (zero-order hold between messages) into
+// the 500 Hz loop. Measured over 1-5 s.
+SineRun run_sine(double rate_hz)
+{
+  ReferenceShaper ref(test_support::reference_params());
+  ref.reset({0, 0});
+  const double amp = 3.0 * M_PI / 180.0;
+  std::vector<double> rate;
+  double max_error = 0.0, next_msg = 0.0;
+  for (int k = 0; k < 2500; ++k) {  // to 5 s: the window holds two whole periods of the sine (no leakage)
+    const double t = k * kDt;
+    if (t + 1e-9 >= next_msg) {
+      ref.set_command({amp * std::sin(M_PI * t), 0.0});
+      next_msg += 1.0 / rate_hz;
+    }
+    ref.step(kDt);
+    if (k >= 500) {
+      rate.push_back(ref.rate()[0]);
+      max_error = std::max(max_error, std::abs(ref.value()[0] - amp * std::sin(M_PI * (t + kDt))));
+    }
+  }
+  return {band_rms(rate, 25.0, 35.0), band_rms(rate, 50.0, 70.0), max_error};
+}
+}  // namespace
+
+TEST(Reference, LowRateCommandsGiveNoRateRipple)
+{
+  // At 30 or 60 Hz the command is a staircase; chased stair by stair it became a velocity pulse every
+  // message (on the robot, 60 Hz: wrist_1 shook and faulted, C306A3). With the first-order hold the
+  // rate's content at the command rate is about what a 500 Hz command gives.
+  const SineRun fast = run_sine(500.0), r60 = run_sine(60.0), r30 = run_sine(30.0);
+  RecordProperty("ripple_500", std::to_string(fast.ripple_hi));
+  std::printf("rate ripple, rad/s RMS  25-35 Hz / 50-70 Hz; max error, deg\n"
+    "  500 Hz: %.5f / %.5f; %.3f\n   60 Hz: %.5f / %.5f; %.3f\n   30 Hz: %.5f / %.5f; %.3f\n",
+    fast.ripple_lo, fast.ripple_hi, fast.max_error * 180 / M_PI, r60.ripple_lo, r60.ripple_hi,
+    r60.max_error * 180 / M_PI, r30.ripple_lo, r30.ripple_hi, r30.max_error * 180 / M_PI);
+  // before the hold, rad/s at the command rate: 0.0148 (60 Hz), 0.034 (30 Hz); 0 at 500 Hz. After:
+  // 0.0017 and 0.0014, what is left being the 2 ms loop's jitter on the 60 Hz message times
+  EXPECT_LT(r60.ripple_hi, fast.ripple_hi + 0.0025);
+  EXPECT_LT(r30.ripple_lo, fast.ripple_lo + 0.0025);
+  EXPECT_LT(r30.ripple_hi, fast.ripple_hi + 0.0025);
+  // the hold lags one command period: 3 deg at 0.5 Hz moves up to 0.16 deg in 1/60 s, 0.31 in 1/30 s
+  // (before: 0.23 and 0.37 deg, 0.15 at 500 Hz, the low-pass's lag)
+  EXPECT_LT(r60.max_error, fast.max_error + 0.16 * M_PI / 180.0);
+  EXPECT_LT(r30.max_error, fast.max_error + 0.31 * M_PI / 180.0);
+}
+
+TEST(Reference, HoldsWhenCommandsStop)
+{
+  // a 60 Hz ramp that stops: the reference settles on the last command, it does not extrapolate
+  ReferenceShaper ref(test_support::reference_params());
+  ref.reset({0, 0});
+  double last = 0.0;
+  for (int k = 0; k < 500; ++k) {
+    const double t = k * kDt;
+    if (k % 8 == 0 && t < 0.3) {  // 62.5 Hz
+      last = 0.2 * t;
+      ref.set_command({last, 0.0});
+    }
+    ref.step(kDt);
+  }
+  EXPECT_NEAR(ref.command_period(), 0.016, 1e-9);
+  EXPECT_NEAR(ref.value()[0], last, 1e-6);
+  EXPECT_NEAR(ref.rate()[0], 0.0, 1e-9);
+}
+
+TEST(Reference, StepAfterAPauseIsNotStretched)
+{
+  // commands farther apart than kMaxCommandPeriod don't set the period: a first command is a step
+  ReferenceShaper ref(test_support::reference_params());
+  ref.reset({0, 0});
+  ref.set_command({0.01, 0.0});
+  for (int k = 0; k < 100; ++k) {ref.step(kDt);}  // 0.2 s
+  ref.set_command({0.02, 0.0});
+  EXPECT_EQ(ref.command_period(), 0.0);
+  ref.step(kDt);
+  EXPECT_EQ(ref.held()[0], 0.02);
+}
+
+TEST(Reference, IrregularCommandTimesGiveNoRateRipple)
+{
+  // A ball controller's messages don't come on a clean 60 Hz grid: camera frame jitter, a dropped frame.
+  // 1 deg, 1 Hz sine at 60 Hz, each message up to 4 ms early or late and 5% of them lost: the rate's
+  // content at the command rate stays near the clean 60 Hz run's, the error within a lost message.
+  ReferenceShaper ref(test_support::reference_params());
+  ref.reset({0, 0});
+  const double amp = M_PI / 180.0;
+  uint32_t seed = 1;
+  const auto uniform = [&seed]() {  // deterministic, in [0, 1)
+      seed = seed * 1664525u + 1013904223u;
+      return static_cast<double>(seed >> 8) / 16777216.0;
+    };
+  std::vector<double> rate;
+  double max_error = 0.0, next_msg = 0.0;
+  for (int k = 0; k < 2500; ++k) {  // 5 s: five whole periods of the sine in the window
+    const double t = k * kDt;
+    if (t + 1e-9 >= next_msg) {
+      const double sample_t = std::max(next_msg + 0.008 * (uniform() - 0.5), 0.0);
+      if (uniform() >= 0.05) {
+        ref.set_command({amp * std::sin(2.0 * M_PI * sample_t), 0.0});
+      }
+      next_msg += 1.0 / 60.0;
+    }
+    ref.step(kDt);
+    if (k >= 500) {
+      rate.push_back(ref.rate()[0]);
+      max_error = std::max(max_error, std::abs(ref.value()[0] - amp * std::sin(2.0 * M_PI * (t + kDt))));
+    }
+  }
+  const double ripple = band_rms(rate, 50.0, 70.0);
+  std::printf("irregular 60 Hz: rate ripple %.5f rad/s RMS (50-70 Hz), max error %.3f deg\n", ripple,
+    max_error * 180 / M_PI);
+  EXPECT_LT(ripple, 0.006);                        // before the hold, a clean 60 Hz staircase: 0.0148
+  EXPECT_LT(max_error, 0.4 * M_PI / 180.0);        // a lost message adds one more period of lag
 }
