@@ -1,6 +1,6 @@
 # Perception at the lab: the commands for every run
 
-Background and troubleshooting: [docs/perception_lab.md](docs/perception_lab.md).
+Background and troubleshooting: [docs/perception_lab.md](docs/perception_lab.md). First lab run of the C++ tracker: [CPP_TRACKER_COMMANDS.md](CPP_TRACKER_COMMANDS.md).
 
 ## 1. Every terminal (A, B, C)
 
