@@ -74,3 +74,9 @@ ros2 run maze_perception p6_check stream --seconds 30     # pass: >= 55 fps
 
 The lab's values, so next time step 1 can be skipped if the light is the same:
 `EXPOSURE=____ GAIN=____` (date ________, lights ____________)
+
+**2026-12-05, lab:** `EXPOSURE=125 GAIN=255`, room lights on, camera 50–55 cm above the maze.
+59.4 fps, all 4 markers, 1.00% of the board clipped (the markers' white paper, right side).
+Full table and image: [docs/figures/c922_sweep_2026-12-05.csv](docs/figures/c922_sweep_2026-12-05.csv),
+[.png](docs/figures/c922_sweep_2026-12-05.png). Here 60 fps came at a frame mean of ~65 (58 still
+slow), not the ~120 measured at home: the threshold depends on the scene, so rerun step 1 elsewhere.
