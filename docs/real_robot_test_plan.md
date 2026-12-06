@@ -276,9 +276,9 @@ If a controller overshoots U-turns: lower `v_ref` / `v_turn` (LQR, MPC) or the P
 | Camera frame rate | sim 62.5 fps nominal, ~46 fps with stalls (#43); `/ball/state` 22–28 Hz | 2.1 | |
 | Camera frame gaps | sim: 0.2–0.5 s stalls a few times / 10 s (#43) | 2.1 | |
 | `/ball/state` latency (stamp → receive) | sim: 8 ms capture-to-publish, 20–24 ms median at a subscriber | 2.2 | |
-| Hidden camera latency (before the stamp) | sim: 0 | 2.7 | |
+| Hidden camera latency (before the stamp) | sim: 0 | 2.7 | 10–18 ms (x 10–16, y 18; board pose every 16 ms, so coarse); total dead time 33–41 ms (2026-12-06) |
 | Ball position noise | sim 0.5–0.8 mm rms | 2.6 | |
-| Board tilt vs `/board/tilt_state` | sim: weld, < 0.2° flex | 2.8 | |
+| Board tilt vs `/board/tilt_state` | sim: weld, < 0.2° flex | 2.8 | 2.8 not run (2026-12-06). From the 2.7 sines: mean −0.06 to +0.32°, single frames up to 1.1–2.4° (likely bad pose fits, not checked) |
 | Ball diameter | 25.0 mm (`sim.yaml`, `planner.yaml`, `perception.yaml`) | 0.3 | |
 | Ball mass | 0.064 kg "steel" (`sim.yaml`); the real ball is glass, ~20 g (#19) | 0.3 | |
 | Rolling model `a = 5/7 g sin θ` | all controllers, sim | 3.2 `model_ratio` | |
@@ -370,18 +370,20 @@ Copy into #32 (or a lab notes file) and fill in at the lab. Keep the `runs/` fol
 
 ### Stage 2: camera
 
+**Lab 2026-12-06** · new maze floor, C922 at EXPOSURE=125 GAIN=140 WB=2000, `perception_real.yaml` (marker 34.6 mm, max reprojection 6 px) · tilt_control at 9c724b5 + df1088f (reference and feedback fixes for the joint noise) · 2.7: `runs/20261206_103407_*`, `113909_*`, `114035_*` (x), `114439_*` (y).
+
 | Check | Value | Pass |
 |---|---|---|
-| fps | | ≥ 55 |
+| fps | 58.9 | ≥ 55 ✓ |
 | gaps > 0.2 s in 2 min / max gap (s) | | 0 |
-| `/ball/state` latency median / p95 (ms) | | ≤ 50 |
-| hidden latency: ArUco lag behind tilt_state (ms) | | |
-| total camera dead time (ms) | | ≤ 50 |
-| `tracking_ok` ball rolled (%) | | ≥ 98 |
+| `/ball/state` latency median / p95 (ms) | 22.8 / | ≤ 50 ✓ |
+| hidden latency: ArUco lag behind tilt_state (ms) | x 10–16 (3 runs), y 18; board pose rate 62.5 Hz | |
+| total camera dead time (ms) | x 33–39, y 41 (lag + 22.8 median) | ≤ 50 ✓ |
+| `tracking_ok` ball rolled (%) | 95.5 (board 98%; ball lost along walls; accepted) | ≥ 98 ✗ (accepted) |
 | `tracking_ok` no ball (%) | | 0 |
 | five corners: errors (mm) | | each ≤ 3 |
 | ball noise std x / y (mm), speed noise (mm/s) | | < 0.5 |
-| grip: `drift_max_abs` worst run (°); `start_offset` level before → after (°) | | < 0.5 |
+| grip: `drift_max_abs` worst run (°); `start_offset` level before → after (°) | 2.8 skipped; 2.7 sines: 1.1–2.4 (single frames), `start_offset` −0.04 to +0.01 | < 0.5 (not run) |
 
 ### Stage 3: ball
 
