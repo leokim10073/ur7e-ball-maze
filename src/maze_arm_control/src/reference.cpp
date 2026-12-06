@@ -12,7 +12,9 @@ ReferenceShaper::ReferenceShaper(const ReferenceParams & params)
 void ReferenceShaper::reset(const Eigen::Vector2d & measured)
 {
   // the arm may sit past max_tilt (a droop, an overshoot); the reference starts inside the limit
-  command_ = filtered_ = value_ = measured.cwiseMax(-p_.max_tilt).cwiseMin(p_.max_tilt);
+  command_ = ramp_from_ = held_ = filtered_ = value_ = measured.cwiseMax(-p_.max_tilt).cwiseMin(p_.max_tilt);
+  ramp_start_ = time_;
+  last_change_ = -1.0;  // the next command starts no period; period_ (the publisher's rate) is kept
   rate_.setZero();
   filtered_rate_.setZero();
 }
@@ -22,7 +24,21 @@ bool ReferenceShaper::set_command(const Eigen::Vector2d & tilt)
   if (!tilt.allFinite()) {
     return false;
   }
-  command_ = tilt.cwiseMax(-p_.max_tilt).cwiseMin(p_.max_tilt);
+  const Eigen::Vector2d clamped = tilt.cwiseMax(-p_.max_tilt).cwiseMin(p_.max_tilt);
+  if (clamped == command_) {
+    return true;
+  }
+  if (last_change_ >= 0.0) {
+    const double interval = time_ - last_change_;
+    if (interval > 0.0 && interval <= kMaxCommandPeriod) {
+      // a light average: a late or early message moves the ramp's length only halfway
+      period_ = period_ > 0.0 ? 0.5 * (period_ + interval) : interval;
+    }
+  }
+  last_change_ = time_;
+  ramp_from_ = held_;  // from where the hold is now: no jump when a command comes early
+  ramp_start_ = time_;
+  command_ = clamped;
   return true;
 }
 
@@ -31,9 +47,15 @@ void ReferenceShaper::step(double dt)
   if (!(dt > 0.0)) {
     return;
   }
+  time_ += dt;
+  // first-order hold: reach the latest command one command period after it came, then hold it (also
+  // when commands stop: the watchdog handles that). Before a period is known, a command is a step.
+  const double s = period_ > 0.0 ? std::min((time_ - ramp_start_) / period_, 1.0) : 1.0;
+  held_ = ramp_from_ + s * (command_ - ramp_from_);
+
   const double alpha = p_.smoothing_tau > 0.0 ? 1.0 - std::exp(-dt / p_.smoothing_tau) : 1.0;
   const Eigen::Vector2d previous = filtered_;
-  filtered_ += alpha * (command_ - filtered_);
+  filtered_ += alpha * (held_ - filtered_);
   filtered_rate_ = ((filtered_ - previous) / dt).cwiseMax(-p_.max_rate).cwiseMin(p_.max_rate);
 
   const double a = p_.max_accel, dv = a * dt;

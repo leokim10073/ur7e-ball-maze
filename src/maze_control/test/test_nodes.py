@@ -91,20 +91,21 @@ class Harness:
         self.ex.add_node(ctrl_node)
         self.ex.add_node(self.io)
 
-    def spin(self, seconds, each=None):
+    def spin(self, seconds, each=None, rate=60.0, states=True):
         """Spin both nodes for `seconds` of wall time, publishing a ball held
-        at the path start at ~60 Hz. Exceptions in callbacks propagate."""
+        at the path start at `rate` Hz (none if not `states`). Exceptions in
+        callbacks propagate."""
         t_end = time.monotonic() + seconds
         t_pub = 0.0
         while time.monotonic() < t_end:
-            if time.monotonic() >= t_pub:
+            if states and time.monotonic() >= t_pub:
                 s = msgs.BallState()
                 s.header.stamp = self.io.get_clock().now().to_msg()
                 s.header.frame_id = 'maze_board'
                 s.x, s.y = START
                 s.tracking_ok = True
                 self.state_pub.publish(s)
-                t_pub = time.monotonic() + 1.0 / 60
+                t_pub = time.monotonic() + 1.0 / rate
             self.ex.spin_once(timeout_sec=0.005)
             if each:
                 each()
@@ -131,6 +132,59 @@ def test_path_node_runs(ros, node_cls, config):
     try:
         h.spin(1.5)
         _check_tracks(h)
+    finally:
+        h.close()
+
+
+def _rate(msgs_, seconds):
+    return len(msgs_) / seconds
+
+
+def test_pid_publishes_on_each_state_and_the_timer_takes_over_when_they_stop(ros):
+    """publish_on_state (pid.yaml): one tilt_cmd per ball state, as it comes,
+    not at the 60 Hz timer; at 45 Hz states the timer alone would give 60 Hz.
+    Slower states (10 Hz) get the timer's commands in between, at full dt.
+    When the states stop, the timer publishes on and the status goes to
+    timeout: the board goes level."""
+    ros('pid.yaml')
+    h = Harness(PidNode(), route=False)
+    try:
+        h.spin(0.5, rate=45.0)                 # path in, tracking
+        n0 = len(h.tilts)
+        h.spin(1.5, rate=45.0)
+        hz = _rate(h.tilts[n0:], 1.5)
+        assert 35.0 < hz < 54.0, f'{hz:.1f} Hz of tilt_cmd for 45 Hz of states'
+        assert max(t.tilt_x for t in h.tilts) > 0.0
+        assert h.ctrl_node.ctrl.status == 'tracking'
+
+        n1 = len(h.tilts)
+        h.spin(1.0, rate=10.0)
+        hz = _rate(h.tilts[n1:], 1.0)
+        assert hz > 40.0, f'the timer did not fill in between 10 Hz states: {hz:.1f} Hz'
+        assert h.ctrl_node.ctrl.status == 'tracking'
+
+        n1 = len(h.tilts)
+        h.spin(0.6, states=False)              # tracking lost
+        hz = _rate(h.tilts[n1:], 0.6)
+        assert hz > 40.0, f'the timer did not take over: {hz:.1f} Hz'
+        assert h.ctrl_node.ctrl.status == 'timeout'
+        assert abs(h.tilts[-1].tilt_x) < abs(max(t.tilt_x for t in h.tilts)), \
+            'the board should be going level'
+    finally:
+        h.close()
+
+
+def test_lqr_keeps_the_timer(ros):
+    """LQR's gain is designed for dt = 1/rate_hz: it publishes at 60 Hz
+    whatever the state rate."""
+    ros('lqr.yaml')
+    h = Harness(LqrNode(), route=False)
+    try:
+        h.spin(0.5, rate=40.0)
+        n0 = len(h.tilts)
+        h.spin(1.5, rate=40.0)
+        hz = _rate(h.tilts[n0:], 1.5)
+        assert hz > 52.0, f'{hz:.1f} Hz of tilt_cmd, the 60 Hz timer expected'
     finally:
         h.close()
 
