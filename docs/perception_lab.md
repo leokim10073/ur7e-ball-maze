@@ -21,7 +21,7 @@ The kit (all in `maze_perception`):
 | `ros2 run maze_perception p6_check calib` | RMS of a calibration, from its tarball |
 | `ros2 run maze_perception record.sh` | a bag for `replay_bag` at home |
 
-**At the lab, the commands to paste in order:** [PERCEPTION_COMMANDS.md](../PERCEPTION_COMMANDS.md). The sections below explain each step.
+**At the lab, the commands:** [RUN_PERCEPTION.md](../RUN_PERCEPTION.md). The sections below explain each step.
 
 ## Before the lab
 
@@ -142,7 +142,7 @@ without one.
 
 ## 4. Perception (5 min)
 
-**Required checkpoint (first run of the C++ tracker):** the C++ tracker has never run with the board in view on the real C922 under the system OpenCV 4.5.4 (which has a segfault history, see PERCEPTION_COMMANDS.md). Before anything else in this section, run `real.launch.py` with the board in view. If the container crashes (usb_cam goes down with it) or the board or ball is misdetected, fall back with `tracker:=py` and note it in the results.
+**Required checkpoint (first run of the C++ tracker):** the C++ tracker has never run with the board in view on the real C922 under the system OpenCV 4.5.4 (which has a segfault history). Before anything else in this section, run `real.launch.py` with the board in view. If the container crashes (usb_cam goes down with it) or the board or ball is misdetected, fall back with `tracker:=py` and note it in the results.
 
 Stop `camera.launch.py` (Ctrl-C), then everything in one go:
 
@@ -173,7 +173,7 @@ One thread halves the rate: usb_cam's blocking grab and the tracker share it.
 
 - **60 fps not reached at home, so the ≥ 55 fps gate moves to the lab.** Even at exposure 166 and gain 255 the
   frame mean was 81 (needs ~120), and the C922 stays at 30 fps; raw `v4l2-ctl --stream-mmap` MJPG 1280x720
-  gives 29.8 fps at any exposure from 10 to 166. Use `C922_60FPS_COMMANDS.md` (branch `wip/c922-sweep-221df5`)
+  gives 29.8 fps at any exposure from 10 to 166. Use `c922_sweep` ([RUN_PERCEPTION.md](../RUN_PERCEPTION.md) step 1)
   at the lab. The ≤ 6 ms per frame gate was not met at 30 fps (6.5–7.7 ms); check it at the lab with the board,
   where the work is different (ArUco finds the markers, plus the ball). The Python figures used OpenCV 4.10, the
   C++ ones the system's 4.5.4. Board found 0 %: no board at home, expected.
