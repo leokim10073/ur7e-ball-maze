@@ -10,7 +10,7 @@
         is averaged over 2 s of /ball/state. Pass: within 3 mm. Writes p6_spots.png, a map of where
         the corners are.
 
-    ros2 run maze_perception p6_check layout [--config perception.yaml]
+    ros2 run maze_perception p6_check layout [--config perception_real.yaml]
         One frame: the board fit's worst corner (ball_tracker drops the board above
         pose.max_reprojection_px), the marker size that fits best (stickers printed at another size
         than board.marker_size), and each marker's center offset and turn on the board.
@@ -502,9 +502,9 @@ def main(argv=None):
     p.add_argument("--level", default="L1")
     p.add_argument("--seconds", type=float, default=2.0, help="averaging time per spot")
     lay = sub.add_parser("layout", help="markers on the board against the config, from one frame")
-    lay.add_argument("--config", default=None, help="perception.yaml (default: the installed one)")
+    lay.add_argument("--config", default=None, help="default: the installed perception_real.yaml")
     ov = sub.add_parser("overlay", help="top-down image with the CAD walls and the ball found")
-    ov.add_argument("--config", default=None, help="perception.yaml (default: the installed one)")
+    ov.add_argument("--config", default=None, help="default: the installed perception_real.yaml")
     ov.add_argument("--cad-scripts", default="maze_CAD/scripts")
     ov.add_argument("--level", default="L1")
     ov.add_argument("--radius", type=float, default=0.0125, help="ball radius, m; 0 = the config's")
@@ -525,7 +525,7 @@ def main(argv=None):
     config = getattr(args, "config", None)
     if args.cmd in ("layout", "overlay") and config is None:
         from ament_index_python.packages import get_package_share_directory
-        config = str(Path(get_package_share_directory("maze_perception")) / "config" / "perception.yaml")
+        config = str(Path(get_package_share_directory("maze_perception")) / "config" / "perception_real.yaml")
 
     import rclpy
 

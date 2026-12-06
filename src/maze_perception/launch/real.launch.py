@@ -32,8 +32,9 @@ def generate_launch_description():
         DeclareLaunchArgument("ball_radius", default_value="0.0125", description="m; the 25 mm marble (#19)"),
         DeclareLaunchArgument("level", default_value="L1"),
         DeclareLaunchArgument("rectified_rate", default_value="5.0"),
-        DeclareLaunchArgument("config", default_value=PathJoinSubstitution([share, "config", "perception.yaml"]),
-                              description="perception.yaml for board_tracker and ball_tracker"),
+        DeclareLaunchArgument("config", default_value=PathJoinSubstitution([share, "config", "perception_real.yaml"]),
+                              description="perception config for board_tracker and ball_tracker "
+                                          "(default perception_real.yaml: the printed markers' size)"),
         DeclareLaunchArgument("container", default_value="component_container_isolated",
                               description="component_container_isolated (default; a thread per component) | component_container_mt | component_container (single thread: halves the frame rate, usb_cam's blocking grab starves the tracker)"),
         DeclareLaunchArgument("tracker", default_value="cpp",
