@@ -26,6 +26,9 @@ class PidPathController:
         self.tracker = tracker
         self.pid = pid
         self.rate_hz = float(rate_hz)
+        # longest dt one update integrates, after a stall (the node raises it
+        # when states, not the timer, set the update times)
+        self.max_dt = 2.0 / self.rate_hz
         self.state_timeout = float(state_timeout)
         self.abort_timeout = float(abort_timeout)
         self.pos = None
@@ -77,7 +80,7 @@ class PidPathController:
         """Return np.array([tilt_x, tilt_y]) (rad, BoardTilt) for time t (s)."""
         nominal = 1.0 / self.rate_hz
         dt = nominal if self.t_last is None else t - self.t_last
-        dt = min(max(dt, 0.0), 2.0 * nominal)   # bound the step after a stall
+        dt = min(max(dt, 0.0), self.max_dt)     # bound the step after a stall
         self.t_last = t
 
         if self.t_state is not None and t - self.t_state > self.abort_timeout \
