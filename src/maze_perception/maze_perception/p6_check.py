@@ -10,10 +10,11 @@
         is averaged over 2 s of /ball/state. Pass: within 3 mm. Writes p6_spots.png, a map of where
         the corners are.
 
-    ros2 run maze_perception p6_check layout [--config perception.yaml]
+    ros2 run maze_perception p6_check layout [--config perception_real.yaml]
         One frame: the board fit's worst corner (ball_tracker drops the board above
-        pose.max_reprojection_px), the marker size that fits best (stickers printed at another size
-        than board.marker_size), and each marker's center offset and turn on the board.
+        pose.max_reprojection_px), the marker size the detected corners fit best (off board.marker_size:
+        stickers printed at another size, or corners biased, e.g. a clipped white quiet zone), and
+        each marker's center offset and turn on the board.
     ros2 run maze_perception p6_check overlay [--level L1] [--out p6_overlay.png]
         One frame, rectified top-down and brightened, with the CAD walls drawn on it and the ball the
         finder picks (or none): do the real walls sit on the CAD's, and is the ball what it found?
@@ -43,6 +44,9 @@ Rect = Tuple[float, float, float, float]  # x_min, x_max, y_min, y_max, board fr
 FPS_MIN, GAP_MAX, LATENCY_MAX, TRACKED_MIN, SPOT_MAX = 55.0, 0.2, 0.050, 0.98, 0.003
 NOISE_MAX = 0.0005  # m, per-frame std of a still ball's position
 LAYOUT_TOL, LAYOUT_ROT_MAX, SCALE_TOL = 0.005, 10.0, 0.03  # m off the config, deg, share of marker_size
+# a black square of the config's size with a size hint means the corners, not the stickers, are off
+SIZE_HINT = ("  <-- measure a black square: another size -> set board.marker_size to it;"
+             " the config's -> the corners are biased (white clipped? lower GAIN/EXPOSURE)")
 
 
 # --- arithmetic ---
@@ -160,7 +164,9 @@ def marker_layout(corners, board, camera) -> Dict:
 
     fit_px: worst corner of the board fit over every marker seen (as estimate_board_pose, without
     its rejection), and per_marker_px. printed_size: the marker size that fits best (a sweep of
-    0.7-1.3 x board.marker_size); far from marker_size, the stickers are printed at another size.
+    0.7-1.3 x board.marker_size). Far from marker_size: the stickers are printed at another size,
+    or, if a black square measures marker_size, the corners are biased (likely a clipped white quiet
+    zone pulls them into the black: 34.6 for 36 mm stickers at EXPOSURE=125 GAIN=140, 2026-12-06).
     offset_mm: each marker's center, its corners back-projected onto the board plane as the
     `reference` markers fit it (the 3 that agree best when 4 are seen), minus the config's.
     rotation_deg: the in-plane turn of its top edge from board +x (0 = stuck on the right way)."""
@@ -417,7 +423,7 @@ def layout(config) -> int:
     size, cfg_size = lay["printed_size"], cfg.board.marker_size
     size_ok = abs(size / cfg_size - 1) <= SCALE_TOL
     print(f"marker size fits best at {1000 * size:.1f} mm, config {1000 * cfg_size:g} mm   [{_verdict(size_ok)}]"
-          + ("" if size_ok else "  <-- measure a black square; set board.marker_size to it"))
+          + ("" if size_ok else SIZE_HINT))
     print(f"markers     against the board as ids {lay['reference']} place it: center off the config (mm), "
           f"turn (deg), worst corner of the full fit (px)")
     ok = lay["fit_px"] <= limit and size_ok
@@ -502,9 +508,9 @@ def main(argv=None):
     p.add_argument("--level", default="L1")
     p.add_argument("--seconds", type=float, default=2.0, help="averaging time per spot")
     lay = sub.add_parser("layout", help="markers on the board against the config, from one frame")
-    lay.add_argument("--config", default=None, help="perception.yaml (default: the installed one)")
+    lay.add_argument("--config", default=None, help="default: the installed perception_real.yaml")
     ov = sub.add_parser("overlay", help="top-down image with the CAD walls and the ball found")
-    ov.add_argument("--config", default=None, help="perception.yaml (default: the installed one)")
+    ov.add_argument("--config", default=None, help="default: the installed perception_real.yaml")
     ov.add_argument("--cad-scripts", default="maze_CAD/scripts")
     ov.add_argument("--level", default="L1")
     ov.add_argument("--radius", type=float, default=0.0125, help="ball radius, m; 0 = the config's")
@@ -525,7 +531,7 @@ def main(argv=None):
     config = getattr(args, "config", None)
     if args.cmd in ("layout", "overlay") and config is None:
         from ament_index_python.packages import get_package_share_directory
-        config = str(Path(get_package_share_directory("maze_perception")) / "config" / "perception.yaml")
+        config = str(Path(get_package_share_directory("maze_perception")) / "config" / "perception_real.yaml")
 
     import rclpy
 
