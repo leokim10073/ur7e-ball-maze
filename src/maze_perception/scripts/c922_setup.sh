@@ -2,7 +2,7 @@
 # Lock the C922's focus, exposure and white balance for perception (P6, docs/perception_lab.md).
 #
 #   ros2 run maze_perception c922_setup.sh [/dev/videoN]        # default: the first C922 found
-#   FOCUS=10 EXPOSURE=80 GAIN=150 ros2 run maze_perception c922_setup.sh  # other values
+#   FOCUS=10 EXPOSURE=80 GAIN=150 WB=2000 ros2 run maze_perception c922_setup.sh  # other values
 #
 # Why: autofocus hunting blurs the ArUco markers past reading (P5: from 2.5 px of blur the board is
 # lost), auto exposure drops 60 fps to 30 in dim light and lets the board clip to white, and auto
@@ -16,7 +16,9 @@
 # GAIN      0 .. 255. Default 100: in manual exposure the C922 drops gain to 0, and the black
 #           printed board then comes out too dark to find the ball on. Raise it before EXPOSURE,
 #           which costs motion blur and, past 166, the frame rate.
-# WB        white balance temperature, K. Default 4000.
+# WB        white balance temperature, K. Default 2000: the yellow floor (2026-12-06) clips its red
+#           channel at 4000 (80% of the board), which turns the shadow along the walls into another
+#           hue and costs the ball finder the ball there. Lower K = less red, more blue.
 # Exposure <= 166 is not enough for 60 fps: the C922 also drops to 30 fps when the image is too dark
 # (frame mean below ~120 of 255). Find values for the room with c922_sweep (before the launch).
 # At the end the frame rate is measured (from /camera/camera_info while usb_cam runs, else by
@@ -28,7 +30,7 @@ set -euo pipefail
 FOCUS="${FOCUS:-10}"
 EXPOSURE="${EXPOSURE:-100}"
 GAIN="${GAIN:-100}"
-WB="${WB:-4000}"
+WB="${WB:-2000}"
 
 command -v v4l2-ctl >/dev/null || { echo "v4l2-ctl missing: sudo apt install v4l-utils" >&2; exit 1; }
 
