@@ -30,8 +30,10 @@ Every other terminal: `distrobox enter ros2`, then the `source`, `cd` and three 
 
 ## 1. Exposure and gain for 60 fps
 
-Follow `C922_60FPS_COMMANDS.md` step 1 (branch `wip/c922-sweep-221df5`, `git show origin/wip/c922-sweep-221df5:C922_60FPS_COMMANDS.md`)
-to get `EXPOSURE` and `GAIN`. Without it the camera may stay at 30 fps, and step 4 below can't pass.
+Do this **before** step 0's checkout: `c922_sweep` exists only on branch `wip/c922-sweep-221df5`. So
+`git checkout wip/c922-sweep-221df5`, build, follow its `C922_60FPS_COMMANDS.md` steps 0–1 to get
+`EXPOSURE` and `GAIN`, write them down, then come back to step 0 here. Without them the camera may
+stay at 30 fps, and step 4 below can't pass.
 
 ## 2. Launch, board in view (A)
 
@@ -44,8 +46,10 @@ ros2 launch maze_perception real.launch.py video_device:=$DEV level:=$LEVEL ball
 Then in B (usb_cam resets the camera's controls when it starts, so after every launch):
 
 ```bash
-EXPOSURE=<E> GAIN=<G> ros2 run maze_perception c922_setup.sh $DEV    # last line: ~59 fps
+EXPOSURE=<E> GAIN=<G> ros2 run maze_perception c922_setup.sh $DEV    # E, G from step 1
 ```
+
+This branch's `c922_setup.sh` doesn't print the frame rate (the `wip/c922-sweep-221df5` one does); step 4's `p6_check stream` checks it.
 
 ## 3. Checkpoint: does it run and see the board? (A's log + C)
 
