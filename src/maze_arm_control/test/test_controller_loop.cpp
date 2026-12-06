@@ -41,7 +41,7 @@ Result run(std::function<Eigen::Vector2d(double)> profile, double t_end, std::fu
     const Eigen::Vector2d cmd = profile(t);
     ref.set_command(cmd);
     ref.step(kDt);
-    const Joints qd = ctrl.step(q, ref.value(), ref.rate(), kDt);
+    const Joints qd = ctrl.step(q, ref.value(), ref.feedforward(), kDt);
     r.qd_max = std::max(r.qd_max, (qd.cwiseAbs().array() / cp.max_joint_speed.array()).maxCoeff());
     r.qdd_ratio = std::max(r.qdd_ratio, (((qd - last) / kDt).cwiseAbs().array() / cp.max_joint_accel.array()).maxCoeff());
     r.sigma_min = std::min(r.sigma_min, ctrl.diag().sigma_min);

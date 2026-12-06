@@ -284,3 +284,81 @@ TEST(Reference, IrregularCommandTimesGiveNoRateRipple)
   EXPECT_LT(ripple, 0.006);                        // before the hold, a clean 60 Hz staircase: 0.0148
   EXPECT_LT(max_error, 0.4 * M_PI / 180.0);        // a lost message adds one more period of lag
 }
+
+namespace
+{
+// Replays test/data/tilt_cmd_sine_robot_timing.csv (a robot run's tilt_cmd values and joint-state
+// stamps in the order tilt_control got them) and returns the feed-forward rate at each control step
+// of the sine, plus the largest gap between the reference and the command.
+std::vector<double> replay_robot_timing(ReferenceShaper & ref, double * max_error)
+{
+  const std::string path = std::string(MAZE_ARM_CONTROL_TEST_DATA) + "/tilt_cmd_sine_robot_timing.csv";
+  FILE * f = std::fopen(path.c_str(), "r");
+  EXPECT_NE(f, nullptr) << path;
+  std::vector<double> ff;
+  if (!f) {return ff;}
+  char line[128];
+  double last_stamp = -1.0, cmd = 0.0;
+  int commands = 0;
+  *max_error = 0.0;
+  while (std::fgets(line, sizeof line, f)) {
+    double x;
+    if (std::sscanf(line, "C,%lf", &x) == 1) {
+      ref.set_command({x, 0.0});
+      cmd = x;
+      ++commands;
+    } else if (std::sscanf(line, "S,%lf", &x) == 1) {
+      if (last_stamp >= 0.0) {
+        ref.step(x - last_stamp);
+      }
+      last_stamp = x;
+      if (commands > 100) {  // the sine, after its first 0.2 s
+        ff.push_back(ref.feedforward()[0]);
+        *max_error = std::max(*max_error, std::abs(ref.value()[0] - cmd));
+      }
+    }
+  }
+  std::fclose(f);
+  return ff;
+}
+}  // namespace
+
+TEST(Reference, RobotTimingGivesNoOneStepRateSpikes)
+{
+  // On the robot the reference's rate (the feed-forward) jumped by up to max_accel * dt (16 mrad/s) for
+  // one 2 ms step and back, ~50 times in a 3 deg, 0.5 Hz sine: each one made the joints ring audibly.
+  // Causes: 'land on target' firing while tracking a moving command (the rate dropped to ~e/dt, ~0),
+  // the square-root stop law switching at e ~ 0, and late commands. A spike: a sample this far from
+  // the mean of its neighbours.
+  ReferenceShaper ref(test_support::reference_params());
+  ref.reset({0, 0});
+  double max_error = 0.0;
+  const std::vector<double> ff = replay_robot_timing(ref, &max_error);
+  ASSERT_GT(ff.size(), 5000u);
+  int spikes = 0;
+  double largest = 0.0;
+  for (size_t k = 1; k + 1 < ff.size(); ++k) {
+    const double d = std::abs(ff[k] - 0.5 * (ff[k - 1] + ff[k + 1]));
+    largest = std::max(largest, d);
+    spikes += d > 0.0035;
+  }
+  std::printf("robot timing: %d spikes > 3.5 mrad/s, largest %.1f mrad/s, max error %.3f deg\n", spikes,
+    largest * 1e3, max_error * 180 / M_PI);
+  EXPECT_LE(spikes, 2);                       // before: 50
+  EXPECT_LT(largest, 0.005);                  // before: 14.5 mrad/s
+  EXPECT_LT(max_error, 0.15 * M_PI / 180.0);  // a 3 deg, 0.5 Hz sine: ~0.1 deg of lag
+}
+
+TEST(Reference, SettlesOnAStillCommand)
+{
+  // 'land on target' is kept for a command that stays put: the reference settles on it, at rest
+  // (on the filtered command, which nears it exponentially).
+  ReferenceShaper ref(test_support::reference_params());
+  ref.reset({0, 0});
+  ref.set_command({0.03, -0.01});
+  for (int k = 0; k < 1000; ++k) {ref.step(kDt);}
+  EXPECT_NEAR(ref.value()[0], 0.03, 1e-9);
+  EXPECT_NEAR(ref.value()[1], -0.01, 1e-9);
+  EXPECT_NEAR(ref.rate().cwiseAbs().maxCoeff(), 0.0, 1e-9);
+  EXPECT_NEAR(ref.feedforward().cwiseAbs().maxCoeff(), 0.0, 1e-9);
+}
