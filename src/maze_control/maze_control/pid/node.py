@@ -34,6 +34,10 @@ class PidNode(Node):
     NODE_NAME = 'maze_pid_controller'
     CONTROLLER = PidPathController
     CONFIG = 'config/pid.yaml'
+    # With publish_on_state, the timer publishes once the last state's command
+    # is this many timer periods old (25 ms at 60 Hz): a 60 fps camera's states
+    # never meet it, and between slower states it fills in at its own rate.
+    TIMER_AFTER_PERIODS = 1.5
 
     def __init__(self):
         super().__init__(self.NODE_NAME,
@@ -52,7 +56,22 @@ class PidNode(Node):
                                  STATE_QOS)
         self._subscribe_path(topics)
         self.pub = self.create_publisher(BoardTilt, topics['tilt_cmd'], TILT_QOS)
-        self.create_timer(1.0 / params['rate_hz'], self.on_timer)
+        # publish_on_state (pid.yaml): each ball state is turned into a tilt
+        # command when it arrives, not at the next timer tick, which took 0-17 ms
+        # (8 ms mean) and, two unsynchronized 60 Hz clocks, now and then used a
+        # state twice and skipped the next. The timer still publishes once 1.5
+        # periods passed since the last state's command: between the states of a
+        # slower camera (as before), and when states stop, so the status still goes to
+        # timeout (board level) and stopped. LQR and MPC are designed for a
+        # fixed period (dt = 1/rate_hz) and keep the timer.
+        self.publish_on_state = bool(params.get('publish_on_state', False))
+        period = 1.0 / params['rate_hz']
+        self.timer_after = self.TIMER_AFTER_PERIODS * period
+        if self.publish_on_state:
+            # a state can come up to timer_after + one tick after the last update
+            self.ctrl.max_dt = max(self.ctrl.max_dt, self.timer_after + period)
+        self._last_state_publish = None
+        self.create_timer(period, self.on_timer)
         self._last_status = None
 
     def _subscribe_path(self, topics):
@@ -77,7 +96,11 @@ class PidNode(Node):
             return
         # Receive time drives the watchdog, so camera/robot clock offsets
         # cannot hide a stalled estimator.
-        self.ctrl.on_state(self.now_s(), (msg.x, msg.y), (msg.vx, msg.vy))
+        t = self.now_s()
+        self.ctrl.on_state(t, (msg.x, msg.y), (msg.vx, msg.vy))
+        if self.publish_on_state and self.context.ok():
+            self.publish_tilt(t)
+            self._last_state_publish = t
 
     def on_path(self, msg):
         pts = np.array([(ps.pose.position.x, ps.pose.position.y)
@@ -91,9 +114,17 @@ class PidNode(Node):
         # then raises RCLError (publisher's context is invalid).
         if not self.context.ok():
             return
-        if self.now_s() <= 0.0:   # use_sim_time, no /clock yet (see on_state)
+        t = self.now_s()
+        if t <= 0.0:              # use_sim_time, no /clock yet (see on_state)
             return
-        tilt = self.ctrl.update(self.now_s())
+        if self.publish_on_state and self._last_state_publish is not None \
+                and t - self._last_state_publish < self.timer_after:
+            return                # a state was just published: not again
+        self.publish_tilt(t)
+
+    def publish_tilt(self, t):
+        """One controller update at time t (s), published as tilt_cmd."""
+        tilt = self.ctrl.update(t)
         out = BoardTilt()
         out.header.stamp = self.get_clock().now().to_msg()
         out.header.frame_id = self.frame_id
