@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-pip \
         python3-pytest \
         libegl1 \
+        libopencv-contrib-dev \
         libgl1 \
     && rm -rf /var/lib/apt/lists/*
 
@@ -51,6 +52,7 @@ COPY src/maze_sim_description/package.xml /tmp/ws/src/maze_sim_description/packa
 COPY src/maze_sim_bringup/package.xml /tmp/ws/src/maze_sim_bringup/package.xml
 COPY src/maze_sim_nodes/package.xml /tmp/ws/src/maze_sim_nodes/package.xml
 COPY src/maze_perception/package.xml /tmp/ws/src/maze_perception/package.xml
+COPY src/maze_perception_cpp/package.xml /tmp/ws/src/maze_perception_cpp/package.xml
 COPY src/maze_interfaces/package.xml /tmp/ws/src/maze_interfaces/package.xml
 COPY src/maze_cad_map/package.xml /tmp/ws/src/maze_cad_map/package.xml
 RUN apt-get update \
