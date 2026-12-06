@@ -9,6 +9,10 @@
 // The feed-forward the controller adds is that rate low-passed once more (feedforward_tau): the
 // acceleration limit still lets the rate change by max_accel * dt in one step, and on the robot every
 // such one-step change (a late command, real-time jitter) made the joints ring audibly.
+// That low-pass lags the feed-forward feedforward_tau behind the reference: the arm falls behind while
+// the reference speeds up and runs past it while it brakes (~max_accel * feedforward_tau / k_pos, ~0.2 deg,
+// on any step). filter_position low-passes the position the controller tracks the same way (target()),
+// so position and feed-forward agree again, at feedforward_tau more lag; false: target() = value().
 #pragma once
 
 #include <Eigen/Dense>
@@ -23,6 +27,7 @@ struct ReferenceParams
   double max_accel;      // per axis, rad/s^2
   double smoothing_tau;  // s
   double feedforward_tau;  // s, low-pass on rate() for feedforward(); 0: none
+  bool filter_position = false;  // target(): value() low-passed with feedforward_tau too
 };
 
 class ReferenceShaper
@@ -41,6 +46,9 @@ public:
   Eigen::Vector2d rate() const {return rate_;}
   // rate() low-passed (feedforward_tau): what the controller adds to its pose-error term
   Eigen::Vector2d feedforward() const {return feedforward_;}
+  // The position the controller tracks: value(), low-passed like feedforward() with filter_position
+  // (its rate then equals feedforward()); value() itself without.
+  Eigen::Vector2d target() const {return p_.filter_position ? target_ : value_;}
   Eigen::Vector2d command() const {return command_;}
   // The first-order hold's output, which the low-pass follows; the measured command period (0: none yet).
   Eigen::Vector2d held() const {return held_;}
@@ -71,6 +79,7 @@ private:
   Eigen::Vector2d rate_ = Eigen::Vector2d::Zero();
   Eigen::Vector2d command_rate_ = Eigen::Vector2d::Zero();  // filtered_'s rate, low-passed
   Eigen::Vector2d feedforward_ = Eigen::Vector2d::Zero();
+  Eigen::Vector2d target_ = Eigen::Vector2d::Zero();
 };
 
 }  // namespace maze_arm_control
