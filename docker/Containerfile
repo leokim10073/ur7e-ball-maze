@@ -55,6 +55,7 @@ COPY src/maze_perception/package.xml /tmp/ws/src/maze_perception/package.xml
 COPY src/maze_perception_cpp/package.xml /tmp/ws/src/maze_perception_cpp/package.xml
 COPY src/maze_interfaces/package.xml /tmp/ws/src/maze_interfaces/package.xml
 COPY src/maze_cad_map/package.xml /tmp/ws/src/maze_cad_map/package.xml
+COPY src/usb_cam/package.xml /tmp/ws/src/usb_cam/package.xml
 RUN apt-get update \
     && rosdep update --rosdistro humble \
     && rosdep install --from-paths /tmp/ws/src --ignore-src --rosdistro humble -y \
