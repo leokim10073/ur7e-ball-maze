@@ -17,6 +17,8 @@ void ReferenceShaper::reset(const Eigen::Vector2d & measured)
   last_change_ = -1.0;  // the next command starts no period; period_ (the publisher's rate) is kept
   rate_.setZero();
   filtered_rate_.setZero();
+  command_rate_.setZero();
+  feedforward_.setZero();
 }
 
 bool ReferenceShaper::set_command(const Eigen::Vector2d & tilt)
@@ -56,7 +58,9 @@ void ReferenceShaper::step(double dt)
   const double alpha = p_.smoothing_tau > 0.0 ? 1.0 - std::exp(-dt / p_.smoothing_tau) : 1.0;
   const Eigen::Vector2d previous = filtered_;
   filtered_ += alpha * (held_ - filtered_);
-  filtered_rate_ = ((filtered_ - previous) / dt).cwiseMax(-p_.max_rate).cwiseMin(p_.max_rate);
+  const double beta = 1.0 - std::exp(-dt / kCommandRateTau);
+  command_rate_ += beta * ((filtered_ - previous) / dt - command_rate_);
+  filtered_rate_ = command_rate_.cwiseMax(-p_.max_rate).cwiseMin(p_.max_rate);
 
   const double a = p_.max_accel, dv = a * dt;
   // the fastest speed that still stops within distance d: this step at v, then braking at a
@@ -65,7 +69,9 @@ void ReferenceShaper::step(double dt)
   for (int i = 0; i < 2; ++i) {
     // follow the filtered command's rate, plus the fastest approach that can still brake to a stop on it
     const double e = filtered_[i] - value_[i];
-    double v_des = filtered_rate_[i] + std::copysign(stop_speed(std::abs(e)), e);
+    // (near e = 0 proportional, |e| / kCorrectionTau: the stop law alone switches by dv per step there)
+    const double correction = std::min(stop_speed(std::abs(e)), std::abs(e) / kCorrectionTau);
+    double v_des = filtered_rate_[i] + std::copysign(correction, e);
     // never faster toward the command itself than allows stopping on it: the filtered command
     // brakes harder (tau) than max_accel can follow
     const double e_cmd = command_[i] - value_[i];
@@ -73,14 +79,19 @@ void ReferenceShaper::step(double dt)
     v_des = e_cmd >= 0.0 ? std::min(v_des, v_stop) : std::max(v_des, -v_stop);
     double v = std::clamp(v_des, rate_[i] - dv, rate_[i] + dv);
     v = std::clamp(v, -p_.max_rate, p_.max_rate);
-    // last step onto the target: land on it rather than step over (when the acceleration allows)
-    if (std::abs(e) < std::abs(v) * dt && std::abs(e / dt - rate_[i]) <= dv) {
+    // last step onto a still target: land on it rather than step over (when the acceleration allows).
+    // Not while the command moves: there it replaced the rate with ~e / dt, ~0, for one step.
+    if (std::abs(filtered_rate_[i]) <= kStillRate && std::abs(e) < std::abs(v) * dt &&
+      std::abs(e / dt - rate_[i]) <= dv)
+    {
       v = e / dt;
     }
     double next = std::clamp(value_[i] + v * dt, -p_.max_tilt, p_.max_tilt);
     rate_[i] = (next - value_[i]) / dt;
     value_[i] = next;
   }
+  const double gamma = p_.feedforward_tau > 0.0 ? 1.0 - std::exp(-dt / p_.feedforward_tau) : 1.0;
+  feedforward_ += gamma * (rate_ - feedforward_);
 }
 
 }  // namespace maze_arm_control

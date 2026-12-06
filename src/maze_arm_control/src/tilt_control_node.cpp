@@ -98,7 +98,8 @@ TiltControlNode::TiltControlNode(const rclcpp::NodeOptions & options)
   home_rot_tol_ = required<double>("home_tolerance.rotation");
 
   ReferenceParams rp{required<double>("limits.max_tilt"), required<double>("limits.max_rate"),
-    required<double>("reference.max_accel"), required<double>("reference.smoothing_tau")};
+    required<double>("reference.max_accel"), required<double>("reference.smoothing_tau"),
+    required<double>("reference.feedforward_tau")};
   ControllerParams cp;
   cp.k_pos = required<double>("gains.k_pos");
   cp.k_rot = required<double>("gains.k_rot");
@@ -115,7 +116,8 @@ TiltControlNode::TiltControlNode(const rclcpp::NodeOptions & options)
   jump_threshold_ = required<double>("joint_jump_threshold");
   yaw_warn_ = required<double>("yaw_warn");
 
-  const bool positive = rp.max_tilt > 0 && rp.max_rate > 0 && rp.max_accel > 0 && rp.smoothing_tau >= 0 && cp.k_pos > 0 &&
+  const bool positive = rp.max_tilt > 0 && rp.max_rate > 0 && rp.max_accel > 0 && rp.smoothing_tau >= 0 &&
+    rp.feedforward_tau >= 0 && cp.k_pos > 0 &&
     cp.k_rot > 0 && cp.sigma_min > 0 && cp.lambda_max >= 0 && cp.max_linear_speed > 0 &&
     cp.max_angular_speed > 0 && (cp.max_joint_speed.array() > 0).all() &&
     (cp.max_joint_accel.array() > 0).all() && cmd_timeout > 0 && state_timeout_ > 0 && period_ > 0 &&
@@ -261,7 +263,7 @@ void TiltControlNode::on_joint_state(const sensor_msgs::msg::JointState & msg)
     return;  // first, duplicate or late sample: next one
   }
   ref_->step(dt);
-  const Joints qdot = ctrl_->step(*q, ref_->value(), ref_->rate(), dt);
+  const Joints qdot = ctrl_->step(*q, ref_->value(), ref_->feedforward(), dt);
   publish_velocity(qdot);
   commanding_ = true;
 

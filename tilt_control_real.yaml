@@ -48,6 +48,9 @@ tilt_control:
                                  # the hold already ramps 30-60 Hz commands, this only rounds its corners
                                  # (longer smooths more but lags: ~tau * tilt rate of error; 15 -> 12 ms: 30 -> 26 ms
                                  # of reference lag at 60 Hz, same rate ripple; at 10 ms the ripple doubles, at 8 ms it is 5x)
+      feedforward_tau: 0.008     # low-pass on the reference's rate before it is the controller's feed-forward, s:
+                                 # without it every one-step rate change (up to max_accel * dt = 16 mrad/s:
+                                 # a late command, real-time jitter) made the joints ring audibly (2026-12-06)
 
     gains:                       # twist = k * pose error (+ reference rate feed-forward)
       k_pos: 20.0                # 1/s
