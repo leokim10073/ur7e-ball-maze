@@ -4,6 +4,10 @@
 maze_pid_controller:
   ros__parameters:
     rate_hz: 60.0
+    # true: a tilt_cmd for each ball state as it arrives (no wait for the
+    # timer: 8 ms less mean delay); the rate_hz timer publishes once the last
+    # state is 1.5 periods old (slower states, tracking lost).
+    publish_on_state: true
 
     topics:
       state: /ball/state          # maze_interfaces/BallState (contract 2)
