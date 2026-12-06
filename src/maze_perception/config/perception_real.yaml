@@ -1,5 +1,5 @@
 # The real board's perception settings: perception.yaml (the sim's and the CAD's) with two changes:
-# the printed stickers' marker size and a looser max_reprojection_px. Used by real.launch.py,
+# an effective marker size for the detected corners and a looser max_reprojection_px. Used by real.launch.py,
 # full_chain sim:=false and p6_check; test_config.py checks nothing else differs: change the rest in both.
 #
 # Perception settings. All keys are required.
@@ -8,10 +8,15 @@
 
 aruco:
   dictionary: DICT_4X4_50            # maze_CAD/scripts/maze_params.py -> ARUCO
-  # Black square side, m (the white quiet zone is not part of it). The CAD's tag_marker is 36 mm, the
-  # printed stickers fit best at 34.6-34.9 mm (p6_check layout, 2026-12-06). At 36 the board fit's
-  # worst corner sat at ~3 px and passed max_reprojection_px with the ball rolled (board dropped);
-  # at 34.6 ~2 px, at most 4.0 px over 5000 frames. Measure a black square to refine it.
+  # Black square side, m (the white quiet zone is not part of it). NOT the stickers' size: they measure
+  # 36 mm (caliper, = CAD tag_marker) and their centers are where the CAD puts them. 34.6 is the size
+  # the detected corners fit best (p6_check layout, 34.6-34.9 mm, 2026-12-06): each black square's
+  # corners come out ~0.7 mm (~1.3 px at 0.5 m) inside its true edges, likely the white quiet zone
+  # clipped at EXPOSURE=125 GAIN=140, which moves the edge's mid-gray into the black (not yet checked:
+  # a darker frame should fit near 36). At 36 the worst corner sat at ~3 px and passed
+  # max_reprojection_px with the ball rolled (board dropped); at 34.6 ~2 px, at most 4.0 px over
+  # 5000 frames. Valid for these camera settings and this light: after changing them, rerun
+  # p6_check layout and set this to its "fits best" size; do not measure a sticker for it.
   marker_size: 0.0346
   # Marker centers in the board frame (maze_CAD/levels/<L>/sim/parts_report.json -> aruco.markers).
   # Each marker's image top edge faces board +y. The same four markers go on every level.
