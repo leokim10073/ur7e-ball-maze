@@ -4,9 +4,9 @@
 # Ball: solid sphere rolling without slipping -> a = (5/7) g sin(tilt), for any radius and mass.
 ball_sim:
   ros__parameters:
-    c: 0.3              # viscous rolling loss [1/s]
-    tau: 0.08           # first-order tilt lag of the arm [s]
-    delay: 0.05         # command delay (camera + KF + arm) [s]
+    c: 0.8              # viscous rolling loss [1/s]; stage 4 2026-12-06: linear equivalent of the measured loss (was 0.3)
+    tau: 0.01           # first-order tilt lag of the arm [s]; stage 4 2026-12-06: 0.5 Hz sine lag 10-12 ms (was 0.08)
+    delay: 0.06         # command delay (camera + KF + arm) [s]; stage 4 2026-12-06: camera 37 + FOH 15 + period 8 (was 0.05)
     dt_phys: 0.001      # integration step [s]
     noise_pos: 0.0      # measured position noise, std [m]
     noise_vel: 0.0      # measured velocity noise, std [m/s]
