@@ -35,6 +35,7 @@ def main():
     args = ap.parse_args()
 
     P, SP = load_params('pid.yaml'), load_params('ball_sim.yaml')
+    P['tracker']['done_radius'] = 0.0   # BallSim has no goal pocket: plot tracking and holding the goal
     max_tilt = float(np.degrees(P['limits']['max_tilt']))   # plotted in deg
     goal_tol = P['tracker']['goal_tol']
 

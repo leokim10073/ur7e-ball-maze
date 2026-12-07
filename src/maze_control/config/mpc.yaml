@@ -70,6 +70,8 @@ maze_mpc_controller:
     tracker:
       lookahead: 0.05             # L [m]
       goal_tol: 0.02              # within this of the goal: stop advancing [m]
+      done_radius: 0.012          # ball centre within this of the goal: in the pocket (r 17 mm), done:
+                                  # level the board and stop until a new path; 0 = never [m]
       search_ahead: 0.15          # projection window ahead of progress [m]
       search_back: 0.02           # projection window behind progress [m]
 
