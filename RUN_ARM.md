@@ -51,7 +51,7 @@ Close to home first (freedrive / pendant): the joint path ignores the table and 
 ```bash
 ros2 control switch_controllers --activate scaled_joint_trajectory_controller \
     --deactivate forward_velocity_controller freedrive_mode_controller
-ros2 action send_goal /scaled_joint_trajectory_controller/follow_joint_trajectory control_msgs/action/FollowJointTrajectory "{trajectory: {joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint], points: [{positions: [3.1890, -2.6377, -1.3637, 0.8612, 1.5166, -4.7434], time_from_start: {sec: 1}}]}}"
+ros2 action send_goal /scaled_joint_trajectory_controller/follow_joint_trajectory control_msgs/action/FollowJointTrajectory "{trajectory: {joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint], points: [{positions: [3.1890, -2.6259, -1.3633, 0.8559, 1.5166, -4.7434], time_from_start: {sec: 1}}]}}"
 ```
 
 Positions = `home_joints` in `tilt_control_real.yaml`: change both together.
