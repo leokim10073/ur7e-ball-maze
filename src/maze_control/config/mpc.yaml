@@ -20,8 +20,8 @@ maze_mpc_controller:
     model:
       g: 9.81                     # [m/s^2]
       c: 0.3                      # viscous rolling loss [1/s]
-      tau: 0.08                   # arm tilt lag [s]
-      delay: 0.05                 # camera + filter + arm dead time [s]; 0 turns the predictor off
+      tau: 0.01                   # arm tilt lag [s]; stage 4 2026-12-06 (was 0.08)
+      delay: 0.06                 # camera + filter + arm dead time [s]; 0 turns the predictor off; stage 4 2026-12-06 (was 0.05)
 
     # CFTOC (solved every period, k = 0 .. horizon-1):
     #   q_pos |p - R|^2 + q_vel |v - V|^2 + r (u - u_ss)^2 + r_du (u - u_prev)^2 + rho_lin S + rho_quad S^2
