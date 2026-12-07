@@ -15,6 +15,7 @@ add_library(maze_arm_control_core STATIC
   src/kinematics.cpp
   src/so3.cpp
   src/reference.cpp
+  src/joint_estimator.cpp
   src/tilt_controller.cpp
   src/watchdog.cpp
 )
@@ -55,7 +56,7 @@ if(BUILD_TESTING)
   set(defs
     MAZE_ARM_CONTROL_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/test/data"
     MAZE_ARM_CONTROL_CONFIG="${CMAKE_CURRENT_SOURCE_DIR}/config/tilt_control.yaml")
-  foreach(t test_kinematics test_so3 test_reference test_controller_loop test_watchdog)
+  foreach(t test_kinematics test_so3 test_reference test_joint_estimator test_controller_loop test_watchdog)
     ament_add_gtest(${t} test/${t}.cpp)
     target_link_libraries(${t} maze_arm_control_core yaml-cpp)
     target_compile_definitions(${t} PRIVATE ${defs})
