@@ -439,8 +439,15 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 
 | Run | Controller | Config changes | Goal (y/n) | Time (s) | Cross-track mean / max (mm) | Wall contacts | Replans | Max tilt cmd (°) | Gaps > 0.2 s | Notes (where it failed) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | PID | | | | | | | | | |
+| 1 (L1, 2026-12-07 00:01) | PID | none (main 15d173e: `pid.yaml` lookahead 3 cm; tilt_control with the 2026-12-06 noise fixes) | y | 45.6 | 4.2 / 25.6 | 26 | 17 | 4.43 (tilt_state 4.64) | 0 | stalled 4 times, 25 s of the 45: 15.4 s at (8, 18) mm (the floor dent next to the middle wall's tip), 3.5 s at (115, 45), 3.0 s at (55, 8), 2.8 s at (−80, −17) |
 | … | | | | | | | | | | |
+
+**Lab 2026-12-07** · L1 · data: `docs/data/stage5_2026-12-07/pid/` (`run_report` folders), figures: [paths](figures/stage5_L1_2026-12-07_paths.png), [run 1](figures/stage5_L1_2026-12-07_20261207_000120_robot_pid_L1_s51.png) (`src/maze_bringup/scripts/plot_robot_runs.py`; orange = ball within 10 mm for > 2 s). Run 1 was the 5.1 check, started from the L1 start, so it is also the first full L1 run.
+
+- A start at 23:59 is void, not a controller failure: no ball tracked for 35 s (`tracking_ok` 0 %) and the board did not move (tilt_state 0.01°): the speed slider was not at 100 % and/or `c922_setup.sh` had not run yet after the launch. Kept in the data folder.
+- Order that works at the lab: full_chain with `controller:=none` (camera, perception, tilt_control), then `c922_setup.sh`, then planner + controller + `run_report`, so the camera is locked before anything pushes the ball.
+- After the goal the controllers keep holding the goal point (`path_tracker` `goal_tol`); stop them by hand until done-at-goal (`feat/controller-goal-done`) is merged.
+- Max tilt: commanded 4.43°, measured 4.64° (the ~0.1–0.2° step overshoot on top), close to the 4.6° limit.
 
 **Per controller (for #49):**
 
