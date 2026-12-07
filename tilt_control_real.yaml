@@ -33,10 +33,10 @@ tilt_control:
       handle_center: [-0.175, 0.0, 0.0]
 
     # Level home: tilt is measured relative to the board pose FK gives here (sim.yaml robot.initial_joints).
-    home_joints: [3.1890, -2.6377, -1.3637, 0.8612, 1.5166, -4.7434]   # lab home 2026-12-06: leveled by hand on the pendant
-                                 # ([3.1892, -2.6298, -1.3690, 0.8499, 1.5161, -4.7429]), then tilt_x -0.5 deg from the ball (it
-                                 # rolled toward +x at level: ~0.07 m/s^2), set with tilt_cmd and read back. Before (
-                                 # [3.1891, -2.6533, -1.3692, 0.91, 1.5160, -4.765]: ~2.1 deg x, ~1.2 deg y off level; board center 6 mm), shoulder_pan..wrist_3
+    home_joints: [3.1890, -2.6259, -1.3633, 0.8559, 1.5166, -4.7434]   # lab home 2026-12-06 (2nd): re-leveled by hand
+                                 # after stage 3 (shoulder_lift/elbow/wrist_1 changed, ~0.4 deg about board x).
+                                 # Before: [3.1890, -2.6377, -1.3637, 0.8612, 1.5166, -4.7434] (pendant level + tilt_x
+                                 # -0.5 deg from the ball); earlier [3.1891, -2.6533, -1.3692, 0.91, 1.5160, -4.765]. shoulder_pan..wrist_3
     home_tolerance:
       position: 0.005            # refuse to start if the board center is farther than this from home, m
       rotation: 0.0174533        # ... or its orientation differs by more than this (1 deg), rad
