@@ -22,17 +22,20 @@ const double kDeg = M_PI / 180.0;
 struct Result
 {
   double drift_mm = 0, settled_err_deg = 0, qd_max = 0, qdd_ratio = 0, sigma_min = 1e9, yaw_deg = 0;
+  double peak_deg = 0;  // the largest board tilt on either axis
 };
 
 // profile(t) is the command; errors count once `settled(t)` is true.
-Result run(std::function<Eigen::Vector2d(double)> profile, double t_end, std::function<bool(double)> settled)
+Result run(
+  std::function<Eigen::Vector2d(double)> profile, double t_end, std::function<bool(double)> settled,
+  const ReferenceParams & rp = test_support::reference_params())
 {
   const auto kin = test_support::sim_kinematics();
   const auto cp = test_support::controller_params();
   Joints q = test_support::home_joints();
   const Eigen::Isometry3d home = kin.fk_board(q);
   TiltController ctrl(kin, cp, home);
-  ReferenceShaper ref(test_support::reference_params());
+  ReferenceShaper ref(rp);
   ref.reset({0, 0});
   Result r;
   Joints last = Joints::Zero();
@@ -41,7 +44,7 @@ Result run(std::function<Eigen::Vector2d(double)> profile, double t_end, std::fu
     const Eigen::Vector2d cmd = profile(t);
     ref.set_command(cmd);
     ref.step(kDt);
-    const Joints qd = ctrl.step(q, ref.value(), ref.rate(), kDt);
+    const Joints qd = ctrl.step(q, ref.target(), ref.feedforward(), kDt);  // as tilt_control_node
     r.qd_max = std::max(r.qd_max, (qd.cwiseAbs().array() / cp.max_joint_speed.array()).maxCoeff());
     r.qdd_ratio = std::max(r.qdd_ratio, (((qd - last) / kDt).cwiseAbs().array() / cp.max_joint_accel.array()).maxCoeff());
     r.sigma_min = std::min(r.sigma_min, ctrl.diag().sigma_min);
@@ -52,6 +55,7 @@ Result run(std::function<Eigen::Vector2d(double)> profile, double t_end, std::fu
     // yaw against the desired orientation: Ry*Rx itself carries a second-order yaw (tx*ty/2)
     const Eigen::Matrix3d R_d = home.linear() * tilt_rotation(ref.value().x(), ref.value().y());
     r.yaw_deg = std::max(r.yaw_deg, std::abs(yaw_of(R_d, T.linear())) / kDeg);
+    r.peak_deg = std::max(r.peak_deg, tilt_of(home.linear(), T.linear()).cwiseAbs().maxCoeff() / kDeg);
     if (settled(t)) {
       const Eigen::Vector2d clamped = cmd.cwiseMax(-0.087).cwiseMin(0.087);
       r.settled_err_deg = std::max(
@@ -85,6 +89,29 @@ TEST(ControllerLoop, Steps)
     const Eigen::Vector2d tgt = target;
     expect_good(run([tgt](double t) {return t >= 0.1 ? tgt : Eigen::Vector2d::Zero();}, 1.5,
       [](double t) {return t > 0.6;}), "step " + name);
+  }
+}
+
+TEST(ControllerLoop, StepOvershootWithAndWithoutFilteredPosition)
+{
+  // feedforward_tau lags the feed-forward behind the reference: tracking value() with it, the board runs
+  // past a step's end by ~max_accel * feedforward_tau / k_pos (test_sim_tilt test_4: 5.14-5.20 deg on a
+  // 5 deg step, past max_tilt). filter_position tracks value() low-passed the same way: no overshoot.
+  auto rp = test_support::reference_params();
+  ASSERT_GT(rp.feedforward_tau, 0.0);
+  for (const double deg : {1.0, 5.0}) {
+    const double d = deg * kDeg;
+    const auto step = [d](double t) {return t >= 0.1 ? Eigen::Vector2d(d, 0) : Eigen::Vector2d::Zero();};
+    const auto late = [](double t) {return t > 0.8;};
+    rp.filter_position = false;
+    const Result off = run(step, 1.5, late, rp);
+    rp.filter_position = true;
+    const Result on = run(step, 1.5, late, rp);
+    std::printf("%.0f deg step: overshoot %.3f deg (filter_position false), %.3f deg (true)\n", deg,
+      off.peak_deg - deg, on.peak_deg - deg);
+    EXPECT_GT(off.peak_deg - deg, 0.05) << deg;   // the lag's overshoot is there without it
+    EXPECT_LT(on.peak_deg - deg, 0.01) << deg;    // and gone with it
+    expect_good(on, "filtered step");
   }
 }
 

@@ -53,6 +53,25 @@ std::optional<Joints> joints_from_state(const sensor_msgs::msg::JointState & msg
   return q;
 }
 
+std::optional<Joints> velocities_from_state(const sensor_msgs::msg::JointState & msg)
+{
+  if (msg.name.size() != msg.velocity.size()) {
+    return std::nullopt;  // the driver may leave velocity empty
+  }
+  Joints qd;
+  for (size_t j = 0; j < kUrJoints.size(); ++j) {
+    const auto it = std::find(msg.name.begin(), msg.name.end(), kUrJoints[j]);
+    if (it == msg.name.end()) {
+      return std::nullopt;
+    }
+    qd[j] = msg.velocity[it - msg.name.begin()];
+  }
+  if (!qd.allFinite()) {
+    return std::nullopt;
+  }
+  return qd;
+}
+
 template<typename T>
 T TiltControlNode::required(const std::string & name)
 {
@@ -98,7 +117,8 @@ TiltControlNode::TiltControlNode(const rclcpp::NodeOptions & options)
   home_rot_tol_ = required<double>("home_tolerance.rotation");
 
   ReferenceParams rp{required<double>("limits.max_tilt"), required<double>("limits.max_rate"),
-    required<double>("reference.max_accel"), required<double>("reference.smoothing_tau")};
+    required<double>("reference.max_accel"), required<double>("reference.smoothing_tau"),
+    required<double>("reference.feedforward_tau"), required<bool>("reference.filter_position")};
   ControllerParams cp;
   cp.k_pos = required<double>("gains.k_pos");
   cp.k_rot = required<double>("gains.k_rot");
@@ -113,18 +133,21 @@ TiltControlNode::TiltControlNode(const rclcpp::NodeOptions & options)
   state_timeout_ = required<double>("watchdog.state_timeout");
   period_ = required<double>("watchdog.period");
   jump_threshold_ = required<double>("joint_jump_threshold");
+  const double position_tau = required<double>("feedback_position_tau");
   yaw_warn_ = required<double>("yaw_warn");
 
-  const bool positive = rp.max_tilt > 0 && rp.max_rate > 0 && rp.max_accel > 0 && rp.smoothing_tau >= 0 && cp.k_pos > 0 &&
+  const bool positive = rp.max_tilt > 0 && rp.max_rate > 0 && rp.max_accel > 0 && rp.smoothing_tau >= 0 &&
+    rp.feedforward_tau >= 0 && cp.k_pos > 0 &&
     cp.k_rot > 0 && cp.sigma_min > 0 && cp.lambda_max >= 0 && cp.max_linear_speed > 0 &&
     cp.max_angular_speed > 0 && (cp.max_joint_speed.array() > 0).all() &&
     (cp.max_joint_accel.array() > 0).all() && cmd_timeout > 0 && state_timeout_ > 0 && period_ > 0 &&
-    jump_threshold_ > 0 && home_pos_tol_ > 0 && home_rot_tol_ > 0 && speed_scaling_full_ > 0;
+    jump_threshold_ > 0 && position_tau >= 0 && home_pos_tol_ > 0 && home_rot_tol_ > 0 && speed_scaling_full_ > 0;
   if (!positive) {
     throw std::runtime_error("tilt_control: a limit, gain, tolerance or period is not positive");
   }
   ref_ = std::make_unique<ReferenceShaper>(rp);
   ctrl_ = std::make_unique<TiltController>(*kin_, cp, home_);
+  est_ = std::make_unique<JointEstimator>(position_tau);
   watchdog_ = std::make_unique<Watchdog>(cmd_timeout, state_timeout_);
 
   vel_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>(topic_vel, 10);
@@ -228,6 +251,12 @@ void TiltControlNode::on_joint_state(const sensor_msgs::msg::JointState & msg)
   }
   q_ = q;
   q_stamp_ = stamp;
+  // the feedback's positions; a jump or a gap starts the estimate over at the measurement
+  if (jumped || !(dt > 0.0) || dt > kMaxStepDt) {
+    est_->reset(*q);
+  } else {
+    est_->update(*q, velocities_from_state(msg), dt);
+  }
   state_received_ = now_steady();
   watchdog_->on_state(*state_received_);
 
@@ -261,7 +290,7 @@ void TiltControlNode::on_joint_state(const sensor_msgs::msg::JointState & msg)
     return;  // first, duplicate or late sample: next one
   }
   ref_->step(dt);
-  const Joints qdot = ctrl_->step(*q, ref_->value(), ref_->rate(), dt);
+  const Joints qdot = ctrl_->step(est_->value(), ref_->target(), ref_->feedforward(), dt);
   publish_velocity(qdot);
   commanding_ = true;
 
@@ -283,6 +312,7 @@ void TiltControlNode::resync(const char * why)
     ref_->set_command(*last_cmd_);
   }
   ctrl_->reset();
+  est_->reset(*q_);
   RCLCPP_INFO(get_logger(), "resync (%s): reference from measured tilt (%.2f, %.2f) deg", why,
     ref_->value().x() / kDeg, ref_->value().y() / kDeg);
 }

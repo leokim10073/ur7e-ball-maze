@@ -17,6 +17,7 @@
 
 #include "controller_manager_msgs/srv/list_controllers.hpp"
 #include "controller_manager_msgs/srv/switch_controller.hpp"
+#include "maze_arm_control/joint_estimator.hpp"
 #include "maze_arm_control/kinematics.hpp"
 #include "maze_arm_control/reference.hpp"
 #include "maze_arm_control/tilt_controller.hpp"
@@ -36,6 +37,8 @@ extern const std::vector<std::string> kUrJoints;
 // Joint positions in kUrJoints order from a JointState (any order, extra joints ignored);
 // nullopt if one is missing or the message is malformed.
 std::optional<Joints> joints_from_state(const sensor_msgs::msg::JointState & msg);
+// The 6 UR joints' velocities, or none (no or a partial velocity field).
+std::optional<Joints> velocities_from_state(const sensor_msgs::msg::JointState & msg);
 
 class TiltControlNode : public rclcpp::Node
 {
@@ -83,6 +86,7 @@ private:
   std::unique_ptr<ArmKinematics> kin_;
   std::unique_ptr<ReferenceShaper> ref_;
   std::unique_ptr<TiltController> ctrl_;
+  std::unique_ptr<JointEstimator> est_;  // the positions the feedback uses
   std::unique_ptr<Watchdog> watchdog_;
   Eigen::Isometry3d home_;
 

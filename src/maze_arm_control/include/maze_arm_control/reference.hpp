@@ -6,6 +6,13 @@
 // The limits come last so the hard limits hold on the reference itself; the low-pass and the
 // acceleration limit make the rate (used as feed-forward) continuous instead of a spike at every 60 Hz
 // command, and without an abrupt stop at the end of a ramp, which a lagging arm would overshoot.
+// The feed-forward the controller adds is that rate low-passed once more (feedforward_tau): the
+// acceleration limit still lets the rate change by max_accel * dt in one step, and on the robot every
+// such one-step change (a late command, real-time jitter) made the joints ring audibly.
+// That low-pass lags the feed-forward feedforward_tau behind the reference: the arm falls behind while
+// the reference speeds up and runs past it while it brakes (~max_accel * feedforward_tau / k_pos, ~0.2 deg,
+// on any step). filter_position low-passes the position the controller tracks the same way (target()),
+// so position and feed-forward agree again, at feedforward_tau more lag; false: target() = value().
 #pragma once
 
 #include <Eigen/Dense>
@@ -19,6 +26,8 @@ struct ReferenceParams
   double max_rate;       // per axis, rad/s
   double max_accel;      // per axis, rad/s^2
   double smoothing_tau;  // s
+  double feedforward_tau;  // s, low-pass on rate() for feedforward(); 0: none
+  bool filter_position = false;  // target(): value() low-passed with feedforward_tau too
 };
 
 class ReferenceShaper
@@ -35,6 +44,11 @@ public:
 
   Eigen::Vector2d value() const {return value_;}
   Eigen::Vector2d rate() const {return rate_;}
+  // rate() low-passed (feedforward_tau): what the controller adds to its pose-error term
+  Eigen::Vector2d feedforward() const {return feedforward_;}
+  // The position the controller tracks: value(), low-passed like feedforward() with filter_position
+  // (its rate then equals feedforward()); value() itself without.
+  Eigen::Vector2d target() const {return p_.filter_position ? target_ : value_;}
   Eigen::Vector2d command() const {return command_;}
   // The first-order hold's output, which the low-pass follows; the measured command period (0: none yet).
   Eigen::Vector2d held() const {return held_;}
@@ -43,6 +57,14 @@ public:
   // Commands farther apart than this are separate steps, not samples of one signal: they don't update
   // the period. Half the watchdog's 0.2 s command timeout.
   static constexpr double kMaxCommandPeriod = 0.1;  // s
+  // Near the filtered command the correction toward it is at most |error| / kCorrectionTau: the
+  // square-root stop law alone is dead-beat there and switches by up to max_accel * dt each step.
+  static constexpr double kCorrectionTau = 0.02;  // s
+  // Low-pass on the filtered command's rate: dt jitter makes its difference quotient jump.
+  static constexpr double kCommandRateTau = 0.006;  // s
+  // 'Land on target' (end exactly on the command) only while the filtered command moves slower than
+  // this: while tracking a moving command it set the rate to ~error / dt, ~0, for one step.
+  static constexpr double kStillRate = 1e-4;  // rad/s
 
 private:
   ReferenceParams p_;
@@ -55,6 +77,9 @@ private:
   Eigen::Vector2d filtered_rate_ = Eigen::Vector2d::Zero();
   Eigen::Vector2d value_ = Eigen::Vector2d::Zero();
   Eigen::Vector2d rate_ = Eigen::Vector2d::Zero();
+  Eigen::Vector2d command_rate_ = Eigen::Vector2d::Zero();  // filtered_'s rate, low-passed
+  Eigen::Vector2d feedforward_ = Eigen::Vector2d::Zero();
+  Eigen::Vector2d target_ = Eigen::Vector2d::Zero();
 };
 
 }  // namespace maze_arm_control
