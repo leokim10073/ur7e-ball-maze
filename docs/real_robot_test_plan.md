@@ -389,7 +389,7 @@ Copy into #32 (or a lab notes file) and fill in at the lab. Keep the `runs/` fol
 
 **Lab 2026-12-06** · L1, Ø25 ball · tilt_control 9c724b5 + df1088f · `runs/20261206_1152*`–`2236*` (`*_probe_hold_*`), sysid bag `bags/sysid_20261206_221804` (`runs/20261206_221821_probe_sine_x`). Runs 12:05:31–12:07:09 are void: speed slider at 20% after freedrive, so the board did not tilt (tilt_state 0.01°); tilt_probe does not flag this, check `tilt_state` in the run.
 
-**Level re-done during stage 3:** the 12-05 home was ~2.1° (x) / 1.2° (y) off level. Leveled by hand on the pendant, then tilt_x −0.5° from the ball (it rolled toward +x on a level board), set with `tilt_cmd` and read back: `home_joints` [3.1890, −2.6377, −1.3637, 0.8612, 1.5166, −4.7434] in `tilt_control_real.yaml` and `RUN_ARM.md`.
+**Level re-done during stage 3:** the 12-05 home was ~2.1° (x) / 1.2° (y) off level. Leveled by hand on the pendant, then tilt_x −0.5° from the ball (it rolled toward +x on a level board), set with `tilt_cmd` and read back: `home_joints` [3.1890, −2.6377, −1.3637, 0.8612, 1.5166, −4.7434]. After stage 3 re-leveled again by hand (freedrive), ~0.4° about board x (shoulder_lift/elbow/wrist_1 only); at rest the ball no longer rolls anywhere (stiction hides slopes under ~1°): `home_joints` [3.1890, −2.6259, −1.3633, 0.8559, 1.5166, −4.7434] in `tilt_control_real.yaml` and `RUN_ARM.md`.
 
 **The floor is not flat** (new floor material): local slopes ~0.5–1.3°, irregular. On a level board the ball often rolls toward +x (the lower long corridor and the right corridor slope to the +x wall); a dent near (−3, 22) mm traps it. Stiction and the rolling numbers depend on where the ball is. 3.2 was cut short for this reason (not the full table: one or two runs per tilt and direction, several spots).
 
@@ -404,6 +404,18 @@ Copy into #32 (or a lab notes file) and fill in at the lab. Keep the `runs/` fol
 Signs correct (+x → +x, +y → +y): ✓ · smallest tilt that starts the ball: 1–2.5° (by spot) · fitted `c`: stage 4
 
 **3.3:** 3° 0.5 Hz x sine (`bags/sysid_20261206_221636`): the ball sat in the dent and never moved; not usable. Redone at 4° from (−2, 76) mm: `bags/sysid_20261206_221804`, ball rolled x −2…131 mm, up to 292 mm/s, hit the +x wall several times (exclude those parts). Arm in that run: error 0.10° rms, lag 12 ms.
+
+**3.3 extra bags** (4°, 0.5 Hz; fit as in stage 4: k free / k = 1 with Coulomb `fc` and a slope bias, rolling samples away from walls):
+
+| bag (`bags/`) | level | ball | k | `fc` (k = 1) | slope bias (k = 1) |
+|---|---|---|---|---|---|
+| `sysid_20261206_221804` (x) | 1st | above | 1.19 | 0.076 m/s² | +1.5° (toward +x) |
+| `sysid_y_20261206_224217` (y) | 1st | gripper-side corridor, drifts to the +x wall after 6 s | 1.05 | 0.053 | −0.45° |
+| `sysid_x_20261206_230437` (x) | 2nd | from (−4, 73): slides +y to the top wall by 2.5 s (no y tilt), then rolls along it | 1.01 (40 samples) | ≈ 0 | −0.4° |
+| `sysid_x_20261206_230618` (x) | 2nd | same, top wall by 3 s | 1.10 | 0.088 | +0.8° |
+| `sysid_y_20261206_230726` (y) | 2nd | stays in the gripper-side corridor (x −130…−98) for all 10 s; stuck ~1 s near (−99, −114) | 0.99 | 0.102 | −0.74° |
+
+k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-level: the model does not depend on the level, only the slope bias does. The area above the long wall slopes toward +y (both x takes at the 2nd level), so a clean long x run is not possible there.
 
 ### Stage 4: model update
 
