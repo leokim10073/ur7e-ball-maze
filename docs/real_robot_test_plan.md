@@ -270,20 +270,20 @@ If a controller overshoots U-turns: lower `v_ref` / `v_turn` (LQR, MPC) or the P
 
 | Quantity | Assumed now (where) | Measured in | Measured value |
 |---|---|---|---|
-| Arm tilt lag `tau` | sim ~10 ms (identified on the MuJoCo chain); robot default 80 ms (`lqr.yaml`, `mpc.yaml`, `ball_sim.yaml`) | 1.6, 1.7 | |
-| Arm dead time | sim ~20 ms; robot default 50 ms total (`model.delay`) | 1.6 | |
+| Arm tilt lag `tau` | sim ~10 ms (identified on the MuJoCo chain); robot default 80 ms (`lqr.yaml`, `mpc.yaml`, `ball_sim.yaml`) | 1.6, 1.7 | 10 ms small-signal (sine, 2026-12-06 tilt_control); steps 20–40 ms at 1–3° (accel limit) |
+| Arm dead time | sim ~20 ms; robot default 50 ms total (`model.delay`) | 1.6 | arm ~1 ms + first-order hold ~15 ms at 60 Hz; total `d` 60 ms (stage 4) |
 | Joint velocity tracking lag | sim: none (MuJoCo velocity actuators) | 1.6 `joint_velocity` | |
 | Camera frame rate | sim 62.5 fps nominal, ~46 fps with stalls (#43); `/ball/state` 22–28 Hz | 2.1 | |
 | Camera frame gaps | sim: 0.2–0.5 s stalls a few times / 10 s (#43) | 2.1 | |
 | `/ball/state` latency (stamp → receive) | sim: 8 ms capture-to-publish, 20–24 ms median at a subscriber | 2.2 | |
-| Hidden camera latency (before the stamp) | sim: 0 | 2.7 | |
+| Hidden camera latency (before the stamp) | sim: 0 | 2.7 | 10–18 ms (x 10–16, y 18; board pose every 16 ms, so coarse); total dead time 33–41 ms (2026-12-06) |
 | Ball position noise | sim 0.5–0.8 mm rms | 2.6 | |
-| Board tilt vs `/board/tilt_state` | sim: weld, < 0.2° flex | 2.8 | |
+| Board tilt vs `/board/tilt_state` | sim: weld, < 0.2° flex | 2.8 | 2.8 not run (2026-12-06). From the 2.7 sines: mean −0.06 to +0.32°, single frames up to 1.1–2.4° (likely bad pose fits, not checked) |
 | Ball diameter | 25.0 mm (`sim.yaml`, `planner.yaml`, `perception.yaml`) | 0.3 | |
 | Ball mass | 0.064 kg "steel" (`sim.yaml`); the real ball is glass, ~20 g (#19) | 0.3 | |
-| Rolling model `a = 5/7 g sin θ` | all controllers, sim | 3.2 `model_ratio` | |
-| Rolling loss `c` | 0.3 /s (`ball_sim.yaml`), ~1 /s in the sim | 3.2 | |
-| Stiction (smallest tilt that starts the ball) | sim: none | 3.2 | |
+| Rolling model `a = 5/7 g sin θ` | all controllers, sim | 3.2 `model_ratio` | k ≈ 1.0 both axes (3.3 bags, stage 4); y holds 0.44–0.62 were a slope and near-stiction area, not general |
+| Rolling loss `c` | 0.3 /s (`ball_sim.yaml`), ~1 /s in the sim | 3.2 | Coulomb-like 0.085 m/s² (~0.7°) both axes; viscous c not determined (stage 4) |
+| Stiction (smallest tilt that starts the ball) | sim: none | 3.2 | 1–2.5° by spot; floor not flat (local slopes 0.5–1.3°) |
 | Home pose | `sim.yaml` `initial_joints` | 1.2 | |
 
 ---
@@ -370,41 +370,70 @@ Copy into #32 (or a lab notes file) and fill in at the lab. Keep the `runs/` fol
 
 ### Stage 2: camera
 
+**Lab 2026-12-06** · new maze floor, C922 at EXPOSURE=125 GAIN=140 WB=2000, `perception_real.yaml` (marker 34.6 mm, max reprojection 6 px) · tilt_control at 9c724b5 + df1088f (reference and feedback fixes for the joint noise) · 2.7: `runs/20261206_103407_*`, `113909_*`, `114035_*` (x), `114439_*` (y).
+
 | Check | Value | Pass |
 |---|---|---|
-| fps | | ≥ 55 |
+| fps | 58.9 | ≥ 55 ✓ |
 | gaps > 0.2 s in 2 min / max gap (s) | | 0 |
-| `/ball/state` latency median / p95 (ms) | | ≤ 50 |
-| hidden latency: ArUco lag behind tilt_state (ms) | | |
-| total camera dead time (ms) | | ≤ 50 |
-| `tracking_ok` ball rolled (%) | | ≥ 98 |
+| `/ball/state` latency median / p95 (ms) | 22.8 / | ≤ 50 ✓ |
+| hidden latency: ArUco lag behind tilt_state (ms) | x 10–16 (3 runs), y 18; board pose rate 62.5 Hz | |
+| total camera dead time (ms) | x 33–39, y 41 (lag + 22.8 median) | ≤ 50 ✓ |
+| `tracking_ok` ball rolled (%) | 95.5 (board 98%; ball lost along walls; accepted) | ≥ 98 ✗ (accepted) |
 | `tracking_ok` no ball (%) | | 0 |
 | five corners: errors (mm) | | each ≤ 3 |
 | ball noise std x / y (mm), speed noise (mm/s) | | < 0.5 |
-| grip: `drift_max_abs` worst run (°); `start_offset` level before → after (°) | | < 0.5 |
+| grip: `drift_max_abs` worst run (°); `start_offset` level before → after (°) | 2.8 skipped; 2.7 sines: 1.1–2.4 (single frames), `start_offset` −0.04 to +0.01 | < 0.5 (not run) |
 
 ### Stage 3: ball
 
-| Tilt (°) | axis | moved (mm) | accel (m/s²) | model ratio | notes |
-|---|---|---|---|---|---|
-| 0.25 | x | | | | |
-| 0.5 | x | | | | |
-| 1 | x | | | | |
-| 2 | x | | | | |
-| 3 | x | | | | |
-| (same for y) | | | | | |
+**Lab 2026-12-06** · L1, Ø25 ball · tilt_control 9c724b5 + df1088f · `runs/20261206_1152*`–`2236*` (`*_probe_hold_*`), sysid bag `bags/sysid_20261206_221804` (`runs/20261206_221821_probe_sine_x`). Runs 12:05:31–12:07:09 are void: speed slider at 20% after freedrive, so the board did not tilt (tilt_state 0.01°); tilt_probe does not flag this, check `tilt_state` in the run.
 
-Signs correct (+x → +x, +y → +y): ____ · smallest tilt that starts the ball: ____° · fitted `c`: ____ /s
+**Level re-done during stage 3:** the 12-05 home was ~2.1° (x) / 1.2° (y) off level. Leveled by hand on the pendant, then tilt_x −0.5° from the ball (it rolled toward +x on a level board), set with `tilt_cmd` and read back: `home_joints` [3.1890, −2.6377, −1.3637, 0.8612, 1.5166, −4.7434]. After stage 3 re-leveled again by hand (freedrive), ~0.4° about board x (shoulder_lift/elbow/wrist_1 only); at rest the ball no longer rolls anywhere (stiction hides slopes under ~1°): `home_joints` [3.1890, −2.6259, −1.3633, 0.8559, 1.5166, −4.7434] in `tilt_control_real.yaml` and `RUN_ARM.md`.
+
+**The floor is not flat** (new floor material): local slopes ~0.5–1.3°, irregular. On a level board the ball often rolls toward +x (the lower long corridor and the right corridor slope to the +x wall); a dent near (−3, 22) mm traps it. Stiction and the rolling numbers depend on where the ball is. 3.2 was cut short for this reason (not the full table: one or two runs per tilt and direction, several spots).
+
+| Check | x | y |
+|---|---|---|
+| 3.1 sign (2°, old home) | +4.4 mm ✓ | +23.8 mm ✓ |
+| smallest tilt that starts the ball (moves > 10 mm) | 1–2.5° by spot (+x 1° at one spot, ±2° not at the dent; −x 2.5°) | 1.5–2.5° by spot and sign |
+| `model_ratio` while rolling (accel at full tilt, rolling samples only) | 0.99, 1.02, 1.05 (1–2°), 1.12 (2.6°) | +3°: 0.44, 0.46; −3°: 0.62 (all from the gap at (−120, −50)) |
+| rolling loss | small (ratio ≈ 1) | ≈ 0.18 m/s² (~1.5° equivalent) with ~0.25° slope toward −y; floor maybe anisotropic, or that area rough (not checked at a second spot) |
+| `c` fit | stage 4 (from the sysid bag, x only) | hold runs only |
+
+Signs correct (+x → +x, +y → +y): ✓ · smallest tilt that starts the ball: 1–2.5° (by spot) · fitted `c`: stage 4
+
+**3.3:** 3° 0.5 Hz x sine (`bags/sysid_20261206_221636`): the ball sat in the dent and never moved; not usable. Redone at 4° from (−2, 76) mm: `bags/sysid_20261206_221804`, ball rolled x −2…131 mm, up to 292 mm/s, hit the +x wall several times (exclude those parts). Arm in that run: error 0.10° rms, lag 12 ms.
+
+**3.3 extra bags** (4°, 0.5 Hz; fit as in stage 4: k free / k = 1 with Coulomb `fc` and a slope bias, rolling samples away from walls):
+
+| bag (`bags/`) | level | ball | k | `fc` (k = 1) | slope bias (k = 1) |
+|---|---|---|---|---|---|
+| `sysid_20261206_221804` (x) | 1st | above | 1.19 | 0.076 m/s² | +1.5° (toward +x) |
+| `sysid_y_20261206_224217` (y) | 1st | gripper-side corridor, drifts to the +x wall after 6 s | 1.05 | 0.053 | −0.45° |
+| `sysid_x_20261206_230437` (x) | 2nd | from (−4, 73): slides +y to the top wall by 2.5 s (no y tilt), then rolls along it | 1.01 (40 samples) | ≈ 0 | −0.4° |
+| `sysid_x_20261206_230618` (x) | 2nd | same, top wall by 3 s | 1.10 | 0.088 | +0.8° |
+| `sysid_y_20261206_230726` (y) | 2nd | stays in the gripper-side corridor (x −130…−98) for all 10 s; stuck ~1 s near (−99, −114) | 0.99 | 0.102 | −0.74° |
+
+k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-level: the model does not depend on the level, only the slope bias does. The area above the long wall slopes toward +y (both x takes at the 2nd level), so a clean long x run is not possible there.
 
 ### Stage 4: model update
 
 | | value | went into |
 |---|---|---|
-| total dead time `d` (ms) | | `lqr.yaml`, `mpc.yaml` `model.delay`, `ball_sim.yaml` |
-| `tau` (ms) | | `model.tau`, `ball_sim.yaml` |
-| `c` (1/s) | | `model.c`, `ball_sim.yaml`, `sim.yaml` |
-| offline: each controller stays in the corridor at `d` | PID / LQR / MPC | |
-| MPC `r_du` used on the robot | | |
+**2026-12-06 (offline)** · data: 1.6 sines with tilt_control 9c724b5 + df1088f (`runs/20261206_11*_probe_sine_*`), 2.2/2.7, 3.2 holds, 3.3 bags (see stage 3). Fit: a = k·5/7 g sin θ − c·v − f_c·sign v + bias on rolling samples (|v| > 20 mm/s, > 3 mm from a wall ±0.1 s), accel/speed from a centred Savitzky-Golay filter, θ from `tilt_state` 14 ms before the ball stamp.
+
+| | value | went into |
+|---|---|---|
+| total dead time `d` (ms) | **60** (52–70; PID ~53, no control period) = arm 1 + first-order hold ~15 (one 60 Hz command period, from `reference.cpp`, not measured) + camera 37 (hidden 14 + `/ball/state` latency 22.8) + period 8. The 12-05 step delays would give 85–100 ms (large steps, worst case) | `lqr.yaml`, `mpc.yaml` `model.delay` 0.05 → 0.06, `ball_sim.yaml` `delay` 0.05 → 0.06 |
+| `tau` (ms) | **10** (sine lag 10–12 ms in total; a 0.5 Hz sine can't split tau from delay). Steps are amplitude dependent (8 rad/s² limit in tilt_control): tau/delay 11/22 ms at 0.25°, 20/34 at 1°, 28/47 at 2°, 40/53 at 3° | `model.tau` 0.08 → 0.01, `ball_sim.yaml` `tau` 0.08 → 0.01 |
+| `c` (1/s) | **not determined** (0 ± 0.3 with a Coulomb term). The loss is Coulomb-like: f_c 0.085 m/s² (~0.7°) on both axes (x 0.084 ± 0.008, y 0.086 ± 0.011), flat over 30–160 mm/s. Viscous-only stand-in c 0.82 (x) / 0.64 (y). k ≈ 1.0 on both axes (fits 0.9–1.19; > 1 on x likely floor slope leaking in). x and y need no separate values | `ball_sim.yaml` `c` 0.3 → 0.8; `model.c` left 0.3 (feed-forward only) |
+| floor slope bias | x +0.8 to +1.5° (toward +x), y −0.4 to −0.7° near x ≈ −120; by spot, not one number. Residual ~1° rms is floor shape | not modelled; integral action |
+| offline: each controller stays in the corridor at `d` | PID ✓ / LQR ✓ / MPC ✓: U path, delay 30–130 ms, tau 10 and 30 ms, ≤ 0.4 mm outside. Randomized near the measured plant (tau 5–40 ms, delay 50–80 ms, c 0.3–1.2): 100% | |
+| offline on a rough floor (assumed, not fitted: ±0.8° slope field + 0.5° slope, 0.08 m/s² Coulomb, stiction 1.5°) | success line / L / U: PID 25 / 0 / 0%, LQR 80 / 30 / 5%, MPC 65 / 65 / 20%. PID tops out near 3° and stalls | stage 5 risk: the floor, not the delay |
+| MPC `r_du` used on the robot | 2e4 (d < 90 ms; stays in the corridor up to 130 ms with 2e4 and 0) | |
+
+`compare_controllers.py --runs 50` after the change: U time to goal PID / LQR / MPC 12.9 / 7.4 / 6.3 s (was 11.6 / 6.9 / 5.6); delay sweep 30–110 ms all ≤ 0.6 mm outside (MPC 0.1 left by 36.6 mm at 110 ms before). Its randomized rows draw the plant tau from 60–100 ms (hard-coded), so with the model at 10 ms MPC drops to 88% on U: not the measured plant. PID: camera dead time 37 ms > 30 ms and no predictor (#46): expect overshoot in U-turns. Sim update (step 5) not done: randomized ranges in `compare_controllers.py`, Coulomb loss/slope/stiction in `ball_sim`, ball mass 0.0205 kg (#19), hidden camera latency 14 ms in `sim.yaml`.
 
 ### Stage 5: closed loop (one row per run)
 

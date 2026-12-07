@@ -59,8 +59,9 @@ def test_plan_respects_tilt_and_rate_limits(cftoc, lqr_params):
     plan = cftoc.solve(state(px=-0.15), ref_const(cftoc.N), u_prev)
     assert plan.ok
     check_plan_limits(plan, u_prev, lim['max_tilt'], lim['max_rate'], cftoc.dt)
-    # far from the reference, the first steps ramp at the rate limit
-    assert plan.U[0, 0] == pytest.approx(lim['max_rate'] * cftoc.dt, abs=1e-6)
+    # far from the reference, the first steps ramp at the rate limit (to OSQP's tolerance: with a
+    # small model.tau, e.g. 10 ms, polish leaves the first step ~0.1% under the limit)
+    assert plan.U[0, 0] == pytest.approx(lim['max_rate'] * cftoc.dt, rel=2e-3)
 
 
 def test_at_rest_on_reference_commands_zero(cftoc):
@@ -217,10 +218,11 @@ def test_step_output_is_limited_and_tracked_by_observer(mpc_ctrl, lqr_params):
     assert np.abs(outs[-1]).max() > 0.0
 
 
-def test_delay_prediction_uses_commands_in_flight(mpc_ctrl):
+def test_delay_prediction_uses_commands_in_flight(mpc_ctrl, lqr_params):
     ctrl = mpc_ctrl
-    assert ctrl.n_delay == 3                       # 0.05 s at 60 Hz
-    for _ in range(3):
+    assert ctrl.n_delay == round(lqr_params['model']['delay'] / ctrl.dt)   # e.g. 0.06 s at 60 Hz: 4
+    assert ctrl.n_delay >= 2
+    for _ in range(ctrl.n_delay):
         ctrl.step(far_ref(ctrl.N), np.zeros(2), np.zeros(2), ctrl.dt)
     pending = [u.copy() for u in ctrl._pending]
     assert np.abs(np.array(pending)).max() > 0.0
