@@ -281,9 +281,9 @@ If a controller overshoots U-turns: lower `v_ref` / `v_turn` (LQR, MPC) or the P
 | Board tilt vs `/board/tilt_state` | sim: weld, < 0.2° flex | 2.8 | 2.8 not run (2026-12-06). From the 2.7 sines: mean −0.06 to +0.32°, single frames up to 1.1–2.4° (likely bad pose fits, not checked) |
 | Ball diameter | 25.0 mm (`sim.yaml`, `planner.yaml`, `perception.yaml`) | 0.3 | |
 | Ball mass | 0.064 kg "steel" (`sim.yaml`); the real ball is glass, ~20 g (#19) | 0.3 | |
-| Rolling model `a = 5/7 g sin θ` | all controllers, sim | 3.2 `model_ratio` | |
+| Rolling model `a = 5/7 g sin θ` | all controllers, sim | 3.2 `model_ratio` | x ≈ 1.0–1.1; y 0.44–0.62 (2026-12-06, one area) |
 | Rolling loss `c` | 0.3 /s (`ball_sim.yaml`), ~1 /s in the sim | 3.2 | |
-| Stiction (smallest tilt that starts the ball) | sim: none | 3.2 | |
+| Stiction (smallest tilt that starts the ball) | sim: none | 3.2 | 1–2.5° by spot; floor not flat (local slopes 0.5–1.3°) |
 | Home pose | `sim.yaml` `initial_joints` | 1.2 | |
 
 ---
@@ -387,16 +387,23 @@ Copy into #32 (or a lab notes file) and fill in at the lab. Keep the `runs/` fol
 
 ### Stage 3: ball
 
-| Tilt (°) | axis | moved (mm) | accel (m/s²) | model ratio | notes |
-|---|---|---|---|---|---|
-| 0.25 | x | | | | |
-| 0.5 | x | | | | |
-| 1 | x | | | | |
-| 2 | x | | | | |
-| 3 | x | | | | |
-| (same for y) | | | | | |
+**Lab 2026-12-06** · L1, Ø25 ball · tilt_control 9c724b5 + df1088f · `runs/20261206_1152*`–`2236*` (`*_probe_hold_*`), sysid bag `bags/sysid_20261206_221804` (`runs/20261206_221821_probe_sine_x`). Runs 12:05:31–12:07:09 are void: speed slider at 20% after freedrive, so the board did not tilt (tilt_state 0.01°); tilt_probe does not flag this, check `tilt_state` in the run.
 
-Signs correct (+x → +x, +y → +y): ____ · smallest tilt that starts the ball: ____° · fitted `c`: ____ /s
+**Level re-done during stage 3:** the 12-05 home was ~2.1° (x) / 1.2° (y) off level. Leveled by hand on the pendant, then tilt_x −0.5° from the ball (it rolled toward +x on a level board), set with `tilt_cmd` and read back: `home_joints` [3.1890, −2.6377, −1.3637, 0.8612, 1.5166, −4.7434] in `tilt_control_real.yaml` and `RUN_ARM.md`.
+
+**The floor is not flat** (new floor material): local slopes ~0.5–1.3°, irregular. On a level board the ball often rolls toward +x (the lower long corridor and the right corridor slope to the +x wall); a dent near (−3, 22) mm traps it. Stiction and the rolling numbers depend on where the ball is. 3.2 was cut short for this reason (not the full table: one or two runs per tilt and direction, several spots).
+
+| Check | x | y |
+|---|---|---|
+| 3.1 sign (2°, old home) | +4.4 mm ✓ | +23.8 mm ✓ |
+| smallest tilt that starts the ball (moves > 10 mm) | 1–2.5° by spot (+x 1° at one spot, ±2° not at the dent; −x 2.5°) | 1.5–2.5° by spot and sign |
+| `model_ratio` while rolling (accel at full tilt, rolling samples only) | 0.99, 1.02, 1.05 (1–2°), 1.12 (2.6°) | +3°: 0.44, 0.46; −3°: 0.62 (all from the gap at (−120, −50)) |
+| rolling loss | small (ratio ≈ 1) | ≈ 0.18 m/s² (~1.5° equivalent) with ~0.25° slope toward −y; floor maybe anisotropic, or that area rough (not checked at a second spot) |
+| `c` fit | stage 4 (from the sysid bag, x only) | hold runs only |
+
+Signs correct (+x → +x, +y → +y): ✓ · smallest tilt that starts the ball: 1–2.5° (by spot) · fitted `c`: stage 4
+
+**3.3:** 3° 0.5 Hz x sine (`bags/sysid_20261206_221636`): the ball sat in the dent and never moved; not usable. Redone at 4° from (−2, 76) mm: `bags/sysid_20261206_221804`, ball rolled x −2…131 mm, up to 292 mm/s, hit the +x wall several times (exclude those parts). Arm in that run: error 0.10° rms, lag 12 ms.
 
 ### Stage 4: model update
 
