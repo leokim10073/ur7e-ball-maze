@@ -54,7 +54,8 @@ class LqrPathController(PidPathController):
                                         p['rate_hz'], g=p['model']['g'])
         return cls(tracker, law, reference=p.get('reference'), rate_hz=p['rate_hz'],
                    state_timeout=p['watchdog']['state_timeout'],
-                   abort_timeout=p['watchdog']['abort_timeout'])
+                   abort_timeout=p['watchdog']['abort_timeout'],
+                   max_age=p['model'].get('max_age', 0.0))
 
     # the base class calls its control law "pid"; give it a neutral name too
     @property
@@ -91,6 +92,6 @@ class LqrPathController(PidPathController):
 
     def _law_step(self, dt):
         if not self.moving_reference:
-            return self.law.step(self.target, self.pos, self.vel, dt)
+            return self.law.step(self.target, self.pos_now, self.vel_now, dt)
         self.target, v_ref = self.reference()
-        return self.law.step(self.target, self.pos, self.vel, dt, v_ref=v_ref)
+        return self.law.step(self.target, self.pos_now, self.vel_now, dt, v_ref=v_ref)
