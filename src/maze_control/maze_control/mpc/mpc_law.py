@@ -241,6 +241,10 @@ class MPCController:
         self.n_fail = 0
         self.last_plan = None
         self.solve_times = collections.deque(maxlen=600)   # last 10 s at 60 Hz
+        # The latest QP solve, for the node's solve log: its count since the
+        # start, and (wall time [s], solver ok, largest corridor slack [m]).
+        self.n_solves = 0
+        self.last_solve = None
 
     @classmethod
     def from_params(cls, model, mpc, limits, rate_hz, g=G):
@@ -310,6 +314,8 @@ class MPCController:
         else:
             plan = self.cftoc.solve(self._predict(pos, vel), ref, self.u)
             self.solve_times.append(plan.t_solve)
+            self.n_solves += 1
+            self.last_solve = (plan.t_solve, plan.ok, float(np.max(plan.S)))
             if plan.ok and plan.t_solve <= self.solve_budget:
                 self.last_plan, self.n_fail, self.mode = plan, 0, 'ok'
                 u_des = plan.U[:, 0]
