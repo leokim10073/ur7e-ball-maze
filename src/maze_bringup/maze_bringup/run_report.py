@@ -6,7 +6,7 @@
 Start it before the planner's first route, or put the ball back at the start so the planner replans:
 the run starts at the first route planned after this node starts and ends when the ball's center is
 in the goal pocket, after `timeout` s, or on Ctrl-C. It prints a summary and writes
-<out_dir>/<time>_<label>/{summary.yaml,states.csv}.
+<out_dir>/<time>_<label>/{summary.yaml,states.csv} (and mpc_solve.csv, see below).
 
 At the start of a run it warns if /ball/state arrived below `min_state_rate` Hz (default 55; 0 = no
 check) over the last second: the C922 falls to 30 fps when c922_setup.sh has not run since the
@@ -15,6 +15,10 @@ camera started or the image is too dark (stage 5, 2026-12-07: every L2 run was a
 states.csv has one row per /ball/state: the ball state, its cross-track error and wall clearance,
 the last /board/tilt_cmd and /board/tilt_state before it (rad), and `plan`, the number of routes so
 far (a replan is a step in it). Same columns for every controller.
+
+With the MPC it also writes mpc_solve.csv: one row per QP solve during the run (from /mpc/solve),
+with the solve time, the law's mode (ok / fallback / level / late), how far the plan leaves its
+corridors and the ball position; `t` is the clock of states.csv. No file for the PID and the LQR.
 
 Wall contacts use the CAD walls (maze_CAD/scripts, run from the repo root as for maze_cad_map):
 a contact starts when the ball's surface comes within 0.5 mm of a wall. `wall_hits` counts them from
@@ -41,10 +45,13 @@ from maze_interfaces.msg import BallState, BoardTilt, MazeMap, PlannedRoute
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 
-from .metrics import STATE_COLUMNS, RunRecorder, stamp_rate
+from std_msgs.msg import Float64MultiArray
+
+from .metrics import MPC_SOLVE_COLUMNS, STATE_COLUMNS, RunRecorder, mpc_solve_row, stamp_rate
 
 BEST_EFFORT = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
 RELIABLE = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE)
+MPC_SOLVE = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=200, reliability=ReliabilityPolicy.RELIABLE)
 LATCHED = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE,
                      durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
@@ -115,6 +122,7 @@ class RunReport(Node):
         self.rec = None
         self.t0 = self._now()
         self._pending_route = None
+        self.mpc_solves = []  # MPC_SOLVE_COLUMNS rows of this run
         try:
             self.walls = cad_walls(self.cad_scripts, self.level)
         except (OSError, KeyError, AttributeError) as e:
@@ -126,6 +134,7 @@ class RunReport(Node):
         self.create_subscription(BallState, "/ball/state", self.on_state, BEST_EFFORT)
         self.create_subscription(BoardTilt, "/board/tilt_cmd", self.on_cmd, RELIABLE)
         self.create_subscription(BoardTilt, "/board/tilt_state", self.on_tilt_state, BEST_EFFORT)
+        self.create_subscription(Float64MultiArray, "/mpc/solve", self.on_mpc_solve, MPC_SOLVE)
         if self.meta["platform"] == "sim":
             self.create_subscription(PoseStamped, "/sim/board/pose", self.on_board_pose, 10)
             self.create_subscription(PoseStamped, "/sim/ball/pose", self.on_ball_pose, 10)
@@ -193,6 +202,11 @@ class RunReport(Node):
         if self.rec is not None:
             self.rec.on_tilt_state(msg.tilt_x, msg.tilt_y)
 
+    def on_mpc_solve(self, msg):
+        if self.rec is not None and self.rec.start_time is not None and not self.finished \
+                and len(msg.data) == len(MPC_SOLVE_COLUMNS) - 1:
+            self.mpc_solves.append(mpc_solve_row(self._now(), msg.data))
+
     def on_timer(self):
         if self.rec is not None and self._pending_route is not None and self._now() > 0.0:
             msg, received = self._pending_route
@@ -228,6 +242,11 @@ class RunReport(Node):
             w = csv.writer(f)
             w.writerow(STATE_COLUMNS)
             w.writerows(self.rec.samples)
+        if self.mpc_solves:
+            with open(out / "mpc_solve.csv", "w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(MPC_SOLVE_COLUMNS)
+                w.writerows(self.mpc_solves)
         if self.rec.truth_samples:
             with open(out / "truth.csv", "w", newline="") as f:
                 w = csv.writer(f)

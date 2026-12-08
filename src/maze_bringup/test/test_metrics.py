@@ -159,3 +159,13 @@ def test_state_rows_carry_the_last_tilts_and_the_plan_number():
     assert (rows[1]["tilt_state_x"], rows[1]["tilt_state_y"]) == (0.025, 0.01)
     assert [r["plan"] for r in rows] == [1, 1, 2]
     assert rec.summary()["max_tilt_cmd_deg"] == pytest.approx(np.degrees(0.03))  # pre-run cmd not counted
+
+
+def test_mpc_solve_row_names_the_mode():
+    from maze_bringup.metrics import MPC_SOLVE_COLUMNS, mpc_solve_row
+
+    row = mpc_solve_row(12.5, [9.87654, 1.0, 2.0, 3.0, 1.23456, -0.1, 0.05])
+    assert dict(zip(MPC_SOLVE_COLUMNS, row)) == {
+        "t": 12.5, "solve_ms": 9.877, "solver_ok": 1, "mode": "fallback", "n_fail": 3,
+        "slack_max_mm": 1.235, "x": -0.1, "y": 0.05}
+    assert mpc_solve_row(0.0, [1.0, 0.0, 9.0, 0.0, 0.0, 0.0, 0.0])[3] == "9"  # a mode this list does not know
