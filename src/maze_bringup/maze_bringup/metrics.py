@@ -86,6 +86,14 @@ def stamp_rate(stamps: Sequence[float], min_count: int = 10) -> float:
     return (len(stamps) - 1) / (stamps[-1] - stamps[0])
 
 
+# states.csv: one row per /ball/state. New columns go at the end so older readers keep working.
+# tilt_cmd_* and tilt_state_* are the last /board/tilt_cmd and /board/tilt_state before the row
+# (rad; NaN until the first one). plan counts the routes so far (1 = the first), so a replan is a
+# step in it.
+STATE_COLUMNS = ["t", "stamp", "x", "y", "vx", "vy", "tracking_ok", "cross_track", "wall_clearance",
+                 "tilt_cmd_x", "tilt_cmd_y", "tilt_state_x", "tilt_state_y", "plan"]
+
+
 @dataclass
 class RunRecorder:
     goal: Tuple[float, float]
@@ -110,7 +118,9 @@ class RunRecorder:
     states_ok: int = 0
     max_cmd: List[float] = field(default_factory=lambda: [0.0, 0.0])
     max_state: List[float] = field(default_factory=lambda: [0.0, 0.0])
-    samples: List[Tuple] = field(default_factory=list)  # t, stamp, x, y, vx, vy, ok, cross_track, clearance
+    samples: List[Tuple] = field(default_factory=list)  # one STATE_COLUMNS row per ball state
+    _cmd: Tuple[float, float] = (float("nan"), float("nan"))  # last tilt_cmd (also before the run starts)
+    _tilt: Tuple[float, float] = (float("nan"), float("nan"))  # last tilt_state
     truth_samples: List[Tuple] = field(default_factory=list)  # t, x, y, clearance, corridor excursion
     _corridors: List[Rect] = field(default_factory=list)
     _truth: Optional[ContactCounter] = None
@@ -170,13 +180,15 @@ class RunRecorder:
                 self._touching = False
             if np.hypot(x - self.goal[0], y - self.goal[1]) < self.goal_radius:
                 self.goal_time = t
-        self.samples.append((t, stamp, x, y, vx, vy, int(ok), xt, clr))
+        self.samples.append((t, stamp, x, y, vx, vy, int(ok), xt, clr, *self._cmd, *self._tilt, self.plans))
 
     def on_tilt_cmd(self, tx: float, ty: float) -> None:
+        self._cmd = (tx, ty)
         if self.running:
             self.max_cmd = [max(self.max_cmd[0], abs(tx)), max(self.max_cmd[1], abs(ty))]
 
     def on_tilt_state(self, tx: float, ty: float) -> None:
+        self._tilt = (tx, ty)
         if self.running:
             self.max_state = [max(self.max_state[0], abs(tx)), max(self.max_state[1], abs(ty))]
 
