@@ -24,6 +24,10 @@ the rolling loss.
 
 * theta is not measured: it is estimated by running the lag model on the
   commands this controller sent (open-loop observer).
+* State age (state_now): the control timer and the camera are not
+  synchronized, so the latest ball state is 0 to one period old when a step
+  runs. The path controller moves it to the step's time by the model with the
+  tilt held, before the tracker and step use it (#58).
 * Dead time: the commands already sent but not yet acting are known, so the
   state is predicted ``delay`` ahead through the model before applying K
   (a Smith-predictor style prediction). ``delay = 0`` turns this off.
@@ -128,6 +132,17 @@ def design_gain(c, tau, dt, q_pos, q_vel, q_tilt, r, q_int=0.0, g=G, r_du=0.0):
     return K.ravel(), Ad, Bd
 
 
+def age_state(pos, vel, theta, age, k, c):
+    """Ball position and velocity ``age`` seconds after they were measured,
+    by the model with the tilt held at theta: a = k theta - c v. Meant for an
+    age of up to a few control periods (the path controller caps it)."""
+    pos, vel = np.asarray(pos, float), np.asarray(vel, float)
+    if age <= 0.0:
+        return pos, vel
+    a = k * np.asarray(theta, float) - c * vel
+    return pos + vel * age + 0.5 * a * age * age, vel + a * age
+
+
 # ------------------------------------------------------------------ controller
 class LQRController:
     """Same interface as pid_law.PIDController: step / step_zero / reset."""
@@ -197,6 +212,10 @@ class LQRController:
         return x
 
     # -------------------------------------------------------------- interface
+    def state_now(self, pos, vel, age):
+        """(pos, vel) of a ball state ``age`` seconds old, moved to now."""
+        return age_state(pos, vel, self.theta, age, self.k_ball, self.c)
+
     def steady_tilt(self, v_ref):
         """Tilt that holds the ball at v_ref against the model's rolling loss."""
         return self.c * np.asarray(v_ref, float) / self.k_ball

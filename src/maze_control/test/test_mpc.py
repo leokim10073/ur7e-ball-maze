@@ -457,6 +457,20 @@ def test_mpc_stays_in_corridor_on_L(run_mpc, lqr_params, sim_params):
     assert mpc_v < 0.003, f'MPC leaves the corridor by {mpc_v * 1000:.1f} mm'
 
 
+def test_mpc_with_an_unsynchronized_camera(mpc_params, sim_params):
+    """50 Hz ball states into the 60 Hz timer, each moved to the update time
+    (model.max_age, as the LQR's): the goal is reached."""
+    max_age = mpc_params['model']['max_age']
+    assert 0.0 < max_age <= 2.1 / mpc_params['rate_hz']   # about two periods
+    path, p0, T = SCENARIOS['L']
+    ctrl = MpcPathController.from_params(mpc_params)
+    arc, corr, pose_corr = corridors_for(path, 0.02)
+    ctrl.on_route(path, arc, corr, pose_corr, plan_id=1)
+    sim = BallSim.from_params(sim_params, pos0=p0)
+    log = run_closed_loop(ctrl, sim, path, T, state_period=1 / 50.0, state_phase=0.003)
+    assert dist_to_goal(log, path)[-1] < 0.01
+
+
 def test_mpc_with_noise_and_delay(run_mpc):
     log, path, ctrl = run_mpc('L', half_width=0.02, noise_pos=3e-4, delay=0.08)
     assert dist_to_goal(log, path)[-1] < 0.01
