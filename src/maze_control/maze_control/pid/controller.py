@@ -9,6 +9,12 @@ Tracking loss (contract 2 in docs/interfaces.md): no good ball state for
 back the run carries on. Lost for ``abort_timeout`` during a run stops the
 run: it stays stopped, even if states come back, until a new path starts the
 next run.
+
+Done (status ``done``): once the ball centre is within ``tracker.done_radius``
+of the goal it is in the goal pocket and cannot be steered out, so the board
+ramps back to level (rate limited, as on a timeout) and stays there until a new
+path starts the next run. Done takes precedence over the watchdog: a ball lost
+from view in the pocket keeps the status ``done``.
 """
 
 import numpy as np
@@ -44,10 +50,7 @@ class PidPathController:
     def from_params(cls, p):
         """Build from the nested ``ros__parameters`` dict of config/pid.yaml."""
         lim, pid, trk = p['limits'], p['pid'], p['tracker']
-        tracker = PathTracker(lookahead=trk['lookahead'],
-                              goal_tol=trk['goal_tol'],
-                              search_ahead=trk['search_ahead'],
-                              search_back=trk['search_back'])
+        tracker = PathTracker.from_params(trk)
         ctrl = PIDController(kp=pid['kp'], ki=pid['ki'], kd=pid['kd'],
                              i_zone=pid['i_zone'],
                              i_max=pid['i_max'],
@@ -59,11 +62,14 @@ class PidPathController:
 
     def on_path(self, points):
         """Load a path. Returns False if it equals the current one (a
-        republished path must not reset the progress along it)."""
+        republished path must not reset the progress along it, except after
+        done)."""
         pts = np.asarray(points, float).reshape(-1, 2)
         old = self._raw_path
+        # After done, the same path again is a replan (the ball put back at
+        # the start): a new run. In the pocket, it only re-latches done.
         if old is not None and pts.shape == old.shape \
-                and np.allclose(pts, old, atol=1e-6):
+                and np.allclose(pts, old, atol=1e-6) and not self.tracker.done:
             return False
         self._raw_path = pts
         self.tracker.set_path(pts)
@@ -84,10 +90,12 @@ class PidPathController:
         self.t_last = t
 
         if self.t_state is not None and t - self.t_state > self.abort_timeout \
-                and self.tracker.has_path:
+                and self.tracker.has_path and not self.tracker.done:
             self.stopped = True       # tracking lost for good during a run: stop it
 
-        if self.stopped:
+        if self.tracker.done:
+            self.status = 'done'      # latched: level the board until a new path
+        elif self.stopped:
             self.status = 'stopped'
         elif self.t_state is None:
             self.status = 'no_state'
@@ -97,8 +105,11 @@ class PidPathController:
             self.status = 'no_path'
         else:
             self.target = self.tracker.update(self.pos)
-            self.status = 'reached' if self.tracker.reached else 'tracking'
-            return self._law_step(dt)
+            if self.tracker.done:
+                self.status = 'done'  # just got into the pocket
+            else:
+                self.status = 'reached' if self.tracker.reached else 'tracking'
+                return self._law_step(dt)
         return self.pid.step_zero(dt)
 
     def _law_step(self, dt):
