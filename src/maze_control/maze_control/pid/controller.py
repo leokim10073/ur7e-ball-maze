@@ -21,12 +21,17 @@ import numpy as np
 
 from ..common.path_tracker import PathTracker
 from .pid_law import PIDController
+from .unstick import Unstick
 
 
 class PidPathController:
     def __init__(self, tracker, pid, rate_hz=60.0, state_timeout=0.2,
-                 abort_timeout=2.0, max_age=0.0):
-        """``max_age`` (> 0, and a law with ``state_now``, i.e. the LQR and
+                 abort_timeout=2.0, max_age=0.0, unstick=None):
+        """``unstick``: an Unstick for the PID law (see unstick.py); None =
+        off. The LQR and the MPC have their own ``_law_step`` and do not use
+        it.
+
+        ``max_age`` (> 0, and a law with ``state_now``, i.e. the LQR and
         the MPC): an update runs on the latest ball state moved to the update
         time, its age (update time minus arrival time) capped at max_age.
         The timer and the camera are not synchronized, so without it an
@@ -38,6 +43,7 @@ class PidPathController:
                              f'state_timeout ({state_timeout} s)')
         self.tracker = tracker
         self.pid = pid
+        self.unstick = unstick if unstick is not None else Unstick()
         self.rate_hz = float(rate_hz)
         # longest dt one update integrates, after a stall (the node raises it
         # when states, not the timer, set the update times)
@@ -71,7 +77,8 @@ class PidPathController:
                              max_rate=lim['max_rate'])
         return cls(tracker, ctrl, rate_hz=p['rate_hz'],
                    state_timeout=p['watchdog']['state_timeout'],
-                   abort_timeout=p['watchdog']['abort_timeout'])
+                   abort_timeout=p['watchdog']['abort_timeout'],
+                   unstick=Unstick(**p.get('unstick', {})))
 
     def on_path(self, points):
         """Load a path. Returns False if it equals the current one (a
@@ -124,6 +131,7 @@ class PidPathController:
             else:
                 self.status = 'reached' if self.tracker.reached else 'tracking'
                 return self._law_step(dt)
+        self.unstick.reset()
         return self.pid.step_zero(dt)
 
     def _state_now(self, t):
@@ -138,5 +146,17 @@ class PidPathController:
     def _law_step(self, dt):
         """One step of the control law while tracking (self.target and
         self.pos_now / vel_now are set). Controllers with another kind of
-        reference override this."""
+        reference override this.
+
+        A ball stalled under the PID's push is rolled back first (status
+        ``unstick``, see unstick.py); at the goal (reached) the PID holds
+        it."""
+        if self.tracker.reached:
+            self.unstick.reset()
+        else:
+            dist_goal = float(np.linalg.norm(self.pos_now - self.tracker.goal))
+            back = self.unstick.update(self.pos_now, self.pid.u, dist_goal, dt)
+            if back is not None:
+                self.status = 'unstick'
+                return self.pid.step_open(back, dt)
         return self.pid.step(self.target, self.pos_now, self.vel_now, dt)
