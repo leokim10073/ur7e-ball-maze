@@ -1,4 +1,4 @@
-# Stage 5 robot runs, 2026-12-07 (L1)
+# Stage 5 robot runs, 2026-12-07 (L1; `pid_L2/` is L2)
 
 `run_report` folders (`summary.yaml` + `states.csv`), one folder per variant. Results and figures:
 `docs/real_robot_test_plan.md`, stage 5.
@@ -13,6 +13,7 @@
 | `lqr_retest/` | main 5ce3942 (same code and config as `lqr/`) | `193140`, `193444`, `193516`: a rerun, because the operator suspected the `lqr/` set |
 | `pid_retest/` | main 5ce3942 (PID = `pid_integral/`'s code) | `193834`, `193903`, `193930`: a second set of main's PID |
 | `mpc/` | main 5ce3942 (MPC, `v_ref` 0.2) | `192606`, `192638`, `192707` |
+| `pid_L2/` | main 5ce3942 (PID, `pid.yaml` unchanged), **level L2** | `195839` (timeout), `200608`, `200944`; `200337` is **void** (tilt_control halted, board never moved). `200944` ran after `i_max` was edited in src, but it was not built: main's 3° was in effect |
 
 - **Naming caveat:** the run folders and labels in `pid_thresholds/` and `pid_displacement/` say
   `robot_pid_integral_L1_*` because the run script's TAG was not changed between branches. The
@@ -21,5 +22,5 @@
 - **Void run:** `pid_integral/20261207_184406_robot_pid_integral_L1_1`: the board never moved
   (max tilt_state 0.007°) and the run was ended with Ctrl-C. Most likely the build had not
   finished or the speed slider was low. Kept for the record; not in the figures or the stats.
-- `logs/` (`<time>_L1_run<n>.{pid|lqr|mpc,planner,report}.log`) exist for `pid_thresholds/`, `lqr/`, `lqr_retest/`, `pid_retest/`, `mpc/` and
+- `logs/` (`<time>_L1_run<n>.{pid|lqr|mpc,planner,report}.log`) exist for `pid_thresholds/`, `lqr/`, `lqr_retest/`, `pid_retest/`, `mpc/`, `pid_L2/` and
   `pid_displacement/` only; the run script started saving them after the `pid_integral` runs.

@@ -461,6 +461,9 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 | 20 (L1, 2026-12-07 19:26) | MPC | main@5ce3942 (#89; mpc.yaml: v_ref 0.2, v_turn 0.08, horizon 30, solve_budget 12 ms) | y | 7.7 | 8.6 / 59.3 | 5 | 9 | 4.58 (tilt_state 4.74) | 0 | no stall; swung 59 mm off the path to (107, −130) mm before the goal; 9 failed solves (none 2 in a row) |
 | 21 (L1, 2026-12-07 19:26) | MPC | main@5ce3942 (#89; mpc.yaml: v_ref 0.2, v_turn 0.08, horizon 30, solve_budget 12 ms) | y | 9.3 | 5.3 / 20.6 | 9 | 9 | 4.58 (tilt_state 4.76) | 0 | no stall; 30 failed solves (none 2 in a row) |
 | 22 (L1, 2026-12-07 19:27) | MPC | main@5ce3942 (#89; mpc.yaml: v_ref 0.2, v_turn 0.08, horizon 30, solve_budget 12 ms) | y | 9.4 | 8.5 / 65.8 | 9 | 8 | 4.58 (tilt_state 4.74) | 0 | no stall; looped 66 mm off the path at the left U-turn, (−116, 33) mm; 11 failed solves (none 2 in a row) |
+| 23 (L2, 2026-12-07 19:58) | PID | main@5ce3942 (pid.yaml unchanged: kp 2.0, ki 1.0, i_max 3°) | n (timeout 90 s) | – | 2.0 / 37.9 | 14 | 19 | 4.58 (tilt_state 4.77) | 0 | pinned ~65 s against the outer right wall at (128, −20) mm, right-hand corridor (wall clearance 0, cross-track ~2 mm); still 78.5 s of 90 |
+| 24 (L2, 2026-12-07 20:06) | PID | main@5ce3942 (pid.yaml unchanged: kp 2.0, ki 1.0, i_max 3°) | y | 61.9 | 3.9 / 19.4 | 46 | 41 | 4.58 (tilt_state 4.78) | 0 | still 39 s in total: 20 s at (128, −20) again, 3–9 s at four more spots; a start at 20:03:37 before it is void (board never moved: tilt_control halted after a controller switch) |
+| 25 (L2, 2026-12-07 20:09) | PID | main@5ce3942 (pid.yaml unchanged: kp 2.0, ki 1.0, i_max 3°) (`i_max` edited to 0.15 in src at 20:07 but not built: not in effect) | y | 59.5 | 5.1 / 33.5 | 31 | 39 | 4.58 (tilt_state 4.74) | 0 | still 34 s in total: 14 s at (128, −20), 11.5 s at another spot |
 | … | | | | | | | | | | |
 
 **Lab 2026-12-07** · L1 · data: `docs/data/stage5_2026-12-07/pid/` (`run_report` folders), figures: [paths](figures/stage5_L1_2026-12-07_paths.png), [run 1](figures/stage5_L1_2026-12-07_20261207_000120_robot_pid_L1_s51.png) (`src/maze_bringup/scripts/plot_robot_runs.py`; orange = ball within 10 mm for > 2 s). Run 1 was the 5.1 check, started from the L1 start, so it is also the first full L1 run.
@@ -513,6 +516,13 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 - Solver: 9, 30 and 11 failed solves per run (~1.5–5 % of ~600 updates, unconverged or over the 12 ms budget: the log does not say which), never two in a row, so the last plan always covered them (`max_fallback` 5 never reached, the board was never levelled).
 - Max tilt: commanded 4.58° (the cap) and measured 4.74–4.76°, the highest of the three controllers.
 - Logs: `status: tracking` → `reached` → `done` in all three.
+
+**PID on L2 (2026-12-07 evening)** · runs 23–25 above, main's PID unchanged · data: `docs/data/stage5_2026-12-07/pid_L2/` (with `logs/`) · figures: [paths](figures/stage5_L2_2026-12-07_pid_paths.png), [run 23](figures/stage5_L2_2026-12-07_20261207_195839_robot_pid_L2_1.png).
+
+- 2 of 3 reach the goal (61.9, 59.5 s); run 23 times out. Last night's PID (kp 1.4, no integrator) timed out with 145 wall contacts; now 14–46.
+- The ball is still for 34–79 s of each run (moved < 5 mm in 1 s), against a wall 52–95 % of the time. The same spot holds it every run: the outer right wall at (128, −20) mm in the right-hand corridor (65 s, 20 s, 14 s). L2's 35 mm cells leave ~10 mm beside a 25 mm ball, so the ball rides a wall; L1 never stalled.
+- Parameters: all three ran main's `pid.yaml`. The operator edited `i_max` to 0.15 rad in src at 20:07 before run 25, but `maze_control` was not rebuilt, so the installed `pid.yaml` (3°) was used: a yaml edit needs `colcon build --packages-select maze_control`, not only `source`.
+- L2 tuning is being analysed (stall diagnosis, lookahead vs cell size, `i_max`).
 
 **Per controller (for #49):**
 
