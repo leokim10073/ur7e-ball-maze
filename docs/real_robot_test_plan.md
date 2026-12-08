@@ -10,7 +10,7 @@ The lab procedure for moving the sim pipeline to the real robot. It replaces the
 
 ## Tools
 
-Everything runs inside `maze-sim` (or the lab machine's ROS 2 Humble), from the repo root, after `colcon build && source install/setup.bash`.
+Everything runs inside `maze-sim` (or the lab machine's ROS 2 Humble), from the repo root, after `colcon build --symlink-install && source install/setup.bash`.
 
 | Tool | What it does |
 |---|---|
