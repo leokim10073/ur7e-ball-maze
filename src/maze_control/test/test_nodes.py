@@ -7,6 +7,7 @@ QoS, message conversion) only showed up in the sim. Needs a sourced workspace
 (rclpy + maze_interfaces); skipped otherwise.
 """
 
+import csv
 import os
 import time
 
@@ -215,15 +216,15 @@ def test_sim_time_states_before_the_first_clock_do_not_stop_the_run(ros):
         h.close()
 
 
-def test_mpc_node_runs_and_survives_fallback(ros):
+def test_mpc_node_runs_and_survives_fallback(ros, tmp_path):
     """mpc_node on its shipped config, then with every solve counted as too
     slow, so it switches between ok / late and fallback. The first fallback
     after an ok used to crash the node (Humble: "Logger severity cannot be
-    changed between calls")."""
+    changed between calls"). Its solve log has one row per solve."""
     pytest.importorskip('casadi')
-    from maze_control.mpc.node import MpcNode
+    from maze_control.mpc.node import SOLVE_COLUMNS, MpcNode
 
-    ros('mpc.yaml')
+    ros('mpc.yaml', f'solve_log_dir:={tmp_path}')
     h = Harness(MpcNode(), route=True)
     law = h.ctrl_node.ctrl.law
     modes = []
@@ -239,5 +240,17 @@ def test_mpc_node_runs_and_survives_fallback(ros):
         first_ok = modes.index('ok')
         assert 'fallback' in modes[first_ok:], 'the ok -> fallback switch was not hit'
         assert len(h.tilts) - n_before > 30, 'the node stopped publishing'
+        n_solves = law.n_solves
     finally:
         h.close()
+
+    (log,) = tmp_path.glob('mpc_solve_*.csv')
+    with open(log, newline='') as f:
+        rows = list(csv.DictReader(f))
+    assert tuple(rows[0]) == SOLVE_COLUMNS
+    assert len(rows) == n_solves > 60
+    assert {'ok', 'fallback'} <= {r['mode'] for r in rows}
+    assert all(float(r['solve_ms']) > 0.0 for r in rows)
+    assert all(abs(float(r['x']) - START[0]) < 1e-4 for r in rows)
+    t = [float(r['t']) for r in rows]
+    assert t == sorted(t)
