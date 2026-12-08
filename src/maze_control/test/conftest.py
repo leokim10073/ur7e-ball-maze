@@ -14,9 +14,18 @@ from maze_control.common.scenarios import SCENARIOS, corridors_for  # noqa: E402
 from maze_control.mpc.controller import MpcPathController  # noqa: E402
 
 
+def no_done(params):
+    """``params`` with done off (tracker.done_radius 0). BallSim has no goal
+    pocket: on the real board the ball drops into it and stays when done
+    levels the board; in the sim it rolls on. The closed-loop tests that check
+    tracking and holding the goal use this; test_goal_done.py covers done."""
+    params['tracker']['done_radius'] = 0.0
+    return params
+
+
 @pytest.fixture
 def pid_params():
-    return load_params('pid.yaml')
+    return no_done(load_params('pid.yaml'))
 
 
 @pytest.fixture
@@ -37,7 +46,7 @@ def run(pid_params, sim_params):
 
 @pytest.fixture
 def lqr_params():
-    return load_params('lqr.yaml')
+    return no_done(load_params('lqr.yaml'))
 
 
 @pytest.fixture
@@ -53,7 +62,7 @@ def run_lqr(lqr_params, sim_params):
 
 @pytest.fixture
 def mpc_params():
-    return load_params('mpc.yaml')
+    return no_done(load_params('mpc.yaml'))
 
 
 @pytest.fixture

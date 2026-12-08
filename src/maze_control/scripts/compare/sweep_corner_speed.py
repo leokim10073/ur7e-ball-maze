@@ -45,7 +45,7 @@ CONFIGS = [('const 0.10', 0.10, 0.10, 0.30), ('const 0.15', 0.15, 0.15, 0.30),
 
 def run(job):
     label, v_ref, v_turn, a_ref, scen, sim_kw, dp0 = job
-    p = load_params('mpc.yaml')
+    p = cc.no_done(load_params('mpc.yaml'))
     p['mpc'].update(v_ref=v_ref, v_turn=v_turn, a_ref=a_ref)
     path, p0, T = PATHS[scen]
     ctrl = MpcPathController.from_params(p)
