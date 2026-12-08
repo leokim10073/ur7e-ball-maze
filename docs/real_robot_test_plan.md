@@ -449,6 +449,9 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 | 8 (L1, 2026-12-07 18:56) | PID | `fix/pid-stall-displacement`@2d0245a | y | 12.6 | 3.8 / 15.2 | 4 | 7 | 4.25 (tilt_state 4.34) | 0 | no stall |
 | 9 (L1, 2026-12-07 18:56) | PID | `fix/pid-stall-displacement`@2d0245a | y | 11.6 | 4.9 / 16.7 | 5 | 5 | 4.58 (tilt_state 4.68) | 0 | no stall |
 | 10 (L1, 2026-12-07 18:57) | PID | `fix/pid-stall-displacement`@2d0245a | y | 12.8 | 4.7 / 23.5 | 7 | 10 | 4.58 (tilt_state 4.72) | 0 | still 1.1 s once |
+| 11 (L1, 2026-12-07 19:09) | LQR | main@5ce3942 (#89 state age; lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y | 9.5 | 4.8 / 12.6 | 4 | 4 | 4.53 (tilt_state 4.62) | 0 | no stall |
+| 12 (L1, 2026-12-07 19:15) | LQR | main@5ce3942 (#89 state age; lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y | 10.8 | 5.1 / 19.5 | 7 | 6 | 4.58 (tilt_state 4.71) | 0 | no stall; two starts before it (19:12:51, 19:13:48) are void: tilt_control had halted at 19:10:41 (`forward_velocity_controller` switched away, likely the move home), the board never moved; full_chain restarted 19:14:56 |
+| 13 (L1, 2026-12-07 19:16) | LQR | main@5ce3942 (#89 state age; lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y | 14.9 | 6.4 / 34.3 | 7 | 6 | 4.58 (tilt_state 4.73) | 0 | stalled 4.9 s at (98, −90) mm, ~30 mm before the goal, in the open (q_int 0, reference speed ramps to 0 near the goal); cut the first turn to (−15, 95) mm |
 | … | | | | | | | | | | |
 
 **Lab 2026-12-07** · L1 · data: `docs/data/stage5_2026-12-07/pid/` (`run_report` folders), figures: [paths](figures/stage5_L1_2026-12-07_paths.png), [run 1](figures/stage5_L1_2026-12-07_20261207_000120_robot_pid_L1_s51.png) (`src/maze_bringup/scripts/plot_robot_runs.py`; orange = ball within 10 mm for > 2 s). Run 1 was the 5.1 check, started from the L1 start, so it is also the first full L1 run.
@@ -472,6 +475,18 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 - To separate the variants: L2, or start the ball in the floor dent at (8, 18) mm (run 1's 15 s stall); and one kp 2.0 / ki 0 run on L1.
 - Max tilt: commanded 4.58° (the cap) and measured 4.68–4.74° in the same 5 of 9 runs (the ~0.15° step overshoot on top), above the 4.6° line, below the arm's 5° hard limit.
 - Logs (thresholds and displacement runs): no errors; the only warning is the Ctrl-C shutdown (`[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)`). Every PID log ends `status: tracking` → `status: reached` → `status: done`, e.g. `[maze_pid_controller]: status: reached` at 1796698420.92 then `status: done` 0.13 s later: done-at-goal (#88) works on the robot.
+
+**LQR vs PID (2026-12-07 evening)** · L1, runs 11–13 above vs PID runs 2–4 (main's PID) · data: `docs/data/stage5_2026-12-07/lqr/` (with `logs/`) · figures: [paths, PID vs LQR](figures/stage5_L1_2026-12-07_lqr_vs_pid_paths.png), [run 13](figures/stage5_L1_2026-12-07_lqr_vs_pid_20261207_191610_robot_lqr_L1_3.png).
+
+| Controller | Goal | Time (s) | Mean (s) | Wall contacts | Speed median / p95 (mm/s) | Cross-track p95 (mm) | Time within 1 mm of a wall |
+|---|---|---|---|---|---|---|---|
+| PID (main, runs 2–4) | 3/3 | 14.0, 12.2, 13.2 | 13.1 | 4, 4, 3 | 65–71 / 103–113 | 10.5–15.6 | 2–8 % |
+| LQR (runs 11–13) | 3/3 | 9.5, 10.8, 14.9 | 11.7 | 4, 7, 7 | 51–95 / 155–166 | 11.7–15.9 | 9–11 % |
+
+- LQR is faster (runs 11–12 ~25 % under PID; p95 speed ~50 % higher) but touches the walls more.
+- Run 13 stalled 4.9 s in the open ~30 mm before the goal: the LQR integral is off (`q_int: 0`), and its push shrinks as the reference speed ramps to 0 at the goal, so a local slope / stiction holds the ball. Without it run 13 would be ~10 s. Next: turn `q_int` on (capped by `i_max` 1°), then if needed `v_ref` 0.1 → 0.08.
+- Max tilt: measured 4.71–4.73° in runs 12–13, as with PID.
+- Logs: LQR `status: tracking` → `reached` → `done` (#88 works for LQR too). tilt_control's log has the halt at 19:10:41 that voided the two starts before run 12.
 
 **Per controller (for #49):**
 
