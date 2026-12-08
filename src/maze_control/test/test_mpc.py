@@ -356,13 +356,17 @@ def test_horizon_reference_advances_and_stops_at_goal(mpc_params):
     assert np.all(d >= -1e-12) and d[-1] < d[0]
 
 
-def test_corridor_lookup_follows_arc_length(mpc_params):
+@pytest.mark.parametrize('grow', [0.0, 0.002])
+def test_corridor_lookup_follows_arc_length(mpc_params, grow):
+    """The horizon's bounds are the route's corridor boxes, each grown by
+    mpc.corridor_grow on all four sides."""
     params = copy.deepcopy(mpc_params)
+    params['mpc']['corridor_grow'] = grow
     params['mpc']['v_ref'] = 1.0           # the horizon reaches past the corner
     params['mpc']['v_turn'] = 1.0          # without slowing for it
     ctrl, path = started(params, 'L', pos=(-0.18, -0.05))
     ref = ctrl.horizon_ref()
-    _, corr, _ = corridors_for(path, 0.02)
+    _, corr, _ = corridors_for(path, 0.02 + grow)   # its boxes are grown the same way
     s = arc_of(ctrl, ref.R)
     corner = 0.30
     first, second = s < corner - 1e-9, s > corner + 1e-9
@@ -371,6 +375,14 @@ def test_corridor_lookup_follows_arc_length(mpc_params):
     assert np.allclose(ref.hi[:, first], [[corr[0, 1]], [corr[0, 3]]])
     assert np.allclose(ref.lo[:, second], [[corr[1, 0]], [corr[1, 2]]])
     assert np.allclose(ref.hi[:, second], [[corr[1, 1]], [corr[1, 3]]])
+
+
+def test_corridor_grow_shipped_and_not_negative(mpc_params):
+    assert 0.0 < mpc_params['mpc']['corridor_grow'] < 0.003   # inside the planner's wall_margin (3 mm)
+    params = copy.deepcopy(mpc_params)
+    params['mpc']['corridor_grow'] = -0.001
+    with pytest.raises(ValueError, match='corridor_grow'):
+        MpcPathController.from_params(params)
 
 
 def test_same_points_new_plan_id_starts_new_run(mpc_params):

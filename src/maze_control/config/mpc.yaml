@@ -48,6 +48,14 @@ maze_mpc_controller:
       input_ref: steady           # u_ss: zero, or steady = the tilt that holds the reference speed V
       terminal_cost: lqr          # none, or lqr = (x_N - x_ref)' P (x_N - x_ref), P the LQR's Riccati solution
       rho_lin: 10000.0            # corridor slack, linear (exact penalty) [1/m]
+      # The planner's corridors keep the ball centre wall_margin (planner.yaml, 3 mm) off the walls: on
+      # L2 (5.07 mm free play a side) that is a +-2.07 mm box, and the ball was outside it 78 % of the
+      # time (stage 5, 2026-12-07), where the slack is active and a solve takes ~3.5 times as long.
+      # Each box is grown by this on all four sides, so 0.002 leaves 1 mm to the wall. Offline
+      # (BallSim, L and U paths, 4 runs each), max cross-track at +-2.07 -> +-4.07 mm: 6.6 -> 4.2 and
+      # 5.1 -> 4.0 mm; with a 30 Hz camera and 17 ms more dead time 13.3 -> 4.0 and 11.1 -> 6.5 mm.
+      # Not tested on the robot.
+      corridor_grow: 0.002        # >= 0 [m]; 0 = the planner's corridors as they are
       rho_quad: 10000.0           # corridor slack, quadratic; 1e6 made the QP ill-conditioned (22 ms median)
       # Speeds from scripts/compare/sweep_corner_speed.py (20 randomized runs per path, 5 mm corridors, dead time 40-70 ms):
       # 0.2 / 0.08 / 0.3 never left the corridor on line, L, U, an L with a 1 cm chamfer and a 45 deg

@@ -18,8 +18,11 @@ class MpcPathController(PidPathController):
     PROFILE_DS = PROFILE_DS   # arc-length grid of the speed profile [m]
 
     def __init__(self, tracker, law, v_ref, slow_dist, v_turn=None, a_ref=np.inf,
-                 corner_window=0.02, **kw):
+                 corner_window=0.02, corridor_grow=0.0, **kw):
         check_positive('mpc', v_turn=v_turn, a_ref=a_ref, corner_window=corner_window)
+        if not corridor_grow >= 0.0:
+            raise ValueError(f'mpc.corridor_grow must be >= 0, got {corridor_grow!r}')
+        self.corridor_grow = float(corridor_grow)
         self.v_ref = float(v_ref)
         self.v_turn = self.v_ref if v_turn is None else min(float(v_turn), self.v_ref)
         self.a_ref = float(a_ref)
@@ -39,7 +42,8 @@ class MpcPathController(PidPathController):
                                         g=p['model']['g'])
         return cls(tracker, law, m['v_ref'], m['slow_dist'],
                    v_turn=m.get('v_turn'), a_ref=m.get('a_ref', np.inf),
-                   corner_window=m.get('corner_window', 0.02), rate_hz=p['rate_hz'],
+                   corner_window=m.get('corner_window', 0.02),
+                   corridor_grow=m.get('corridor_grow', 0.0), rate_hz=p['rate_hz'],
                    state_timeout=p['watchdog']['state_timeout'],
                    abort_timeout=p['watchdog']['abort_timeout'],
                    max_age=p['model'].get('max_age', 0.0))
@@ -59,13 +63,15 @@ class MpcPathController(PidPathController):
 
     def on_route(self, points, arc_length, corridors, pose_corridor, plan_id):
         """Load a PlannedRoute. Returns True when it starts a new run: a new
-        plan_id or different points. Empty points clear the path."""
+        plan_id or different points. Empty points clear the path. Every
+        corridor box is grown by corridor_grow on all four sides."""
         pts = np.asarray(points, float).reshape(-1, 2)
         if plan_id != self.plan_id:
             self._raw_path = None             # same points, new plan: new run
         self.plan_id = plan_id
         changed = self.on_path(pts)
-        corr = np.asarray(corridors, float).reshape(-1, 4)
+        corr = np.asarray(corridors, float).reshape(-1, 4) \
+            + self.corridor_grow * np.array([-1.0, 1.0, -1.0, 1.0])
         if len(pts) and len(corr):
             self._route = (np.asarray(arc_length, float).ravel(), corr,
                            np.asarray(pose_corridor, int).ravel())
