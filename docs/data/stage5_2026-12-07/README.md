@@ -10,6 +10,7 @@
 | `pid_thresholds/` | `fix/pid-stall-thresholds`@ceac542 (not merged) | `185341`, `185413`, `185444` |
 | `pid_displacement/` | `fix/pid-stall-displacement`@2d0245a (not merged) | `185617`, `185651`, `185725` |
 | `lqr/` | main 5ce3942 (LQR, `q_int` 0) | `190916`, `191518`, `191610`; `191251` and `191348` are **void** (tilt_control halted, board never moved) |
+| `lqr_retest/` | main 5ce3942 (same code and config as `lqr/`) | `193140`, `193444`, `193516`: a rerun, because the operator suspected the `lqr/` set |
 
 - **Naming caveat:** the run folders and labels in `pid_thresholds/` and `pid_displacement/` say
   `robot_pid_integral_L1_*` because the run script's TAG was not changed between branches. The
@@ -18,5 +19,5 @@
 - **Void run:** `pid_integral/20261207_184406_robot_pid_integral_L1_1`: the board never moved
   (max tilt_state 0.007°) and the run was ended with Ctrl-C. Most likely the build had not
   finished or the speed slider was low. Kept for the record; not in the figures or the stats.
-- `logs/` (`<time>_L1_run<n>.{pid|lqr,planner,report}.log`) exist for `pid_thresholds/`, `lqr/` and
+- `logs/` (`<time>_L1_run<n>.{pid|lqr,planner,report}.log`) exist for `pid_thresholds/`, `lqr/`, `lqr_retest/` and
   `pid_displacement/` only; the run script started saving them after the `pid_integral` runs.
