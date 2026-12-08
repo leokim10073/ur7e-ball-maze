@@ -40,6 +40,19 @@ maze_pid_controller:
       v_hold: 0.04                # climbing: |v| below this -> hold the integral [m/s]
       i_decay: 1.0                # faster: the integral fades with this time constant [s]
 
+    # A ball that stays put under the PID's push is rolled back and sent at the spot again
+    # (pid/unstick.py). Stage 5 2026-12-07, L2: 65 s at one point of the right outer wall with
+    # both axes at their limits; a ball that arrived rolling got past. Not tested on the robot.
+    unstick:
+      stall_time: 2.0             # stalled this long under a push -> back off; 0 = off [s]
+                                  # (L1 after #86: longest slow spell 1.2 s, 0 stalls in 12 runs)
+      stall_radius: 0.005         # stalled: the ball stays within this of one point [m]
+      push_min: 0.035             # ... while |tilt command| is at least this [rad] (2 deg)
+      back_tilt: 0.04             # back-off tilt, against the stalled command [rad] (2.3 deg)
+      back_dist: 0.015            # back-off ends this far from the stall point [m]
+      back_time: 1.0              # ... or after this long [s]
+      goal_clear: 0.03            # never within this of the goal [m]
+
     tracker:
       lookahead: 0.03             # L [m]: 5 cm cuts through wall tips at U-turns (docs/c3_results.md)
       goal_tol: 0.02              # within this of the goal: stop advancing [m]

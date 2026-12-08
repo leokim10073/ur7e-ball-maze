@@ -84,6 +84,13 @@ class PIDController:
         self.u = u_out
         return u_out.copy()
 
+    def step_open(self, u_des, dt):
+        """Ramp the tilt to ``u_des`` (clipped and rate limited like every
+        output) without the PID terms, and clear the integrator."""
+        self.reset()
+        self.u = self._limit(np.asarray(u_des, float), dt)
+        return self.u.copy()
+
     def step_zero(self, dt):
         """Ramp the tilt back to zero (rate limited) and clear the integrator."""
         self.reset()
