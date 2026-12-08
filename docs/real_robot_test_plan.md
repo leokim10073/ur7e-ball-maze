@@ -440,6 +440,15 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 | Run | Controller | Config changes | Goal (y/n) | Time (s) | Cross-track mean / max (mm) | Wall contacts | Replans | Max tilt cmd (°) | Gaps > 0.2 s | Notes (where it failed) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 (L1, 2026-12-07 00:01) | PID | none (main 15d173e: `pid.yaml` lookahead 3 cm; tilt_control with the 2026-12-06 noise fixes) | y | 45.6 | 4.2 / 25.6 | 26 | 17 | 4.43 (tilt_state 4.64) | 0 | stalled 4 times, 25 s of the 45: 15.4 s at (8, 18) mm (the floor dent next to the middle wall's tip), 3.5 s at (115, 45), 3.0 s at (55, 8), 2.8 s at (−80, −17) |
+| 2 (L1, 2026-12-07 18:44) | PID | `fix/pid-stall-integral`@b1c8413 (kp 2.0, stall integrator; = main after #86) | y | 14.0 | 5.1 / 27.5 | 4 | 6 | 4.58 (tilt_state 4.74) | 0 | no stall; a start at 18:44:06 before it is void (board never moved, tilt_state 0.007°, Ctrl-C) |
+| 3 (L1, 2026-12-07 18:47) | PID | `fix/pid-stall-integral`@b1c8413 | y | 12.2 | 4.4 / 16.4 | 4 | 5 | 4.58 (tilt_state 4.71) | 0 | no stall |
+| 4 (L1, 2026-12-07 18:47) | PID | `fix/pid-stall-integral`@b1c8413 | y | 13.2 | 4.2 / 15.3 | 3 | 8 | 4.37 (tilt_state 4.37) | 0 | no stall |
+| 5 (L1, 2026-12-07 18:53) | PID | `fix/pid-stall-thresholds`@ceac542 | y | 13.5 | 3.9 / 22.6 | 5 | 7 | 4.58 (tilt_state 4.72) | 0 | still 1.2 s once |
+| 6 (L1, 2026-12-07 18:54) | PID | `fix/pid-stall-thresholds`@ceac542 | y | 12.7 | 3.9 / 11.3 | 3 | 5 | 4.38 (tilt_state 4.42) | 0 | no stall |
+| 7 (L1, 2026-12-07 18:54) | PID | `fix/pid-stall-thresholds`@ceac542 | y | 12.0 | 4.1 / 12.7 | 2 | 9 | 4.31 (tilt_state 4.38) | 0 | no stall |
+| 8 (L1, 2026-12-07 18:56) | PID | `fix/pid-stall-displacement`@2d0245a | y | 12.6 | 3.8 / 15.2 | 4 | 7 | 4.25 (tilt_state 4.34) | 0 | no stall |
+| 9 (L1, 2026-12-07 18:56) | PID | `fix/pid-stall-displacement`@2d0245a | y | 11.6 | 4.9 / 16.7 | 5 | 5 | 4.58 (tilt_state 4.68) | 0 | no stall |
+| 10 (L1, 2026-12-07 18:57) | PID | `fix/pid-stall-displacement`@2d0245a | y | 12.8 | 4.7 / 23.5 | 7 | 10 | 4.58 (tilt_state 4.72) | 0 | still 1.1 s once |
 | … | | | | | | | | | | |
 
 **Lab 2026-12-07** · L1 · data: `docs/data/stage5_2026-12-07/pid/` (`run_report` folders), figures: [paths](figures/stage5_L1_2026-12-07_paths.png), [run 1](figures/stage5_L1_2026-12-07_20261207_000120_robot_pid_L1_s51.png) (`src/maze_bringup/scripts/plot_robot_runs.py`; orange = ball within 10 mm for > 2 s). Run 1 was the 5.1 check, started from the L1 start, so it is also the first full L1 run.
@@ -448,6 +457,21 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 - Order that works at the lab: full_chain with `controller:=none` (camera, perception, tilt_control), then `c922_setup.sh`, then planner + controller + `run_report`, so the camera is locked before anything pushes the ball.
 - After the goal the controllers keep holding the goal point (`path_tracker` `goal_tol`); stop them by hand until done-at-goal (`feat/controller-goal-done`) is merged.
 - Max tilt: commanded 4.43°, measured 4.64° (the ~0.1–0.2° step overshoot on top), close to the 4.6° limit.
+
+**PID stall A/B (2026-12-07 evening)** · L1, runs 2–10 above, 3 runs per branch, all from the L1 start · data: `docs/data/stage5_2026-12-07/pid_{integral,thresholds,displacement}/` (see its `README.md`: the run labels of the thresholds and displacement runs say `pid_integral` because the TAG was not changed; `summary.yaml` `notes` has the real branch@commit) · figures: [paths, baseline + 3 variants](figures/stage5_L1_2026-12-07_pid_stall_ab_paths.png), [run 3](figures/stage5_L1_2026-12-07_20261207_184729_robot_pid_integral_L1_2.png). The three branches share kp 1.4 → 2.0 and a stall integrator (ki 1.0, cap 3°); they differ only in how a stall is detected (speed thresholds, refit thresholds, net travel).
+
+| Variant | Goal | Time (s) | Mean (s) | Wall contacts | Replans | Max tilt cmd / state (°) |
+|---|---|---|---|---|---|---|
+| main PID before #86 (run 1, kp 1.4) | 1/1 | 45.6 | 45.6 | 26 | 17 | 4.43 / 4.64 |
+| integral (b1c8413, now main) | 3/3 | 14.0, 12.2, 13.2 | 13.1 | 4, 4, 3 | 6, 5, 8 | 4.58 / 4.74 |
+| thresholds (ceac542) | 3/3 | 13.5, 12.7, 12.0 | 12.7 | 5, 3, 2 | 7, 5, 9 | 4.58 / 4.72 |
+| displacement (2d0245a) | 3/3 | 12.6, 11.6, 12.8 | 12.3 | 4, 5, 7 | 7, 5, 10 | 4.58 / 4.72 |
+
+- Time the ball sat still (stayed within 5 mm for ≥ 1 s, from `states.csv`): run 1 23.5 s of 45.5; integral 0 / 0 / 0 s; thresholds 1.2 / 0 / 0 s; displacement 0 / 0 / 1.1 s. Median speed 23 mm/s → 65–77 mm/s.
+- The three variants are the same on L1 within the noise of 3 runs each. With kp 2.0 the ball almost never stalls (push kp·L ≈ 3.4° vs the ≈ 2.5° the floor needs, `pid.yaml`), so the stall detection, the only thing that differs, barely triggers. The 45.6 → ~12.5 s gain is likely mostly kp 1.4 → 2.0, but that is not proven: the integrator state is not logged and there was no kp 2.0 / ki 0 run.
+- To separate the variants: L2, or start the ball in the floor dent at (8, 18) mm (run 1's 15 s stall); and one kp 2.0 / ki 0 run on L1.
+- Max tilt: commanded 4.58° (the cap) and measured 4.68–4.74° in the same 5 of 9 runs (the ~0.15° step overshoot on top), above the 4.6° line, below the arm's 5° hard limit.
+- Logs (thresholds and displacement runs): no errors; the only warning is the Ctrl-C shutdown (`[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)`). Every PID log ends `status: tracking` → `status: reached` → `status: done`, e.g. `[maze_pid_controller]: status: reached` at 1796698420.92 then `status: done` 0.13 s later: done-at-goal (#88) works on the robot.
 
 **Per controller (for #49):**
 
