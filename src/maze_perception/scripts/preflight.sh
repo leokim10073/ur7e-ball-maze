@@ -14,7 +14,7 @@ warn() { echo "  warn  $*"; }
 echo "ROS"
 [[ "${ROS_DISTRO:-}" == "humble" ]] && ok "ROS 2 humble sourced" || bad "ROS_DISTRO='${ROS_DISTRO:-}', want humble (source /opt/ros/humble/setup.bash)"
 for pkg in maze_perception maze_perception_cpp maze_interfaces maze_cad_map; do
-  ros2 pkg prefix "$pkg" >/dev/null 2>&1 && ok "$pkg built" || bad "$pkg not found: colcon build && source install/setup.bash"
+  ros2 pkg prefix "$pkg" >/dev/null 2>&1 && ok "$pkg built" || bad "$pkg not found: colcon build --symlink-install && source install/setup.bash"
 done
 ros2 pkg prefix usb_cam >/dev/null 2>&1 && ok "usb_cam" || bad "usb_cam missing: sudo apt install ros-humble-usb-cam"
 ros2 pkg prefix camera_calibration >/dev/null 2>&1 && ok "camera_calibration" \

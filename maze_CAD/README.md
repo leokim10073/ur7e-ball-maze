@@ -98,7 +98,7 @@ Convert for the sim (inside `maze-sim`, in the sim workspace):
 ```bash
 python3 -m maze_sim_description.board_assets <repo>/maze_CAD/levels/L1/sim --units mm \
     --out-dir src/maze_sim_description/meshes/board
-colcon build
+colcon build --symlink-install
 ```
 
 For L2 the same command takes `levels/L2/sim` and `--out-dir src/maze_sim_description/meshes/board_L2`. A new `meshes/board_<L>` directory also needs a `data_files` entry in `src/maze_sim_description/setup.py`, or colcon will not install it.
