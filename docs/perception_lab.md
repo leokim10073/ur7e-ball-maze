@@ -31,7 +31,7 @@ The kit (all in `maze_perception`):
   `pip install --user "opencv-contrib-python-headless==4.10.0.84" "numpy<2"`.
   On the UR station's `ros2` distrobox, `docker/lab_ros2_setup.sh` does all of this instead (OpenCV in
   `~/maze_pylibs`, not `~/.local`).
-- [ ] Clone the repo on the lab machine and build: `colcon build --packages-up-to maze_perception`,
+- [ ] Clone the repo on the lab machine and build: `colcon build --symlink-install --packages-up-to maze_perception`,
   then `source install/setup.bash`. Run everything below **from the repo root** (the CAD map reads
   `maze_CAD/scripts`).
 - [ ] The board with its four ArUco stickers (#4), the marble (#19), and a printed **checkerboard**

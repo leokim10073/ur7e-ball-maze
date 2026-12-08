@@ -15,7 +15,7 @@ Rebuild after a pull:
 
 ```bash
 source ~/maze_env.sh
-colcon build --packages-up-to maze_bringup --packages-ignore maze_sim_nodes
+colcon build --symlink-install --packages-up-to maze_bringup --packages-ignore maze_sim_nodes
 ```
 
 ## Every terminal

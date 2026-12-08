@@ -63,7 +63,7 @@ print(f"numpy {numpy.__version__}, OpenCV {cv2.__version__}, casadi {casadi.__ve
 EOF
 
 echo "== colcon build"
-colcon build --packages-up-to maze_bringup --packages-ignore maze_sim_nodes
+colcon build --symlink-install --packages-up-to maze_bringup --packages-ignore maze_sim_nodes
 
 cat <<EOF
 
