@@ -83,8 +83,14 @@ Then:
 ```bash
 ros2 launch maze_perception camera.launch.py video_device:=<dev>
 ros2 run rqt_image_view rqt_image_view /camera/image_raw        # second terminal
-ros2 run maze_perception c922_setup.sh <dev>                    # third terminal
+ros2 run maze_perception c922_setup.sh <dev>                    # third terminal, to try other values
 ```
+
+`camera.launch.py` and `real.launch.py` run `c922_setup.sh` themselves about 4 s after the camera starts
+(usb_cam resets the controls at every start). `exposure:=` and `gain:=` default to the lab's values (125 / 140,
+`RUN_PERCEPTION.md`), or to `EXPOSURE` / `GAIN` if the shell has them; `WB` and `FOCUS` are the script's
+defaults or the environment. Its lines are tagged `[c922_setup-N]` in the launch output; `c922_setup:=false` skips it. Run it by hand only to change the values
+while the camera is up.
 
 `c922_setup.sh` turns autofocus, auto exposure and auto white balance off, then measures the frame
 rate (from `/camera/camera_info`) and prints a `WARN` below 55 fps. Why it matters (P5): a
@@ -154,7 +160,7 @@ Stop `camera.launch.py` (Ctrl-C), then everything in one go:
 
 ```bash
 ros2 launch maze_perception real.launch.py video_device:=<dev>
-ros2 run maze_perception c922_setup.sh <dev>                    # again: the camera restarted
+# c922_setup.sh runs by itself ~4 s in: look for "[c922_setup-N] 59.x fps" (a WARN below 55)
 ros2 run rqt_image_view rqt_image_view /perception/board_image   # the rectified board
 ```
 

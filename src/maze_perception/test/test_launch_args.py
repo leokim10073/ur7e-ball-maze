@@ -67,3 +67,22 @@ def test_container_default_is_not_single_threaded():
     args = {e.name: e for e in ld.entities if isinstance(e, DeclareLaunchArgument)}
     default = perform_substitutions(LaunchContext(), args["container"].default_value)
     assert default in ("component_container_isolated", "component_container_mt")
+
+
+@pytest.mark.parametrize("name", ["real.launch.py", "camera.launch.py"])
+def test_camera_launches_run_c922_setup_after_the_camera_starts(name, monkeypatch):
+    """usb_cam resets the C922's controls at every start, so the launch reruns c922_setup.sh itself."""
+    from launch.actions import RegisterEventHandler
+    from launch.event_handlers import OnProcessStart
+
+    ld = _load(name)
+    args = {e.name: e for e in ld.entities if isinstance(e, DeclareLaunchArgument)}
+    assert perform_substitutions(LaunchContext(), args["c922_setup"].default_value) == "true"
+    monkeypatch.delenv("EXPOSURE", raising=False)
+    monkeypatch.setenv("GAIN", "200")
+    assert perform_substitutions(LaunchContext(), args["exposure"].default_value) == "125"  # the lab's value
+    assert perform_substitutions(LaunchContext(), args["gain"].default_value) == "200"      # the shell's wins
+    handlers = [e.event_handler for e in ld.entities
+                if isinstance(e, RegisterEventHandler) and isinstance(e.event_handler, OnProcessStart)]
+    assert len(handlers) == 1
+    assert "c922_setup" in (LAUNCH / name).read_text()
