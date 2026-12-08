@@ -7,7 +7,6 @@ QoS, message conversion) only showed up in the sim. Needs a sourced workspace
 (rclpy + maze_interfaces); skipped otherwise.
 """
 
-import csv
 import os
 import time
 
@@ -216,16 +215,21 @@ def test_sim_time_states_before_the_first_clock_do_not_stop_the_run(ros):
         h.close()
 
 
-def test_mpc_node_runs_and_survives_fallback(ros, tmp_path):
+def test_mpc_node_runs_and_survives_fallback(ros):
     """mpc_node on its shipped config, then with every solve counted as too
     slow, so it switches between ok / late and fallback. The first fallback
     after an ok used to crash the node (Humble: "Logger severity cannot be
-    changed between calls"). Its solve log has one row per solve."""
+    changed between calls"). It publishes one /mpc/solve per solve."""
     pytest.importorskip('casadi')
-    from maze_control.mpc.node import SOLVE_COLUMNS, MpcNode
+    from std_msgs.msg import Float64MultiArray
 
-    ros('mpc.yaml', f'solve_log_dir:={tmp_path}')
+    from maze_control.mpc.node import MODES, SOLVE_FIELDS, SOLVE_QOS, MpcNode
+
+    ros('mpc.yaml')
     h = Harness(MpcNode(), route=True)
+    solves = []
+    h.io.create_subscription(Float64MultiArray, '/mpc/solve',
+                             lambda m: solves.append(dict(zip(SOLVE_FIELDS, m.data))), SOLVE_QOS)
     law = h.ctrl_node.ctrl.law
     modes = []
     record = lambda: modes.append(h.ctrl_node._last_mode)  # noqa: E731
@@ -240,17 +244,10 @@ def test_mpc_node_runs_and_survives_fallback(ros, tmp_path):
         first_ok = modes.index('ok')
         assert 'fallback' in modes[first_ok:], 'the ok -> fallback switch was not hit'
         assert len(h.tilts) - n_before > 30, 'the node stopped publishing'
-        n_solves = law.n_solves
+        h.spin(0.2, states=False)              # let the last solves arrive
+        assert law.n_solves - 3 <= len(solves) <= law.n_solves and len(solves) > 60
+        assert all(len(s) == len(SOLVE_FIELDS) for s in solves)
+        assert {'ok', 'fallback'} <= {MODES[int(s['mode'])] for s in solves}
+        assert all(s['solve_ms'] > 0.0 and abs(s['x'] - START[0]) < 1e-4 for s in solves)
     finally:
         h.close()
-
-    (log,) = tmp_path.glob('mpc_solve_*.csv')
-    with open(log, newline='') as f:
-        rows = list(csv.DictReader(f))
-    assert tuple(rows[0]) == SOLVE_COLUMNS
-    assert len(rows) == n_solves > 60
-    assert {'ok', 'fallback'} <= {r['mode'] for r in rows}
-    assert all(float(r['solve_ms']) > 0.0 for r in rows)
-    assert all(abs(float(r['x']) - START[0]) < 1e-4 for r in rows)
-    t = [float(r['t']) for r in rows]
-    assert t == sorted(t)

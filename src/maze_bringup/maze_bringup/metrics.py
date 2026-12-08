@@ -86,6 +86,20 @@ def stamp_rate(stamps: Sequence[float], min_count: int = 10) -> float:
     return (len(stamps) - 1) / (stamps[-1] - stamps[0])
 
 
+# mpc_solve.csv: one row per /mpc/solve (maze_control/mpc/node.py: SOLVE_FIELDS, MODES), `t` on the
+# same clock as states.csv.
+MPC_SOLVE_COLUMNS = ["t", "solve_ms", "solver_ok", "mode", "n_fail", "slack_max_mm", "x", "y"]
+MPC_MODES = ("level", "ok", "fallback", "late")
+
+
+def mpc_solve_row(t: float, data: Sequence[float]) -> Tuple:
+    """One mpc_solve.csv row from the data of a /mpc/solve received at t; the mode as its name."""
+    solve_ms, ok, mode, n_fail, slack, x, y = data
+    mode = int(mode)
+    name = MPC_MODES[mode] if 0 <= mode < len(MPC_MODES) else str(mode)
+    return (t, round(solve_ms, 3), int(ok), name, int(n_fail), round(slack, 3), x, y)
+
+
 # states.csv: one row per /ball/state. New columns go at the end so older readers keep working.
 # tilt_cmd_* and tilt_state_* are the last /board/tilt_cmd and /board/tilt_state before the row
 # (rad; NaN until the first one). plan counts the routes so far (1 = the first), so a replan is a
