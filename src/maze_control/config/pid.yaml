@@ -27,11 +27,18 @@ maze_pid_controller:
 
     # u = kp*e - kd*v + ki*int(e), u in rad, e in m, v in m/s (from the KF)
     pid:
-      kp: 1.4                     # rad / m
-      kd: 0.55                    # rad / (m/s)
-      ki: 0.6                     # rad / (m s)
-      i_zone: 0.02                # integrate only while |e| < i_zone [m]
-      i_max: 0.0174533            # cap on the integral term [rad] (1 deg)
+      # kp 1.4 -> 2.0: stalled, the push is kp * L (2.4 deg at 1.4, 3.4 deg at 2.0); the lab
+      # floor needs 2.5 deg to start the ball toward -x. 1.4 was the limit with the old arm
+      # model (tau 80 ms); stage 4 measured tau 10 ms, delay 60 ms. kd keeps damping ~0.6.
+      kp: 2.0                     # rad / m
+      kd: 0.66                    # rad / (m/s)
+      ki: 1.0                     # rad / (m s)
+      # The integral builds up only while the ball is stalled (pid_law.py): it adds to
+      # kp * L over a bump or a slope, and it stays 0 while tracking the look-ahead lead.
+      i_max: 0.0523599            # cap on the integral term [rad] (3 deg)
+      v_stall: 0.01               # stalled: |v| below this -> integrate [m/s]
+      v_hold: 0.04                # climbing: |v| below this -> hold the integral [m/s]
+      i_decay: 1.0                # faster: the integral fades with this time constant [s]
 
     tracker:
       lookahead: 0.03             # L [m]: 5 cm cuts through wall tips at U-turns (docs/c3_results.md)
