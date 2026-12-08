@@ -41,7 +41,7 @@ import time
 import casadi as ca
 import numpy as np
 
-from ..lqr.lqr_law import G, ball_model, c2d, dlqr
+from ..lqr.lqr_law import G, age_state, ball_model, c2d, dlqr
 
 # Infinite corridor bounds are replaced by this (m): far outside any board.
 BIG = 1.0e3
@@ -220,8 +220,12 @@ class MPCController:
     """Same interface as LQRController (step / step_zero / reset), except that
     step takes a HorizonRef instead of a single target point."""
 
-    def __init__(self, cftoc, Ad, Bd, delay, solve_budget, max_fallback):
+    def __init__(self, cftoc, Ad, Bd, delay, solve_budget, max_fallback,
+                 k_ball=5.0 / 7.0 * G, c=0.0):
+        """``k_ball``, ``c``: the model's (5/7) g and rolling loss, for
+        state_now."""
         self.cftoc = cftoc
+        self.k_ball, self.c = float(k_ball), float(c)
         self.N, self.dt = cftoc.N, cftoc.dt
         self.max_tilt, self.max_rate = cftoc.max_tilt, cftoc.max_rate
         self.Ad, self.Bd = np.asarray(Ad, float), np.asarray(Bd, float)
@@ -249,7 +253,12 @@ class MPCController:
                       terminal_cost=mpc.get('terminal_cost', 'none'),
                       input_ref=mpc.get('input_ref', 'zero'))
         return cls(cftoc, Ad, Bd, model['delay'], mpc['solve_budget'],
-                   mpc['max_fallback'])
+                   mpc['max_fallback'], k_ball=5.0 / 7.0 * g, c=model['c'])
+
+    def state_now(self, pos, vel, age):
+        """(pos, vel) of a ball state ``age`` seconds old, moved to now (as
+        LQRController.state_now)."""
+        return age_state(pos, vel, self.theta, age, self.k_ball, self.c)
 
     def reset(self):
         """New run: forget the stored plan, the failures and the warm start

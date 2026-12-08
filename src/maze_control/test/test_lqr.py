@@ -6,8 +6,11 @@ import copy
 import numpy as np
 import pytest
 
+from maze_control.common.ball_sim import BallSim, run_closed_loop
+from maze_control.common.scenarios import SCENARIOS
 from maze_control.lqr.controller import LqrPathController
-from maze_control.lqr.lqr_law import ball_model, c2d, design_gain, dlqr, expm
+from maze_control.lqr.lqr_law import age_state, ball_model, c2d, design_gain, dlqr, expm
+from maze_control.pid.controller import PidPathController
 
 EPS = 1e-9
 
@@ -304,3 +307,82 @@ def test_default_config_tracks_on_the_fast_sim_arm(run_lqr, lqr_params):
                         noise_pos=3e-4, noise_vel=0.01)
     assert dist_to_goal(log, path)[-1] < 0.005
     assert log['cross_track'].max() < 0.015
+
+
+# ------------------------------------------------------------ state age (#58)
+def reversals_per_s(cmd, duration):
+    """Sign changes of the command's step, both axes, per second."""
+    n = 0
+    for du in np.diff(np.asarray(cmd), axis=0).T:
+        du = du[np.abs(du) > 1e-7]
+        n += np.sum(np.diff(np.sign(du)) != 0)
+    return n / duration
+
+
+def camera_run(params, sim_params, name, state_hz, max_age):
+    """Closed loop with ball states on their own clock (state_hz), as a camera
+    not synchronized with the 60 Hz control timer."""
+    p = copy.deepcopy(params)
+    p['model']['max_age'] = max_age
+    path, p0, T = SCENARIOS[name]
+    ctrl = LqrPathController.from_params(p)
+    sim = BallSim.from_params(sim_params, pos0=p0)
+    log = run_closed_loop(ctrl, sim, path, T, state_period=1.0 / state_hz,
+                          state_phase=0.003)
+    return log, path, T
+
+
+def test_age_state_is_the_model_with_the_tilt_held():
+    pos, vel = np.array([0.01, -0.02]), np.array([0.1, -0.05])
+    p, v = age_state(pos, vel, np.zeros(2), 0.0, 7.0, 0.3)
+    assert np.allclose(p, pos) and np.allclose(v, vel)
+    k, c, theta, age = 7.0, 0.3, np.array([0.02, -0.01]), 0.017
+    acc = k * theta - c * vel
+    p, v = age_state(pos, vel, theta, age, k, c)
+    assert np.allclose(v, vel + acc * age)
+    assert np.allclose(p, pos + vel * age + 0.5 * acc * age ** 2)
+
+
+def test_state_age_is_capped_and_used_by_the_lqr_only(lqr_params, pid_params):
+    path = np.array([[0.0, 0.0], [0.1, 0.0]])
+    lqr = LqrPathController.from_params(lqr_params)
+    max_age = lqr_params['model']['max_age']
+    assert 0.0 < max_age <= 2.1 / lqr_params['rate_hz']   # about two periods
+    lqr.on_path(path)
+    lqr.on_state(0.0, (0.0, 0.0), (0.1, 0.0))
+    lqr.update(0.1)                          # 100 ms later: below state_timeout
+    assert lqr.age == pytest.approx(max_age)
+    assert lqr.pos_now[0] == pytest.approx(0.1 * max_age, rel=0.05)
+    pid = PidPathController.from_params(pid_params)
+    pid.on_path(path)
+    pid.on_state(0.0, (0.0, 0.0), (0.1, 0.0))
+    pid.update(0.1)
+    assert pid.age == 0.0 and np.allclose(pid.pos_now, pid.pos)
+
+
+def test_state_age_removes_the_camera_beat(lqr_params, sim_params):
+    """50 Hz states into the 60 Hz timer: every 6th update reuses a state.
+    Without the age, that update sees the ball and its progress a period
+    behind the commands in flight, and the command reverses ~10 times a
+    second (#58). Model = plant and r_du 0, so nothing else hides it."""
+    p = copy.deepcopy(lqr_params)
+    p['lqr']['r_du'] = 0.0
+    p['model']['c'], p['model']['tau'] = sim_params['c'], sim_params['tau']
+    log_off, _, T = camera_run(p, sim_params, 'L', 50.0, 0.0)
+    log_on, path, _ = camera_run(p, sim_params, 'L', 50.0, 0.034)
+    off, on = reversals_per_s(log_off['cmd'], T), reversals_per_s(log_on['cmd'], T)
+    print(f"\n[LQR state age] reversals {off:.1f} -> {on:.1f} /s")
+    assert on < 3.0
+    assert off > 3.0 * on
+    assert dist_to_goal(log_on, path)[-1] < 0.01
+
+
+@pytest.mark.parametrize('state_hz', [58.9, 50.0])
+def test_default_config_with_an_unsynchronized_camera(lqr_params, sim_params, state_hz):
+    """lqr.yaml as it is, the camera's 58.9 fps (stage 2) and a slower one."""
+    log, path, _ = camera_run(lqr_params, sim_params, 'U', state_hz,
+                              lqr_params['model']['max_age'])
+    assert dist_to_goal(log, path)[-1] < 0.01
+    lim = lqr_params['limits']
+    check_limits(log['cmd'], 1.0 / lqr_params['rate_hz'], lim['max_tilt'],
+                 lim['max_rate'])
