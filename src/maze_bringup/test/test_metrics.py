@@ -4,7 +4,15 @@ import numpy as np
 import pytest
 
 from maze_bringup.metrics import (ContactCounter, RunRecorder, corridor_excursion, polyline_distance, rect_distance,
-                                  wall_clearance)
+                                  stamp_rate, wall_clearance)
+
+
+def test_stamp_rate():
+    assert stamp_rate([k / 60.0 for k in range(60)]) == pytest.approx(60.0)
+    assert stamp_rate([k / 30.0 for k in range(31)]) == pytest.approx(30.0)
+    assert math.isnan(stamp_rate([0.0, 0.1, 0.2]))    # too few to tell
+    assert math.isnan(stamp_rate([1.0] * 20))         # no time between them
+    assert not math.nan < 55.0                        # so run_report's "rate < min" check stays quiet on nan
 
 
 def test_polyline_distance():

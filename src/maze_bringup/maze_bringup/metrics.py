@@ -79,6 +79,13 @@ def wall_clearance(p: Sequence[float], walls: Sequence[Rect], radius: float) -> 
     return min(rect_distance(p, r) for r in walls) - radius
 
 
+def stamp_rate(stamps: Sequence[float], min_count: int = 10) -> float:
+    """Message rate [Hz] over a run of stamps; nan with fewer than min_count or no time between them."""
+    if len(stamps) < min_count or stamps[-1] <= stamps[0]:
+        return float("nan")
+    return (len(stamps) - 1) / (stamps[-1] - stamps[0])
+
+
 @dataclass
 class RunRecorder:
     goal: Tuple[float, float]

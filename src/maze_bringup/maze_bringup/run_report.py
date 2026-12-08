@@ -8,6 +8,10 @@ the run starts at the first route planned after this node starts and ends when t
 in the goal pocket, after `timeout` s, or on Ctrl-C. It prints a summary and writes
 <out_dir>/<time>_<label>/{summary.yaml,states.csv}.
 
+At the start of a run it warns if /ball/state arrived below `min_state_rate` Hz (default 55; 0 = no
+check) over the last second: the C922 falls to 30 fps when c922_setup.sh has not run since the
+camera started or the image is too dark (stage 5, 2026-12-07: every L2 run was at 30 Hz).
+
 Wall contacts use the CAD walls (maze_CAD/scripts, run from the repo root as for maze_cad_map):
 a contact starts when the ball's surface comes within 0.5 mm of a wall. `wall_hits` counts them from
 /ball/state (perception; sim and robot). With `platform:=sim` the report also follows the sim's true
@@ -22,6 +26,7 @@ import csv
 import math
 import os
 import time
+from collections import deque
 from pathlib import Path
 
 import numpy as np
@@ -32,7 +37,7 @@ from maze_interfaces.msg import BallState, BoardTilt, MazeMap, PlannedRoute
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 
-from .metrics import RunRecorder
+from .metrics import RunRecorder, stamp_rate
 
 BEST_EFFORT = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
 RELIABLE = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE)
@@ -88,6 +93,8 @@ class RunReport(Node):
         self.out_dir = self.declare_parameter("out_dir", "runs").value
         self.ball_radius = float(self.declare_parameter("ball_radius", 0.0125).value)
         self.level = self.declare_parameter("level", "L1").value
+        self.min_state_rate = float(self.declare_parameter("min_state_rate", 55.0).value)  # Hz; 0 = no check
+        self._state_stamps = deque(maxlen=60)  # the last second of /ball/state stamps, for that check
         self.cad_scripts = self.declare_parameter(
             "cad_scripts", os.path.join(os.getcwd(), "maze_CAD", "scripts")).value
         # metadata for the combined table; not used otherwise
@@ -155,10 +162,16 @@ class RunReport(Node):
         self.rec.on_route(received, pts, corridors)
         if first:
             self.get_logger().info(f"run started (plan {msg.plan_id})")
+            rate = stamp_rate(self._state_stamps)
+            if rate < self.min_state_rate:  # nan (too few states to tell) is not below it
+                self.get_logger().warn(
+                    f"/ball/state at {rate:.1f} Hz, below {self.min_state_rate:.0f}: the camera is not at 60 fps. "
+                    "Rerun c922_setup.sh (or add light) and start again, or this run is at a lower state rate")
 
     def on_state(self, msg):
+        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        self._state_stamps.append(stamp)
         if self.rec is not None and self._now() > 0.0:  # no /clock yet: nothing to time it with
-            stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
             self.rec.on_state(self._now(), stamp, msg.x, msg.y, msg.vx, msg.vy, msg.tracking_ok)
 
     def on_board_pose(self, msg):
