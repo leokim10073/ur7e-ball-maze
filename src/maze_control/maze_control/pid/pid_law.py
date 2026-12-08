@@ -10,23 +10,34 @@ Per axis i in {x, y}:
   ``tilt_x`` / ``tilt_y`` of maze_interfaces/BoardTilt (docs/interfaces.md,
   contract 4), so the output needs no sign or axis conversion. It is clipped
   to +-max_tilt first and then rate limited to +-max_rate.
-* Anti-windup: the integrator only runs within i_zone of the target,
-  |e| < i_zone with |e| the distance (it is reset outside), its contribution
-  is clipped to +-i_max, and it is frozen whenever the output is limited and
-  integrating would push further into the limit. The distance, not each axis
-  on its own: while tracking, e is the look-ahead lead along the path, and a
-  per-axis zone would integrate that lead on the axis where it is small,
-  pushing the ball off a diagonal path.
+* Stall integrator: the integral only builds up while the ball is stalled,
+  speed |v| < v_stall, both axes together. While tracking, e is the
+  look-ahead lead (about L = 3 cm), and integrating that lead winds the
+  integral up to its cap on every run (38 mm off the path offline). Stalled,
+  the lead is what the P term cannot overcome: the push is capped at kp * L,
+  under the 2.5 deg a rough floor or a bump needs (lab 2026-12-06). The
+  integral adds to it over time, up to i_max. Moving slowly (v_stall to
+  v_hold: climbing) it is held, since a slope needs the push all the way up;
+  moving faster (over the bump, rolling freely) it fades with time constant
+  i_decay instead of dropping at once, which would stall the ball again. At
+  the goal the ball is stalled too, so the integral still removes a
+  steady-state offset there.
+* Anti-windup: the integral term is clipped to +-i_max, and an axis is frozen
+  whenever its output is limited and integrating would push further into
+  the limit.
 """
 
 import numpy as np
 
 
 class PIDController:
-    def __init__(self, kp, ki, kd, i_zone, i_max, max_tilt, max_rate):
+    def __init__(self, kp, ki, kd, i_max, v_stall, v_hold, i_decay, max_tilt,
+                 max_rate):
         self.kp, self.ki, self.kd = float(kp), float(ki), float(kd)
-        self.i_zone = float(i_zone)
         self.i_max = float(i_max)
+        self.v_stall = float(v_stall)
+        self.v_hold = max(float(v_hold), self.v_stall)
+        self.i_decay = float(i_decay)
         self.max_tilt = float(max_tilt)
         self.max_rate = float(max_rate)
         self.integral = np.zeros(2)
@@ -46,8 +57,16 @@ class PIDController:
         e = np.asarray(target, float) - np.asarray(pos, float)
         v = np.asarray(vel, float)
 
-        in_zone = np.full(2, np.linalg.norm(e) < self.i_zone)
-        integral_new = np.where(in_zone, self.integral + e * dt, 0.0)
+        speed = np.linalg.norm(v)
+        stalled = speed < self.v_stall
+        if stalled:
+            integral_new = self.integral + e * dt
+        elif speed < self.v_hold:
+            integral_new = self.integral.copy()
+        elif self.i_decay > 0.0:
+            integral_new = self.integral * np.exp(-max(dt, 0.0) / self.i_decay)
+        else:
+            integral_new = np.zeros(2)
         if self.ki > 0.0:
             lim = self.i_max / self.ki
             integral_new = np.clip(integral_new, -lim, lim)
@@ -59,7 +78,7 @@ class PIDController:
         # when the error would drive it further into the limit.
         limited = np.abs(u_des - u_out) > 1e-12
         winding = limited & (np.sign(e) == np.sign(u_des - u_out))
-        self.integral = np.where(winding & in_zone, self.integral,
+        self.integral = np.where(winding & stalled, self.integral,
                                  integral_new)
 
         self.u = u_out

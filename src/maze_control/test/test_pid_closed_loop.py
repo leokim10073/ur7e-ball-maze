@@ -54,19 +54,79 @@ def test_straight_line_reaches_end(run):
     assert log['cross_track'][:k].max() < 0.003
 
 
-def test_integrator_ignores_the_look_ahead_lead():
-    """i_zone is a distance to the target, not a per-axis band: a 3 cm lead
-    along a diagonal (27, 13) mm has one axis under 2 cm, and integrating
-    it there pushed the ball 11 mm off a straight line."""
+def _pid(**kw):
     from maze_control.pid.pid_law import PIDController
-    pid = PIDController(kp=1.4, ki=0.6, kd=0.55, i_zone=0.02, i_max=0.02,
-                        max_tilt=0.08, max_rate=10.0)
-    for _ in range(60):
-        pid.step((0.027, 0.013), (0.0, 0.0), (0.0, 0.0), 1 / 60)
+    p = dict(kp=2.0, ki=1.0, kd=0.66, i_max=0.05, v_stall=0.01, v_hold=0.04,
+             i_decay=1.0, max_tilt=0.2, max_rate=10.0)
+    p.update(kw)
+    return PIDController(**p)
+
+
+def test_integrator_ignores_the_look_ahead_lead():
+    """While the ball moves, the 3 cm look-ahead lead is not integrated:
+    integrating it wound the integral up to its cap on every run, 38 mm off
+    the path offline."""
+    pid = _pid()
+    for _ in range(120):
+        pid.step((0.027, 0.013), (0.0, 0.0), (0.05, 0.024), 1 / 60)
     assert np.all(pid.integral == 0.0)
+
+
+def test_stalled_ball_gets_more_tilt_over_time():
+    """Stalled with the lead (a bump, a rough floor), P alone gives kp * L;
+    the integral adds to it until the ball moves, up to i_max."""
+    pid = _pid()
+    e = (0.03, 0.0)
+    u0 = pid.step(e, (0.0, 0.0), (0.0, 0.0), 1 / 60)[0]
+    for _ in range(120):
+        u = pid.step(e, (0.0, 0.0), (0.002, 0.0), 1 / 60)[0]
+    assert u > u0 + 0.03                       # +1.7 deg in 2 s
+    for _ in range(600):
+        u = pid.step(e, (0.0, 0.0), (0.0, 0.0), 1 / 60)[0]
+    assert u == pytest.approx(2.0 * 0.03 + 0.05)    # kp * L + i_max
+
+
+def test_integral_fades_once_the_ball_moves():
+    """After breaking free the integral decays with i_decay; dropping it at
+    once would stall the ball again."""
+    pid = _pid()
+    for _ in range(120):
+        pid.step((0.03, 0.0), (0.0, 0.0), (0.0, 0.0), 1 / 60)
+    i0 = pid.integral[0]
+    pid.step((0.03, 0.0), (0.0, 0.0), (0.05, 0.0), 1 / 60)
+    assert pid.integral[0] == pytest.approx(i0 * np.exp(-1 / 60), rel=1e-6)
     for _ in range(60):
-        pid.step((0.012, 0.005), (0.0, 0.0), (0.0, 0.0), 1 / 60)
-    assert np.all(pid.integral > 0.0)
+        pid.step((0.03, 0.0), (0.0, 0.0), (0.05, 0.0), 1 / 60)
+    assert pid.integral[0] < 0.4 * i0          # ~e^-1 after 1 s
+
+
+def test_climbs_a_slope_p_alone_cannot(run, pid_params):
+    """A 4 deg uphill slope along a straight path: more than kp * L = 3.4 deg,
+    less than max_tilt, 30 cm long. P alone stalls on it; the stall integrator
+    builds up while stalled and holds while climbing (~1.5 cm/s, ~20 s)."""
+    import copy
+
+    from maze_control.common.ball_sim import BallSim
+
+    slope = np.deg2rad(4.0)
+
+    class SlopeSim(BallSim):
+        def _accel(self, vel, tilt):
+            return super()._accel(vel, tilt) - 5.0 / 7.0 * self.g * np.sin(slope) * np.array([1.0, 0.0])
+
+    from maze_control.common.ball_sim import run_closed_loop
+    from maze_control.pid.controller import PidPathController
+    path = np.array([[-0.15, 0.0], [0.15, 0.0]])
+
+    def end_dist(ki):
+        p = copy.deepcopy(pid_params)
+        p['pid']['ki'] = ki
+        sim = SlopeSim(c=0.8, tau=0.01, delay=0.06, pos0=path[0])
+        log = run_closed_loop(PidPathController.from_params(p), sim, path, 25.0)
+        return np.linalg.norm(log['pos'][-1] - path[-1])
+
+    assert end_dist(0.0) > 0.2                 # P alone: stalls near the start
+    assert end_dist(pid_params['pid']['ki']) < 0.01
 
 
 # ------------------------------------------------------------- 3. L and U

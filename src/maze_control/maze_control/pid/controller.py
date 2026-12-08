@@ -52,8 +52,10 @@ class PidPathController:
         lim, pid, trk = p['limits'], p['pid'], p['tracker']
         tracker = PathTracker.from_params(trk)
         ctrl = PIDController(kp=pid['kp'], ki=pid['ki'], kd=pid['kd'],
-                             i_zone=pid['i_zone'],
                              i_max=pid['i_max'],
+                             v_stall=pid['v_stall'],
+                             v_hold=pid['v_hold'],
+                             i_decay=pid['i_decay'],
                              max_tilt=lim['max_tilt'],
                              max_rate=lim['max_rate'])
         return cls(tracker, ctrl, rate_hz=p['rate_hz'],
