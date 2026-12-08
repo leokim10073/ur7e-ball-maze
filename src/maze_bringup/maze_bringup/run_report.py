@@ -12,6 +12,10 @@ At the start of a run it warns if /ball/state arrived below `min_state_rate` Hz 
 check) over the last second: the C922 falls to 30 fps when c922_setup.sh has not run since the
 camera started or the image is too dark (stage 5, 2026-12-07: every L2 run was at 30 Hz).
 
+states.csv has one row per /ball/state: the ball state, its cross-track error and wall clearance,
+the last /board/tilt_cmd and /board/tilt_state before it (rad), and `plan`, the number of routes so
+far (a replan is a step in it). Same columns for every controller.
+
 Wall contacts use the CAD walls (maze_CAD/scripts, run from the repo root as for maze_cad_map):
 a contact starts when the ball's surface comes within 0.5 mm of a wall. `wall_hits` counts them from
 /ball/state (perception; sim and robot). With `platform:=sim` the report also follows the sim's true
@@ -37,7 +41,7 @@ from maze_interfaces.msg import BallState, BoardTilt, MazeMap, PlannedRoute
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 
-from .metrics import RunRecorder, stamp_rate
+from .metrics import STATE_COLUMNS, RunRecorder, stamp_rate
 
 BEST_EFFORT = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
 RELIABLE = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=1, reliability=ReliabilityPolicy.RELIABLE)
@@ -222,7 +226,7 @@ class RunReport(Node):
         (out / "summary.yaml").write_text(yaml.safe_dump(clean, sort_keys=False))
         with open(out / "states.csv", "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["t", "stamp", "x", "y", "vx", "vy", "tracking_ok", "cross_track", "wall_clearance"])
+            w.writerow(STATE_COLUMNS)
             w.writerows(self.rec.samples)
         if self.rec.truth_samples:
             with open(out / "truth.csv", "w", newline="") as f:

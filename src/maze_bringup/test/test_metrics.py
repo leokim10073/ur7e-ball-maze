@@ -3,8 +3,8 @@ import math
 import numpy as np
 import pytest
 
-from maze_bringup.metrics import (ContactCounter, RunRecorder, corridor_excursion, polyline_distance, rect_distance,
-                                  stamp_rate, wall_clearance)
+from maze_bringup.metrics import (STATE_COLUMNS, ContactCounter, RunRecorder, corridor_excursion,
+                                  polyline_distance, rect_distance, stamp_rate, wall_clearance)
 
 
 def test_stamp_rate():
@@ -136,3 +136,26 @@ def test_robot_run_has_no_truth():
     s = rec.summary()
     assert s["wall_hits_truth"] is None
     assert math.isnan(s["corridor_excursion_max_mm"])
+
+
+def test_state_rows_carry_the_last_tilts_and_the_plan_number():
+    rec = _recorder()
+    path = np.array([[-0.1, 0.0], [0.1, 0.0]])
+    rec.on_tilt_cmd(0.01, 0.0)                   # before the run: still the last command at row 1
+    rec.on_route(1.0, path)
+    rec.on_state(1.1, 1.08, -0.1, 0.0, 0.0, 0.0, True)
+    rec.on_tilt_cmd(0.02, -0.03)
+    rec.on_tilt_state(0.025, 0.01)
+    rec.on_state(1.2, 1.18, -0.09, 0.0, 0.1, 0.0, True)
+    rec.on_route(1.25, path)                     # replan
+    rec.on_state(1.3, 1.28, -0.08, 0.0, 0.1, 0.0, True)
+    rows = [dict(zip(STATE_COLUMNS, r)) for r in rec.samples]
+    assert all(len(r) == len(STATE_COLUMNS) for r in rec.samples)
+    assert STATE_COLUMNS[:9] == ["t", "stamp", "x", "y", "vx", "vy", "tracking_ok", "cross_track",
+                                 "wall_clearance"]  # the old columns, in place
+    assert (rows[0]["tilt_cmd_x"], rows[0]["tilt_cmd_y"]) == (0.01, 0.0)
+    assert np.isnan(rows[0]["tilt_state_x"]) and np.isnan(rows[0]["tilt_state_y"])
+    assert (rows[1]["tilt_cmd_x"], rows[1]["tilt_cmd_y"]) == (0.02, -0.03)
+    assert (rows[1]["tilt_state_x"], rows[1]["tilt_state_y"]) == (0.025, 0.01)
+    assert [r["plan"] for r in rows] == [1, 1, 2]
+    assert rec.summary()["max_tilt_cmd_deg"] == pytest.approx(np.degrees(0.03))  # pre-run cmd not counted
