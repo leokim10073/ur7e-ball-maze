@@ -470,6 +470,7 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 | 29 (L2, 2026-12-07 20:48) | MPC | main@5ce3942 (mpc.yaml: v_ref 0.2, v_turn 0.08) | y | 18.2 | 7.8 / 58.9 | 40 | 25 | 4.58 (tilt_state 4.74) | 0 | tracked to (−47, 54) mm, 14 mm from the goal; no stall |
 | 30 (L2, 2026-12-07 20:50) | MPC | main@5ce3942 (mpc.yaml: v_ref 0.2, v_turn 0.08) | y? | 26.8 | 8.4 / 68.0 | 47 | 30 | 4.58 (tilt_state 4.78) | 0 | last real reading (−38, 64) mm at the U's mouth, then the phantom spot. A start at 20:50:01 before it is void (board never moved) |
 | 31 (L2, 2026-12-07 20:52) | MPC | main@5ce3942 (mpc.yaml: v_ref 0.2, v_turn 0.08) | y? | 35.0 | 7.1 / 59.3 | 71 | 40 | 4.58 (tilt_state 4.77) | 0 | last real reading (−47, 67) mm at the U's mouth, then the phantom spot; still 2.1 s |
+| 32 (L2, 2026-12-07 21:22) | MPC | main@5ce3942 (mpc.yaml: v_ref 0.2, v_turn 0.08) | y | 72.4 | 5.6 / 57.7 | 95 | 48 | 4.58 (tilt_state 4.75) | 0 | tracked to 16 mm from the goal (no phantom); still 40 s: 8.9 s at the lower-left wall tip (−77, −60), ~25 s at (−6, −47) mm; 166 failed solves, 6 in a row once (levelled); ball state 31 Hz. Four starts before it are void (board never moved, tilt_state 0.00–0.01°): 21:06:56 and 21:07:10 (tilt_control refused to start: board 1.06° from home > 1.00°), 21:18:02 and 21:19:51 (board did not move; tilt_control restarted at 21:19:24 and 21:20:24) |
 | … | | | | | | | | | | |
 
 **Lab 2026-12-07** · L1 · data: `docs/data/stage5_2026-12-07/pid/` (`run_report` folders), figures: [paths](figures/stage5_L1_2026-12-07_paths.png), [run 1](figures/stage5_L1_2026-12-07_20261207_000120_robot_pid_L1_s51.png) (`src/maze_bringup/scripts/plot_robot_runs.py`; orange = ball within 10 mm for > 2 s). Run 1 was the 5.1 check, started from the L1 start, so it is also the first full L1 run.
@@ -530,7 +531,7 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 - Parameters: all three ran main's `pid.yaml`. The operator edited `i_max` to 0.15 rad in src at 20:07 before run 25, but `maze_control` was not rebuilt, so the installed `pid.yaml` (3°) was used: a yaml edit needs `colcon build --packages-select maze_control`, not only `source`.
 - L2 tuning: the outer-right-wall trap is at the 4.58° cap along track, so a larger `i_max` cannot help there; an offline analysis ranks `ki` 1 → 3 first, then the stall thresholds, then keeping the integral across replans. Check the tile seam at y ≈ −30 mm first.
 
-**L2: LQR and MPC, and the phantom ball (2026-12-07 night)** · runs 26–31 above · data: `docs/data/stage5_2026-12-07/{lqr_L2,mpc_L2}/` (with `logs/`) · figure: [paths, PID / LQR / MPC](figures/stage5_L2_2026-12-07_controllers_paths.png).
+**L2: LQR and MPC, and the phantom ball (2026-12-07 night)** · runs 26–32 above · data: `docs/data/stage5_2026-12-07/{lqr_L2,mpc_L2}/` (with `logs/`) · figure: [paths, PID / LQR / MPC](figures/stage5_L2_2026-12-07_controllers_paths.png).
 
 - **Phantom ball at the goal.** On L2 the goal cell (the U around the pocket) looks like a dark ~48 × 48 mm square to the camera, and the ball finder scores it 0.55 against `ball.min_score` 0.5. When the real ball is lost for a frame, `/ball/state` jumps to a fixed (−52.7, +53.6) mm with `tracking_ok` 1. That point is 17.6 mm from the goal, inside `goal_tol` 20 mm, so run_report ends the run as "goal". `p6_check overlay --level L2` at 20:25 drew that false ball with no ball on the board.
   - Every L2 "goal" ends on that spot (PID runs 24–25, LQR 27–28, MPC 30–31), except MPC run 29, which tracks to 14 mm from the goal.
@@ -539,10 +540,12 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
   - The walls in that overlay match L2 (41.1 mm pitch; they look offset only because they are drawn at floor level and the 22 mm wall tops lean out in perspective), and every node logged `cad:L2`: the map is right.
   - **Fix before more L2 runs:** light the goal cell, or cover it around the pocket in a floor colour, until `p6_check overlay --level L2` shows no ball on an empty board. Or raise `ball.min_score` once a bag confirms the real ball scores well above 0.55.
 - Results, with that caveat:
-  - **MPC** 3 of 3 (18.2, 26.8?, 35.0? s): fastest, but 40–71 wall contacts and up to 68 mm off the path; no long stall.
+  - **MPC** 4 of 4 (18.2, 26.8?, 35.0?, 72.4 s): fastest, but 40–95 wall contacts and up to 68 mm off the path. Run 32 (72.4 s) stalled 40 s, at the lower-left wall tip and at (−6, −47) mm.
   - **LQR** 1 of 3 (46.0? s): run 26 timed out pinned on the lower-left wall tip; run 27 was stuck at the right-wall trap (the false goal); run 28 took 85 contacts.
   - **PID** 2 of 3 (61.9?, 59.5? s).
   - The same two traps hold every controller: the outer right wall at y ≈ −20 mm (a tile seam at y = −30) and the lower-left wall tip at (−78, −58).
+- MPC solver on L2: solves take 8.7–10.8 ms median (6.3–7.5 on L1) against `solve_budget` 12 ms, max 14–20 ms, so 1–8 % of updates fall back to the last plan (25–166 per run). Almost always one at a time; twice 6 in a row, which levels the board for a step. `solve_budget` 0.014 (of the 16.7 ms period) would cut most of them.
+- Shutdown noise in the MPC logs, harmless: a casadi input dump when Ctrl-C interrupts a solve, `RCLError: ... publisher's context is invalid` from a timer firing after shutdown, and the launch escalating to SIGTERM after 5 s.
 - Ball state ran at ~30 Hz in all LQR/MPC L2 runs (60 Hz on L1): `c922_setup.sh` was not rerun after the 20:22 and 20:45 restarts. So the L2 LQR/MPC results are with half the camera rate.
 
 **Per controller (for #49):**

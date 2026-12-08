@@ -15,7 +15,7 @@
 | `mpc/` | main 5ce3942 (MPC, `v_ref` 0.2) | `192606`, `192638`, `192707` |
 | `pid_L2/` | main 5ce3942 (PID, `pid.yaml` unchanged), **level L2** | `195839` (timeout), `200608`, `200944`; `200337` is **void** (tilt_control halted, board never moved). `200944` ran after `i_max` was edited in src, but it was not built: main's 3° was in effect |
 | `lqr_L2/` | main 5ce3942 (LQR), **L2** | `204003` (timeout), `204354` (**false goal**: phantom ball), `204630`; `202829` is **void** (CPU overload, ball state 14 Hz), `204522` is **void** (board never moved) |
-| `mpc_L2/` | main 5ce3942 (MPC, `v_ref` 0.2), **L2** | `204855`, `205048`, `205247`; `205001` is **void** (board never moved) |
+| `mpc_L2/` | main 5ce3942 (MPC, `v_ref` 0.2), **L2** | `204855`, `205048`, `205247`, `212210`; **void** (board never moved): `205001`, `210656`, `210710` (tilt_control refused: board 1.06° off home), `211802`, `211951` |
 
 - **Naming caveat:** the run folders and labels in `pid_thresholds/` and `pid_displacement/` say
   `robot_pid_integral_L1_*` because the run script's TAG was not changed between branches. The
