@@ -1,0 +1,23 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-07-20-43-17-491921-ros2-3275922
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [lqr_node-1]: process started with pid [3275941]
+[lqr_node-1] [INFO] [1796704998.065089604] [maze_lqr_controller]: LQR gain per axis: pos=0.441, vel=0.185, tilt=0.013, u_prev=0.223
+[lqr_node-1] [INFO] [1796704998.070728830] [maze_lqr_controller]: status: no_state
+[lqr_node-1] [INFO] [1796704998.616155319] [maze_lqr_controller]: new path: 241 points, 1.140 m
+[lqr_node-1] [INFO] [1796704998.621318798] [maze_lqr_controller]: status: tracking
+[lqr_node-1] [INFO] [1796704999.366359330] [maze_lqr_controller]: new path: 240 points, 1.132 m
+[lqr_node-1] [INFO] [1796704999.830997933] [maze_lqr_controller]: new path: 229 points, 1.077 m
+[lqr_node-1] [INFO] [1796705000.322579179] [maze_lqr_controller]: new path: 220 points, 1.032 m
+[lqr_node-1] [INFO] [1796705000.868039878] [maze_lqr_controller]: new path: 206 points, 0.962 m
+[lqr_node-1] [INFO] [1796705001.666603325] [maze_lqr_controller]: new path: 199 points, 0.927 m
+[lqr_node-1] [INFO] [1796705002.176990298] [maze_lqr_controller]: new path: 191 points, 0.891 m
+[lqr_node-1] [INFO] [1796705002.669182491] [maze_lqr_controller]: new path: 183 points, 0.853 m
+[lqr_node-1] [INFO] [1796705003.179651790] [maze_lqr_controller]: new path: 173 points, 0.803 m
+[lqr_node-1] [INFO] [1796705003.669949255] [maze_lqr_controller]: new path: 167 points, 0.773 m
+[lqr_node-1] [INFO] [1796705004.269949072] [maze_lqr_controller]: new path: 166 points, 0.768 m
+[lqr_node-1] [INFO] [1796705004.876951282] [maze_lqr_controller]: new path: 167 points, 0.773 m
+[lqr_node-1] [INFO] [1796705010.313400590] [maze_lqr_controller]: new path: 168 points, 0.778 m
+[lqr_node-1] [INFO] [1796705034.336985080] [maze_lqr_controller]: status: reached
+[lqr_node-1] [INFO] [1796705034.420591599] [maze_lqr_controller]: new path: 7 points, 0.022 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [lqr_node-1]: process has finished cleanly [pid 3275941]
