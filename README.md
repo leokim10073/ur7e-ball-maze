@@ -74,9 +74,15 @@ The `maze-sim` container from [Development environment](#development-environment
 
 ### Build and run (inside `maze-sim`)
 
+Build with `--symlink-install`: the install space then links to `src/`, so an edit to a Python
+file, a config yaml or a launch file takes effect on the next launch with no rebuild. Rebuild
+only for a new file, a C++ change, or a `setup.py` / `CMakeLists.txt` / `package.xml` change.
+A workspace built without it has copies in `install/`: switch it over once with
+`rm -rf build install` and a full `colcon build --symlink-install` (with no nodes running).
+
 ```bash
 source /opt/ros/humble/setup.bash
-colcon build
+colcon build --symlink-install
 source install/setup.bash
 ros2 launch maze_sim_bringup sim.launch.py
 ```
@@ -183,7 +189,7 @@ All parts in one shared frame: origin at the board center, z up, z = 0 on the ma
 ```bash
 build_board_assets maze_CAD/levels/L1/sim --units mm --out-dir src/maze_sim_description/meshes/board
 build_board_assets maze_CAD/levels/L2/sim --units mm --out-dir src/maze_sim_description/meshes/board_L2
-colcon build
+colcon build --symlink-install
 ```
 
 A new `meshes/board_<L>` directory also needs a `data_files` entry in `src/maze_sim_description/setup.py`, or colcon will not install it.
@@ -210,7 +216,7 @@ The tool replaces every mesh and marker texture in `--out-dir` and writes `board
 ### Tests (inside `maze-sim`)
 
 ```bash
-colcon build && source install/setup.bash
+colcon build --symlink-install && source install/setup.bash
 python3 -m pytest src/maze_sim_description/test
 cd src/maze_sim_bringup && python3 -m pytest test
 ```
@@ -226,7 +232,7 @@ The geometry, the ball finder and the filter are plain Python libraries (`board_
 ### Run (inside `maze-sim`, next to the sim)
 
 ```bash
-colcon build && source install/setup.bash
+colcon build --symlink-install && source install/setup.bash
 ros2 launch maze_perception perception.launch.py   # from the repo root
 ```
 
@@ -328,7 +334,7 @@ Two changes to the ball finder came with it, both checked on synthetic camera im
 ### Tests (inside `maze-sim`)
 
 ```bash
-colcon build && source install/setup.bash
+colcon build --symlink-install && source install/setup.bash
 cd src/maze_perception && python3 -m pytest test
 ```
 
@@ -341,7 +347,7 @@ cd src/maze_perception && python3 -m pytest test
 Run it from the repo root, inside `maze-sim` (the default `cad_scripts` path is relative to it):
 
 ```bash
-colcon build && source install/setup.bash
+colcon build --symlink-install && source install/setup.bash
 ros2 launch maze_cad_map cad_map.launch.py            # level:=L1, use_sim_time:=false on the robot
 ```
 
@@ -350,7 +356,7 @@ The grid is 60 × 60 cells of 5 mm over the plate, in `maze_board`, row 0 on the
 ### Tests (inside `maze-sim`)
 
 ```bash
-colcon build && source install/setup.bash
+colcon build --symlink-install && source install/setup.bash
 cd src/maze_cad_map && python3 -m pytest test
 ```
 
@@ -378,7 +384,7 @@ src/maze_control/
 ### Run (inside `maze-sim`)
 
 ```bash
-colcon build && source install/setup.bash
+colcon build --symlink-install && source install/setup.bash
 ros2 launch maze_control pid.launch.py use_sim_time:=true   # false (default) on the robot
 ```
 
@@ -467,7 +473,7 @@ In the sim (ground truth from `/sim/board/pose`): 5° steps settle to 0.015° wi
 Start it after the sim's start-up reset (`/sim/reset_done`), with the arm at the home pose:
 
 ```bash
-colcon build && source install/setup.bash
+colcon build --symlink-install && source install/setup.bash
 ros2 launch maze_arm_control tilt_control.launch.py          # use_sim_time:=false on the robot
 ros2 topic pub -r 60 /board/tilt_cmd maze_interfaces/msg/BoardTilt "{tilt_x: 0.035, tilt_y: 0.0}"
 ```
@@ -477,7 +483,7 @@ ros2 topic pub -r 60 /board/tilt_cmd maze_interfaces/msg/BoardTilt "{tilt_x: 0.0
 ### Tests (inside `maze-sim`)
 
 ```bash
-colcon build && source install/setup.bash
+colcon build --symlink-install && source install/setup.bash
 colcon test --packages-select maze_arm_control && colcon test-result --verbose
 python3 src/maze_arm_control/scripts/export_fk_fixture.py   # after a change to maze_arm, sim.yaml or the CAD handle
 ```
@@ -489,7 +495,7 @@ The gtests check the FK against `maze_arm` (fixture), the Jacobian against finit
 `maze_bringup` starts the whole chain with one launch: camera → perception (+ CAD map) → planner → ball controller → `tilt_control` → arm. It includes each package's own launch file, and waits between steps: in the sim for `/sim/reset_done`, then for `tilt_control` to switch on `forward_velocity_controller`, before the planner and the ball controller start. Run it from the repo root, inside `maze-sim`:
 
 ```bash
-colcon build && source install/setup.bash
+colcon build --symlink-install && source install/setup.bash
 ros2 launch maze_bringup full_chain.launch.py                                   # sim, PID, L1, viewer on
 ros2 launch maze_bringup full_chain.launch.py level:=L2 controller:=pid viewer:=false  # maze Level 2
 ros2 launch maze_bringup full_chain.launch.py controller:=mpc viewer:=false     # <controller>.yaml, as on the robot
