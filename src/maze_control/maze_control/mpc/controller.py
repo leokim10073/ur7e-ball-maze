@@ -34,10 +34,7 @@ class MpcPathController(PidPathController):
     def from_params(cls, p):
         """Build from the nested ``ros__parameters`` dict of config/mpc.yaml."""
         trk, m = p['tracker'], p['mpc']
-        tracker = PathTracker(lookahead=trk['lookahead'],
-                              goal_tol=trk['goal_tol'],
-                              search_ahead=trk['search_ahead'],
-                              search_back=trk['search_back'])
+        tracker = PathTracker.from_params(trk)
         law = MPCController.from_params(p['model'], m, p['limits'], p['rate_hz'],
                                         g=p['model']['g'])
         return cls(tracker, law, m['v_ref'], m['slow_dist'],

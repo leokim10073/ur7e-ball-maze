@@ -4,6 +4,13 @@ The path is a polyline in the board frame (metres). Each update projects the
 ball onto the path, inside a window around the current progress so that a
 U-turn cannot make the projection jump to the other leg, and returns the
 point ``lookahead`` metres further along the arc as the target.
+
+Done: once the ball centre comes within ``done_radius`` of the goal it is in
+the goal pocket (Ø34 mm, 3 mm deep: the ball needs ~40 deg of tilt to climb
+out), so there is nothing left to control. ``done`` latches; only a new path
+(set_path) clears it. No hysteresis: done_radius is well inside the pocket
+radius, so a later reading a little beyond it is the ball rocking in the
+pocket (or noise), not the ball leaving it.
 """
 
 import numpy as np
@@ -11,19 +18,33 @@ import numpy as np
 
 class PathTracker:
     def __init__(self, lookahead=0.05, goal_tol=0.02,
-                 search_ahead=0.15, search_back=0.02):
+                 search_ahead=0.15, search_back=0.02, done_radius=0.0):
         self.lookahead = float(lookahead)
         self.goal_tol = float(goal_tol)
+        self.done_radius = float(done_radius)   # 0: never done
         self.search_ahead = float(search_ahead)
         self.search_back = float(search_back)
         self.points = None
         self.progress = 0.0   # arc length of the furthest projection so far
         self.reached = False
+        self.done = False     # latched: the ball is in the goal pocket
+
+    @classmethod
+    def from_params(cls, trk):
+        """Build from the ``tracker`` section of a controller's yaml
+        (done_radius optional, default 0: never done)."""
+        return cls(lookahead=trk['lookahead'], goal_tol=trk['goal_tol'],
+                   search_ahead=trk['search_ahead'], search_back=trk['search_back'],
+                   done_radius=trk.get('done_radius', 0.0))
 
     # ------------------------------------------------------------------ path
     def set_path(self, points):
-        """Load a new path (N x 2, N >= 1) and restart from its beginning."""
+        """Load a new path (N x 2, N >= 1) and restart from its beginning
+        (an empty one clears the path). Either way clears reached and done."""
         pts = np.asarray(points, dtype=float).reshape(-1, 2)
+        self.progress = 0.0
+        self.reached = False
+        self.done = False
         if len(pts) == 0:
             self.points = None
             return
@@ -35,8 +56,6 @@ class PathTracker:
         self._seg = seg
         self._seg_len = np.linalg.norm(seg, axis=1)
         self._s = np.concatenate([[0.0], np.cumsum(self._seg_len)])
-        self.progress = 0.0
-        self.reached = False
 
     @property
     def has_path(self):
@@ -96,13 +115,19 @@ class PathTracker:
 
     # ---------------------------------------------------------------- update
     def update(self, pos):
-        """Return the target point for a ball at ``pos`` (None if no path)."""
+        """Return the target point for a ball at ``pos`` (None if no path).
+
+        Sets ``reached`` (within goal_tol: the target is the goal itself) and
+        latches ``done`` (within done_radius, see the module docstring)."""
         if not self.has_path:
             return None
         p = np.asarray(pos, dtype=float)
         goal = self.goal
-        # Close to the goal: stop advancing and hold the goal itself.
-        self.reached = bool(np.linalg.norm(p - goal) < self.goal_tol)
+        d = float(np.linalg.norm(p - goal))
+        if d < self.done_radius:
+            self.done = True
+        # Close to the goal (or done): stop advancing and hold the goal itself.
+        self.reached = self.done or d < self.goal_tol
         if self.reached:
             return goal
         s_near, _ = self._project(p, self.progress - self.search_back,
