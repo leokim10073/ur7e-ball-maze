@@ -10,10 +10,9 @@ maze_mpc_controller:
       state: /ball/state          # maze_interfaces/BallState (contract 2)
       route: /maze/route          # maze_interfaces/PlannedRoute, maze_board (contract 3): path + corridors
       tilt_cmd: /board/tilt_cmd   # maze_interfaces/BoardTilt (contract 4)
+      solve: /mpc/solve           # std_msgs/Float64MultiArray, one per QP solve (mpc/node.py SOLVE_FIELDS):
+                                  # run_report writes them to mpc_solve.csv; '' = not published
     frame_id: maze_board
-    # One CSV row per QP solve (time, solve time, mode, corridor slack, ball position) in
-    # <solve_log_dir>/mpc_solve_<date>_<time>.csv, a new file per start of the node; '' = off.
-    solve_log_dir: ~/.ros/mpc_solve
 
     # Prediction model per axis (tilt_x and tilt_y alike), the LQR's (config/lqr.yaml):
     #   p' = v,  v' = (5/7) g theta - c v,  theta' = (u(t - delay) - theta) / tau
