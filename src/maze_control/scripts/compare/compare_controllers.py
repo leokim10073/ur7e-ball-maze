@@ -56,9 +56,17 @@ HALF_WIDTH = 0.005
 LEAVE_TOL = 0.001
 
 
+def no_done(p):
+    """Done off (tracker.done_radius 0): BallSim has no goal pocket, so after
+    done levels the board the sim's ball rolls on (out of the corridors), where
+    the real one sits in the pocket. These runs measure tracking up to the goal."""
+    p['tracker']['done_radius'] = 0.0
+    return p
+
+
 def params():
-    return {'PID': load_params('pid.yaml'), 'LQR': load_params('lqr.yaml'),
-            'MPC': load_params('mpc.yaml')}
+    return {name: no_done(load_params(f)) for name, f in
+            (('PID', 'pid.yaml'), ('LQR', 'lqr.yaml'), ('MPC', 'mpc.yaml'))}
 
 
 class LqrCostMpc(MpcPathController):
