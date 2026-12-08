@@ -80,21 +80,35 @@ class BallSim:
         return pos, vel
 
 
-def run_closed_loop(controller, sim, path, duration, state_until=None):
+def run_closed_loop(controller, sim, path, duration, state_until=None,
+                    state_period=None, state_phase=0.0):
     """Run controller + sim at the controller rate.
 
     ``state_until``: stop delivering ball states after this time (tracking
-    loss). Returns a dict of numpy arrays.
+    loss). ``state_period``: ball states arrive on their own clock, every
+    state_period from state_phase, each measured when it arrives (a camera
+    not synchronized with the control timer); None = one state just before
+    every update. Returns a dict of numpy arrays.
     """
     controller.on_path(path)
     dt = 1.0 / controller.rate_hz
     n = int(round(duration / dt))
     log = {k: [] for k in ('t', 'pos', 'vel', 'target', 'cmd', 'tilt',
                            'status', 'cross_track')}
+    t_next_state = float(state_phase)
     for k in range(n + 1):
         t = k * dt
+        if state_period is not None:
+            while t_next_state <= t + 1e-12:
+                ts = t_next_state
+                t_next_state += state_period
+                if state_until is not None and ts > state_until:
+                    continue
+                sim.advance(ts)
+                pos, vel = sim.measure()
+                controller.on_state(ts, pos, vel)
         sim.advance(t)
-        if state_until is None or t <= state_until:
+        if state_period is None and (state_until is None or t <= state_until):
             pos, vel = sim.measure()
             controller.on_state(t, pos, vel)
         cmd = controller.update(t)

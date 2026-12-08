@@ -41,7 +41,8 @@ class MpcPathController(PidPathController):
                    v_turn=m.get('v_turn'), a_ref=m.get('a_ref', np.inf),
                    corner_window=m.get('corner_window', 0.02), rate_hz=p['rate_hz'],
                    state_timeout=p['watchdog']['state_timeout'],
-                   abort_timeout=p['watchdog']['abort_timeout'])
+                   abort_timeout=p['watchdog']['abort_timeout'],
+                   max_age=p['model'].get('max_age', 0.0))
 
     @property
     def law(self):
@@ -120,4 +121,4 @@ class MpcPathController(PidPathController):
     def _law_step(self, dt):
         ref = self.horizon_ref()
         self.target = ref.R[:, 0].copy()
-        return self.law.step(ref, self.pos, self.vel, dt)
+        return self.law.step(ref, self.pos_now, self.vel_now, dt)

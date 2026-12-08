@@ -25,7 +25,14 @@ from .pid_law import PIDController
 
 class PidPathController:
     def __init__(self, tracker, pid, rate_hz=60.0, state_timeout=0.2,
-                 abort_timeout=2.0):
+                 abort_timeout=2.0, max_age=0.0):
+        """``max_age`` (> 0, and a law with ``state_now``, i.e. the LQR and
+        the MPC): an update runs on the latest ball state moved to the update
+        time, its age (update time minus arrival time) capped at max_age.
+        The timer and the camera are not synchronized, so without it an
+        update that reuses a state sees the ball and its progress along the
+        path up to a period behind the commands in flight, and the command
+        jumps back and forth (#58). 0 = use the state as it is."""
         if abort_timeout < state_timeout:
             raise ValueError(f'abort_timeout ({abort_timeout} s) must be at least '
                              f'state_timeout ({state_timeout} s)')
@@ -37,7 +44,11 @@ class PidPathController:
         self.max_dt = 2.0 / self.rate_hz
         self.state_timeout = float(state_timeout)
         self.abort_timeout = float(abort_timeout)
+        self.max_age = float(max_age)
+        self.age = 0.0                # age used by the last update [s]
         self.pos = None
+        self.pos_now = None           # the state used by the last update, moved to its time
+        self.vel_now = None
         self.vel = None
         self.t_state = None
         self.t_last = None
@@ -106,7 +117,8 @@ class PidPathController:
         elif not self.tracker.has_path:
             self.status = 'no_path'
         else:
-            self.target = self.tracker.update(self.pos)
+            self.pos_now, self.vel_now = self._state_now(t)
+            self.target = self.tracker.update(self.pos_now)
             if self.tracker.done:
                 self.status = 'done'  # just got into the pocket
             else:
@@ -114,7 +126,17 @@ class PidPathController:
                 return self._law_step(dt)
         return self.pid.step_zero(dt)
 
+    def _state_now(self, t):
+        """The latest ball state moved to time t (see max_age)."""
+        state_now = getattr(self.pid, 'state_now', None)
+        self.age = min(max(t - self.t_state, 0.0), self.max_age)
+        if state_now is None or self.age <= 0.0:
+            self.age = 0.0
+            return self.pos, self.vel
+        return state_now(self.pos, self.vel, self.age)
+
     def _law_step(self, dt):
-        """One step of the control law while tracking (self.target is set).
-        Controllers with another kind of reference override this."""
-        return self.pid.step(self.target, self.pos, self.vel, dt)
+        """One step of the control law while tracking (self.target and
+        self.pos_now / vel_now are set). Controllers with another kind of
+        reference override this."""
+        return self.pid.step(self.target, self.pos_now, self.vel_now, dt)

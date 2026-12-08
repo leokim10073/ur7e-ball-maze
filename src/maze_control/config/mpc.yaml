@@ -22,6 +22,11 @@ maze_mpc_controller:
       c: 0.3                      # viscous rolling loss [1/s]
       tau: 0.01                   # arm tilt lag [s]; stage 4 2026-12-06 (was 0.08)
       delay: 0.06                 # camera + filter + arm dead time [s]; 0 turns the predictor off; stage 4 2026-12-06 (was 0.05)
+      # The control timer and the camera are not synchronized: a step uses the latest ball
+      # state, 0 to one period old. The state is moved to the step's time by this model
+      # first, its age capped at max_age; 0 = off (then a reused state chatters the
+      # command, #58).
+      max_age: 0.034              # [s], two periods
 
     # CFTOC (solved every period, k = 0 .. horizon-1):
     #   q_pos |p - R|^2 + q_vel |v - V|^2 + r (u - u_ss)^2 + r_du (u - u_prev)^2 + rho_lin S + rho_quad S^2
