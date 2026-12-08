@@ -1,0 +1,16 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-07-18-53-20-243890-ros2-3188963
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [planner-1]: process started with pid [3189002]
+[planner-1] [INFO] [1796698400.339921692] [planner]: map from 'cad:L1': 60 x 60 cells
+[planner-1] [INFO] [1796698407.461393004] [planner]: plan 1: 178 poses, 28 corridors (0 lead-in), 0.816 m
+[planner-1] [INFO] [1796698410.485710943] [planner]: plan 2: 121 poses, 18 corridors (1 lead-in), 0.555 m
+[planner-1] [INFO] [1796698411.262547734] [planner]: plan 3: 117 poses, 17 corridors (1 lead-in), 0.534 m
+[planner-1] [INFO] [1796698411.698496770] [planner]: plan 4: 114 poses, 19 corridors (0 lead-in), 0.517 m
+[planner-1] [INFO] [1796698413.840408581] [planner]: plan 5: 98 poses, 19 corridors (1 lead-in), 0.444 m
+[planner-1] [INFO] [1796698414.929472839] [planner]: plan 6: 95 poses, 18 corridors (1 lead-in), 0.429 m
+[planner-1] [INFO] [1796698416.929062336] [planner]: plan 7: 67 poses, 12 corridors (1 lead-in), 0.305 m
+[planner-1] [INFO] [1796698419.573916990] [planner]: plan 8: 23 poses, 2 corridors (1 lead-in), 0.106 m
+[planner-1] [INFO] [1796698421.189786068] [planner]: plan 9: 5 poses, 2 corridors (1 lead-in), 0.013 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[planner-1] [INFO] [1796698421.235470739] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [planner-1]: process has finished cleanly [pid 3189002]
