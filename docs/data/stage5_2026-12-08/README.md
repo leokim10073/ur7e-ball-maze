@@ -1,6 +1,6 @@
-# Stage 5 robot runs, 2026-12-08: PID unstick, LQR and MPC on L2
+# Stage 5 robot runs, 2026-12-08: PID unstick, LQR and MPC on L2, before and after the board fix
 
-`run_report` folders (`summary.yaml` and `states.csv`; `states.csv` now also has the tilt command, the measured tilt and the plan number, #91). Per-run logs are in `<folder>/logs/` (`<time>_L2_run<n>.{pid|lqr|mpc,planner,report}.log`).
+`run_report` folders (`summary.yaml` and `states.csv`; `states.csv` now also has the tilt command, the measured tilt and the plan number, #91). Per-run logs are in `<folder>/logs/` (`<time>_L2_run<n>.{pid|lqr|mpc,planner,report}.log` (a start that never left `no_state` has logs but no run folder)).
 
 Setup:
 - Level L2, ball at the L2 start.
@@ -71,3 +71,35 @@ A start at 16:26:27 did not get past `no_state` (run_report was still waiting fo
 - **MPC passed it.** It was 7 mm off the wall there.
 - **MPC was then held at the lower-left wall tip, (−79, −61)**, and so were all three controllers on 2026-12-07.
 - Fix the board at these two spots first. They decide L2 more than any gain.
+
+## After the board fix (about 16:33)
+
+The board was re-seated at the right-wall trap, (129, −20) mm. After that, these sets ran:
+
+| Folder | Code | Run | Result | Ball state | Where it was held (> 2 s) |
+|---|---|---|---|---|---|
+| `mpc_corridor/` | feat/stage5-controller-tuning@3db7ad9 (`corridor_grow` 2 mm) | 16:35 | stopped by hand, 65 s, 37 wall contacts | 62 Hz | **bottom row, (74, −129): 56 s in 6 stops** |
+| `pid_fixed/` | main@69c341f (no unstick) | 16:39 | stopped by hand, 53 s | 60 Hz | right wall (129, 76 / 47 / 26): 3 s each; **(129, 9): 14 s; (129, −20): 23 s** |
+| `lqr_fixed/` | main@69c341f | 16:50 (run 1) | stopped by hand, 40 s | **29 Hz** | **bottom row, x = 118 → 106 → 96: 27 s** |
+| `lqr_fixed/` | main@69c341f | 16:54 (run 2) | stopped by hand, 18 s | **31 Hz** | **bottom row, (75, −129): 12 s** |
+
+Figure: [paths before and after the fix](../../figures/stage5_L2_2026-12-08_before_after_board_fix_paths.png). The left panel is PID unstick, LQR and MPC before the fix; the right panel is the four runs above. The panel titles show only the first run's config; each panel mixes controllers.
+
+**The trap moved from the right wall to the bottom row.**
+- **Before the fix**: LQR and PID never got past (129, −20). MPC did get past, and in the bottom row it stopped only at x = 11 (14 s). It ran through x = 70–125 without stopping.
+- **After the fix**: LQR (both runs) and MPC got past the right wall. All three then stopped in the bottom row at **x = 73–76** and **x = 95–120**:
+  - Commands there: −2.9 to −3.4° along the route (−x) and +0.4 to +1.9° off the outer wall.
+  - MPC was held 48 s with the same command that took it through the same stretch before the fix.
+- This fits the board fix raising the bottom-right part of the board. That stretch now climbs toward −x, or a seam at x ≈ 75 has a step.
+- **PID still stopped at the right wall** (23 s at (129, −20), 14 s at (129, 9)). It rides the wall 98 % of the time. LQR and MPC are off the wall there. So the right wall is better but not clean.
+
+**The LQR runs were at 30 Hz.**
+- LQR fixed runs 1 and 2 ran with the ball state at 29–31 Hz.
+- The PID and MPC runs just before them were at 60 Hz.
+- The camera fell back to its dark-frame rate between 16:40 and 16:50. The exposure was not reset, and the lighting or the board position probably changed.
+- So the LQR rows have 17 ms more delay than the others. Re-run them at 60 Hz before reading much into them.
+
+**Next**: check the bottom row by hand.
+- Set the board at its home pose, put the ball at x = 120, 100, 80, 60 in the bottom row, and watch which way it rolls.
+- Look for a step at the seam near x = 75.
+- Level the board until the ball rests in both the right corridor and the bottom row.
