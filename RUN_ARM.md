@@ -50,11 +50,13 @@ Close to home first (freedrive / pendant): the joint path ignores the table and 
 ```bash
 ros2 control switch_controllers --activate scaled_joint_trajectory_controller --deactivate forward_velocity_controller freedrive_mode_controller
 ros2 action send_goal /scaled_joint_trajectory_controller/follow_joint_trajectory control_msgs/action/FollowJointTrajectory "{trajectory: {joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint], points: [{positions: [3.1890, -2.6259, -1.3633, 0.8559, 1.5166, -4.7434], time_from_start: {sec: 1}}]}}"
-ros2 control switch_controllers --activate forward_velocity_controller     --deactivate scaled_joint_trajectory_controller
+ros2 control switch_controllers --activate forward_velocity_controller --deactivate scaled_joint_trajectory_controller
 ros2 service call /io_and_status_controller/set_speed_slider ur_msgs/srv/SetSpeedSliderFraction "{speed_slider_fraction: 1.0}"
 ```
 
 Positions = `home_joints` in `tilt_control_real.yaml`: change both together.
+
+The first switch deactivates `forward_velocity_controller`, and a running `tilt_control` then halts until it is restarted. Switching back does not resume it: restart `tilt_control` after going home (§6, or the launch that runs it).
 
 ## 6. tilt_control (C, gripper closed on the board)
 
