@@ -1,0 +1,79 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-08-16-11-13-084278-ros2-43617
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [planner-1]: process started with pid [43637]
+[planner-1] [INFO] [1796775073.208075867] [planner]: map from 'cad:L2': 60 x 60 cells
+[planner-1] [INFO] [1796775073.450946848] [planner]: plan 1: 241 poses, 27 corridors (0 lead-in), 1.139 m
+[planner-1] [INFO] [1796775074.041262917] [planner]: plan 2: 238 poses, 28 corridors (1 lead-in), 1.126 m
+[planner-1] [INFO] [1796775074.597523368] [planner]: plan 3: 230 poses, 28 corridors (1 lead-in), 1.085 m
+[planner-1] [INFO] [1796775075.253718129] [planner]: plan 4: 219 poses, 28 corridors (1 lead-in), 1.030 m
+[planner-1] [INFO] [1796775076.388525697] [planner]: plan 5: 194 poses, 25 corridors (1 lead-in), 0.909 m
+[planner-1] [INFO] [1796775076.836845024] [planner]: plan 6: 187 poses, 25 corridors (1 lead-in), 0.873 m
+[planner-1] [INFO] [1796775077.273012877] [planner]: plan 7: 181 poses, 25 corridors (1 lead-in), 0.843 m
+[planner-1] [INFO] [1796775077.714608217] [planner]: plan 8: 176 poses, 25 corridors (1 lead-in), 0.818 m
+[planner-1] [INFO] [1796775078.165517207] [planner]: plan 9: 173 poses, 25 corridors (1 lead-in), 0.803 m
+[planner-1] [INFO] [1796775078.601085313] [planner]: plan 10: 171 poses, 25 corridors (1 lead-in), 0.793 m
+[planner-1] [INFO] [1796775079.046220383] [planner]: plan 11: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775079.613080452] [planner]: plan 12: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775080.873487485] [planner]: plan 13: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775083.549271738] [planner]: plan 14: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775083.989125250] [planner]: plan 15: 176 poses, 25 corridors (1 lead-in), 0.818 m
+[planner-1] [INFO] [1796775084.424858508] [planner]: plan 16: 173 poses, 25 corridors (1 lead-in), 0.803 m
+[planner-1] [INFO] [1796775084.861270414] [planner]: plan 17: 170 poses, 25 corridors (1 lead-in), 0.788 m
+[planner-1] [INFO] [1796775085.302747807] [planner]: plan 18: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775085.804704999] [planner]: plan 19: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775088.246961279] [planner]: plan 20: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775088.671372533] [planner]: plan 21: 176 poses, 25 corridors (1 lead-in), 0.818 m
+[planner-1] [INFO] [1796775089.120687232] [planner]: plan 22: 172 poses, 25 corridors (1 lead-in), 0.798 m
+[planner-1] [INFO] [1796775089.557115190] [planner]: plan 23: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775089.997641703] [planner]: plan 24: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775090.436172030] [planner]: plan 25: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775093.176880095] [planner]: plan 26: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775093.613572716] [planner]: plan 27: 177 poses, 25 corridors (1 lead-in), 0.823 m
+[planner-1] [INFO] [1796775094.055255932] [planner]: plan 28: 172 poses, 25 corridors (1 lead-in), 0.798 m
+[planner-1] [INFO] [1796775094.506210018] [planner]: plan 29: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775094.940670753] [planner]: plan 30: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775095.386986092] [planner]: plan 31: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775098.765727182] [planner]: plan 32: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775099.227060400] [planner]: plan 33: 177 poses, 25 corridors (1 lead-in), 0.823 m
+[planner-1] [INFO] [1796775099.657932731] [planner]: plan 34: 172 poses, 25 corridors (1 lead-in), 0.798 m
+[planner-1] [INFO] [1796775100.093446169] [planner]: plan 35: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775100.597286402] [planner]: plan 36: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775101.400783089] [planner]: plan 37: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775103.852197491] [planner]: plan 38: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775104.297358878] [planner]: plan 39: 177 poses, 25 corridors (1 lead-in), 0.823 m
+[planner-1] [INFO] [1796775104.737183056] [planner]: plan 40: 173 poses, 25 corridors (1 lead-in), 0.803 m
+[planner-1] [INFO] [1796775105.173529312] [planner]: plan 41: 169 poses, 25 corridors (1 lead-in), 0.783 m
+[planner-1] [INFO] [1796775105.613454399] [planner]: plan 42: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775106.149173023] [planner]: plan 43: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775108.541397502] [planner]: plan 44: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775108.993065853] [planner]: plan 45: 177 poses, 25 corridors (1 lead-in), 0.823 m
+[planner-1] [INFO] [1796775109.429476324] [planner]: plan 46: 173 poses, 25 corridors (1 lead-in), 0.803 m
+[planner-1] [INFO] [1796775109.868483522] [planner]: plan 47: 169 poses, 25 corridors (1 lead-in), 0.783 m
+[planner-1] [INFO] [1796775110.304586097] [planner]: plan 48: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775110.944778006] [planner]: plan 49: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775113.705318153] [planner]: plan 50: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775114.140754044] [planner]: plan 51: 176 poses, 25 corridors (1 lead-in), 0.818 m
+[planner-1] [INFO] [1796775114.581599938] [planner]: plan 52: 173 poses, 25 corridors (1 lead-in), 0.803 m
+[planner-1] [INFO] [1796775115.017390327] [planner]: plan 53: 169 poses, 25 corridors (1 lead-in), 0.783 m
+[planner-1] [INFO] [1796775115.453043803] [planner]: plan 54: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775116.953152036] [planner]: plan 55: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775119.661277693] [planner]: plan 56: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775120.101294776] [planner]: plan 57: 177 poses, 25 corridors (1 lead-in), 0.823 m
+[planner-1] [INFO] [1796775120.536494681] [planner]: plan 58: 172 poses, 25 corridors (1 lead-in), 0.798 m
+[planner-1] [INFO] [1796775120.988011069] [planner]: plan 59: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775121.533660709] [planner]: plan 60: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775122.825127847] [planner]: plan 61: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775125.489624249] [planner]: plan 62: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775125.921501522] [planner]: plan 63: 176 poses, 25 corridors (1 lead-in), 0.818 m
+[planner-1] [INFO] [1796775126.361607609] [planner]: plan 64: 172 poses, 25 corridors (1 lead-in), 0.798 m
+[planner-1] [INFO] [1796775126.814021235] [planner]: plan 65: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775127.369354698] [planner]: plan 66: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796775128.765596587] [planner]: plan 67: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796775131.473044766] [planner]: plan 68: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775131.913294100] [planner]: plan 69: 177 poses, 25 corridors (1 lead-in), 0.823 m
+[planner-1] [INFO] [1796775132.349020115] [planner]: plan 70: 172 poses, 25 corridors (1 lead-in), 0.798 m
+[planner-1] [INFO] [1796775132.788979341] [planner]: plan 71: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796775133.376391278] [planner]: plan 72: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[planner-1] [INFO] [1796775134.181630281] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [planner-1]: process has finished cleanly [pid 43637]
