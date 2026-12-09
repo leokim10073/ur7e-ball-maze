@@ -1,6 +1,6 @@
-# Stage 5 robot runs, 2026-12-08: PID unstick on L2
+# Stage 5 robot runs, 2026-12-08: PID unstick and LQR on L2
 
-`run_report` folders (`summary.yaml` and `states.csv`; `states.csv` now also has the tilt command, the measured tilt and the plan number, #91). Per-run logs are in `pid_unstick/logs/` (`<time>_L2_run<n>.{pid,planner,report}.log`).
+`run_report` folders (`summary.yaml` and `states.csv`; `states.csv` now also has the tilt command, the measured tilt and the plan number, #91). Per-run logs are in `<folder>/logs/` (`<time>_L2_run<n>.{pid|lqr,planner,report}.log`).
 
 Setup:
 - Level L2, ball at the L2 start.
@@ -31,3 +31,15 @@ So this is a hard step at the wall, about 10 mm before the tile seam at y = −3
 ## Next
 - **Board:** inspect and level the seam at the outer right wall, y ≈ −30 mm.
 - **Code:** back off away from the wall as well as back along the path, so the second attempt passes the spot off the wall. Or push laterally off the wall while stalled there.
+
+## LQR (main@69c341f)
+
+`lqr/`: `q_int` 0 (integral off), `v_ref` 0.1, `v_turn` 0.04. [Run 1](../../figures/stage5_L2_2026-12-08_20261208_162347_robot_lqr_L2_1.png).
+
+| Run | Result | Notes |
+|---|---|---|
+| `162347` (run 1) | stopped by hand after 63 s | still 59 s of 63, at (129, −26) mm against the outer right wall (42 s, then 17 s); 4 wall contacts, 5 replans; ball state 55 Hz; closest to the goal 79 mm; no phantom ball |
+
+LQR stops at the same right-wall trap as the PID, which is more evidence for a step in the board there.
+
+The LQR log shows `status: timeout` twice, 45.2 s and 45.5 s after tracking started, each cleared within 0.1 s. They were not ball-state gaps: `state_gaps_over_0.2s` is 0 and `tracking_ok` is 100 % in `states.csv`. Most likely a late message at the controller; the board was levelled for at most a step or two.
