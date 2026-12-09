@@ -29,9 +29,12 @@ def setup():
         "grid.color": GRID, "axes.axisbelow": True})
 
 
+DATE = "2026-12-07"  # test day in the figure titles; a script for another day sets fs.DATE
+
+
 def suptitle(fig, level, ctrl, finding, y=0.99):
     """Figure title: 'L1 PID, robot, 2026-12-07: <the finding, as a sentence>'."""
-    fig.suptitle(f"{level} {ctrl.upper()}, robot, 2026-12-07: {finding}", x=0.01, y=y, ha="left",
+    fig.suptitle(f"{level} {ctrl.upper()}, robot, {DATE}: {finding}", x=0.01, y=y, ha="left",
                  fontsize=12, fontweight="bold", color=INK)
 
 
@@ -68,6 +71,8 @@ def load(run_dir):
     a = np.genfromtxt(os.path.join(run_dir, "states.csv"), delimiter=",", names=True)
     d = dict(T=a["t"], t=a["t"] - a["t"][0], x=a["x"] * 1e3, y=a["y"] * 1e3, vx=a["vx"] * 1e3, vy=a["vy"] * 1e3,
              ok=a["tracking_ok"] > 0.5, xt=a["cross_track"] * 1e3, clr=a["wall_clearance"] * 1e3)
+    if "tilt_cmd_x" in a.dtype.names:   # logs since #91: tilt command and measured tilt [rad]
+        d.update(tcx=a["tilt_cmd_x"], tcy=a["tilt_cmd_y"], tsx=a["tilt_state_x"], tsy=a["tilt_state_y"])
     d["speed"] = np.hypot(d["vx"], d["vy"])
     d["good"] = d["ok"] & ~(d["clr"] < PHANTOM_CLR)
     return d

@@ -14,9 +14,19 @@ From the repo root, with the run_report folders of a test day as the data root:
     # the sim batch (batch_sim --out <dir>), optionally with the robot data for the sim-vs-robot figure:
     python3 src/maze_bringup/scripts/stage5_figs/sim_l1.py . <batch dir> /tmp/stage5_figs $D
 
+The L2 runs with the integral on (2026-12-08) and their sim batch:
+
+    D=docs/data/stage5_2026-12-08
+    python3 src/maze_bringup/scripts/stage5_figs/l2_lqr_int.py . $D /tmp/stage5_figs
+    python3 src/maze_bringup/scripts/stage5_figs/l2_mpc_int.py . $D /tmp/stage5_figs
+    python3 src/maze_bringup/scripts/stage5_figs/sim_l2.py . <batch dir> /tmp/stage5_figs $D
+
+A script for another test day sets `fs.DATE` (the date in the figure titles; default 2026-12-07).
+`s5_figset.fig_tilt` is the fig7 of a controller with an integral: tilt command against the cap and path error.
+
 Needs numpy, matplotlib and pyyaml. The out dir must exist. `l2_pid.py` draws the "unstick would trigger" marks only when
 `maze_control.pid.unstick` (PR #93) is importable; without it those marks are left out.
-The L1 figures in `docs/figures/stage5-L1/` were drawn with these scripts.
+The figures in `docs/figures/stage5-L1/` and `docs/figures/stage5-L2/` were drawn with these scripts.
 
 ## 1. Colour
 - Colour = controller, always: PID `#257de0` blue, LQR `#f47230` orange, MPC `#00b894` green.
