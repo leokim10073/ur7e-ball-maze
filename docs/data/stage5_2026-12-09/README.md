@@ -108,3 +108,15 @@ There are two starts of run 2. The one at 08:13:13 left logs but no run folder.
 | `081136` (run 1) | goal 15.3 s | 26 | 22.1 |
 | `081340` (run 2) | goal 18.2 s | 32 | 39.4 |
 | `081418` (run 3) | goal 28.1 s | 38 | 39.8 |
+
+## L1 runs (~08:22-08:30)
+
+The same L1 board as on 12-07, after the L2 sets. Run folders and logs carry `_L1_` in their names and sit in the same folders as the L2 runs of the same code. Logs only, no analysis yet.
+
+`pid_pr101/` on L1: `feat/pid-L2-speed-tuning-2026-12-08`@d4508a5 (PR #101).
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `082240` (run 1) | goal 10.8 s | 12 | 14.6 |
+| `082302` (run 2) | goal 9.5 s | 9 | 26.6 |
+| `082318` (run 3) | goal 8.5 s | 6 | 23.6 |
