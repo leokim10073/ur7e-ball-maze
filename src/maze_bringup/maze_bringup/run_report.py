@@ -18,7 +18,7 @@ far (a replan is a step in it). Same columns for every controller.
 
 With the MPC it also writes mpc_solve.csv: one row per QP solve during the run (from /mpc/solve),
 with the solve time, the law's mode (ok / fallback / level / late), how far the plan leaves its
-corridors and the ball position; `t` is the clock of states.csv. No file for the PID and the LQR.
+corridors, the ball position and the integral's tilt bias; `t` is the clock of states.csv. No file for the PID and the LQR.
 
 Wall contacts use the CAD walls (maze_CAD/scripts, run from the repo root as for maze_cad_map):
 a contact starts when the ball's surface comes within 0.5 mm of a wall. `wall_hits` counts them from

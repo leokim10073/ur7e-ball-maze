@@ -13,6 +13,8 @@ the convention wrong.
 The board does not follow the command instantly: the command reaches the arm
 after a pure delay ``delay`` and the tilt then follows a first-order lag with
 time constant ``tau``. Optional Gaussian noise is added to the measured state.
+``tilt_offset`` is a board that is not level at command zero: it is added to
+the tilt the ball feels.
 """
 
 import collections
@@ -25,7 +27,7 @@ G = 9.81
 class BallSim:
     def __init__(self, c=0.3, tau=0.08, delay=0.05, sign_x=1.0, sign_y=1.0,
                  dt_phys=0.001, pos0=(0.0, 0.0), vel0=(0.0, 0.0),
-                 noise_pos=0.0, noise_vel=0.0, seed=0, g=G):
+                 noise_pos=0.0, noise_vel=0.0, seed=0, g=G, tilt_offset=(0.0, 0.0)):
         self.c, self.tau, self.delay = float(c), float(tau), float(delay)
         self.sign = np.array([float(sign_x), float(sign_y)])
         self.dt_phys = float(dt_phys)
@@ -36,6 +38,7 @@ class BallSim:
         self.pos = np.array(pos0, float)
         self.vel = np.array(vel0, float)
         self.tilt = np.zeros(2)            # actual (tilt_x, tilt_y)
+        self.tilt_offset = np.array(tilt_offset, float)   # board off level [rad]
         self._queue = collections.deque()  # (t_cmd, tilt)
         self._active = np.zeros(2)         # command the arm is following
 
@@ -67,7 +70,7 @@ class BallSim:
                 self.tilt += (self._active - self.tilt) * (h / self.tau)
             else:
                 self.tilt = self._active.copy()
-            self.vel += self._accel(self.vel, self.tilt) * h
+            self.vel += self._accel(self.vel, self.tilt + self.tilt_offset) * h
             self.pos += self.vel * h
             self.t += h
 

@@ -12,7 +12,7 @@ from maze_control.common.scenarios import SCENARIOS, corridors_for
 from maze_control.lqr.controller import LqrPathController
 from maze_control.common.ball_sim import BallSim, run_closed_loop
 from maze_control.mpc.controller import MpcPathController
-from maze_control.mpc.mpc_law import CFTOC, HorizonRef, MPCController
+from maze_control.mpc.mpc_law import CFTOC, HorizonRef, MPCController, bias_matrix
 
 EPS = 1e-6
 INF = np.inf
@@ -231,9 +231,9 @@ def test_delay_prediction_uses_commands_in_flight(mpc_ctrl, lqr_params):
     seen = {}
     solve = ctrl.cftoc.solve
 
-    def spy(x0, ref, u_prev):
+    def spy(x0, ref, u_prev, *a):
         seen['x0'] = np.array(x0)
-        return solve(x0, ref, u_prev)
+        return solve(x0, ref, u_prev, *a)
     ctrl.cftoc.solve = spy
     ctrl.step(far_ref(ctrl.N), pos, vel, ctrl.dt)
 
@@ -307,6 +307,133 @@ def test_reset_clears_plan_and_failures(mpc_ctrl):
     assert ctrl.n_fail == 0 and ctrl.last_plan is None
     ctrl.step(ref, np.zeros(2), np.zeros(2), ctrl.dt)
     assert ctrl.mode == 'level'
+
+
+# ------------------------------------------------------------ integral (tilt bias)
+def bias_cftoc(p, **overrides):
+    m = p['model']
+    return make_cftoc(p, Ed=bias_matrix(m['c'], m['tau'], 1.0 / p['rate_hz'], m['g']),
+                      input_ref='steady', **overrides)
+
+
+def test_bias_shifts_the_holding_tilt(lqr_params):
+    """A board that eats b of tilt: at rest on the reference the plan holds
+    the command at b (the model's effective tilt theta - b is then zero)."""
+    c = bias_cftoc(lqr_params)
+    b = np.array([0.02, -0.01])
+    x0 = state()
+    x0[[2, 5]] = b
+    plan = c.solve(x0, ref_const(c.N), b, b)
+    assert plan.ok
+    assert np.abs(plan.U - b.reshape(2, 1)).max() < 1e-4
+    assert np.abs(plan.X[[0, 3]]).max() < 1e-5
+
+
+def test_bias_raises_the_command_within_the_limits(lqr_params):
+    """Ball behind the reference: with a bias the first move is larger by
+    about the bias, and the plan still keeps the tilt and rate limits."""
+    c, lim = bias_cftoc(lqr_params, r_du=20000.0), lqr_params['limits']
+    ref, x0 = ref_const(c.N), state(px=-0.01)
+    u_prev = np.array([0.02, 0.0])
+    free = c.solve(x0, ref, u_prev)
+    c.clear_guess()
+    biased = c.solve(x0, ref, u_prev, np.array([0.03, 0.0]))
+    assert free.ok and biased.ok
+    assert biased.U[0, 5] > free.U[0, 5] + 0.01
+    check_plan_limits(biased, u_prev, lim['max_tilt'], lim['max_rate'], c.dt)
+
+
+def int_ctrl(p, **integral):
+    block = dict(MPC_BLOCK, input_ref='steady', k_int=2.0, i_zone=0.03, i_max=0.05)
+    block.update(integral)
+    return MPCController.from_params(p['model'], block, p['limits'], p['rate_hz'],
+                                     g=p['model']['g'])
+
+
+def test_integral_off_by_default(mpc_ctrl):
+    ctrl = mpc_ctrl
+    for _ in range(20):
+        ctrl.step(ref_const(ctrl.N, R=(0.01, 0.0)), np.zeros(2), np.zeros(2), ctrl.dt)
+    assert np.all(ctrl.bias == 0.0)
+
+
+def test_integral_grows_on_a_stuck_ball_up_to_the_cap(lqr_params):
+    """A ball that does not move, 10 mm behind the reference on x: the bias
+    ramps at k_int * e and stops at i_max; the command ends above the one
+    without the integral; y (no error) stays at zero."""
+    ctrl, plain = int_ctrl(lqr_params), int_ctrl(lqr_params, k_int=0.0)
+    ref = ref_const(ctrl.N, R=(0.01, 0.0))
+    ctrl.step(ref, np.zeros(2), np.zeros(2), ctrl.dt)
+    assert ctrl.bias[0] == pytest.approx(2.0 * 0.01 * ctrl.dt)
+    for _ in range(239):                        # 4 s: 2.0 * 0.01 * 4 = 0.08 > i_max
+        u = ctrl.step(ref, np.zeros(2), np.zeros(2), ctrl.dt)
+        u0 = plain.step(ref, np.zeros(2), np.zeros(2), plain.dt)
+    assert ctrl.bias[0] <= 0.05 + 1e-12 and ctrl.bias[1] == 0.0
+    assert ctrl.bias[0] > 0.02
+    assert u[0] > u0[0] + 0.01
+    assert np.abs(u).max() <= lqr_params['limits']['max_tilt'] + EPS
+
+
+def test_integral_stays_off_a_ball_moving_with_the_reference(lqr_params):
+    """The first reference point leads the ball by V t_lead; a ball on the
+    path at the reference speed is not behind, so the bias stays at zero."""
+    ctrl = int_ctrl(lqr_params)
+    V = np.array([0.1, -0.05])
+    t_lead = (ctrl.n_delay + 1) * ctrl.dt
+    pos = np.array([0.02, 0.03])
+    ref = ref_const(ctrl.N, R=pos + V * t_lead)
+    ref.V[:] = V.reshape(2, 1)
+    for _ in range(30):
+        ctrl.step(ref, pos, V, ctrl.dt)
+    assert np.abs(ctrl.bias).max() < 1e-12
+
+
+def test_integral_freezes_at_the_tilt_limit(lqr_params):
+    """Anti-windup: while the command sits on the tilt limit in the direction
+    the integral pushes, the bias holds."""
+    ctrl = int_ctrl(lqr_params, i_max=0.5)
+    ref = ref_const(ctrl.N, R=(0.02, 0.0))
+    for _ in range(600):
+        ctrl.step(ref, np.zeros(2), np.zeros(2), ctrl.dt)
+    assert ctrl.u[0] == pytest.approx(ctrl.max_tilt)
+    held = ctrl.bias[0]
+    assert held < 0.3                            # 10 s unfrozen would be 0.4
+    ctrl.step(ref, np.zeros(2), np.zeros(2), ctrl.dt)
+    assert ctrl.bias[0] == held
+
+
+def test_integral_clears_outside_the_zone_and_on_reset(lqr_params):
+    ctrl = int_ctrl(lqr_params)
+    near, far = ref_const(ctrl.N, R=(0.01, 0.0)), ref_const(ctrl.N, R=(0.1, 0.0))
+    for _ in range(30):
+        ctrl.step(near, np.zeros(2), np.zeros(2), ctrl.dt)
+    assert ctrl.bias[0] > 0.0
+    ctrl.step(far, np.zeros(2), np.zeros(2), ctrl.dt)
+    assert ctrl.bias[0] == 0.0
+    for _ in range(30):
+        ctrl.step(near, np.zeros(2), np.zeros(2), ctrl.dt)
+    ctrl.reset()
+    assert np.all(ctrl.bias == 0.0)
+
+
+def test_integral_gets_the_ball_up_a_tilted_board(mpc_params, sim_params):
+    """Board off level by 1.5 deg against the motion (the sim adds it to the
+    tilt): the model without a bias lags the reference; with the integral the
+    goal is reached sooner."""
+    path, p0, T = SCENARIOS['line']
+    d = np.asarray(path[-1], float) - np.asarray(path[0], float)
+    offset = -np.radians(1.5) * d / np.linalg.norm(d)
+
+    def t_goal(k_int):
+        p = copy.deepcopy(mpc_params)
+        p['mpc'].update(k_int=k_int)
+        ctrl = MpcPathController.from_params(p)
+        sim = BallSim.from_params(sim_params, pos0=p0, tilt_offset=offset)
+        log = run_closed_loop(ctrl, sim, path, T)
+        near = np.linalg.norm(log['pos'] - np.asarray(path[-1], float), axis=1) < 0.02
+        return log['t'][np.argmax(near)] if near.any() else np.inf
+    t_off, t_on = t_goal(0.0), t_goal(2.0)
+    assert np.isfinite(t_on) and t_on < t_off
 
 
 # ------------------------------------------------------------ path controller
