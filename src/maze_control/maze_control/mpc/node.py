@@ -1,13 +1,33 @@
 """ROS 2 node for the MPC controller: the PID node's state input, tilt output,
 QoS and watchdog handling, with the planner's full route (contract 3:
 /maze/route, path + corridors) instead of /maze/path. Parameters come from
-config/mpc.yaml."""
+config/mpc.yaml.
+
+It also publishes one message per QP solve on topics.solve (/mpc/solve), so a
+slow or failed solve can be laid next to where the ball was: run_report writes
+them to mpc_solve.csv in its run folder."""
 
 import numpy as np
 from maze_interfaces.msg import PlannedRoute
+from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
+from std_msgs.msg import Float64MultiArray
 
 from ..pid.node import PATH_QOS, PidNode, run
 from .controller import MpcPathController
+
+
+# /mpc/solve: reliable, with room for a few seconds of solves.
+SOLVE_QOS = QoSProfile(history=HistoryPolicy.KEEP_LAST, depth=200,
+                       reliability=ReliabilityPolicy.RELIABLE)
+# The law's modes as numbers, in /mpc/solve (index = code). run_report has the
+# same list (maze_bringup/metrics.py, MPC_MODES).
+MODES = ('level', 'ok', 'fallback', 'late')
+# Float64MultiArray.data of /mpc/solve. solve_ms: wall time of the QP solve;
+# solver_ok: 1 = converged and within the limits; mode: index into MODES, after
+# this update (fallback also when solver_ok but solve_ms is over solve_budget);
+# n_fail: failed solves in a row; slack_max_mm: how far the plan leaves its
+# corridors at most; x, y: the ball position the solve started from [m].
+SOLVE_FIELDS = ('solve_ms', 'solver_ok', 'mode', 'n_fail', 'slack_max_mm', 'x', 'y')
 
 
 class MpcNode(PidNode):
@@ -19,6 +39,11 @@ class MpcNode(PidNode):
         super().__init__()
         self._last_mode = None
         self._last_logged = None
+        topic = self.get_parameter_or('topics.solve', None)
+        topic = '' if topic is None or topic.value is None else str(topic.value)
+        self.solve_pub = self.create_publisher(Float64MultiArray, topic, SOLVE_QOS) \
+            if topic else None                 # '' or unset: not published
+        self._n_published = 0
         self.create_timer(1.0, self.log_solve_time)
 
     def _subscribe_path(self, topics):
@@ -54,6 +79,19 @@ class MpcNode(PidNode):
             else:
                 self.get_logger().info(text)
             self._last_mode = mode
+
+    def publish_tilt(self, t):
+        super().publish_tilt(t)
+        law = self.ctrl.law
+        if self.solve_pub is None or law.n_solves == self._n_published:
+            return                             # this update made no solve
+        self._n_published = law.n_solves
+        t_solve, ok, slack = law.last_solve
+        pos = self.ctrl.pos
+        x, y = (float('nan'),) * 2 if pos is None else (float(pos[0]), float(pos[1]))
+        self.solve_pub.publish(Float64MultiArray(data=[
+            1000.0 * t_solve, float(ok), float(MODES.index(law.mode)), float(law.n_fail),
+            1000.0 * slack, x, y]))
 
     def log_solve_time(self):
         t = self.ctrl.law.solve_times

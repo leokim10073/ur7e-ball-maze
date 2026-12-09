@@ -23,9 +23,11 @@ The ball controller's config: <controller>.yaml (pid, lqr, mpc), the same in the
 mpc needs casadi. Override with controller_config:=<file>.
 """
 
+import os
+
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess, GroupAction, IncludeLaunchDescription, LogInfo,
-                            OpaqueFunction, RegisterEventHandler, Shutdown)
+                            OpaqueFunction, RegisterEventHandler, SetEnvironmentVariable, Shutdown)
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
@@ -77,6 +79,10 @@ def _setup(context):
 
     # 1. the sim, or the real camera
     first = []
+    if sim and "FASTRTPS_DEFAULT_PROFILES_FILE" not in os.environ:
+        # shared memory big enough for the camera's images, for every process from here on (#43)
+        first.append(SetEnvironmentVariable(
+            "FASTRTPS_DEFAULT_PROFILES_FILE", _share("maze_sim_bringup", "config", "fastdds_sim.xml").perform(context)))
     if sim:
         sim_args = {"viewer": cfg["viewer"], "camera": "true", "level": cfg["level"]}
         if cfg["sim_config"]:

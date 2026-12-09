@@ -1,7 +1,9 @@
-"""Load and validate sim.yaml. Every key is required; a bad value raises ConfigError
-whose message starts with the dotted key, e.g. "camera.fps: expected a positive integer"."""
+"""Load and validate sim.yaml. Every key is required, except the optional `floor` section; a bad
+value raises ConfigError whose message starts with the dotted key, e.g. "camera.fps: expected a
+positive integer"."""
 
 from dataclasses import dataclass
+from typing import Optional
 from pathlib import Path
 
 import numpy as np
@@ -72,6 +74,20 @@ class PhysicsConfig:
 
 
 @dataclass(frozen=True)
+class FloorConfig:
+    """The real floor's slopes, rolling loss and stiction (floor_field.py). Optional: without a
+    `floor` section the sim floor is MuJoCo's, flat."""
+    coulomb_mps2: float
+    stiction_deg: float
+    stick_speed: float
+    slope_bias_deg: tuple
+    field_rms_deg: float
+    field_wavelength_mm: tuple
+    waves: int
+    seed: int
+
+
+@dataclass(frozen=True)
 class SimConfig:
     camera: CameraConfig
     robot: RobotConfig
@@ -80,6 +96,7 @@ class SimConfig:
     ball: BallConfig
     physics: PhysicsConfig
     level: str
+    floor: Optional[FloorConfig] = None
 
 
 def _is_num(v):
@@ -203,6 +220,24 @@ SCHEMA = {
     }, PhysicsConfig),
 }
 
+def _wavelengths(v):
+    lo, hi = _vec(2)(v)
+    if not 0 < lo <= hi:
+        raise ValueError("expected [min, max] with 0 < min <= max")
+    return (lo, hi)
+
+
+FLOOR_SCHEMA = {
+    "coulomb_mps2": _num(0.0, lo_open=False),
+    "stiction_deg": _num(0.0, 10.0, lo_open=False),
+    "stick_speed": _num(0.0, lo_open=False),
+    "slope_bias_deg": _vec(2),
+    "field_rms_deg": _num(0.0, 10.0, lo_open=False),
+    "field_wavelength_mm": _wavelengths,
+    "waves": _nonneg_int,
+    "seed": _nonneg_int,
+}
+
 # One entry of the top-level `levels:` block; the selected one fills board.mesh_dir,
 # board.goal_hole and ball.start.
 LEVEL_SCHEMA = {
@@ -239,7 +274,7 @@ def load_sim_config(path, level="L1"):
     if not isinstance(raw, dict):
         raise ConfigError("sim.yaml: expected a mapping at the top level")
     for k in raw:
-        if k not in SCHEMA and k != "levels":
+        if k not in SCHEMA and k not in ("levels", "floor"):
             raise ConfigError(f"{k}: unknown key")
     for (section, key), new in MOVED_KEYS.items():
         if isinstance(raw.get(section), dict) and key in raw[section]:
@@ -265,7 +300,8 @@ def load_sim_config(path, level="L1"):
         elif name == "ball":
             kwargs.update(start=chosen["ball_start"])
         sections[name] = ctor(**kwargs)
-    cfg = SimConfig(**sections, level=level)
+    floor = FloorConfig(**_section(raw["floor"], "floor", FLOOR_SCHEMA)) if "floor" in raw else None
+    cfg = SimConfig(**sections, level=level, floor=floor)
     _check_camera_geometry(cfg.camera)
     return cfg
 

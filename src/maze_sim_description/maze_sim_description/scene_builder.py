@@ -19,6 +19,7 @@ import yaml
 from .board_assets import board_mjcf_fragment, load_board_assets
 from .camera_math import matrix_to_quat, mujoco_camera_quaternion
 from .config import load_sim_config
+from . import floor_field
 
 UR_JOINTS = (
     "shoulder_pan_joint",
@@ -261,6 +262,8 @@ def _compose(cfg, board):
     )  # its target pose is set in _scene_spec, once the arm's start pose is known
     spec.add_numeric(name=GRASP_WELD, data=[GRASP_WELD_POS_TOL, GRASP_WELD_ANG_TOL_DEG])
     spec.add_text(name=GRASP_WELD + "_actuator", data=GRIPPER_ACTUATOR)
+    if cfg.floor is not None:  # FloorFieldPlugin (maze_sim_nodes) reads it; no numeric, no plugin
+        spec.add_numeric(name=floor_field.NUMERIC, data=floor_field.field_params(cfg.floor))
 
     ball_cls = spec.add_default("ball", spec.default)
     ball_cls.geom.friction = cfg.ball.friction

@@ -219,12 +219,17 @@ def test_mpc_node_runs_and_survives_fallback(ros):
     """mpc_node on its shipped config, then with every solve counted as too
     slow, so it switches between ok / late and fallback. The first fallback
     after an ok used to crash the node (Humble: "Logger severity cannot be
-    changed between calls")."""
+    changed between calls"). It publishes one /mpc/solve per solve."""
     pytest.importorskip('casadi')
-    from maze_control.mpc.node import MpcNode
+    from std_msgs.msg import Float64MultiArray
+
+    from maze_control.mpc.node import MODES, SOLVE_FIELDS, SOLVE_QOS, MpcNode
 
     ros('mpc.yaml')
     h = Harness(MpcNode(), route=True)
+    solves = []
+    h.io.create_subscription(Float64MultiArray, '/mpc/solve',
+                             lambda m: solves.append(dict(zip(SOLVE_FIELDS, m.data))), SOLVE_QOS)
     law = h.ctrl_node.ctrl.law
     modes = []
     record = lambda: modes.append(h.ctrl_node._last_mode)  # noqa: E731
@@ -239,5 +244,10 @@ def test_mpc_node_runs_and_survives_fallback(ros):
         first_ok = modes.index('ok')
         assert 'fallback' in modes[first_ok:], 'the ok -> fallback switch was not hit'
         assert len(h.tilts) - n_before > 30, 'the node stopped publishing'
+        h.spin(0.2, states=False)              # let the last solves arrive
+        assert law.n_solves - 3 <= len(solves) <= law.n_solves and len(solves) > 60
+        assert all(len(s) == len(SOLVE_FIELDS) for s in solves)
+        assert {'ok', 'fallback'} <= {MODES[int(s['mode'])] for s in solves}
+        assert all(s['solve_ms'] > 0.0 and abs(s['x'] - START[0]) < 1e-4 for s in solves)
     finally:
         h.close()

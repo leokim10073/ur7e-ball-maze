@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fast DDS profile for the sim launches (sim.launch.py, full_chain sim:=true), #43.
+     The sim camera publishes 1280x720 images (2.8 MB, plus a 3.7 MB depth image) from
+     mujoco_ros2_control_node to the ball tracker, another process. Past the default 0.5 MB
+     shared memory segment the best-effort tracker got about 25 of the 62.5 frames a second;
+     with a 64 MB segment it gets all of them. On the robot the camera and tracker share a
+     process, so this file is not used there. UDP stays on for other hosts and tools. -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>shm_big</transport_id>
+      <type>SHM</type>
+      <segment_size>67108864</segment_size>
+    </transport_descriptor>
+    <transport_descriptor>
+      <transport_id>udp</transport_id>
+      <type>UDPv4</type>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="default_participant" is_default_profile="true">
+    <rtps>
+      <userTransports>
+        <transport_id>shm_big</transport_id>
+        <transport_id>udp</transport_id>
+      </userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+    </rtps>
+  </participant>
+</profiles>

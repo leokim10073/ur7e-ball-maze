@@ -79,6 +79,35 @@ def wall_clearance(p: Sequence[float], walls: Sequence[Rect], radius: float) -> 
     return min(rect_distance(p, r) for r in walls) - radius
 
 
+def stamp_rate(stamps: Sequence[float], min_count: int = 10) -> float:
+    """Message rate [Hz] over a run of stamps; nan with fewer than min_count or no time between them."""
+    if len(stamps) < min_count or stamps[-1] <= stamps[0]:
+        return float("nan")
+    return (len(stamps) - 1) / (stamps[-1] - stamps[0])
+
+
+# mpc_solve.csv: one row per /mpc/solve (maze_control/mpc/node.py: SOLVE_FIELDS, MODES), `t` on the
+# same clock as states.csv.
+MPC_SOLVE_COLUMNS = ["t", "solve_ms", "solver_ok", "mode", "n_fail", "slack_max_mm", "x", "y"]
+MPC_MODES = ("level", "ok", "fallback", "late")
+
+
+def mpc_solve_row(t: float, data: Sequence[float]) -> Tuple:
+    """One mpc_solve.csv row from the data of a /mpc/solve received at t; the mode as its name."""
+    solve_ms, ok, mode, n_fail, slack, x, y = data
+    mode = int(mode)
+    name = MPC_MODES[mode] if 0 <= mode < len(MPC_MODES) else str(mode)
+    return (t, round(solve_ms, 3), int(ok), name, int(n_fail), round(slack, 3), x, y)
+
+
+# states.csv: one row per /ball/state. New columns go at the end so older readers keep working.
+# tilt_cmd_* and tilt_state_* are the last /board/tilt_cmd and /board/tilt_state before the row
+# (rad; NaN until the first one). plan counts the routes so far (1 = the first), so a replan is a
+# step in it.
+STATE_COLUMNS = ["t", "stamp", "x", "y", "vx", "vy", "tracking_ok", "cross_track", "wall_clearance",
+                 "tilt_cmd_x", "tilt_cmd_y", "tilt_state_x", "tilt_state_y", "plan"]
+
+
 @dataclass
 class RunRecorder:
     goal: Tuple[float, float]
@@ -103,7 +132,9 @@ class RunRecorder:
     states_ok: int = 0
     max_cmd: List[float] = field(default_factory=lambda: [0.0, 0.0])
     max_state: List[float] = field(default_factory=lambda: [0.0, 0.0])
-    samples: List[Tuple] = field(default_factory=list)  # t, stamp, x, y, vx, vy, ok, cross_track, clearance
+    samples: List[Tuple] = field(default_factory=list)  # one STATE_COLUMNS row per ball state
+    _cmd: Tuple[float, float] = (float("nan"), float("nan"))  # last tilt_cmd (also before the run starts)
+    _tilt: Tuple[float, float] = (float("nan"), float("nan"))  # last tilt_state
     truth_samples: List[Tuple] = field(default_factory=list)  # t, x, y, clearance, corridor excursion
     _corridors: List[Rect] = field(default_factory=list)
     _truth: Optional[ContactCounter] = None
@@ -163,13 +194,15 @@ class RunRecorder:
                 self._touching = False
             if np.hypot(x - self.goal[0], y - self.goal[1]) < self.goal_radius:
                 self.goal_time = t
-        self.samples.append((t, stamp, x, y, vx, vy, int(ok), xt, clr))
+        self.samples.append((t, stamp, x, y, vx, vy, int(ok), xt, clr, *self._cmd, *self._tilt, self.plans))
 
     def on_tilt_cmd(self, tx: float, ty: float) -> None:
+        self._cmd = (tx, ty)
         if self.running:
             self.max_cmd = [max(self.max_cmd[0], abs(tx)), max(self.max_cmd[1], abs(ty))]
 
     def on_tilt_state(self, tx: float, ty: float) -> None:
+        self._tilt = (tx, ty)
         if self.running:
             self.max_state = [max(self.max_state[0], abs(tx)), max(self.max_state[1], abs(ty))]
 

@@ -141,8 +141,7 @@ Sim reference for 1.6–1.7 (README, arm control): 5° steps settle to 0.015° w
 Follow `docs/perception_lab.md` §1–5 (preflight, focus and exposure lock, calibration, `real.launch.py`, the #45 checks). In short:
 
 ```bash
-ros2 launch maze_perception real.launch.py video_device:=<dev> ball_radius:=<measured r>
-ros2 run maze_perception c922_setup.sh <dev>
+ros2 launch maze_perception real.launch.py video_device:=<dev> ball_radius:=<measured r>   # runs c922_setup.sh itself, ~4 s in
 ros2 run maze_perception record.sh p6                         # bag, third terminal
 ros2 run maze_perception p6_check stream --seconds 120        # ball rolled by hand
 ros2 run maze_perception p6_check stream --seconds 30         # no ball

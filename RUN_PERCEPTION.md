@@ -60,11 +60,19 @@ ros2 launch maze_perception real.launch.py video_device:=$DEV level:=L1 ball_rad
 
 C++ tracker + usb_cam in one container (default). `tracker:=py`: old Python tracker (slow at 60 fps).
 
-## 3. Lock the camera (B, after every launch)
+## 3. Lock the camera (B)
+
+The launch in step 2 does this itself about 4 s after the camera starts, with the lab values above
+(`exposure:=125 gain:=140` are its defaults; other values: `exposure:=... gain:=...`, or `WB=...` in the shell).
+Look for `[c922_setup-N] ~59 fps` in its output; a `WARN` there means 30 fps.
+
+By hand, to try other values while the camera is up:
 
 ```bash
 EXPOSURE=125 GAIN=140 WB=2000 ros2 run maze_perception c922_setup.sh $DEV   # last line: ~59 fps
 ```
+
+`run_report` warns at the start of a run if `/ball/state` is below 55 Hz.
 
 ## 4. View (C)
 
