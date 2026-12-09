@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from launch import LaunchContext
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
 from launch.utilities import perform_substitutions
 
 LAUNCH = Path(__file__).resolve().parents[1] / "launch" / "full_chain.launch.py"
@@ -95,3 +95,33 @@ def test_robot_py_keeps_the_old_layout():
 def test_unknown_tracker_is_refused():
     with pytest.raises(RuntimeError, match="tracker"):
         _includes(tracker="rust")
+
+
+def _fastdds(monkeypatch, **overrides):
+    """The FASTRTPS_DEFAULT_PROFILES_FILE values full_chain sets, and the index of each among its
+    top-level actions (it has to come before the launches it is for)."""
+    monkeypatch.delenv("FASTRTPS_DEFAULT_PROFILES_FILE", raising=False)
+    context = LaunchContext()
+    context.launch_configurations.update({**DEFAULTS, **overrides})
+    out = []
+    for i, e in enumerate(_module()._setup(context)):
+        if isinstance(e, SetEnvironmentVariable) and _text(context, e.name) == "FASTRTPS_DEFAULT_PROFILES_FILE":
+            out.append((i, _text(context, e.value)))
+    return out
+
+
+def test_sim_uses_the_shared_memory_dds_profile(monkeypatch):
+    # 1280x720 images are past Fast DDS's default 0.5 MB shared memory segment: best-effort
+    # subscribers got 25 of 62.5 frames per second. The profile is set before the sim starts.
+    assert _fastdds(monkeypatch, sim="true") == [(0, "/share/maze_sim_bringup/config/fastdds_sim.xml")]
+
+
+def test_robot_leaves_the_dds_profile_alone(monkeypatch):
+    assert _fastdds(monkeypatch, sim="false") == []
+
+
+def test_sim_keeps_a_dds_profile_set_by_the_user(monkeypatch):
+    monkeypatch.setenv("FASTRTPS_DEFAULT_PROFILES_FILE", "/mine.xml")
+    context = LaunchContext()
+    context.launch_configurations.update({**DEFAULTS, "sim": "true"})
+    assert not any(isinstance(e, SetEnvironmentVariable) for e in _module()._setup(context))
