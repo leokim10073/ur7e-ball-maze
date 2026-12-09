@@ -88,16 +88,18 @@ def stamp_rate(stamps: Sequence[float], min_count: int = 10) -> float:
 
 # mpc_solve.csv: one row per /mpc/solve (maze_control/mpc/node.py: SOLVE_FIELDS, MODES), `t` on the
 # same clock as states.csv.
-MPC_SOLVE_COLUMNS = ["t", "solve_ms", "solver_ok", "mode", "n_fail", "slack_max_mm", "x", "y"]
+MPC_SOLVE_COLUMNS = ["t", "solve_ms", "solver_ok", "mode", "n_fail", "slack_max_mm", "x", "y",
+                     "bias_x_deg", "bias_y_deg"]
 MPC_MODES = ("level", "ok", "fallback", "late")
 
 
 def mpc_solve_row(t: float, data: Sequence[float]) -> Tuple:
     """One mpc_solve.csv row from the data of a /mpc/solve received at t; the mode as its name."""
-    solve_ms, ok, mode, n_fail, slack, x, y = data
+    solve_ms, ok, mode, n_fail, slack, x, y, bias_x, bias_y = data
     mode = int(mode)
     name = MPC_MODES[mode] if 0 <= mode < len(MPC_MODES) else str(mode)
-    return (t, round(solve_ms, 3), int(ok), name, int(n_fail), round(slack, 3), x, y)
+    return (t, round(solve_ms, 3), int(ok), name, int(n_fail), round(slack, 3), x, y,
+            round(bias_x, 3), round(bias_y, 3))
 
 
 # states.csv: one row per /ball/state. New columns go at the end so older readers keep working.

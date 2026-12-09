@@ -10,7 +10,7 @@ maze_mpc_controller:
       state: /ball/state          # maze_interfaces/BallState (contract 2)
       route: /maze/route          # maze_interfaces/PlannedRoute, maze_board (contract 3): path + corridors
       tilt_cmd: /board/tilt_cmd   # maze_interfaces/BoardTilt (contract 4)
-      solve: /mpc/solve           # std_msgs/Float64MultiArray, one per QP solve (mpc/node.py SOLVE_FIELDS):
+      solve: /mpc/solve           # std_msgs/Float64MultiArray, one per QP solve (mpc/node.py SOLVE_FIELDS, with the tilt bias):
                                   # run_report writes them to mpc_solve.csv; '' = not published
     frame_id: maze_board
 
@@ -47,7 +47,30 @@ maze_mpc_controller:
       # (scripts/compare, N = 30) it changed nothing: 100 % on line / L / U either way.
       input_ref: steady           # u_ss: zero, or steady = the tilt that holds the reference speed V
       terminal_cost: lqr          # none, or lqr = (x_N - x_ref)' P (x_N - x_ref), P the LQR's Riccati solution
-      rho_lin: 10000.0            # corridor slack, linear (exact penalty) [1/m]
+      # Integral action: the model's tilt bias b, v' = (5/7) g (theta - b) - c v (mpc_law.py), with
+      # the LQR's integral rules. Robot L2 2026-12-08: without it the ball rested on a wall for 64 s
+      # at the ~3 deg the CFTOC holds for a constant error; the LQR's integral (lqr.yaml) got past.
+      # e = p + v t_lead - R_0: the ball at the first reference point's time (t_lead 83 ms ahead) at
+      # its present velocity; 0 on the path at the reference speed, 7-16 mm for a resting ball
+      # (v_turn .. v_ref), where k_int 2.0 raises the tilt by ~0.8-1.8 deg/s (the LQR: ~1 deg/s).
+      # A replan while the ball is tracked keeps b; a new run (after done or a stop) clears it.
+      k_int: 2.0                  # b -= k_int e dt [rad/(m s)]; 0 = off
+      i_zone: 0.03                # integrate only while |e| < i_zone, else b = 0 [m]
+      i_max: 0.0523599            # cap on |b| [rad] (3 deg)
+      # Stall rule, the PID's and the LQR's keys; v_stall 0 = integrate at any speed. Robot L2
+      # 2026-12-08 (mpc_int2, 3/3 goal) without it: the ~2 deg built up at the corner near
+      # (-0.08, -0.06) was still there two segments on and sent the ball 33-46 mm past the turn
+      # into the room. A ball held at a sticking spot reads up to ~30 mm/s (it rocks), hence 0.03.
+      v_stall: 0.03               # |v| below this: b builds up [m/s]
+      v_hold: 0.06                # |v| below this: b holds [m/s]
+      i_decay: 0.3                # faster: b fades with this time constant [s]; 0 = holds
+      # rho_lin 1e4 -> 1e3 on 2026-12-09. The planner's corridors are 0 mm wide in the 40 mm channels
+      # (cell centres, one free row of 5 mm cells), so any offset from the centre line is slack and
+      # the linear penalty drove the command along the rate limit. MuJoCo L2 (sim_floor.yaml, the
+      # same 6 starts): time at the rate limit 53 -> 33 %, wall contacts 25 -> 15, goal 19.4 -> 18.4 s,
+      # solves over the budget 6.1 -> 2.6 %. 0 was calm (5 %) but ~8 s slower: the ball stopped for
+      # seconds near (-0.077, -0.053), once for 77 s. Not yet run on the robot.
+      rho_lin: 1000.0             # corridor slack, linear (exact penalty) [1/m]
       rho_quad: 10000.0           # corridor slack, quadratic; 1e6 made the QP ill-conditioned (22 ms median)
       # Speeds from scripts/compare/sweep_corner_speed.py (20 randomized runs per path, 5 mm corridors, dead time 40-70 ms):
       # 0.2 / 0.08 / 0.3 never left the corridor on line, L, U, an L with a 1 cm chamfer and a 45 deg
@@ -69,7 +92,9 @@ maze_mpc_controller:
 
     # Same as the PID: below arm control's hard limits (contract 4: 0.087 rad, 0.5 rad/s).
     limits:
-      max_tilt: 0.08              # per axis [rad] (4.6 deg)
+      # 0.08 -> 0.085 on 2026-12-08: the sticking spots on L2 gave way at ~4.5 deg, right at the
+      # old limit (the ball sat for seconds with the command on it). Contract 4 allows 0.087.
+      max_tilt: 0.08              # per axis [rad] (4.6 deg); 0.085 (4.9 deg) was too close to the arm limit 0.087 (contract 4)
       max_rate: 0.3               # per axis [rad/s] (17 deg/s)
 
     # The MPC uses the tracker for its progress along the path only (projection window,
