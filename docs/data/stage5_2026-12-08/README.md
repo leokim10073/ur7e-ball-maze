@@ -1,6 +1,6 @@
-# Stage 5 robot runs, 2026-12-08: PID unstick and LQR on L2
+# Stage 5 robot runs, 2026-12-08: PID unstick, LQR and MPC on L2
 
-`run_report` folders (`summary.yaml` and `states.csv`; `states.csv` now also has the tilt command, the measured tilt and the plan number, #91). Per-run logs are in `<folder>/logs/` (`<time>_L2_run<n>.{pid|lqr,planner,report}.log`).
+`run_report` folders (`summary.yaml` and `states.csv`; `states.csv` now also has the tilt command, the measured tilt and the plan number, #91). Per-run logs are in `<folder>/logs/` (`<time>_L2_run<n>.{pid|lqr|mpc,planner,report}.log`).
 
 Setup:
 - Level L2, ball at the L2 start.
@@ -43,3 +43,31 @@ So this is a hard step at the wall, about 10 mm before the tile seam at y = −3
 LQR stops at the same right-wall trap as the PID, which is more evidence for a step in the board there.
 
 The LQR log shows `status: timeout` twice, 45.2 s and 45.5 s after tracking started, each cleared within 0.1 s. They were not ball-state gaps: `state_gaps_over_0.2s` is 0 and `tracking_ok` is 100 % in `states.csv`. Most likely a late message at the controller; the board was levelled for at most a step or two.
+
+## MPC (main@69c341f)
+
+`mpc/`: `v_ref` 0.2, `v_turn` 0.08, `solve_budget` 12 ms. [Run 1](../../figures/stage5_L2_2026-12-08_20261208_162820_robot_mpc_L2_1.png). The run folder also has `mpc_solve.csv` (#94), one row per solve.
+
+| Run | Result | Notes |
+|---|---|---|
+| `162820` (run 1) | timeout 90 s | passed the right-wall trap at x ≈ 122 mm, off the wall; then still 77 s of 90, 162 wall contacts; ball state 62 Hz; no phantom ball |
+
+The run was held in two places:
+- 14 s at (11, −128) mm, the bottom-row x = 0 seam.
+- 63 s at the lower-left wall tip, (−79, −61) mm: the gap between the left inner wall and the tip of the lower wall, where the route turns up. The ball rocks there with wall clearance 0.5–5 mm and cross-track about 4 mm, and doesn't climb through. It is the same spot where all three controllers stalled on 2026-12-07.
+
+A start at 16:26:27 did not get past `no_state` (run_report was still waiting for /maze/map), so it made no run folder. Its logs are in `mpc/logs/`.
+
+**Solver** (from `mpc_solve.csv`):
+- 438 of 5361 solves (8.2 %) were not `ok`: 434 fallback and 4 late, never two in a row.
+- 419 of those 438 were over the 12 ms budget; only 20 failed to converge.
+- Solve time: median 10.7 ms, p95 12.6 ms.
+- Over 14 ms: 76 solves. Over 16 ms: 1.
+- So `solve_budget` 0.014 (of the 16.7 ms period) would turn most fallbacks into normal steps.
+- Corridor slack: p95 16 mm.
+
+## Today's L2 picture
+- **The outer right wall at (129, −20…−26) mm holds the PID** (with or without unstick) **and the LQR every time.** Both ride the wall into a step about 10 mm before the y = −30 mm seam.
+- **MPC passed it.** It was 7 mm off the wall there.
+- **MPC was then held at the lower-left wall tip, (−79, −61)**, and so were all three controllers on 2026-12-07.
+- Fix the board at these two spots first. They decide L2 more than any gain.

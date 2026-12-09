@@ -1,0 +1,1281 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-08-16-26-49-819386-ros2-58413
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [mpc_node-1]: process started with pid [58431]
+[mpc_node-1] [INFO] [1796776010.379377691] [maze_mpc_controller]: new route (plan 1): 242 points, 1.146 m, 28 corridors
+[mpc_node-1] [INFO] [1796776010.380941173] [maze_mpc_controller]: status: no_state
+[mpc_node-1] [INFO] [1796776010.381195093] [maze_mpc_controller]: mpc: level (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776010.950181446] [maze_mpc_controller]: status: tracking
+[mpc_node-1] [INFO] [1796776010.950621757] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776011.147862284] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776011.163682595] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776011.363616037] [maze_mpc_controller]: solve time: median 10.8 ms, max 12.1 ms (last 26)
+[mpc_node-1] [INFO] [1796776011.387120672] [maze_mpc_controller]: new route (plan 2): 241 points, 1.139 m, 29 corridors
+[mpc_node-1] [WARN] [1796776011.684017806] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776011.701165310] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776011.820712762] [maze_mpc_controller]: new route (plan 3): 231 points, 1.087 m, 28 corridors
+[mpc_node-1] [INFO] [1796776012.264274906] [maze_mpc_controller]: new route (plan 4): 215 points, 1.007 m, 28 corridors
+[mpc_node-1] [INFO] [1796776012.363517016] [maze_mpc_controller]: solve time: median 10.7 ms, max 13.4 ms (last 86)
+[mpc_node-1] [INFO] [1796776012.763932297] [maze_mpc_controller]: new route (plan 5): 194 points, 0.911 m, 25 corridors
+[mpc_node-1] [WARN] [1796776013.140327846] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776013.148230881] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776013.205157330] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776013.217030822] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776013.250883134] [maze_mpc_controller]: new route (plan 6): 192 points, 0.899 m, 25 corridors
+[mpc_node-1] [INFO] [1796776013.356308901] [maze_mpc_controller]: solve time: median 9.1 ms, max 19.1 ms (last 146)
+[mpc_node-1] [INFO] [1796776013.734650526] [maze_mpc_controller]: new route (plan 7): 182 points, 0.847 m, 25 corridors
+[mpc_node-1] [INFO] [1796776014.169059380] [maze_mpc_controller]: new route (plan 8): 166 points, 0.768 m, 25 corridors
+[mpc_node-1] [INFO] [1796776014.184819567] [maze_mpc_controller]: mpc: late (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776014.199453622] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776014.348532380] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776014.362900423] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776014.363533142] [maze_mpc_controller]: solve time: median 10.5 ms, max 19.1 ms (last 206)
+[mpc_node-1] [INFO] [1796776014.618007313] [maze_mpc_controller]: new route (plan 9): 157 points, 0.723 m, 25 corridors
+[mpc_node-1] [INFO] [1796776015.049681708] [maze_mpc_controller]: new route (plan 10): 145 points, 0.668 m, 22 corridors
+[mpc_node-1] [INFO] [1796776015.357345816] [maze_mpc_controller]: solve time: median 10.4 ms, max 19.1 ms (last 266)
+[mpc_node-1] [INFO] [1796776015.486005508] [maze_mpc_controller]: new route (plan 11): 155 points, 0.715 m, 24 corridors
+[mpc_node-1] [WARN] [1796776015.629666255] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776015.646496221] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776015.927214749] [maze_mpc_controller]: new route (plan 12): 147 points, 0.673 m, 24 corridors
+[mpc_node-1] [INFO] [1796776016.359296587] [maze_mpc_controller]: solve time: median 9.2 ms, max 19.1 ms (last 326)
+[mpc_node-1] [INFO] [1796776016.399494453] [maze_mpc_controller]: new route (plan 13): 141 points, 0.649 m, 22 corridors
+[mpc_node-1] [INFO] [1796776016.948591753] [maze_mpc_controller]: new route (plan 14): 136 points, 0.624 m, 22 corridors
+[mpc_node-1] [INFO] [1796776017.363495044] [maze_mpc_controller]: solve time: median 9.2 ms, max 19.1 ms (last 386)
+[mpc_node-1] [INFO] [1796776017.580647166] [maze_mpc_controller]: new route (plan 15): 130 points, 0.594 m, 22 corridors
+[mpc_node-1] [INFO] [1796776018.021568882] [maze_mpc_controller]: new route (plan 16): 125 points, 0.568 m, 22 corridors
+[mpc_node-1] [WARN] [1796776018.150410649] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776018.184586558] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776018.348997384] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776018.363218546] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776018.363821132] [maze_mpc_controller]: solve time: median 10.4 ms, max 19.1 ms (last 446)
+[mpc_node-1] [INFO] [1796776018.450254629] [maze_mpc_controller]: new route (plan 17): 123 points, 0.558 m, 22 corridors
+[mpc_node-1] [WARN] [1796776018.880904223] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776018.896377653] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776018.966035933] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776018.980549095] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776019.363134136] [maze_mpc_controller]: solve time: median 10.6 ms, max 19.1 ms (last 506)
+[mpc_node-1] [WARN] [1796776020.215276142] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776020.229824507] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776020.363577447] [maze_mpc_controller]: solve time: median 10.6 ms, max 19.1 ms (last 566)
+[mpc_node-1] [WARN] [1796776020.848626712] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776020.863106294] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776021.363128595] [maze_mpc_controller]: solve time: median 10.6 ms, max 19.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776021.634800065] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776021.649389977] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776022.362746139] [maze_mpc_controller]: solve time: median 10.6 ms, max 19.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776022.398871818] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776022.447794322] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776022.465856572] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776022.499374630] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776022.532650361] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776022.547458688] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776022.767179565] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776022.783510103] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776022.800998026] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776022.848561571] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776022.951631364] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776022.966397504] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776023.036995574] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.070297217] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776023.363374471] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.0 ms (last 600)
+[mpc_node-1] [WARN] [1796776023.383011948] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.397275347] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776023.469694564] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.486765009] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776023.503075187] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.518653304] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776023.570262090] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.622286710] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776023.732428970] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.748869047] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776023.782620241] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.816835943] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776023.869057257] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.904443844] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776023.935810075] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.950417802] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776023.983653605] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776023.998462220] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776024.181375972] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776024.196647784] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776024.331384697] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776024.346425455] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776024.365234690] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776024.379465699] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776024.379925430] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776024.518859679] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776024.533528011] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776024.934075406] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776024.949414451] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776024.982112071] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776024.996526382] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776025.149113953] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776025.184433894] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776025.330985810] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776025.359052008] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776025.359712877] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776025.535334804] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776025.572008728] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776025.932203340] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776025.948094005] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776026.316909449] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776026.350246747] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776026.364943063] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.5 ms (last 600)
+[mpc_node-1] [WARN] [1796776026.382808671] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776026.397005973] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776026.416630561] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776026.431991214] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776026.481657080] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776026.496357105] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776026.685151269] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776026.699730967] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776026.901438308] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776026.917580403] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776026.968097313] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.000255755] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776027.034332371] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.048564545] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776027.099206508] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.113551325] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776027.217948031] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.249492461] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776027.265833770] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.297985209] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776027.347905637] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.384727823] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.5 ms (last 600)
+[mpc_node-1] [INFO] [1796776027.421326043] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776027.548674034] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.564419808] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776027.648575883] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.684298489] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776027.732025887] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.746617169] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776027.797768835] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776027.813224229] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776028.115455307] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776028.153250765] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776028.215105950] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776028.230255527] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776028.363322010] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.5 ms (last 600)
+[mpc_node-1] [WARN] [1796776028.665694252] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776028.679961690] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776029.330855037] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776029.346211028] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776029.362965489] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.5 ms (last 600)
+[mpc_node-1] [WARN] [1796776029.497847131] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776029.513455923] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776029.914315764] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776029.929437975] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776030.231513274] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776030.246593304] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776030.363070211] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.5 ms (last 600)
+[mpc_node-1] [WARN] [1796776030.431028248] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776030.444126925] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776031.133560860] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776031.164717526] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776031.358201945] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.5 ms (last 600)
+[mpc_node-1] [WARN] [1796776032.084701254] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776032.098736057] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776032.363509627] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.5 ms (last 600)
+[mpc_node-1] [WARN] [1796776032.601023353] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776032.635748322] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776032.780681943] [maze_mpc_controller]: new route (plan 18): 121 points, 0.548 m, 22 corridors
+[mpc_node-1] [INFO] [1796776033.228834764] [maze_mpc_controller]: new route (plan 19): 113 points, 0.508 m, 22 corridors
+[mpc_node-1] [INFO] [1796776033.363420616] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.5 ms (last 600)
+[mpc_node-1] [WARN] [1796776033.633093646] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776033.641371403] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776033.666895021] [maze_mpc_controller]: new route (plan 20): 105 points, 0.471 m, 20 corridors
+[mpc_node-1] [INFO] [1796776034.097911487] [maze_mpc_controller]: new route (plan 21): 100 points, 0.448 m, 19 corridors
+[mpc_node-1] [INFO] [1796776034.363614229] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.5 ms (last 600)
+[mpc_node-1] [INFO] [1796776034.532705424] [maze_mpc_controller]: new route (plan 22): 98 points, 0.440 m, 19 corridors
+[mpc_node-1] [WARN] [1796776034.666115939] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776034.683422848] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776034.735302123] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776034.745256134] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776034.767128039] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776034.782588248] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776034.802354941] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776034.817166801] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776034.901316534] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776034.914640401] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776034.983531358] [maze_mpc_controller]: new route (plan 23): 96 points, 0.426 m, 20 corridors
+[mpc_node-1] [INFO] [1796776035.001362331] [maze_mpc_controller]: mpc: late (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776035.016094918] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776035.098116374] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776035.110109233] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776035.367151008] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776035.381325785] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776035.381801211] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.5 ms (last 600)
+[mpc_node-1] [WARN] [1796776035.436943649] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776035.451314680] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776035.517124173] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776035.529296905] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776035.664441379] [maze_mpc_controller]: new route (plan 24): 98 points, 0.436 m, 22 corridors
+[mpc_node-1] [WARN] [1796776035.864454993] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776035.880683186] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776035.983360408] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776035.999595040] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776036.118678243] [maze_mpc_controller]: new route (plan 25): 99 points, 0.445 m, 19 corridors
+[mpc_node-1] [WARN] [1796776036.267157111] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776036.278442768] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776036.316401724] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776036.364389346] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [INFO] [1796776036.378057553] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776036.450829316] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776036.521689163] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776036.553269138] [maze_mpc_controller]: new route (plan 26): 95 points, 0.423 m, 20 corridors
+[mpc_node-1] [WARN] [1796776036.601930581] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776036.615360711] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776036.650993598] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776036.666229107] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776036.731356642] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776036.765033306] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776036.817172895] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776036.832010869] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776036.886253450] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776036.900694395] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776037.150817691] [maze_mpc_controller]: new route (plan 27): 94 points, 0.422 m, 20 corridors
+[mpc_node-1] [INFO] [1796776037.168753708] [maze_mpc_controller]: mpc: late (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776037.182774182] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776037.301126236] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776037.315914242] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776037.379699493] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [INFO] [1796776037.582759785] [maze_mpc_controller]: new route (plan 28): 93 points, 0.413 m, 19 corridors
+[mpc_node-1] [WARN] [1796776038.018587963] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776038.028172544] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776038.082392208] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776038.094200152] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776038.267842388] [maze_mpc_controller]: new route (plan 29): 91 points, 0.408 m, 19 corridors
+[mpc_node-1] [INFO] [1796776038.363488563] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776038.564243010] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776038.591612640] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776038.683353182] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776038.697786127] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776039.002192790] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776039.018874458] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776039.115425027] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776039.129749717] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776039.234198582] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776039.248401944] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776039.301892679] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776039.316640751] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776039.364064184] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776039.397783565] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776039.411621250] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776040.359115665] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [INFO] [1796776041.358826592] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [INFO] [1796776041.566015506] [maze_mpc_controller]: new route (plan 30): 92 points, 0.409 m, 19 corridors
+[mpc_node-1] [INFO] [1796776042.359956140] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [INFO] [1796776043.361972593] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776043.698201375] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776043.713074593] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776044.197686805] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776044.213167138] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776044.364219794] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776044.467023126] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776044.503122324] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776044.597930931] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776044.609195966] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776045.047530670] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776045.063989162] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776045.183263459] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776045.197816703] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776045.297644444] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776045.308138967] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776045.361243335] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776045.498072911] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776045.512860397] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776045.536109867] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776045.550761096] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776046.000660308] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776046.015205658] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776046.220069194] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776046.234990932] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776046.296641449] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776046.313885838] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776046.332203405] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776046.346591461] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776046.364992092] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776046.365607068] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [INFO] [1796776046.375648207] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776046.498439652] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776046.530790295] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776046.681874248] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776046.695928263] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776046.715654076] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776046.747392156] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776046.931204358] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776046.943979777] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776047.164310728] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776047.179730343] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776047.378837745] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776047.462781989] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776047.480048430] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776047.632558547] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776047.647195823] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776048.112929316] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776048.130360501] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776048.146233673] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776048.160066801] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776048.363551024] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776049.112873420] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776049.129241597] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776049.361401985] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776050.115189563] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776050.149879187] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776050.362120786] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776050.462580343] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776050.479707501] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776051.168825438] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776051.184263829] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776051.363057721] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776051.483321226] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776051.499140672] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776051.566622336] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776051.581908624] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776052.015276117] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776052.028331781] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776052.182354381] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776052.197044838] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776052.364035789] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776052.782438013] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776052.797761533] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776053.363125482] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [INFO] [1796776054.361879066] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776054.596029542] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776054.632960098] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776054.816541440] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776054.831967897] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776054.932549455] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776054.940905719] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776055.034546781] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776055.044227752] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776055.232768828] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776055.248803476] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776055.361014622] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776055.648532083] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776055.664644338] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776055.714466861] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776055.766137770] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776055.984423358] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776055.999377329] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776056.101727730] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776056.117285110] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776056.184910610] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776056.195818931] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776056.220424745] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776056.251316500] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776056.363745593] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776056.548052718] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776056.564936395] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776056.583221820] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776056.597952679] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776057.084598438] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776057.097197482] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776057.116331305] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776057.131939002] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776057.367029877] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776057.376136629] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776057.376608632] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776057.464201441] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776057.477753967] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776057.533905724] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776057.585262507] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776057.770683525] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776057.803939090] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776058.083691602] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776058.094867907] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776058.362951683] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776058.465866915] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776058.495695619] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776058.681824819] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776058.697330834] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776058.781312989] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776058.796546492] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776058.881931164] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776058.896800305] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776058.965830362] [maze_mpc_controller]: new route (plan 31): 90 points, 0.403 m, 19 corridors
+[mpc_node-1] [INFO] [1796776059.363035263] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776059.651393849] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776059.668075631] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776059.916728978] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776059.931105985] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776059.968461937] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776059.982565037] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776060.165137521] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776060.179748380] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776060.301180712] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776060.315591193] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776060.363161584] [maze_mpc_controller]: solve time: median 10.6 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776060.448122530] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776060.463078627] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776060.498201320] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776060.514209556] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776060.632936215] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776060.647299720] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776060.715213260] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776060.732453782] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776061.031139573] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776061.046399342] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776061.200913118] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776061.216284214] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776061.237865246] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776061.253286623] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776061.363632427] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776061.433552806] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776061.449030588] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776061.717573504] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776061.732014890] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776061.765724552] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776061.779774814] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776061.915123215] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776061.929893520] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776061.982452836] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776061.996681865] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776062.363223423] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776062.497518449] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776062.511283649] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776062.550467445] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776062.583739164] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776062.649659913] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776062.664232527] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776062.901258697] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776062.916474588] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776062.950048559] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776062.964427192] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776063.363159848] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776063.851371403] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776063.868731736] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776063.967153369] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776063.982902183] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776064.199703541] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776064.217521794] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776064.267370201] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776064.284626747] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776064.304299852] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776064.320228011] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776064.351683002] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776064.365727746] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776064.366164672] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776064.465194643] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776064.479552853] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776064.747691491] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776064.764342882] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776065.233511985] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776065.248256893] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776065.360033873] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776065.399600189] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776065.415785769] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776065.481568781] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776065.495392841] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776066.115034408] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776066.129884298] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776066.362172720] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776066.448623395] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776066.461015224] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776067.081143022] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776067.096280484] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776067.363469415] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776067.697981050] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776067.712971853] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776067.864773166] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776067.896878030] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776067.914717744] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776067.929678585] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776068.184290408] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776068.200014001] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776068.263153718] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776068.279532361] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776068.364318446] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.2 ms (last 600)
+[mpc_node-1] [INFO] [1796776068.863780687] [maze_mpc_controller]: new route (plan 32): 92 points, 0.408 m, 19 corridors
+[mpc_node-1] [WARN] [1796776068.896221823] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776068.912909971] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776068.932800667] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776068.947007734] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776069.184929979] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776069.213073869] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776069.317066899] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776069.328670704] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776069.347903761] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776069.361042067] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776069.361610168] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.2 ms (last 600)
+[mpc_node-1] [WARN] [1796776069.398141216] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776069.412725267] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776069.530204280] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776069.563145501] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776069.601729617] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776069.640070556] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776069.733586479] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776069.749044304] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776069.820774636] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776069.835416259] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776069.899053964] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776069.913426714] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776070.117640627] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776070.150229710] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776070.214833135] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776070.230702342] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776070.265496886] [maze_mpc_controller]: new route (plan 33): 90 points, 0.403 m, 19 corridors
+[mpc_node-1] [WARN] [1796776070.368478599] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776070.379316233] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776070.379776157] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776070.448691953] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776070.481315966] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776070.752741489] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776070.768911492] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776070.897944747] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776070.912877471] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776070.931223836] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776070.966294234] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776070.982804851] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776071.047829037] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776071.097490242] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776071.112951033] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776071.165048436] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776071.214257138] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776071.362806956] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.0 ms (last 600)
+[mpc_node-1] [INFO] [1796776071.366088432] [maze_mpc_controller]: new route (plan 34): 91 points, 0.408 m, 19 corridors
+[mpc_node-1] [INFO] [1796776071.382014654] [maze_mpc_controller]: mpc: late (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776071.399989302] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776071.414663757] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776071.530998957] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776071.566474133] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776071.666151187] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776071.680849198] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776071.898437725] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776071.911480318] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776072.363254775] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.0 ms (last 600)
+[mpc_node-1] [WARN] [1796776072.431483767] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776072.446516929] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776072.731256955] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776072.746680814] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776072.814792900] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776072.827365730] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776073.132454221] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776073.148024447] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776073.331585395] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776073.347042883] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776073.365401475] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.0 ms (last 600)
+[mpc_node-1] [INFO] [1796776074.363148118] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.0 ms (last 600)
+[mpc_node-1] [WARN] [1796776074.697779706] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776074.711836386] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776074.781235374] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776074.813597230] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776074.897431306] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776074.913325020] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776075.231969827] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776075.246595536] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776075.363336612] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.0 ms (last 600)
+[mpc_node-1] [WARN] [1796776075.582937665] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776075.596938390] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776075.714459754] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776075.729639830] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776075.747325959] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776075.764339347] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776075.865979110] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776075.880280588] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776075.933125612] [maze_mpc_controller]: new route (plan 35): 90 points, 0.402 m, 19 corridors
+[mpc_node-1] [WARN] [1796776076.067343910] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776076.101146404] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776076.148361355] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776076.161657469] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776076.363368427] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.0 ms (last 600)
+[mpc_node-1] [WARN] [1796776076.418390664] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776076.435413516] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776076.480863584] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776076.513420688] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776076.735145732] [maze_mpc_controller]: new route (plan 36): 91 points, 0.408 m, 19 corridors
+[mpc_node-1] [WARN] [1796776076.846226747] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776076.863822881] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776077.017950952] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776077.052354686] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776077.314439572] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776077.327589415] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776077.361349924] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776077.385288127] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776077.400427794] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776077.481149824] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776077.496466955] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776077.534308705] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776077.549031774] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776077.700643610] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776077.715309774] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776077.768545526] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776077.799934880] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776077.864746372] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776077.879355935] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776078.099118001] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776078.113584540] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776078.181685062] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776078.196361316] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776078.246259932] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776078.297293294] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776078.362913327] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776078.397806558] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776078.414099721] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776079.363103749] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776079.915038275] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776079.930265930] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776080.312748474] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776080.329892265] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776080.364090605] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776080.550717912] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776080.565342889] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776080.796136966] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776080.812510233] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776081.364088427] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776082.362698689] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776082.363240640] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [INFO] [1796776082.380092500] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776082.783308101] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776082.792826076] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776082.916176151] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776082.950628837] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776083.363040751] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776083.383061198] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776083.397593767] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776084.363227617] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776084.431575828] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776084.443824566] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776085.083658015] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776085.099150073] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776085.165822047] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776085.180148218] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776085.359579826] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776085.419267781] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776085.433845195] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776085.467936424] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776085.500371639] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776085.552253830] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776085.585274890] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776085.632569308] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776085.647340645] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776085.733705876] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776085.747942811] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776085.800776686] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776085.815163806] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.018367568] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.032588314] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.050325119] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.065260183] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.231932735] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.262758730] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.315272816] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.347172840] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.364925492] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.365500202] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [INFO] [1796776086.418605799] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.452969321] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.469533375] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.487827077] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.541296179] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.573545566] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.591896731] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.608719812] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.659799402] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.676363365] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.693218710] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776086.798424000] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776086.813081988] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776087.047861052] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776087.063256625] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776087.106175984] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776087.120433974] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776087.150597096] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776087.165370844] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776087.302178097] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776087.316524870] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776087.348590755] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776087.364181437] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776087.364796292] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776087.585349752] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776087.602798323] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776087.621509234] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776087.635909263] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776087.701932571] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776087.716360961] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776087.849843717] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776087.864713752] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776087.982877943] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776088.046847192] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776088.285173066] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776088.301733562] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776088.320369859] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776088.350715472] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776088.365205980] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776088.597824643] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776088.612781489] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776088.764929036] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776088.779561124] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776088.985155797] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776089.017577297] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776089.248533581] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776089.282280134] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776089.363458149] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776089.583889683] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776089.600677168] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776089.684369125] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776089.698733306] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776089.929287270] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776089.946183066] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776089.999685579] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776090.014148042] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776090.181436610] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776090.196568873] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776090.363624665] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776091.150159672] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776091.165313351] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776091.248510683] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776091.263015578] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776091.359469888] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776091.432476731] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776091.448178259] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776091.498906646] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776091.513958252] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776091.831185138] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776091.845410220] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776092.098215191] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776092.113622553] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776092.362989506] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776093.134134288] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776093.165200036] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776093.365182071] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776094.267813532] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776094.282033881] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776094.362909996] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776094.434822489] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776094.449589072] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776094.848450492] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776094.881384646] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776095.233133993] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776095.247641017] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776095.320282618] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776095.338043765] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776095.366581383] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776095.398528905] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776095.413188000] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776095.648283326] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776095.681750424] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776095.699315847] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776095.729693603] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776095.764594091] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776095.780061521] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776095.850862517] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776095.865222217] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776096.002627524] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776096.014887366] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776096.150698075] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776096.163523555] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776096.279526981] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776096.296150463] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776096.363365264] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.7 ms (last 600)
+[mpc_node-1] [WARN] [1796776096.650942617] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776096.683634129] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776097.150952316] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776097.167948752] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776097.232672563] [maze_mpc_controller]: new route (plan 37): 90 points, 0.403 m, 19 corridors
+[mpc_node-1] [INFO] [1796776097.363487163] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776097.798890882] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776097.813166187] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776097.933782989] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776097.948064529] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776098.166732147] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776098.181172291] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776098.363123855] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776098.433577890] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776098.448195301] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776098.598146758] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776098.616022141] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776098.631874138] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776098.646610063] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776098.699407651] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776098.714382107] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776098.733283615] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776098.747341969] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776098.766637909] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776098.780878533] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776098.917013231] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776098.933460247] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776098.997889178] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.010257528] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776099.053164380] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.090981069] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776099.139910188] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.153972616] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776099.184705067] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.202157415] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776099.282502707] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.299409032] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776099.315723812] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.331725157] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776099.361963752] [maze_mpc_controller]: solve time: median 10.7 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776099.468909166] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.486725492] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776099.517538060] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.527885623] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776099.565028199] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.582030966] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776099.818851827] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776099.852557449] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776099.950461894] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.005252515] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776100.081696492] [maze_mpc_controller]: new route (plan 38): 91 points, 0.408 m, 19 corridors
+[mpc_node-1] [WARN] [1796776100.135978369] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.172546399] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776100.298018068] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.362866655] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776100.363454587] [maze_mpc_controller]: solve time: median 10.8 ms, max 15.1 ms (last 600)
+[mpc_node-1] [WARN] [1796776100.398623581] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.414234147] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776100.450370216] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.508493205] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[mpc_node-1] Function solver_qpsol (0x643e68ebe4d0)
+[mpc_node-1] Input 0 (h): sparse: 306-by-306, 388 nnz
+[mpc_node-1]  (6, 6) -> 5000
+[mpc_node-1]  (7, 7) -> 200
+[mpc_node-1]  (9, 9) -> 5000
+[mpc_node-1]  (10, 10) -> 200
+[mpc_node-1]  (12, 12) -> 5000
+[mpc_node-1]  (13, 13) -> 200
+[mpc_node-1]  (15, 15) -> 5000
+[mpc_node-1]  (16, 16) -> 200
+[mpc_node-1]  (18, 18) -> 5000
+[mpc_node-1]  (19, 19) -> 200
+[mpc_node-1]  (21, 21) -> 5000
+[mpc_node-1]  (22, 22) -> 200
+[mpc_node-1]  (24, 24) -> 5000
+[mpc_node-1]  (25, 25) -> 200
+[mpc_node-1]  (27, 27) -> 5000
+[mpc_node-1]  (28, 28) -> 200
+[mpc_node-1]  (30, 30) -> 5000
+[mpc_node-1]  (31, 31) -> 200
+[mpc_node-1]  (33, 33) -> 5000
+[mpc_node-1]  (34, 34) -> 200
+[mpc_node-1]  (36, 36) -> 5000
+[mpc_node-1]  (37, 37) -> 200
+[mpc_node-1]  (39, 39) -> 5000
+[mpc_node-1]  (40, 40) -> 200
+[mpc_node-1]  (42, 42) -> 5000
+[mpc_node-1]  (43, 43) -> 200
+[mpc_node-1]  (45, 45) -> 5000
+[mpc_node-1]  (46, 46) -> 200
+[mpc_node-1]  (48, 48) -> 5000
+[mpc_node-1]  (49, 49) -> 200
+[mpc_node-1]  (51, 51) -> 5000
+[mpc_node-1]  (52, 52) -> 200
+[mpc_node-1]  (54, 54) -> 5000
+[mpc_node-1]  (55, 55) -> 200
+[mpc_node-1]  (57, 57) -> 5000
+[mpc_node-1]  (58, 58) -> 200
+[mpc_node-1]  (60, 60) -> 5000
+[mpc_node-1]  (61, 61) -> 200
+[mpc_node-1]  (63, 63) -> 5000
+[mpc_node-1]  (64, 64) -> 200
+[mpc_node-1]  (66, 66) -> 5000
+[mpc_node-1]  (67, 67) -> 200
+[mpc_node-1]  (69, 69) -> 5000
+[mpc_node-1]  (70, 70) -> 200
+[mpc_node-1]  (72, 72) -> 5000
+[mpc_node-1]  (73, 73) -> 200
+[mpc_node-1]  (75, 75) -> 5000
+[mpc_node-1]  (76, 76) -> 200
+[mpc_node-1]  (78, 78) -> 5000
+[mpc_node-1]  (79, 79) -> 200
+[mpc_node-1]  (81, 81) -> 5000
+[mpc_node-1]  (82, 82) -> 200
+[mpc_node-1]  (84, 84) -> 5000
+[mpc_node-1]  (85, 85) -> 200
+[mpc_node-1]  (87, 87) -> 5000
+[mpc_node-1]  (88, 88) -> 200
+[mpc_node-1]  (90, 90) -> 5000
+[mpc_node-1]  (91, 91) -> 200
+[mpc_node-1]  (93, 93) -> 5000
+[mpc_node-1]  (94, 94) -> 200
+[mpc_node-1]  (96, 96) -> 5000
+[mpc_node-1]  (97, 97) -> 200
+[mpc_node-1]  (99, 99) -> 5000
+[mpc_node-1]  (100, 100) -> 200
+[mpc_node-1]  (102, 102) -> 5000
+[mpc_node-1]  (103, 103) -> 200
+[mpc_node-1]  (105, 105) -> 5000
+[mpc_node-1]  (106, 106) -> 200
+[mpc_node-1]  (108, 108) -> 5000
+[mpc_node-1]  (109, 109) -> 200
+[mpc_node-1]  (111, 111) -> 5000
+[mpc_node-1]  (112, 112) -> 200
+[mpc_node-1]  (114, 114) -> 5000
+[mpc_node-1]  (115, 115) -> 200
+[mpc_node-1]  (117, 117) -> 5000
+[mpc_node-1]  (118, 118) -> 200
+[mpc_node-1]  (120, 120) -> 5000
+[mpc_node-1]  (121, 121) -> 200
+[mpc_node-1]  (123, 123) -> 5000
+[mpc_node-1]  (124, 124) -> 200
+[mpc_node-1]  (126, 126) -> 5000
+[mpc_node-1]  (127, 127) -> 200
+[mpc_node-1]  (129, 129) -> 5000
+[mpc_node-1]  (130, 130) -> 200
+[mpc_node-1]  (132, 132) -> 5000
+[mpc_node-1]  (133, 133) -> 200
+[mpc_node-1]  (135, 135) -> 5000
+[mpc_node-1]  (136, 136) -> 200
+[mpc_node-1]  (138, 138) -> 5000
+[mpc_node-1]  (139, 139) -> 200
+[mpc_node-1]  (141, 141) -> 5000
+[mpc_node-1]  (142, 142) -> 200
+[mpc_node-1]  (144, 144) -> 5000
+[mpc_node-1]  (145, 145) -> 200
+[mpc_node-1]  (147, 147) -> 5000
+[mpc_node-1]  (148, 148) -> 200
+[mpc_node-1]  (150, 150) -> 5000
+[mpc_node-1]  (151, 151) -> 200
+[mpc_node-1]  (153, 153) -> 5000
+[mpc_node-1]  (154, 154) -> 200
+[mpc_node-1]  (156, 156) -> 5000
+[mpc_node-1]  (157, 157) -> 200
+[mpc_node-1]  (159, 159) -> 5000
+[mpc_node-1]  (160, 160) -> 200
+[mpc_node-1]  (162, 162) -> 5000
+[mpc_node-1]  (163, 163) -> 200
+[mpc_node-1]  (165, 165) -> 5000
+[mpc_node-1]  (166, 166) -> 200
+[mpc_node-1]  (168, 168) -> 5000
+[mpc_node-1]  (169, 169) -> 200
+[mpc_node-1]  (171, 171) -> 5000
+[mpc_node-1]  (172, 172) -> 200
+[mpc_node-1]  (174, 174) -> 5000
+[mpc_node-1]  (175, 175) -> 200
+[mpc_node-1]  (177, 177) -> 5000
+[mpc_node-1]  (178, 178) -> 200
+[mpc_node-1]  (180, 180) -> 105586
+[mpc_node-1]  (181, 180) -> 11651.7
+[mpc_node-1]  (182, 180) -> 750.025
+[mpc_node-1]  (183, 180) -> 0
+[mpc_node-1]  (184, 180) -> 0
+[mpc_node-1]  (185, 180) -> 0
+[mpc_node-1]  (180, 181) -> 11651.7
+[mpc_node-1]  (181, 181) -> 3871.95
+[mpc_node-1]  (182, 181) -> 246.988
+[mpc_node-1]  (183, 181) -> 0
+[mpc_node-1]  (184, 181) -> 0
+[mpc_node-1]  (185, 181) -> 0
+[mpc_node-1]  (180, 182) -> 750.025
+[mpc_node-1]  (181, 182) -> 246.988
+[mpc_node-1]  (182, 182) -> 16.6635
+[mpc_node-1]  (183, 182) -> 0
+[mpc_node-1]  (184, 182) -> 0
+[mpc_node-1]  (185, 182) -> 0
+[mpc_node-1]  (180, 183) -> 0
+[mpc_node-1]  (181, 183) -> 0
+[mpc_node-1]  (182, 183) -> 0
+[mpc_node-1]  (183, 183) -> 105586
+[mpc_node-1]  (184, 183) -> 11651.7
+[mpc_node-1]  (185, 183) -> 750.025
+[mpc_node-1]  (180, 184) -> 0
+[mpc_node-1]  (181, 184) -> 0
+[mpc_node-1]  (182, 184) -> 0
+[mpc_node-1]  (183, 184) -> 11651.7
+[mpc_node-1]  (184, 184) -> 3871.95
+[mpc_node-1]  (185, 184) -> 246.988
+[mpc_node-1]  (180, 185) -> 0
+[mpc_node-1]  (181, 185) -> 0
+[mpc_node-1]  (182, 185) -> 0
+[mpc_node-1]  (183, 185) -> 750.025
+[mpc_node-1]  (184, 185) -> 246.988
+[mpc_node-1]  (185, 185) -> 16.6635
+[mpc_node-1]  (186, 186) -> 80312
+[mpc_node-1]  (188, 186) -> -40000
+[mpc_node-1]  (187, 187) -> 80312
+[mpc_node-1]  (189, 187) -> -40000
+[mpc_node-1]  (186, 188) -> -40000
+[mpc_node-1]  (188, 188) -> 80312
+[mpc_node-1]  (190, 188) -> -40000
+[mpc_node-1]  (187, 189) -> -40000
+[mpc_node-1]  (189, 189) -> 80312
+[mpc_node-1]  (191, 189) -> -40000
+[mpc_node-1]  (188, 190) -> -40000
+[mpc_node-1]  (190, 190) -> 80312
+[mpc_node-1]  (192, 190) -> -40000
+[mpc_node-1]  (189, 191) -> -40000
+[mpc_node-1]  (191, 191) -> 80312
+[mpc_node-1]  (193, 191) -> -40000
+[mpc_node-1]  (190, 192) -> -40000
+[mpc_node-1]  (192, 192) -> 80312
+[mpc_node-1]  (194, 192) -> -40000
+[mpc_node-1]  (191, 193) -> -40000
+[mpc_node-1]  (193, 193) -> 80312
+[mpc_node-1]  (195, 193) -> -40000
+[mpc_node-1]  (192, 194) -> -40000
+[mpc_node-1]  (194, 194) -> 80312
+[mpc_node-1]  (196, 194) -> -40000
+[mpc_node-1]  (193, 195) -> -40000
+[mpc_node-1]  (195, 195) -> 80312
+[mpc_node-1]  (197, 195) -> -40000
+[mpc_node-1]  (194, 196) -> -40000
+[mpc_node-1]  (196, 196) -> 80312
+[mpc_node-1]  (198, 196) -> -40000
+[mpc_node-1]  (195, 197) -> -40000
+[mpc_node-1]  (197, 197) -> 80312
+[mpc_node-1]  (199, 197) -> -40000
+[mpc_node-1]  (196, 198) -> -40000
+[mpc_node-1]  (198, 198) -> 80312
+[mpc_node-1]  (200, 198) -> -40000
+[mpc_node-1]  (197, 199) -> -40000
+[mpc_node-1]  (199, 199) -> 80312
+[mpc_node-1]  (201, 199) -> -40000
+[mpc_node-1]  (198, 200) -> -40000
+[mpc_node-1]  (200, 200) -> 80312
+[mpc_node-1]  (202, 200) -> -40000
+[mpc_node-1]  (199, 201) -> -40000
+[mpc_node-1]  (201, 201) -> 80312
+[mpc_node-1]  (203, 201) -> -40000
+[mpc_node-1]  (200, 202) -> -40000
+[mpc_node-1]  (202, 202) -> 80312
+[mpc_node-1]  (204, 202) -> -40000
+[mpc_node-1]  (201, 203) -> -40000
+[mpc_node-1]  (203, 203) -> 80312
+[mpc_node-1]  (205, 203) -> -40000
+[mpc_node-1]  (202, 204) -> -40000
+[mpc_node-1]  (204, 204) -> 80312
+[mpc_node-1]  (206, 204) -> -40000
+[mpc_node-1]  (203, 205) -> -40000
+[mpc_node-1]  (205, 205) -> 80312
+[mpc_node-1]  (207, 205) -> -40000
+[mpc_node-1]  (204, 206) -> -40000
+[mpc_node-1]  (206, 206) -> 80312
+[mpc_node-1]  (208, 206) -> -40000
+[mpc_node-1]  (205, 207) -> -40000
+[mpc_node-1]  (207, 207) -> 80312
+[mpc_node-1]  (209, 207) -> -40000
+[mpc_node-1]  (206, 208) -> -40000
+[mpc_node-1]  (208, 208) -> 80312
+[mpc_node-1]  (210, 208) -> -40000
+[mpc_node-1]  (207, 209) -> -40000
+[mpc_node-1]  (209, 209) -> 80312
+[mpc_node-1]  (211, 209) -> -40000
+[mpc_node-1]  (208, 210) -> -40000
+[mpc_node-1]  (210, 210) -> 80312
+[mpc_node-1]  (212, 210) -> -40000
+[mpc_node-1]  (209, 211) -> -40000
+[mpc_node-1]  (211, 211) -> 80312
+[mpc_node-1]  (213, 211) -> -40000
+[mpc_node-1]  (210, 212) -> -40000
+[mpc_node-1]  (212, 212) -> 80312
+[mpc_node-1]  (214, 212) -> -40000
+[mpc_node-1]  (211, 213) -> -40000
+[mpc_node-1]  (213, 213) -> 80312
+[mpc_node-1]  (215, 213) -> -40000
+[mpc_node-1]  (212, 214) -> -40000
+[mpc_node-1]  (214, 214) -> 80312
+[mpc_node-1]  (216, 214) -> -40000
+[mpc_node-1]  (213, 215) -> -40000
+[mpc_node-1]  (215, 215) -> 80312
+[mpc_node-1]  (217, 215) -> -40000
+[mpc_node-1]  (214, 216) -> -40000
+[mpc_node-1]  (216, 216) -> 80312
+[mpc_node-1]  (218, 216) -> -40000
+[mpc_node-1]  (215, 217) -> -40000
+[mpc_node-1]  (217, 217) -> 80312
+[mpc_node-1]  (219, 217) -> -40000
+[mpc_node-1]  (216, 218) -> -40000
+[mpc_node-1]  (218, 218) -> 80312
+[mpc_node-1]  (220, 218) -> -40000
+[mpc_node-1]  (217, 219) -> -40000
+[mpc_node-1]  (219, 219) -> 80312
+[mpc_node-1]  (221, 219) -> -40000
+[mpc_node-1]  (218, 220) -> -40000
+[mpc_node-1]  (220, 220) -> 80312
+[mpc_node-1]  (222, 220) -> -40000
+[mpc_node-1]  (219, 221) -> -40000
+[mpc_node-1]  (221, 221) -> 80312
+[mpc_node-1]  (223, 221) -> -40000
+[mpc_node-1]  (220, 222) -> -40000
+[mpc_node-1]  (222, 222) -> 80312
+[mpc_node-1]  (224, 222) -> -40000
+[mpc_node-1]  (221, 223) -> -40000
+[mpc_node-1]  (223, 223) -> 80312
+[mpc_node-1]  (225, 223) -> -40000
+[mpc_node-1]  (222, 224) -> -40000
+[mpc_node-1]  (224, 224) -> 80312
+[mpc_node-1]  (226, 224) -> -40000
+[mpc_node-1]  (223, 225) -> -40000
+[mpc_node-1]  (225, 225) -> 80312
+[mpc_node-1]  (227, 225) -> -40000
+[mpc_node-1]  (224, 226) -> -40000
+[mpc_node-1]  (226, 226) -> 80312
+[mpc_node-1]  (228, 226) -> -40000
+[mpc_node-1]  (225, 227) -> -40000
+[mpc_node-1]  (227, 227) -> 80312
+[mpc_node-1]  (229, 227) -> -40000
+[mpc_node-1]  (226, 228) -> -40000
+[mpc_node-1]  (228, 228) -> 80312
+[mpc_node-1]  (230, 228) -> -40000
+[mpc_node-1]  (227, 229) -> -40000
+[mpc_node-1]  (229, 229) -> 80312
+[mpc_node-1]  (231, 229) -> -40000
+[mpc_node-1]  (228, 230) -> -40000
+[mpc_node-1]  (230, 230) -> 80312
+[mpc_node-1]  (232, 230) -> -40000
+[mpc_node-1]  (229, 231) -> -40000
+[mpc_node-1]  (231, 231) -> 80312
+[mpc_node-1]  (233, 231) -> -40000
+[mpc_node-1]  (230, 232) -> -40000
+[mpc_node-1]  (232, 232) -> 80312
+[mpc_node-1]  (234, 232) -> -40000
+[mpc_node-1]  (231, 233) -> -40000
+[mpc_node-1]  (233, 233) -> 80312
+[mpc_node-1]  (235, 233) -> -40000
+[mpc_node-1]  (232, 234) -> -40000
+[mpc_node-1]  (234, 234) -> 80312
+[mpc_node-1]  (236, 234) -> -40000
+[mpc_node-1]  (233, 235) -> -40000
+[mpc_node-1]  (235, 235) -> 80312
+[mpc_node-1]  (237, 235) -> -40000
+[mpc_node-1]  (234, 236) -> -40000
+[mpc_node-1]  (236, 236) -> 80312
+[mpc_node-1]  (238, 236) -> -40000
+[mpc_node-1]  (235, 237) -> -40000
+[mpc_node-1]  (237, 237) -> 80312
+[mpc_node-1]  (239, 237) -> -40000
+[mpc_node-1]  (236, 238) -> -40000
+[mpc_node-1]  (238, 238) -> 80312
+[mpc_node-1]  (240, 238) -> -40000
+[mpc_node-1]  (237, 239) -> -40000
+[mpc_node-1]  (239, 239) -> 80312
+[mpc_node-1]  (241, 239) -> -40000
+[mpc_node-1]  (238, 240) -> -40000
+[mpc_node-1]  (240, 240) -> 80312
+[mpc_node-1]  (242, 240) -> -40000
+[mpc_node-1]  (239, 241) -> -40000
+[mpc_node-1]  (241, 241) -> 80312
+[mpc_node-1]  (243, 241) -> -40000
+[mpc_node-1]  (240, 242) -> -40000
+[mpc_node-1]  (242, 242) -> 80312
+[mpc_node-1]  (244, 242) -> -40000
+[mpc_node-1]  (241, 243) -> -40000
+[mpc_node-1]  (243, 243) -> 80312
+[mpc_node-1]  (245, 243) -> -40000
+[mpc_node-1]  (242, 244) -> -40000
+[mpc_node-1]  (244, 244) -> 40312
+[mpc_node-1]  (243, 245) -> -40000
+[mpc_node-1]  (245, 245) -> 40312
+[mpc_node-1]  (246, 246) -> 20000
+[mpc_node-1]  (247, 247) -> 20000
+[mpc_node-1]  (248, 248) -> 20000
+[mpc_node-1]  (249, 249) -> 20000
+[mpc_node-1]  (250, 250) -> 20000
+[mpc_node-1]  (251, 251) -> 20000
+[mpc_node-1]  (252, 252) -> 20000
+[mpc_node-1]  (253, 253) -> 20000
+[mpc_node-1]  (254, 254) -> 20000
+[mpc_node-1]  (255, 255) -> 20000
+[mpc_node-1]  (256, 256) -> 20000
+[mpc_node-1]  (257, 257) -> 20000
+[mpc_node-1]  (258, 258) -> 20000
+[mpc_node-1]  (259, 259) -> 20000
+[mpc_node-1]  (260, 260) -> 20000
+[mpc_node-1]  (261, 261) -> 20000
+[mpc_node-1]  (262, 262) -> 20000
+[mpc_node-1]  (263, 263) -> 20000
+[mpc_node-1]  (264, 264) -> 20000
+[mpc_node-1]  (265, 265) -> 20000
+[mpc_node-1]  (266, 266) -> 20000
+[mpc_node-1]  (267, 267) -> 20000
+[mpc_node-1]  (268, 268) -> 20000
+[mpc_node-1]  (269, 269) -> 20000
+[mpc_node-1]  (270, 270) -> 20000
+[mpc_node-1]  (271, 271) -> 20000
+[mpc_node-1]  (272, 272) -> 20000
+[mpc_node-1]  (273, 273) -> 20000
+[mpc_node-1]  (274, 274) -> 20000
+[mpc_node-1]  (275, 275) -> 20000
+[mpc_node-1]  (276, 276) -> 20000
+[mpc_node-1]  (277, 277) -> 20000
+[mpc_node-1]  (278, 278) -> 20000
+[mpc_node-1]  (279, 279) -> 20000
+[mpc_node-1]  (280, 280) -> 20000
+[mpc_node-1]  (281, 281) -> 20000
+[mpc_node-1]  (282, 282) -> 20000
+[mpc_node-1]  (283, 283) -> 20000
+[mpc_node-1]  (284, 284) -> 20000
+[mpc_node-1]  (285, 285) -> 20000
+[mpc_node-1]  (286, 286) -> 20000
+[mpc_node-1]  (287, 287) -> 20000
+[mpc_node-1]  (288, 288) -> 20000
+[mpc_node-1]  (289, 289) -> 20000
+[mpc_node-1]  (290, 290) -> 20000
+[mpc_node-1]  (291, 291) -> 20000
+[mpc_node-1]  (292, 292) -> 20000
+[mpc_node-1]  (293, 293) -> 20000
+[mpc_node-1]  (294, 294) -> 20000
+[mpc_node-1]  (295, 295) -> 20000
+[mpc_node-1]  (296, 296) -> 20000
+[mpc_node-1]  (297, 297) -> 20000
+[mpc_node-1]  (298, 298) -> 20000
+[mpc_node-1]  (299, 299) -> 20000
+[mpc_node-1]  (300, 300) -> 20000
+[mpc_node-1]  (301, 301) -> 20000
+[mpc_node-1]  (302, 302) -> 20000
+[mpc_node-1] Solver interrupted
+[mpc_node-1]  (303, 303) -> 20000
+[mpc_node-1]  (304, 304) -> 20000
+[mpc_node-1]  (305, 305) -> 20000
+[mpc_node-1] Input 1 (g): [0, 0, 0, 0, 0, 0, 403.889, -10.6929, 0, 253.889, -10.6929, 0, 399.434, -9.95821, 0, 249.434, -9.95821, 0, 395.285, -9.22193, 0, 245.285, -9.22193, 0, 391.442, -8.48406, 0, 241.442, -8.48406, 0, 387.907, -8.11333, 0, 237.907, -8.11333, 0, 384.527, -8.11333, 0, 234.527, -8.11333, 0, 381.146, -8.11333, 0, 231.146, -8.11333, 0, 377.766, -8.13975, 0, 227.766, -8.13975, 0, 374.374, -8.249, 0, 224.374, -8.249, 0, 370.937, -8.44284, 0, 220.937, -8.44284, 0, 367.419, -8.65307, 0, 217.419, -8.65307, 0, 363.814, -8.86096, 0, 213.814, -8.86096, 0, 359.136, -12.8074, 0, 212.5, 0, 0, 353.8, -13.0594, 0, 212.5, 0, 0, 348.359, -13.2859, 0, 212.5, 0, 0, 342.823, -13.4881, 0, 212.5, 0, 0, 337.203, -13.668, 0, 212.5, 0, 0, 331.508, -13.9205, 0, 212.5, 0, 0, 325.708, -14.3297, 0, 212.5, 0, 0, 319.737, -14.7743, 0, 212.5, 0, 0, 313.581, -15.2335, 0, 212.5, 0, 0, 307.234, -15.7019, 0, 212.5, 0, 0, 300.691, -16.5709, 0, 212.5, 0, 0, 293.787, -17.5398, 0, 212.5, 0, 0, 286.478, -18.5147, 0, 212.5, 0, 0, 278.764, -19.4878, 0, 212.5, 0, 0, 270.644, -20.4652, 0, 212.5, 0, 0, 262.117, -21.441, 0, 212.5, 0, 0, 253.183, -22.4184, 0, 212.5, 0, 0, 3782.45, 114.035, 7.59997, 4487.43, 495.197, 31.8761, -59.7726, -1784.87, -0.665099, -0.665099, -0.615923, -0.615923, -0.566642, -0.566642, -0.541881, -0.541881, -0.541881, -0.541881, -0.541881, -0.541881, -0.543646, -0.543646, -0.550943, -0.550943, -0.563889, -0.563889, -0.57793, -0.57793, -0.591815, -0.591815, -0.855392, 0, -0.872222, 0, -0.887352, 0, -0.900854, 0, -0.912872, 0, -0.929738, 0, -0.957067, 0, -0.986761, 0, -1.01743, 0, -1.04871, 0, -1.10676, 0, -1.17146, 0, -1.23658, 0, -1.30157, 0, -1.36685, 0, -1.43202, 0, -1.4973, 0, -1.56267, 0, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000]
+[mpc_node-1] Input 2 (a): sparse: 486-by-306, 2104 nnz
+[mpc_node-1]  (0, 0) -> 1
+[mpc_node-1]  (6, 0) -> -1
+[mpc_node-1]  (7, 0) -> -0
+[mpc_node-1]  ...
+[mpc_node-1]  (481, 305) -> -1
+[mpc_node-1]  (483, 305) -> -1
+[mpc_node-1]  (485, 305) -> -1
+[mpc_node-1] Input 3 (lba): [-0.0784322, -0.00169691, 0.0023328, -0.0584935, 0.0108107, 0.0437958, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.00352354, 0.039604, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf]
+[mpc_node-1] Input 4 (uba): [-0.0784322, -0.00169691, 0.0023328, -0.0584935, 0.0108107, 0.0437958, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.00647646, 0.049604, 0.0825, 0.1225, -0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0525, -0.0775, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0525, -0.0775, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0525, -0.0775, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0525, -0.0775, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0525, -0.0775, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0525, -0.0775, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0525, -0.0775, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0475, -0.0725, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0475, -0.0725, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0475, -0.0725, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0475, -0.0725, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0475, -0.0725, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0475, -0.0725, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0475, -0.0725, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0475, -0.0725, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0.0825, 0.0425, 0.0825, -0.0425, 0, 0]
+[mpc_node-1] Input 5 (lbx): [-inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf]
+[mpc_node-1] Input 6 (ubx): [inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf]
+[mpc_node-1] Input 7 (x0): [-0.0777013, 0.0049863, 0.00233275, -0.0574585, 0.0219435, 0.0437958, -0.0776183, 0.00488275, -0.00241751, -0.0570494, 0.0272159, 0.0475904, -0.0775402, 0.00446954, -0.00387107, -0.0565522, 0.0323779, 0.0442514, -0.0774681, 0.00424265, -0.000531576, -0.0559731, 0.0370257, 0.0395652, -0.0773959, 0.00450528, 0.0041548, -0.0553214, 0.0410857, 0.0346244, -0.0773147, 0.0053313, 0.00909556, -0.054607, 0.0445463, 0.0296356, -0.077215, 0.00673232, 0.0140844, -0.0538399, 0.0474078, 0.0246378, -0.077087, 0.00870819, 0.0190823, -0.0530301, 0.0496727, 0.0196382, -0.0769214, 0.0112566, 0.0240819, -0.0521875, 0.0513438, 0.0146382, -0.0767086, 0.0143747, 0.0290818, -0.051322, 0.0524242, 0.00963826, -0.0764391, 0.0180555, 0.0340249, -0.0504434, 0.0529167, 0.00463828, -0.0761039, 0.0222398, 0.0382368, -0.0495614, 0.0528242, -0.000361716, -0.0756954, 0.0268366, 0.0416708, -0.0486859, 0.0521498, -0.00536171, -0.0752075, 0.0317578, 0.0443901, -0.0478264, 0.0508962, -0.0103617, -0.0746355, 0.0369249, 0.0464822, -0.0469926, 0.0490664, -0.0153617, -0.0739757, 0.04227, 0.0480326, -0.0461941, 0.0466633, -0.0203617, -0.0732258, 0.047735, 0.0491209, -0.0454404, 0.0436897, -0.0253617, -0.0723842, 0.0532708, 0.0498198, -0.044741, 0.0401485, -0.0303617, -0.07145, 0.0588365, 0.0501954, -0.0441053, 0.0360424, -0.0353617, -0.070423, 0.0643988, 0.0503074, -0.0435428, 0.0313744, -0.0403617, -0.0693035, 0.069931, 0.0502102, -0.0430627, 0.0261471, -0.0453617, -0.0680922, 0.0754125, 0.0499531, -0.0426744, 0.0203635, -0.0503617, -0.0667901, 0.0808281, 0.0495807, -0.0423853, 0.014312, -0.0514876, -0.0653984, 0.0861678, 0.0491335, -0.0421963, 0.00841963, -0.0490883, -0.0639183, 0.0914261, 0.0486489, -0.042102, 0.00297691, -0.0447807, -0.0623513, 0.0966015, 0.048162, -0.0420938, -0.0019035, -0.0400209, -0.0606987, 0.101697, 0.0477061, -0.0421624, -0.00624793, -0.0358419, -0.0589618, 0.106718, 0.0473126, -0.0422997, -0.0101686, -0.0328115, -0.0571418, 0.111675, 0.047012, -0.0424999, -0.0138096, -0.0310401, -0.0552396, 0.116582, 0.0468335, -0.0427592, -0.0172992, -0.0302616, -0.0552396, 0.116582, 0.0468335, -0.0427592, -0.0172992, -0.0302616, -0.00352354, 0.0484739, -0.00420954, 0.0434739, 0.000246047, 0.038474, 0.00524605, 0.033474, 0.010246, 0.028474, 0.015246, 0.023474, 0.020246, 0.018474, 0.025246, 0.013474, 0.030246, 0.00847399, 0.0351759, 0.003474, 0.0392176, -0.001526, 0.0424704, -0.00652599, 0.0450234, -0.011526, 0.0469693, -0.016526, 0.0483936, -0.021526, 0.0493743, -0.026526, 0.0499826, -0.0315259, 0.0502829, -0.0365259, 0.0503335, -0.0415259, 0.0501876, -0.0465259, 0.0498932, -0.0515259, 0.049494, -0.0517498, 0.0490294, -0.0485297, 0.0485361, -0.0437777, 0.0480487, -0.0389125, 0.0475999, -0.0348689, 0.047221, -0.0321058, 0.046942, -0.0306277, 0.0467919, -0.0300804, 0.0467919, -0.0300804, 5.44458e-18, 0.0045494, 2.24675e-17, 0.00405223, 1.06329e-05, 0.00347311, 0.000104073, 0.00282139, 0.000185284, 0.00210699, 0.00028505, 0.00133991, 0.00041296, 0.000530115, 3.49766e-18, 0.00468752, 6.07446e-18, 0.00382201, 6.63661e-18, 0.00294339, -9.46136e-18, 0.00206144, -6.22176e-18, 0.00118588, -1.48193e-17, 0.000326401, -2.83375e-17, 1.89167e-18, 1.66592e-17, 8.86576e-18, -8.01759e-18, 0.00294041, 2.67501e-17, 0.00224101, 3.07287e-18, 0.00160534, -5.22458e-17, 0.00104279, 1.66691e-17, 0.000562704, 5.41763e-18, 0.00017438, -2.26022e-18, 0.000114715, 8.00695e-18, 0.000303733, -5.05547e-18, 0.000397998, 2.30182e-17, 0.00040617, 2.41888e-17, 0.000337563, 1.71648e-17, 0.000200261, -4.5418e-18, 1.13548e-17, 1.60638e-17, 0.000259242, 1.60638e-17, 0.000259242]
+[mpc_node-1] Input 8 (lam_x0): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[mpc_node-1] Input 9 (lam_a0): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[mpc_node-1] Input 10 (q): 0x306
+[mpc_node-1] Input 11 (p): 0x0
+[mpc_node-1] Function solver (0x643e68d7c310)
+[mpc_node-1] Input 0 (x0): [-0.0777013, 0.0049863, 0.00233275, -0.0574585, 0.0219435, 0.0437958, -0.0776183, 0.00488275, -0.00241751, -0.0570494, 0.0272159, 0.0475904, -0.0775402, 0.00446954, -0.00387107, -0.0565522, 0.0323779, 0.0442514, -0.0774681, 0.00424265, -0.000531576, -0.0559731, 0.0370257, 0.0395652, -0.0773959, 0.00450528, 0.0041548, -0.0553214, 0.0410857, 0.0346244, -0.0773147, 0.0053313, 0.00909556, -0.054607, 0.0445463, 0.0296356, -0.077215, 0.00673232, 0.0140844, -0.0538399, 0.0474078, 0.0246378, -0.077087, 0.00870819, 0.0190823, -0.0530301, 0.0496727, 0.0196382, -0.0769214, 0.0112566, 0.0240819, -0.0521875, 0.0513438, 0.0146382, -0.0767086, 0.0143747, 0.0290818, -0.051322, 0.0524242, 0.00963826, -0.0764391, 0.0180555, 0.0340249, -0.0504434, 0.0529167, 0.00463828, -0.0761039, 0.0222398, 0.0382368, -0.0495614, 0.0528242, -0.000361716, -0.0756954, 0.0268366, 0.0416708, -0.0486859, 0.0521498, -0.00536171, -0.0752075, 0.0317578, 0.0443901, -0.0478264, 0.0508962, -0.0103617, -0.0746355, 0.0369249, 0.0464822, -0.0469926, 0.0490664, -0.0153617, -0.0739757, 0.04227, 0.0480326, -0.0461941, 0.0466633, -0.0203617, -0.0732258, 0.047735, 0.0491209, -0.0454404, 0.0436897, -0.0253617, -0.0723842, 0.0532708, 0.0498198, -0.044741, 0.0401485, -0.0303617, -0.07145, 0.0588365, 0.0501954, -0.0441053, 0.0360424, -0.0353617, -0.070423, 0.0643988, 0.0503074, -0.0435428, 0.0313744, -0.0403617, -0.0693035, 0.069931, 0.0502102, -0.0430627, 0.0261471, -0.0453617, -0.0680922, 0.0754125, 0.0499531, -0.0426744, 0.0203635, -0.0503617, -0.0667901, 0.0808281, 0.0495807, -0.0423853, 0.014312, -0.0514876, -0.0653984, 0.0861678, 0.0491335, -0.0421963, 0.00841963, -0.0490883, -0.0639183, 0.0914261, 0.0486489, -0.042102, 0.00297691, -0.0447807, -0.0623513, 0.0966015, 0.048162, -0.0420938, -0.0019035, -0.0400209, -0.0606987, 0.101697, 0.0477061, -0.0421624, -0.00624793, -0.0358419, -0.0589618, 0.106718, 0.0473126, -0.0422997, -0.0101686, -0.0328115, -0.0571418, 0.111675, 0.047012, -0.0424999, -0.0138096, -0.0310401, -0.0552396, 0.116582, 0.0468335, -0.0427592, -0.0172992, -0.0302616, -0.0552396, 0.116582, 0.0468335, -0.0427592, -0.0172992, -0.0302616, -0.00352354, 0.0484739, -0.00420954, 0.0434739, 0.000246047, 0.038474, 0.00524605, 0.033474, 0.010246, 0.028474, 0.015246, 0.023474, 0.020246, 0.018474, 0.025246, 0.013474, 0.030246, 0.00847399, 0.0351759, 0.003474, 0.0392176, -0.001526, 0.0424704, -0.00652599, 0.0450234, -0.011526, 0.0469693, -0.016526, 0.0483936, -0.021526, 0.0493743, -0.026526, 0.0499826, -0.0315259, 0.0502829, -0.0365259, 0.0503335, -0.0415259, 0.0501876, -0.0465259, 0.0498932, -0.0515259, 0.049494, -0.0517498, 0.0490294, -0.0485297, 0.0485361, -0.0437777, 0.0480487, -0.0389125, 0.0475999, -0.0348689, 0.047221, -0.0321058, 0.046942, -0.0306277, 0.0467919, -0.0300804, 0.0467919, -0.0300804, 5.44458e-18, 0.0045494, 2.24675e-17, 0.00405223, 1.06329e-05, 0.00347311, 0.000104073, 0.00282139, 0.000185284, 0.00210699, 0.00028505, 0.00133991, 0.00041296, 0.000530115, 3.49766e-18, 0.00468752, 6.07446e-18, 0.00382201, 6.63661e-18, 0.00294339, -9.46136e-18, 0.00206144, -6.22176e-18, 0.00118588, -1.48193e-17, 0.000326401, -2.83375e-17, 1.89167e-18, 1.66592e-17, 8.86576e-18, -8.01759e-18, 0.00294041, 2.67501e-17, 0.00224101, 3.07287e-18, 0.00160534, -5.22458e-17, 0.00104279, 1.66691e-17, 0.000562704, 5.41763e-18, 0.00017438, -2.26022e-18, 0.000114715, 8.00695e-18, 0.000303733, -5.05547e-18, 0.000397998, 2.30182e-17, 0.00040617, 2.41888e-17, 0.000337563, 1.71648e-17, 0.000200261, -4.5418e-18, 1.13548e-17, 1.60638e-17, 0.000259242, 1.60638e-17, 0.000259242]
+[mpc_node-1] Input 1 (p): [-0.0784322, -0.00169691, 0.0023328, -0.0584935, 0.0108107, 0.0437958, -0.0807779, -0.0507779, -0.0798868, -0.0498868, -0.079057, -0.049057, -0.0782885, -0.0482885, -0.0775815, -0.0475815, -0.0769053, -0.0469053, -0.0762292, -0.0462292, -0.0755531, -0.0455531, -0.0748748, -0.0448748, -0.0741874, -0.0441874, -0.0734838, -0.0434838, -0.0727627, -0.0427627, -0.0718273, -0.0425, -0.07076, -0.0425, -0.0696717, -0.0425, -0.0685646, -0.0425, -0.0674406, -0.0425, -0.0663016, -0.0425, -0.0651415, -0.0425, -0.0639474, -0.0425, -0.0627162, -0.0425, -0.0614467, -0.0425, -0.0601382, -0.0425, -0.0587573, -0.0425, -0.0572957, -0.0425, -0.0557528, -0.0425, -0.0541288, -0.0425, -0.0524234, -0.0425, -0.0506366, -0.0425, -0.0487684, -0.0425, 0.0534644, 0.0534644, 0.049791, 0.049791, 0.0461097, 0.0461097, 0.0424203, 0.0424203, 0.0405666, 0.0405666, 0.0405666, 0.0405666, 0.0405666, 0.0405666, 0.0406988, 0.0406988, 0.041245, 0.041245, 0.0422142, 0.0422142, 0.0432654, 0.0432654, 0.0443048, 0.0443048, 0.0640369, 0, 0.0652969, 0, 0.0664295, 0, 0.0674403, 0, 0.06834, 0, 0.0696027, 0, 0.0716485, 0, 0.0738715, 0, 0.0761674, 0, 0.0785094, 0, 0.0828546, 0, 0.0876989, 0, 0.0925734, 0, 0.0974389, 0, 0.102326, 0, 0.107205, 0, 0.112092, 0, 0.116986, 0, -0.0825, -0.1225, -0.0825, -0.0525, -0.0825, -0.0525, -0.0825, -0.0525, -0.0825, -0.0525, -0.0825, -0.0525, -0.0825, -0.0525, -0.0825, -0.0525, -0.0825, -0.0475, -0.0825, -0.0475, -0.0825, -0.0475, -0.0825, -0.0475, -0.0825, -0.0475, -0.0825, -0.0475, -0.0825, -0.0475, -0.0825, -0.0475, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0825, -0.0425, -0.0775, -0.0425, -0.0775, -0.0425, -0.0775, -0.0425, -0.0775, -0.0425, -0.0775, -0.0425, -0.0775, -0.0425, -0.0775, -0.0425, -0.0725, -0.0425, -0.0725, -0.0425, -0.0725, -0.0425, -0.0725, -0.0425, -0.0725, -0.0425, -0.0725, -0.0425, -0.0725, -0.0425, -0.0725, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.0825, -0.0425, 0.00147646, 0.044604]
+[mpc_node-1] Input 2 (lbx): [-inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf]
+[mpc_node-1] Input 3 (ubx): [inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf, inf]
+[mpc_node-1] Input 4 (lbg): [-0.0784322, -0.00169691, 0.0023328, -0.0584935, 0.0108107, 0.0437958, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf, 0, 0, 0, 0, 0, 0, -0.08, -0.08, -0.005, -0.005, -inf, -inf, -inf, -inf, -inf, -inf]
+[mpc_node-1] Input 5 (ubg): [-0.0784322, -0.00169691, 0.0023328, -0.0584935, 0.0108107, 0.0437958, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.08, 0.005, 0.005, 0, 0, 0, 0, 0, 0]
+[mpc_node-1] Input 6 (lam_x0): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[mpc_node-1] Input 7 (lam_g0): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[mpc_node-1] [WARN] [1796776100.521423280] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.574049503] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776100.593340411] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.624892961] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776100.733539117] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.748004143] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776100.800293386] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.833893956] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776100.850588106] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.866017085] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776100.949173641] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.964081987] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776100.982152870] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776100.997386418] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776101.014480800] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776101.029607344] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776101.315763060] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776101.330758128] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776101.352237939] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776101.366307095] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796776101.366730182] [maze_mpc_controller]: solve time: median 10.8 ms, max 16.6 ms (last 600)
+[mpc_node-1] [WARN] [1796776101.434339333] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776101.448603581] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776101.517200812] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776101.550862013] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776101.583994410] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776101.599381401] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776101.970867558] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776101.988229024] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796776102.368054984] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796776102.386475365] [maze_mpc_controller]: solve time: median 10.7 ms, max 16.6 ms (last 600)
+[mpc_node-1] [INFO] [1796776102.395153071] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
