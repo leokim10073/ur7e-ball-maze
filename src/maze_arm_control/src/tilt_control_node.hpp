@@ -8,6 +8,8 @@
 // command_timeout or joint states older than state_timeout -> zero velocities (the velocity
 // controller has no timeout of its own). A joint jump resyncs; /sim/reset_done re-runs start-up;
 // the velocity controller found inactive (a reset, the robot's controller_stopper) -> halted, zeros.
+// The phase is on ~/phase (/tilt_control/phase), std_msgs/String, latched (reliable, transient local):
+// wait_state, check_home, switch, running, halted, failed. run_ctrl.sh checks for "running".
 #pragma once
 
 #include <memory>
@@ -28,6 +30,7 @@
 #include "std_msgs/msg/empty.hpp"
 #include "std_msgs/msg/float64.hpp"
 #include "std_msgs/msg/float64_multi_array.hpp"
+#include "std_msgs/msg/string.hpp"
 
 namespace maze_arm_control
 {
@@ -70,6 +73,8 @@ private:
   bool end_request(uint64_t id);  // false for a reply to an expired request
   void resync(const char * why);
   void fail(const std::string & why);
+  void set_phase(Phase phase);  // and publish it on change
+  void publish_phase();
   void publish_velocity(const Joints & qdot);
   double now_steady() const;
   Eigen::Vector2d measured_tilt() const;
@@ -107,6 +112,7 @@ private:
   rclcpp::Clock steady_{RCL_STEADY_TIME};
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr vel_pub_;
   rclcpp::Publisher<maze_interfaces::msg::BoardTilt>::SharedPtr state_pub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr phase_pub_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_sub_;
   rclcpp::Subscription<maze_interfaces::msg::BoardTilt>::SharedPtr cmd_sub_;
   rclcpp::Subscription<std_msgs::msg::Empty>::SharedPtr reset_sub_;
