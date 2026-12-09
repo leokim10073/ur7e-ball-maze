@@ -1,0 +1,33 @@
+[INFO] [1796833349.385413157] [run_report]: waiting for /maze/map and a new route
+[INFO] [1796833349.386398379] [run_report]: map cad:L1: goal (0.120, -0.072) r 17 mm, 9 CAD walls
+[INFO] [1796833349.667652895] [run_report]: run started (plan 1)
+[INFO] [1796833360.489074017] [run_report]: run ended (goal), written to runs/robot_20261209/pid_pr101/20261209_082240_robot_pid_pr101_L1_1:
+  success: True
+  time_to_goal_s: 10.761
+  replans: 9
+  cross_track_mean_mm: 4.492
+  cross_track_p95_mm: 11.330
+  cross_track_max_mm: 14.629
+  wall_hits: 12
+  min_wall_clearance_mm: -2.433
+  wall_hits_truth: None
+  min_wall_clearance_truth_mm: nan
+  corridor_excursion_max_mm: nan
+  max_tilt_cmd_deg: 4.584
+  max_tilt_state_deg: 4.759
+  tracking_ok_pct: 100.000
+  state_rate_hz: 58.949
+  state_gap_max_s: 0.036
+  state_gaps_over_0.2s: 0
+  latency_median_ms: 22.982
+  latency_p95_ms: 37.355
+  end: goal
+  label: robot_pid_pr101_L1_1
+  level: L1
+  platform: robot
+  controller: pid
+  controller_config: pid.yaml
+  run: 1
+  start_offset_mm: [0.0, 0.0]
+  notes: feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+  date: 2026-12-09 08:22:40

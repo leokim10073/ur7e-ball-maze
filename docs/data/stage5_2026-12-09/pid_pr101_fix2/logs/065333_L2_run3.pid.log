@@ -1,0 +1,34 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-09-06-53-33-991972-ros2-648250
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [pid_node-1]: process started with pid [648270]
+[pid_node-1] [INFO] [1796828014.610311332] [maze_pid_controller]: status: no_path
+[pid_node-1] [INFO] [1796828014.619238845] [maze_pid_controller]: new path: 243 points, 1.148 m
+[pid_node-1] [INFO] [1796828014.621054723] [maze_pid_controller]: status: tracking
+[pid_node-1] [INFO] [1796828015.047294131] [maze_pid_controller]: new path: 241 points, 1.137 m
+[pid_node-1] [INFO] [1796828015.643131120] [maze_pid_controller]: new path: 228 points, 1.071 m
+[pid_node-1] [INFO] [1796828016.085588144] [maze_pid_controller]: new path: 215 points, 1.007 m
+[pid_node-1] [INFO] [1796828016.518436607] [maze_pid_controller]: new path: 197 points, 0.917 m
+[pid_node-1] [INFO] [1796828016.951325004] [maze_pid_controller]: new path: 187 points, 0.876 m
+[pid_node-1] [INFO] [1796828017.384724194] [maze_pid_controller]: new path: 174 points, 0.811 m
+[pid_node-1] [INFO] [1796828017.820138905] [maze_pid_controller]: new path: 164 points, 0.758 m
+[pid_node-1] [INFO] [1796828018.266450884] [maze_pid_controller]: new path: 150 points, 0.688 m
+[pid_node-1] [INFO] [1796828018.785508447] [maze_pid_controller]: new path: 137 points, 0.630 m
+[pid_node-1] [INFO] [1796828019.252887020] [maze_pid_controller]: new path: 125 points, 0.570 m
+[pid_node-1] [INFO] [1796828019.687676874] [maze_pid_controller]: new path: 112 points, 0.504 m
+[pid_node-1] [INFO] [1796828020.137559770] [maze_pid_controller]: new path: 107 points, 0.481 m
+[pid_node-1] [INFO] [1796828022.897175184] [maze_pid_controller]: new path: 107 points, 0.479 m
+[pid_node-1] [INFO] [1796828023.341508463] [maze_pid_controller]: new path: 103 points, 0.463 m
+[pid_node-1] [INFO] [1796828023.781514540] [maze_pid_controller]: new path: 96 points, 0.430 m
+[pid_node-1] [INFO] [1796828024.214583051] [maze_pid_controller]: new path: 94 points, 0.420 m
+[pid_node-1] [INFO] [1796828024.933951298] [maze_pid_controller]: new path: 91 points, 0.404 m
+[pid_node-1] [INFO] [1796828025.957985397] [maze_pid_controller]: new path: 83 points, 0.374 m
+[pid_node-1] [INFO] [1796828026.415828690] [maze_pid_controller]: new path: 72 points, 0.319 m
+[pid_node-1] [INFO] [1796828026.854172899] [maze_pid_controller]: new path: 60 points, 0.259 m
+[pid_node-1] [INFO] [1796828027.445589660] [maze_pid_controller]: new path: 52 points, 0.224 m
+[pid_node-1] [INFO] [1796828029.023935599] [maze_pid_controller]: new path: 18 points, 0.071 m
+[pid_node-1] [INFO] [1796828029.476659854] [maze_pid_controller]: new path: 13 points, 0.050 m
+[pid_node-1] [INFO] [1796828030.456555476] [maze_pid_controller]: status: reached
+[pid_node-1] [INFO] [1796828030.509396824] [maze_pid_controller]: new path: 7 points, 0.022 m
+[pid_node-1] [INFO] [1796828030.537977603] [maze_pid_controller]: status: done
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [pid_node-1]: process has finished cleanly [pid 648270]
