@@ -13,7 +13,10 @@ instead of pushing longer:
   ball settled) or at the goal is not a stall. The test is on the push, not
   on the limits: every replan clears the PID's integral, and the stalled ball
   was replanned 19 to 41 times a run, so the command is often under the limit.
-* Back-off: tilt ``back_tilt`` against the command the ball stalled under,
+* Back-off: tilt ``back_tilt`` against the command the ball stalled under
+  (or along ``back_dir`` when the caller gives one: the speed-mode PID gives
+  back along the path, since its command then also pushes off a wall and
+  backing against it pushed the ball into the wall, 2026-12-08),
   until the ball is ``back_dist`` from the stall point or ``back_time`` has
   passed. Then the PID takes over again; the ball is behind the look-ahead
   target and arrives at the spot with speed.
@@ -45,10 +48,11 @@ class Unstick:
         self._t = 0.0                 # time stalled there, or in the back-off
         self._back = np.zeros(2)
 
-    def update(self, pos, u, dist_goal, dt):
+    def update(self, pos, u, dist_goal, dt, back_dir=None):
         """``pos``: ball position, ``u``: the last tilt command, ``dist_goal``:
-        ball to goal [m]. Returns the tilt to command instead of the PID's
-        while backing off, None otherwise."""
+        ball to goal [m], ``back_dir``: unit direction of a back-off (None:
+        against u). Returns the tilt to command instead of the PID's while
+        backing off, None otherwise."""
         if self.stall_time <= 0.0:
             return None
         pos = np.asarray(pos, float)
@@ -74,5 +78,8 @@ class Unstick:
         self.active = True
         self.count += 1
         self._t = 0.0
-        self._back = -self.back_tilt * np.asarray(u, float) / push
+        d = None if back_dir is None else np.asarray(back_dir, float)
+        if d is None or not np.linalg.norm(d) > 0.0:
+            d = -np.asarray(u, float) / push
+        self._back = self.back_tilt * d / np.linalg.norm(d)
         return self._back.copy()
