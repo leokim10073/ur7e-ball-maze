@@ -120,3 +120,11 @@ The same L1 board as on 12-07, after the L2 sets. Run folders and logs carry `_L
 | `082240` (run 1) | goal 10.8 s | 12 | 14.6 |
 | `082302` (run 2) | goal 9.5 s | 9 | 26.6 |
 | `082318` (run 3) | goal 8.5 s | 6 | 23.6 |
+
+`lqr_stall2/` on L1: `feat/lqr-stall-integrator-2026-12-08`@5093777.
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `082626` (run 1) | goal 8.7 s | 9 | 15.3 |
+| `082705` (run 2) | goal 6.9 s | 6 | 14.6 |
+| `082726` (run 3) | goal 10.0 s | 8 | 22.3 |
