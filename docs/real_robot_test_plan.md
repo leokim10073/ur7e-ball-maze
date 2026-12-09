@@ -480,7 +480,7 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 - After the goal the controllers keep holding the goal point (`path_tracker` `goal_tol`); stop them by hand until done-at-goal (`feat/controller-goal-done`) is merged.
 - Max tilt: commanded 4.43°, measured 4.64° (the ~0.1–0.2° step overshoot on top), close to the 4.6° limit.
 
-**PID stall A/B (2026-12-07 evening)** · L1, runs 2–10 above, 3 runs per branch, all from the L1 start · data: `docs/data/stage5_2026-12-07/pid_{integral,thresholds,displacement}/` (see its `README.md`: the run labels of the thresholds and displacement runs say `pid_integral` because the TAG was not changed; `summary.yaml` `notes` has the real branch@commit) · figures: [paths, baseline + 3 variants](figures/stage5_L1_2026-12-07_pid_stall_ab_paths.png), [run 3](figures/stage5_L1_2026-12-07_20261207_184729_robot_pid_integral_L1_2.png). The three branches share kp 1.4 → 2.0 and a stall integrator (ki 1.0, cap 3°); they differ only in how a stall is detected (speed thresholds, refit thresholds, net travel).
+**PID stall A/B (2026-12-07 evening)** · L1, runs 2–10 above, 3 runs per branch, all from the L1 start · data: `docs/data/stage5_2026-12-07/pid_{integral,thresholds,displacement}/` (see its `README.md`: the run labels of the thresholds and displacement runs say `pid_integral` because the TAG was not changed; `summary.yaml` `notes` has the real branch@commit) · figures: [PID paths](figures/stage5-L1/real/s5-l1-pid-fig1-paths.png), [timeline](figures/stage5-L1/real/s5-l1-pid-fig2-timeline.png) (the merged integral and the retest; the unmerged variants are not drawn). The three branches share kp 1.4 → 2.0 and a stall integrator (ki 1.0, cap 3°); they differ only in how a stall is detected (speed thresholds, refit thresholds, net travel).
 
 | Variant | Goal | Time (s) | Mean (s) | Wall contacts | Replans | Max tilt cmd / state (°) |
 |---|---|---|---|---|---|---|
@@ -495,7 +495,7 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 - Max tilt: commanded 4.58° (the cap) and measured 4.68–4.74° in the same 5 of 9 runs (the ~0.15° step overshoot on top), above the 4.6° line, below the arm's 5° hard limit.
 - Logs (thresholds and displacement runs): no errors; the only warning is the Ctrl-C shutdown (`[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)`). Every PID log ends `status: tracking` → `status: reached` → `status: done`, e.g. `[maze_pid_controller]: status: reached` at 1796698420.92 then `status: done` 0.13 s later: done-at-goal (#88) works on the robot.
 
-**LQR vs PID (2026-12-07 evening)** · L1, LQR runs 11–16 above vs PID runs 2–4 and 17–19 (main's PID) · data: `docs/data/stage5_2026-12-07/lqr/` and `lqr_retest/` (runs 14–16; the operator suspected the first set and reran it with the same code and config; with `logs/`) · figures: [paths, PID vs LQR](figures/stage5_L1_2026-12-07_lqr_vs_pid_paths.png), [run 13](figures/stage5_L1_2026-12-07_lqr_vs_pid_20261207_191610_robot_lqr_L1_3.png), [run 16](figures/stage5_L1_2026-12-07_lqr_retest_20261207_193516_robot_lqr_retest_L1_3.png).
+**LQR vs PID (2026-12-07 evening)** · L1, LQR runs 11–16 above vs PID runs 2–4 and 17–19 (main's PID) · data: `docs/data/stage5_2026-12-07/lqr/` and `lqr_retest/` (runs 14–16; the operator suspected the first set and reran it with the same code and config; with `logs/`) · figures: [LQR paths](figures/stage5-L1/real/s5-l1-lqr-fig1-paths.png), [timeline](figures/stage5-L1/real/s5-l1-lqr-fig2-timeline.png), [goal approach](figures/stage5-L1/real/s5-l1-lqr-fig7-goal-approach.png).
 
 | Controller | Goal | Time (s) | Mean (s) | Wall contacts | Speed median / p95 (mm/s) | Cross-track p95 (mm) | Time within 1 mm of a wall |
 |---|---|---|---|---|---|---|---|
@@ -511,7 +511,7 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 - Max tilt: measured 4.71–4.73° in runs 12–16, as with PID (4.74–4.75° in runs 17–19).
 - Logs: LQR `status: tracking` → `reached` → `done` (#88 works for LQR too). tilt_control's log has the halt at 19:10:41 that voided the two starts before run 12.
 
-**MPC (2026-12-07 evening)** · L1, runs 20–22 above (run between LQR runs 13 and 14; numbered after the others) · data: `docs/data/stage5_2026-12-07/mpc/` (with `logs/`) · figures: [paths, all controllers](figures/stage5_L1_2026-12-07_controllers_paths.png), [run 22](figures/stage5_L1_2026-12-07_mpc_20261207_192707_robot_mpc_L1_3.png).
+**MPC (2026-12-07 evening)** · L1, runs 20–22 above (run between LQR runs 13 and 14; numbered after the others) · data: `docs/data/stage5_2026-12-07/mpc/` (with `logs/`) · figures: [MPC paths](figures/stage5-L1/real/s5-l1-mpc-fig1-paths.png), [timeline](figures/stage5-L1/real/s5-l1-mpc-fig2-timeline.png), [impact speed](figures/stage5-L1/real/s5-l1-mpc-fig7-impact-speed.png).
 
 | Controller | Goal | Time (s) | Mean (s) | Wall contacts | Speed median / p95 (mm/s) | Cross-track p95 (mm) | Time within 1 mm of a wall |
 |---|---|---|---|---|---|---|---|
@@ -524,14 +524,14 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 - Max tilt: commanded 4.58° (the cap) and measured 4.74–4.76°, the highest of the three controllers.
 - Logs: `status: tracking` → `reached` → `done` in all three.
 
-**PID on L2 (2026-12-07 evening)** · runs 23–25 above, main's PID unchanged · data: `docs/data/stage5_2026-12-07/pid_L2/` (with `logs/`) · figures: [paths](figures/stage5_L2_2026-12-07_pid_paths.png), [run 23](figures/stage5_L2_2026-12-07_20261207_195839_robot_pid_L2_1.png).
+**PID on L2 (2026-12-07 evening)** · runs 23–25 above, main's PID unchanged · data: `docs/data/stage5_2026-12-07/pid_L2/` (with `logs/`) · figures: `src/maze_bringup/scripts/stage5_figs/l2_pid.py` (not committed).
 
 - 2 of 3 reach the goal (61.9, 59.5 s); run 23 times out. Last night's PID (kp 1.4, no integrator) timed out with 145 wall contacts; now 14–46.
 - The ball is still for 34–79 s of each run (moved < 5 mm in 1 s), against a wall 52–95 % of the time. The same spot holds it every run: the outer right wall at (128, −20) mm in the right-hand corridor (65 s, 20 s, 14 s). L2's 35 mm cells leave ~10 mm beside a 25 mm ball, so the ball rides a wall; L1 never stalled.
 - Parameters: all three ran main's `pid.yaml`. The operator edited `i_max` to 0.15 rad in src at 20:07 before run 25, but `maze_control` was not rebuilt, so the installed `pid.yaml` (3°) was used: a yaml edit needs `colcon build --packages-select maze_control`, not only `source`.
 - L2 tuning: the outer-right-wall trap is at the 4.58° cap along track, so a larger `i_max` cannot help there; an offline analysis ranks `ki` 1 → 3 first, then the stall thresholds, then keeping the integral across replans. Check the tile seam at y ≈ −30 mm first.
 
-**L2: LQR and MPC, and the phantom ball (2026-12-07 night)** · runs 26–32 above · data: `docs/data/stage5_2026-12-07/{lqr_L2,mpc_L2}/` (with `logs/`) · figure: [paths, PID / LQR / MPC](figures/stage5_L2_2026-12-07_controllers_paths.png).
+**L2: LQR and MPC, and the phantom ball (2026-12-07 night)** · runs 26–32 above · data: `docs/data/stage5_2026-12-07/{lqr_L2,mpc_L2}/` (with `logs/`) · figures: `src/maze_bringup/scripts/stage5_figs/l2_lqr.py`, `l2_mpc.py` (not committed).
 
 - **Phantom ball at the goal.** On L2 the goal cell (the U around the pocket) looks like a dark ~48 × 48 mm square to the camera, and the ball finder scores it 0.55 against `ball.min_score` 0.5. When the real ball is lost for a frame, `/ball/state` jumps to a fixed (−52.7, +53.6) mm with `tracking_ok` 1. That point is 17.6 mm from the goal, inside `goal_tol` 20 mm, so run_report ends the run as "goal". `p6_check overlay --level L2` at 20:25 drew that false ball with no ball on the board.
   - Every L2 "goal" ends on that spot (PID runs 24–25, LQR 27–28, MPC 30–31), except MPC run 29, which tracks to 14 mm from the goal.

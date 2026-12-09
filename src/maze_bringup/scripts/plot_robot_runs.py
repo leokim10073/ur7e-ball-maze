@@ -6,9 +6,7 @@ stalls marked. Reads run_report folders (summary.yaml + states.csv).
     python3 src/maze_bringup/scripts/plot_robot_runs.py runs/robot_<date> -o <out_prefix> [--level L1]
     python3 src/maze_bringup/scripts/plot_robot_runs.py docs/data/stage5_2026-12-07 -o docs/figures/stage5_L1_2026-12-07
 Run from the repo root (maze_CAD/scripts is read for the walls and the goal). Runs tracked < 50 %%
-(--min-tracking) are skipped: no ball, nothing to plot. One panel per <root>/<group>/ folder (pid, lqr,
-pid_integral, ...), sorted by name: the folder, not the summary's controller, so variants of one
-controller get their own panels.
+(--min-tracking) are skipped: no ball, nothing to plot.
 """
 import argparse
 import glob
@@ -93,10 +91,10 @@ def main():
         if (s.get("tracking_ok_pct") or 0) < a.min_tracking:
             print(f"skip {run}: tracking {s.get('tracking_ok_pct')}% (end {s.get('end')})")
             continue
-        by_ctrl.setdefault(os.path.basename(os.path.dirname(run)), []).append((run, s, d))   # folder: pid, pid_integral, ...
+        by_ctrl.setdefault(s.get("controller", "?"), []).append((run, s, d))
 
     # 1. paths per controller, like c3_*_sim_paths.png
-    ctrls = sorted(by_ctrl)
+    ctrls = [c for c in ("pid", "lqr", "mpc") if c in by_ctrl] + [c for c in by_ctrl if c not in ("pid", "lqr", "mpc")]
     fig, axs = plt.subplots(1, len(ctrls), figsize=(5.6 * len(ctrls), 5.6), squeeze=False)
     for ax, c in zip(axs[0], ctrls):
         board(ax, walls, goal, goal_r, start)
