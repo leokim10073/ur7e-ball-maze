@@ -1,0 +1,33 @@
+[INFO] [1796828314.943188330] [run_report]: waiting for /maze/map and a new route
+[INFO] [1796828314.944114022] [run_report]: map cad:L2: goal (-0.041, 0.041) r 17 mm, 13 CAD walls
+[INFO] [1796828315.062305270] [run_report]: run started (plan 1)
+[INFO] [1796828334.547171433] [run_report]: run ended (goal), written to runs/robot_20261209/lqr_stall2/20261209_065854_robot_lqr_stall2_L2_2:
+  success: True
+  time_to_goal_s: 19.456
+  replans: 28
+  cross_track_mean_mm: 5.012
+  cross_track_p95_mm: 15.069
+  cross_track_max_mm: 29.495
+  wall_hits: 41
+  min_wall_clearance_mm: -3.687
+  wall_hits_truth: None
+  min_wall_clearance_truth_mm: nan
+  corridor_excursion_max_mm: nan
+  max_tilt_cmd_deg: 4.584
+  max_tilt_state_deg: 4.729
+  tracking_ok_pct: 100.000
+  state_rate_hz: 59.428
+  state_gap_max_s: 0.020
+  state_gaps_over_0.2s: 0
+  latency_median_ms: 23.188
+  latency_p95_ms: 34.580
+  end: goal
+  label: robot_lqr_stall2_L2_2
+  level: L2
+  platform: robot
+  controller: lqr
+  controller_config: lqr.yaml
+  run: 2
+  start_offset_mm: [0.0, 0.0]
+  notes: feat/lqr-stall-integrator-2026-12-08@5093777
+  date: 2026-12-09 06:58:54

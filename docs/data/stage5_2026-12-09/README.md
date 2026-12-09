@@ -43,3 +43,13 @@ Code: `feat/pid-L2-speed-tuning-2026-12-08`@d4508a5. Logs only, no analysis yet.
 | `065251` (run 1) | goal 14.5 s |
 | `065320` (run 2) | goal 12.9 s |
 | `065350` (run 3) | goal 15.9 s |
+
+## `lqr_stall2/`: LQR stall integrator, new thresholds (board after the second adjustment, ~06:58)
+
+Code: `feat/lqr-stall-integrator-2026-12-08`@5093777. The integral builds below 0.05 m/s, holds up to 0.10 m/s and fades above that with 0.3 s. Cap is 3°, and a moving ball gets the q_int 0 gains. Logs only, no analysis yet.
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `065821` (run 1) | goal 19.0 s | 20 | 23.4 |
+| `065854` (run 2) | goal 19.5 s | 41 | 29.5 |
+| `065931` (run 3) | goal 16.9 s | 23 | 16.9 |
