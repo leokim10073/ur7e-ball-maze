@@ -49,9 +49,11 @@ def test_straight_line_reaches_end(run):
     assert d[-1] < 0.002
     assert log['cross_track'].max() < 0.015
     # On the way (before goal_tol) a diagonal line stays on the path: the
-    # integrator must not wind up on the look-ahead lead of one axis.
+    # integrator must not wind up on the look-ahead lead of one axis (that
+    # was 38 mm). 5 mm: from rest, kv 0.9 asks more than max_tilt along the
+    # path and the per-axis clip turns the push off the 27 deg line (4 mm).
     k = int(np.argmax(d < 0.02))
-    assert log['cross_track'][:k].max() < 0.003
+    assert log['cross_track'][:k].max() < 0.005
 
 
 def _pid(**kw):
@@ -121,6 +123,7 @@ def test_climbs_a_slope_p_alone_cannot(run, pid_params):
     def end_dist(ki):
         p = copy.deepcopy(pid_params)
         p['pid']['ki'] = ki
+        p['reference']['v_ref'] = 0.0          # the look-ahead law (speed mode: test_pid_speed.py)
         sim = SlopeSim(c=0.8, tau=0.01, delay=0.06, pos0=path[0])
         log = run_closed_loop(PidPathController.from_params(p), sim, path, 25.0)
         return np.linalg.norm(log['pos'][-1] - path[-1])
