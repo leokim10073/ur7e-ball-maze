@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 14.5465
+replans: 20
+cross_track_mean_mm: 4.0331
+cross_track_p95_mm: 9.8181
+cross_track_max_mm: 24.0116
+wall_hits: 38
+min_wall_clearance_mm: -4.3343
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7666
+tracking_ok_pct: 100.0
+state_rate_hz: 59.0785
+state_gap_max_s: 0.036
+state_gaps_over_0.2s: 0
+latency_median_ms: 23.8484
+latency_p95_ms: 36.209
+end: goal
+label: robot_pid_pr101_fix2_L2_1
+level: L2
+platform: robot
+controller: pid
+controller_config: pid.yaml
+run: 1
+start_offset_mm:
+- 0.0
+- 0.0
+notes: feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+date: '2026-12-09 06:52:51'

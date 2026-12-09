@@ -33,3 +33,13 @@ Setup:
 Next:
 - Check the board at x ≈ 0–25, y ≈ 60–90 by hand.
 - Or give the PID a run-up there (back-off / unstick); the push is already at the tilt limit.
+
+## `pid_pr101_fix2/`: same code, after a second adjustment of the board (~06:50)
+
+Code: `feat/pid-L2-speed-tuning-2026-12-08`@d4508a5. Logs only, no analysis yet.
+
+| Run | Result |
+|---|---|
+| `065251` (run 1) | goal 14.5 s |
+| `065320` (run 2) | goal 12.9 s |
+| `065350` (run 3) | goal 15.9 s |
