@@ -153,3 +153,36 @@ Camera fixed: main with #96, `exposure:=150`, `c922_setup` ran. Ball state at 60
   - It is built up on the climbs and then carried, since 5217ecc keeps it through replans, into the open area, where nothing holds the ball.
   - Like the LQR integral, it should probably build only while the ball is stalled and fade while it moves.
 - Not in this commit: `mpc_int/` run 1 at 18:00 with 903a700, the version before 5217ecc. Timeout 90 s; 22 s held at (28, 64), in the same open area.
+
+## LQR stall integrator: run 1 held in the bottom row (feat/lqr-stall-integrator-2026-12-08@104ff7e, 18:16)
+
+`lqr_stall/`: the integral builds only while the ball is stalled.
+- Thresholds: |v| < 10 mm/s integrates; up to 40 mm/s holds the integral; above that the integral fades with 0.3 s.
+- The cap is a real 3°.
+- A moving ball gets the q_int 0 gains.
+- 62 Hz, board as after the fix.
+
+| Run | Result | Wall contacts | Cross-track mean / max (mm) | Still | Ball speed (median) |
+|---|---|---|---|---|---|
+| 181658 (run 1) | stopped by hand, 26 s | 14 | 2.6 / 16.5 | 19 s: 4 s at (88, −128), **15 s at (74, −129)** | 8 mm/s |
+| qint 1–3 (17:22, for comparison) | goal 17.4–21.4 s | 28–43 | 4.4–5.7 / 48–55 | 2–4 s | 61–80 mm/s |
+
+[Run 1](../../figures/stage5_L2_2026-12-08_20261208_181658_robot_lqr_stall_L2_1.png).
+
+**The overshoot is gone.** Max cross-track is 16.5 mm, against 48–55 mm with qint. **But it is held at the bottom-row step, x ≈ 74, the same spot as `mpc_corridor` and `lqr_fixed`.**
+
+The data at that step (x 65–85 in the bottom row):
+
+| | Arrival speed along the path | Push along the path | Time to cross |
+|---|---|---|---|
+| stall run 1 | **13 mm/s** (it had stopped 4 s at x = 88 just before) | median 4.33°, **max 4.58° = `max_tilt`** | 15.7 s, then stopped by hand |
+| qint 1–3 | **72–92 mm/s** | median 3.1–4.1° | **0.2–0.3 s** |
+
+- **The stall integrator did its job.** It pushed up to the tilt limit. Raising `i_max` cannot help: the 4.58° per-axis `max_tilt` is already the limit.
+- **qint crossed this step on momentum, not on more push.** Its wind-up kept the ball at 60–90 mm/s along the bottom row.
+- With the q_int 0 gains, the ball crawls along this uphill row: median speed 8 mm/s over the run. It reaches the step from rest.
+- So on this board the bottom row needs speed.
+- Candidates:
+  - An integral on the **speed** error along the path, so the ball keeps v_ref uphill. This is what the PID speed mode (`feat/pid-speed-profile`) does with kv and u_loss.
+  - Or an unstick-style back-off and run-up.
+  - Or level the bottom row.
