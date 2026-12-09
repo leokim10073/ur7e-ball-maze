@@ -88,3 +88,11 @@ Code: `feat/pid-L2-speed-tuning-2026-12-08`@0201727. This is PR #101 plus `max_r
 | `071046` (run 1) | goal 16.5 s | 33 | 31.8 |
 | `071148` (run 2) | goal 13.4 s | 25 | 31.3 |
 | `071220` (run 3) | goal 13.4 s | 35 | 28.7 |
+
+## `pid_slow/`: PID L2 tuning, slower (~07:33)
+
+Code: `feat/pid-L2-speed-tuning-2026-12-08`@435a9c6. This is the smoother version with `v_ref` 0.15 → 0.10 and `a_ref` 0.3 → 0.2. Logs only, no analysis yet. An earlier run 1 at 07:25 was deleted at the user's request.
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `073323` (run 1) | goal 22.0 s | 41 | 38.5 |
