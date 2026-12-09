@@ -100,6 +100,29 @@ def fig_walls(runs, level, ctrl, prefix, finding=None, ymax=20):
     fig.tight_layout(rect=rect); f = prefix + "fig6-walls.png"; fig.savefig(f); plt.close(fig); print("wrote", f)
 
 
+def fig_tilt(A, bias=None, cap=4.58):
+    """fig7-tilt for a controller with an integral: the three runs overlaid in time. Top: tilt command, the larger
+    of |x| and |y| (states.csv tilt_cmd_*, #91), against the per-axis cap. Middle (bias given): the integral's
+    tilt bias |b| per run, bias = [(t since the first state sample, deg)]. Bottom: path error."""
+    runs, which = pick3(A.runs); cols = run_colors(A.C, len(runs)); n = 3 if bias else 2
+    fig, axs = plt.subplots(n, 1, figsize=(11, 2.6 * n + 1.6), sharex=True); tend = 0; peak, sat = [], []
+    for k, (q, col) in enumerate(zip(runs, cols)):
+        d = q["d"]; tt = d["t"] + q["off"]; tend = max(tend, tt[-1])
+        cmd = np.degrees(np.fmax(np.abs(d["tcx"]), np.abs(d["tcy"])))
+        axs[0].plot(tt, cmd, color=col, lw=1.2); peak.append(float(np.nanmax(cmd))); sat.append(100 * float(np.nanmean(cmd[~np.isnan(cmd)] > cap - 0.05)))
+        if bias: axs[1].plot(bias[k][0] + q["off"], bias[k][1], color=col, lw=1.2)
+        axs[-1].plot(tt, np.where(d["good"], d["xt"], np.nan), color=col, lw=1.2)
+    axs[0].axhline(cap, color=INK, lw=.9, ls=(0, (4, 3))); axs[0].set_ylabel("tilt command (deg)"); axs[0].set_ylim(0, 5)
+    if bias: axs[1].set_ylabel("integral bias |b| (deg)"); axs[1].set_ylim(bottom=0)
+    axs[-1].set_ylabel("path error (mm)"); axs[-1].set_ylim(bottom=0); axs[-1].set_xlabel("time since plan 1 (s)"); axs[-1].set_xlim(0, np.ceil(tend) + .5)
+    for ax in axs: ax.grid(axis="y")
+    finding = "the command is at the %.2f° cap for %s %% of each run" % (cap, ", ".join("%.0f" % v for v in sat))
+    rect = _head(fig, A.level, A.C, finding, [plt.Line2D([], [], color=c, lw=1.6, label=q["name"]) for q, c in zip(runs, cols)]
+                 + [plt.Line2D([], [], color=INK, lw=.9, ls=(0, (4, 3)), label=f"tilt cap per axis, {cap}°")])
+    fig.tight_layout(rect=rect); f = f"{A.out}/{A.tag}-fig7-tilt.png"; fig.savefig(f); plt.close(fig); print("wrote", f)
+    return peak, sat
+
+
 class Analysis:
     def __init__(self, repo, root, out, level, ctrl, runs, late_min=0.3):
         """runs: [(variant folder, run id (HHMMSS), outcome words)], in time order = Run 1..n."""
