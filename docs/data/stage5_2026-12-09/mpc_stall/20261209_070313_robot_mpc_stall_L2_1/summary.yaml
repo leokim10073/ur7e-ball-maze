@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 13.7307
+replans: 20
+cross_track_mean_mm: 5.3409
+cross_track_p95_mm: 17.3169
+cross_track_max_mm: 19.5348
+wall_hits: 28
+min_wall_clearance_mm: -3.6435
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.8701
+max_tilt_state_deg: 5.0247
+tracking_ok_pct: 100.0
+state_rate_hz: 59.4233
+state_gap_max_s: 0.02
+state_gaps_over_0.2s: 0
+latency_median_ms: 22.8622
+latency_p95_ms: 32.9056
+end: goal
+label: robot_mpc_stall_L2_1
+level: L2
+platform: robot
+controller: mpc
+controller_config: mpc.yaml
+run: 1
+start_offset_mm:
+- 0.0
+- 0.0
+notes: feat/mpc-integral-L2-2026-12-08@7d63ef6
+date: '2026-12-09 07:03:13'
