@@ -10,8 +10,9 @@
 # Pre-run checks (2026-12-09: a PID run started while tilt_control was not running; the command reached
 # 4.58 deg and the board stayed level):
 #   1. forward_velocity_controller active; if not (freedrive or the trajectory controller left on), switch to it.
-#   2. tilt_control running: its process is alive and its log's last status line is "running:". It halts for
-#      good once forward_velocity_controller goes inactive, so after freedrive or going home, restart terminal A.
+#   2. tilt_control running: /tilt_control/phase (latched) says "running". It halts for good once
+#      forward_velocity_controller goes inactive, so after freedrive or going home, restart terminal A.
+#      No message (tilt_control not up, crashed, or built before the phase topic) also stops the run.
 #   3. speed slider at 100 %.
 # A failed check prints why and the run does not start. The arm's home pose is not checked here.
 set -m
@@ -29,7 +30,8 @@ source install/setup.bash
 
 # --- pre-run checks ---
 VEL=forward_velocity_controller
-ctrl_state() { ros2 control list_controllers 2>/dev/null | grep "^$1\[" | awk '{print $NF}'; }
+# list_controllers colors its lines (ANSI codes even into a pipe): "<name>  <type>  <state>"
+ctrl_state() { ros2 control list_controllers 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk -v n="$1" '$1 == n {print $NF}'; }
 if [ "$(ctrl_state $VEL)" != active ]; then
     off=()
     for c in freedrive_mode_controller scaled_joint_trajectory_controller; do
@@ -42,10 +44,10 @@ if [ "$(ctrl_state $VEL)" != active ]; then
         echo "WARN: could not activate $VEL. Not starting."; exit 1
     fi
 fi
-TLOG=$(ls -t ~/.ros/log/tilt_control_*.log 2>/dev/null | head -1)
-TSTATE=$([ -n "$TLOG" ] && grep -E "running:|halted|refusing" "$TLOG" | tail -1)
-if ! pgrep -f "lib/maze_arm_control/tilt_control" >/dev/null || [[ "$TSTATE" != *"running:"* ]]; then
-    echo "WARN: tilt_control is not running (${TLOG:-no tilt_control log}: ${TSTATE:-no status line}). Not starting."
+PHASE=$(timeout 5 ros2 topic echo --once --qos-durability transient_local --qos-reliability reliable \
+    /tilt_control/phase std_msgs/msg/String 2>/dev/null | sed -n 's/^data: *//p')
+if [ "$PHASE" != running ]; then
+    echo "WARN: tilt_control is not running (phase: ${PHASE:-no message in 5 s}). Not starting."
     echo "      Restart terminal A (full_chain), with the arm at home."
     exit 1
 fi
