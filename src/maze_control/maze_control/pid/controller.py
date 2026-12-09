@@ -35,7 +35,8 @@ from .pid_law import PIDController
 
 class PidPathController:
     def __init__(self, tracker, pid, rate_hz=60.0, state_timeout=0.2,
-                 abort_timeout=2.0, max_age=0.0, reference=None):
+                 abort_timeout=2.0, max_age=0.0, reference=None,
+                 stuck_window=0.0, stuck_radius=0.0):
         """``max_age`` (> 0, and a law with ``state_now``, i.e. the LQR and
         the MPC): an update runs on the latest ball state moved to the update
         time, its age (update time minus arrival time) capped at max_age.
@@ -47,7 +48,14 @@ class PidPathController:
         ``reference`` (PID only): dict with v_ref, v_turn, a_ref,
         corner_window, slow_dist (as config/lqr.yaml's); None or v_ref <= 0
         = the look-ahead law. Named pid_* here: the LQR subclass has its own
-        reference."""
+        reference. Speed mode only: ``reference['along_lead']`` (default 0)
+        sets the push direction, the path's direction that far past the
+        ball's progress; ``stuck_window`` / ``stuck_radius`` (> 0): the ball
+        counts as stuck once every state of the last stuck_window stayed
+        within stuck_radius of their mean (rocking in place included), and
+        the PID's stall integrator then builds up. In speed mode a replan
+        keeps the stall integrator (L2 replanned every ~0.45 s while the
+        ball was stuck, 2026-12-08, and each one cleared it)."""
         if abort_timeout < state_timeout:
             raise ValueError(f'abort_timeout ({abort_timeout} s) must be at least '
                              f'state_timeout ({state_timeout} s)')
@@ -62,6 +70,14 @@ class PidPathController:
             self.pid_reference = {k: float(ref[k]) for k in
                                   ('v_ref', 'v_turn', 'a_ref', 'corner_window', 'slow_dist')}
         self.pid_profile = None       # (s, v) of the current path, speed mode
+        if self.pid_reference is not None:
+            self.pid_reference['along_lead'] = float(ref.get('along_lead', 0.0))
+            self.pid_reference['lead_time'] = float(ref.get('lead_time', 0.0))
+            self.pid_reference['i_n_zone'] = float(ref.get('i_n_zone', np.inf))
+        self.stuck_window = float(stuck_window)
+        self.stuck_radius = float(stuck_radius)
+        self._hist = []               # (t, pos) of the last stuck_window, speed mode
+        self._t_now = None
         self.rate_hz = float(rate_hz)
         # longest dt one update integrates, after a stall (the node raises it
         # when states, not the timer, set the update times)
@@ -95,10 +111,12 @@ class PidPathController:
                              max_rate=lim['max_rate'],
                              kv=pid.get('kv', 0.0), u_loss=pid.get('u_loss', 0.0),
                              ki_n=pid.get('ki_n', 0.0), i_n_max=pid.get('i_n_max', 0.0))
+        ctrl_stuck = dict(stuck_window=pid.get('stuck_window', 0.0),
+                          stuck_radius=pid.get('stuck_radius', 0.0))
         return cls(tracker, ctrl, rate_hz=p['rate_hz'],
                    state_timeout=p['watchdog']['state_timeout'],
                    abort_timeout=p['watchdog']['abort_timeout'],
-                   reference=p.get('reference'))
+                   reference=p.get('reference'), **ctrl_stuck)
 
     def on_path(self, points):
         """Load a path. Returns False if it equals the current one (a
@@ -112,8 +130,10 @@ class PidPathController:
                 and np.allclose(pts, old, atol=1e-6) and not self.tracker.done:
             return False
         self._raw_path = pts
+        new_run = self.tracker.done or self.stopped or not self.tracker.has_path
         self.tracker.set_path(pts)
-        self.pid.reset()
+        if self.pid_reference is None or new_run:
+            self.pid.reset()
         if self.pid_reference is not None:
             r = self.pid_reference
             grid, v = build_profile(self.tracker, r['v_ref'], r['v_turn'],
@@ -136,6 +156,7 @@ class PidPathController:
         dt = nominal if self.t_last is None else t - self.t_last
         dt = min(max(dt, 0.0), self.max_dt)     # bound the step after a stall
         self.t_last = t
+        self._t_now = t
 
         if self.t_state is not None and t - self.t_state > self.abort_timeout \
                 and self.tracker.has_path and not self.tracker.done:
@@ -159,6 +180,7 @@ class PidPathController:
             else:
                 self.status = 'reached' if self.tracker.reached else 'tracking'
                 return self._law_step(dt)
+        self._hist = []
         return self.pid.step_zero(dt)
 
     def _state_now(self, t):
@@ -176,15 +198,34 @@ class PidPathController:
         reference override this. At the goal (reached) the PID holds the
         ball with the look-ahead law."""
         if self.pid_reference is None or self.tracker.reached:
+            self._hist = []
             return self.pid.step(self.target, self.pos_now, self.vel_now, dt)
         along, xt = self._speed_reference()
+        stuck = self._stuck() and along[2] >= 1.0   # near the goal: the speed test as before
         return self.pid.step(self.target, self.pos_now, self.vel_now, dt,
-                             along=along, xt=xt)
+                             along=along, xt=xt, stuck=stuck)
+
+    def _stuck(self):
+        """Every ball state of the last stuck_window within stuck_radius of
+        their mean. Positions in board axes, so replans do not reset it."""
+        if self.stuck_window <= 0.0 or self.stuck_radius <= 0.0:
+            return False
+        t = self._t_now
+        self._hist.append((t, self.pos_now.copy()))
+        while len(self._hist) > 1 and self._hist[1][0] <= t - self.stuck_window:
+            self._hist.pop(0)
+        if t - self._hist[0][0] < self.stuck_window - 1e-9:
+            return False              # not a full window yet
+        pts = np.array([p for _, p in self._hist])
+        return bool(np.linalg.norm(pts - pts.mean(axis=0), axis=1).max() < self.stuck_radius)
 
     def _speed_reference(self):
-        """Speed mode: ((t, v_ref, w), xt) for pid.step. t and v_ref at the
-        look-ahead target (as the LQR's: the push turns and brakes before a
-        corner); w from the ball's distance to the end of the path; xt = the
+        """Speed mode: ((t, v_ref, w), xt) for pid.step. t = the path's
+        direction along_lead past the ball's progress: taken at the look-ahead
+        target (3 cm), it turned at a corner while the ball was still beside
+        the wall tip and pushed it into the tip's end (L2 lower-left wall
+        tip, 2026-12-08). v_ref at the look-ahead target, so the speed
+        brakes before a corner; w from the ball's distance to the end of the path; xt = the
         ball's cross-track offset (path point at its progress minus the
         ball), None within slow_dist of the goal."""
         trk, r = self.tracker, self.pid_reference
@@ -193,10 +234,11 @@ class PidPathController:
         grid, v = self.pid_profile
         v_ref = float(np.interp(s_tgt, grid, v))
         w = float(np.clip((trk.length - s) / r['slow_dist'], 0.0, 1.0))
-        t_hat = trk.tangent_at(s_tgt)
+        lead = r['along_lead'] + r['lead_time'] * abs(float(self.vel_now @ trk.tangent_at(s)))
+        t_hat = trk.tangent_at(min(s + lead, trk.length))
         t_ball = trk.tangent_at(s)
         xt = trk.point_at(s) - self.pos_now
         xt = xt - (xt @ t_ball) * t_ball      # across only: past the end the gap is along
-        if w < 1.0:
-            xt = None                         # near the goal: no slope learning
+        if w < 1.0 or np.linalg.norm(xt) > r['i_n_zone']:
+            xt = None                         # near the goal, or swung wide at a turn: no slope learning
         return (t_hat, v_ref, w), xt
