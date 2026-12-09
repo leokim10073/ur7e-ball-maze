@@ -225,6 +225,116 @@ def test_integral_variant_still_tracks(run_lqr, lqr_params):
     assert dist_to_goal(log, path)[-1] < 0.002
 
 
+# ------------------------------------------------------------ stall integrator
+class RoughPatchSim(BallSim):
+    """BallSim with one rough patch (centre, radius [m], hold [deg]): inside
+    it the ball needs ``hold`` degrees of tilt to move (Coulomb friction), as
+    at a step in the board."""
+
+    def __init__(self, *args, patch, **kw):
+        super().__init__(*args, **kw)
+        self.patch_centre = np.array(patch[0], float)
+        self.patch_radius = float(patch[1])
+        self.a_hold = 5.0 / 7.0 * self.g * np.sin(np.radians(patch[2]))
+
+    def _accel(self, vel, tilt):
+        a = super()._accel(vel, tilt)
+        if np.linalg.norm(self.pos - self.patch_centre) >= self.patch_radius:
+            return a
+        speed = np.linalg.norm(vel)
+        if speed >= 2e-3:
+            return a - self.a_hold * vel / speed
+        drive = np.linalg.norm(a)
+        if drive <= self.a_hold:
+            self.vel[:] = 0.0
+            return np.zeros(2)
+        return a - self.a_hold * a / drive
+
+
+# On the first leg of the L path, 15 mm before its turn: there the reference
+# is at the turn speed and the q_int = 0 push settles at about 2.3 deg.
+STUCK_AT = (-0.18, -0.135)
+
+
+def run_stuck(params, sim_params, hold_deg):
+    """Ball at rest in the middle of a 50 mm rough patch before the turn of L.
+    Returns (log, path, time it left the patch or None)."""
+    path, _, T = SCENARIOS['L']
+    ctrl = LqrPathController.from_params(params)
+    sim = RoughPatchSim.from_params(sim_params, pos0=STUCK_AT,
+                                    patch=(STUCK_AT, 0.025, hold_deg))
+    log = run_closed_loop(ctrl, sim, path, T)
+    out = np.linalg.norm(log['pos'] - np.array(STUCK_AT), axis=1) >= 0.025
+    return log, path, (log['t'][np.argmax(out)] if out.any() else None)
+
+
+@pytest.mark.parametrize('hold_deg', [3.5, 4.2])
+def test_stall_integrator_frees_a_stuck_ball(lqr_params, sim_params, hold_deg):
+    """Stage 5, 2026-12-08: with q_int 0 the push on a stuck ball is fixed and
+    a step holds it for good. The stall integrator raises the push until the
+    ball leaves, then fades, so the ball stays near the path after it."""
+    off = copy.deepcopy(lqr_params)
+    off['lqr']['q_int'] = 0.0
+    log, _, t_out = run_stuck(off, sim_params, hold_deg)
+    assert t_out is None, 'q_int 0 is expected to stay stuck'
+    assert np.degrees(np.linalg.norm(log['cmd'][-1])) < hold_deg
+
+    assert lqr_params['lqr']['q_int'] > 0.0 and lqr_params['lqr']['v_stall'] > 0.0
+    log, path, t_out = run_stuck(lqr_params, sim_params, hold_deg)
+    print(f'\n[LQR stuck {hold_deg} deg] left the patch at t = {t_out} s, '
+          f"max cross-track after = {log['cross_track'][log['t'] >= (t_out or 0)].max() * 1000:.1f} mm")
+    assert t_out is not None and t_out < 4.0
+    assert log['cross_track'][log['t'] >= t_out].max() < 0.015
+    assert dist_to_goal(log, path)[-1] < 0.002
+    lim = lqr_params['limits']
+    check_limits(log['cmd'], 1.0 / lqr_params['rate_hz'], lim['max_tilt'], lim['max_rate'])
+
+
+def test_integral_stays_off_while_the_ball_moves(lqr_params, sim_params):
+    """The moving reference keeps the target lookahead ahead of the ball; the
+    stall integrator must not integrate that lead (a plain integral: 270 mm/s
+    and 55 mm past the end of the line path). What builds up while the ball
+    starts from rest (below v_stall) is small and fades once it is at speed."""
+    path, p0, T = SCENARIOS['line']
+    ctrl = LqrPathController.from_params(lqr_params)
+    sim = BallSim.from_params(sim_params, pos0=p0)
+    ctrl.on_path(path)
+    dt = 1.0 / ctrl.rate_hz
+    push = []
+    for k in range(int(round(T / dt)) + 1):
+        t = k * dt
+        sim.advance(t)
+        ctrl.on_state(t, *sim.measure())
+        sim.command(ctrl.update(t))
+        if np.linalg.norm(sim.vel) > lqr_params['lqr']['v_hold']:
+            push.append(np.linalg.norm(ctrl.law.K[3] * ctrl.law.integral / ctrl.law.K[-1]))
+    assert len(push) > 100
+    assert np.degrees(max(push)) < 0.6
+    assert np.degrees(push[-1]) < 0.05
+
+
+def test_integral_cap_is_on_the_steady_push(lqr_params):
+    """With r_du the steady push of the integral is K3 z / K_last; i_cap_steady
+    caps that at i_max."""
+    law = LqrPathController.from_params(lqr_params).law
+    assert law.has_int and law.has_du
+    dt = 1.0 / lqr_params['rate_hz']
+    e = np.array([-0.025, 0.0])          # stalled 25 mm behind the target
+    for _ in range(2000):
+        law.step(-e, np.zeros(2), np.zeros(2), dt)
+    push = abs(law.K[3] * law.integral[0] / law.K[-1])
+    assert push == pytest.approx(lqr_params['lqr']['i_max'], rel=1e-6)
+
+
+def test_decoupled_integral_keeps_the_gains_without_it(lqr_params):
+    off = copy.deepcopy(lqr_params)
+    off['lqr']['q_int'] = 0.0
+    K = LqrPathController.from_params(lqr_params).law.K
+    K0 = LqrPathController.from_params(off).law.K
+    assert lqr_params['lqr']['int_decoupled']
+    assert np.allclose(np.delete(K, 3), K0)
+
+
 # ------------------------------------------------------------ limits
 @pytest.mark.parametrize('name', ['point', 'line', 'L', 'U'])
 def test_limits_in_closed_loop(run_lqr, lqr_params, name):

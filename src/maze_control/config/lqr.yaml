@@ -38,12 +38,35 @@ maze_lqr_controller:
       q_vel: 100.0                # (1 / 0.1 m/s)^2
       q_tilt: 0.0                 # no cost on the tilt itself
       r: 156.0                    # (1 / 0.08 rad)^2
-      q_int: 0.0                  # integral state; 0 = off
+      # Integral state on (stage 5, 2026-12-08, L2): with q_int 0 the LQR pushed a stuck ball with a
+      # fixed ~3.2 deg and was held at wall steps for up to 59 s. With a plain integral L2 went
+      # 3/3 goal in 17.4-21.4 s (runs/robot_20261208/lqr_qint), but the integral wound up on free
+      # straights: cross-track up to 54 mm on the robot, 55 mm offline. Hence the stall keys below.
+      # Not yet run on the robot or in MuJoCo with them; not yet run on L1.
+      q_int: 10000.0              # integral state; 0 = off. Sets the integral gain: 3.57 rad/(m s) steady
+      # Keep the q_int = 0 gains for position, velocity, tilt and last command; add only the
+      # integral gain. Otherwise q_int 10000 raises the position gain 1.98 -> 3.28 rad/m (steady).
+      int_decoupled: true
+      # Stall integrator, as the PID's (lqr_law.py): the target stays lookahead ahead of a moving
+      # ball, so the integral may build up only while the ball is slow. 0 = plain integral.
+      # Robot, 2026-12-08, 0.01 / 0.04: the ball slowed 73 -> 23 mm/s along the bottom row with
+      # the integral idle and met the step at x = 73 mm at rest, where the tilt limit does not
+      # move it. 0.05 / 0.10 push as soon as it is slower than half v_ref (offline model only).
+      v_stall: 0.05               # slow: |v| below this -> integrate [m/s]
+      v_hold: 0.10                # up to v_ref: |v| below this -> hold the integral [m/s]
+      # Offline, a ball freed before a turn then leaves the path by 15 mm at 0.3 (8-9 mm with
+      # v_stall 0.01 / v_hold 0.04). The PID's value is 1.0: more push kept, more overshoot.
+      i_decay: 0.3                # faster: the integral fades with this time constant [s]
       # Smoothing of the command, as the MPC's r_du; 0 = off. Without it the command
       # chattered at ~8 Hz in MuJoCo (issue #58); 10000 matches the MPC's smoothness there.
       r_du: 10000.0
-      i_zone: 0.02                # integrate only while |e| < i_zone [m]
-      i_max: 0.0174533            # cap on the integral term [rad] (1 deg)
+      # i_zone > lookahead (0.02): a stuck ball sits about lookahead behind its target, so with
+      # i_zone 0.02 the integral could stay off exactly when it is needed.
+      i_zone: 0.03                # integrate only while |e| < i_zone [m]
+      i_max: 0.0523599            # cap on the integral term [rad] (3 deg, as the PID)
+      # With r_du > 0 the integral's steady push is K3 z / K_last: without this the 3 deg cap
+      # is 12.3 deg, above max_tilt.
+      i_cap_steady: true
 
     # Same as the PID: below arm control's hard limits (contract 4: 0.087 rad, 0.5 rad/s).
     limits:

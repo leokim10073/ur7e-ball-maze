@@ -36,6 +36,19 @@ the rolling loss.
   command is what the observer and the predictor see.
 * Integral: optional, with the PID's anti-windup rules (only within
   ``i_zone`` of the target, frozen while the output is limited, capped).
+* Stall integrator (``v_stall > 0``), the PID's rule (pid_law.py): with the
+  moving reference the target stays ``lookahead`` ahead of the ball, so the
+  error never goes to zero and a plain integral winds up on every free
+  straight (offline line path: 270 mm/s at v_ref 100, 55 mm past the end).
+  So the integral builds up only while the ball is stalled, |v| < v_stall;
+  it is held up to v_hold (climbing) and fades with time constant i_decay
+  when the ball moves faster.
+* ``int_decoupled``: q_int > 0 also raises the position and velocity gains.
+  With this on, K keeps the q_int = 0 gains and only the integral gain is
+  added, so a moving ball is controlled exactly as with q_int = 0.
+* ``i_cap_steady``: with r_du > 0 the command is u_{k-1} + du, so the
+  integral's steady push is K3 z / K_last, about 4 times K3 z. This caps
+  that push at i_max; without it the cap is i_max / K_last.
 """
 
 import collections
@@ -148,10 +161,15 @@ class LQRController:
     """Same interface as pid_law.PIDController: step / step_zero / reset."""
 
     def __init__(self, K, Ad, Bd, dt, delay, max_tilt, max_rate,
-                 i_zone=0.02, i_max=0.0, du=False, k_ball=5.0 / 7.0 * G, c=0.0):
+                 i_zone=0.02, i_max=0.0, du=False, k_ball=5.0 / 7.0 * G, c=0.0,
+                 v_stall=0.0, v_hold=0.0, i_decay=0.0, i_cap_steady=False):
         """``du``: K ends with the last-command gain (design with r_du > 0).
         ``k_ball``, ``c``: the model's (5/7) g and rolling loss, for the tilt
-        that holds a reference speed."""
+        that holds a reference speed.
+        ``v_stall`` > 0: stall integrator (see the module docstring), with
+        ``v_hold`` and ``i_decay``; 0 keeps the plain integral.
+        ``i_cap_steady``: with du, cap the integral's steady push
+        K3 z / K_last at i_max (not K3 z)."""
         self.K = np.asarray(K, float).ravel()
         self.has_du = bool(du)
         self.k_ball, self.c = float(k_ball), float(c)
@@ -161,6 +179,10 @@ class LQRController:
         self.max_tilt, self.max_rate = float(max_tilt), float(max_rate)
         self.i_zone, self.i_max = float(i_zone), float(i_max)
         self.has_int = len(self.K) - self.has_du == 4
+        self.v_stall = float(v_stall)
+        self.v_hold = max(float(v_hold), self.v_stall)
+        self.i_decay = float(i_decay)
+        self.i_cap_steady = bool(i_cap_steady)
         self.integral = np.zeros(2)
         self.u = np.zeros(2)          # last output (tilt_x, tilt_y)
         self.theta = np.zeros(2)      # estimated actual tilt per axis
@@ -177,10 +199,22 @@ class LQRController:
                                 weights['q_pos'], weights['q_vel'],
                                 weights['q_tilt'], weights['r'],
                                 q_int=weights['q_int'], g=g, r_du=r_du)
+        if weights.get('int_decoupled', False) and weights['q_int'] > 0.0:
+            # gains of the q_int = 0 design; only the integral's steady push is added
+            K0, _, _ = design_gain(model['c'], model['tau'], dt,
+                                   weights['q_pos'], weights['q_vel'],
+                                   weights['q_tilt'], weights['r'],
+                                   q_int=0.0, g=g, r_du=r_du)
+            ki = float(weights.get('ki', K[3] / (K[-1] if r_du > 0.0 else 1.0)))
+            k3 = ki * (K0[-1] if r_du > 0.0 else 1.0)
+            K = np.concatenate([K0[:3], [k3], K0[3:]])
         return cls(K, Ad, Bd, dt, model['delay'], limits['max_tilt'],
                    limits['max_rate'], i_zone=weights['i_zone'],
                    i_max=weights['i_max'], du=r_du > 0.0,
-                   k_ball=5.0 / 7.0 * g, c=model['c'])
+                   k_ball=5.0 / 7.0 * g, c=model['c'],
+                   v_stall=weights.get('v_stall', 0.0), v_hold=weights.get('v_hold', 0.0),
+                   i_decay=weights.get('i_decay', 0.0),
+                   i_cap_steady=weights.get('i_cap_steady', False))
 
     def reset(self):
         """Clear the integrator (the output and the observer keep going)."""
@@ -241,9 +275,25 @@ class LQRController:
         else:
             u_des = u_ref - self.K[:3] @ x
         if self.has_int:
-            integral_new = np.where(in_zone, self.integral + e * dt, 0.0)
+            if self.v_stall > 0.0:
+                # stall integrator, as the PID's: build up only while the ball is stalled
+                speed = np.linalg.norm(v)
+                stalled = speed < self.v_stall
+                if stalled:
+                    integral_new = np.where(in_zone, self.integral + e * dt, self.integral)
+                elif speed < self.v_hold:
+                    integral_new = self.integral.copy()
+                elif self.i_decay > 0.0:
+                    integral_new = self.integral * np.exp(-max(dt, 0.0) / self.i_decay)
+                else:
+                    integral_new = np.zeros(2)
+            else:
+                stalled = True
+                integral_new = np.where(in_zone, self.integral + e * dt, 0.0)
             if self.i_max > 0.0 and abs(self.K[3]) > 0.0:
                 lim = self.i_max / abs(self.K[3])
+                if self.i_cap_steady and self.has_du:
+                    lim *= abs(self.K[-1])   # steady push is K3 z / K_last
                 integral_new = np.clip(integral_new, -lim, lim)
             u_des = u_des - self.K[3] * integral_new
 
@@ -255,7 +305,7 @@ class LQRController:
             limited = np.abs(u_des - u_out) > 1e-12
             drive = -self.K[3] * e                  # sign of the integral's push
             winding = limited & (np.sign(drive) == np.sign(u_des - u_out))
-            self.integral = np.where(winding & in_zone, self.integral,
+            self.integral = np.where(winding & in_zone & stalled, self.integral,
                                      integral_new)
 
         self._advance(u_out)
