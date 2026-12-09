@@ -1,4 +1,4 @@
-# Stage 5 robot runs, 2026-12-08: PID unstick, LQR and MPC on L2, before and after the board fix
+# Stage 5 robot runs, 2026-12-08: PID unstick, LQR and MPC on L2, before and after the board fix; LQR with the integral on
 
 `run_report` folders (`summary.yaml` and `states.csv`; `states.csv` now also has the tilt command, the measured tilt and the plan number, #91). Per-run logs are in `<folder>/logs/` (`<time>_L2_run<n>.{pid|lqr|mpc,planner,report}.log` (a start that never left `no_state` has logs but no run folder)).
 
@@ -103,3 +103,24 @@ Figure: [paths before and after the fix](../../figures/stage5_L2_2026-12-08_befo
 - Set the board at its home pose, put the ball at x = 120, 100, 80, 60 in the bottom row, and watch which way it rolls.
 - Look for a step at the seam near x = 75.
 - Level the board until the ball rests in both the right corridor and the bottom row.
+
+## LQR with the integral on: 3/3 goal (main@39bce7e + lqr.yaml change, ~17:22)
+
+`lqr_qint/`: lqr.yaml with `q_int` 0 → **10000**, `i_zone` 0.02 → **0.03**, `i_max` 1° → **3°**. The change is on branch `feat/lqr-integral-L2-2026-12-08` (55bc483). The notes say only `main@39bce7e`, because the yaml was edited in the working tree.
+
+Camera fixed: main with #96, `exposure:=150`, `c922_setup` ran. Ball state at 60 Hz, tracking 100 %. Board as after the fix.
+
+| Run | Result | Wall contacts | Replans | Cross-track mean / max (mm) | Still |
+|---|---|---|---|---|---|
+| 172233 (run 1) | **goal 18.0 s** | 38 | 21 | 4.4 / 48.9 | 4 s |
+| 172311 (run 2) | **goal 17.4 s** | 28 | 26 | 5.3 / 48.0 | 2 s |
+| 172349 (run 3) | **goal 21.4 s** | 43 | 30 | 5.7 / 54.5 | 3 s, 2 s at (−78, −60) |
+
+[Paths](../../figures/stage5_L2_2026-12-08_lqr_qint_paths.png). All three paths are continuous into the cup: largest step 9–11 mm per frame at about 300 mm/s, and no phantom-ball jump.
+
+- **First LQR goals on L2.** With `q_int` 0, LQR got stuck for 59 s at the right wall before the board fix, and in the bottom row after it.
+- The integral builds up the push on a stuck ball, up to the 4.58° limit, and gets it over the steps. That includes the lower-left wall tip, which held every controller on 2026-12-07; here it held run 3 for only 2 s.
+- **The cost is overshoot.** Max cross-track is 48–54 mm, against 9 mm with `q_int` 0, and there are 28–43 wall contacts.
+  - With the moving reference, the along-track error sits near `lookahead` (2 cm), which is inside `i_zone`. So the integral also winds up on free straights and carries the ball fast into the turns.
+  - The same shows in the offline tests: 9 test_lqr tests fail, with max cross-track 55 mm on the line path against a 15 mm limit.
+- Not run on L1 yet.

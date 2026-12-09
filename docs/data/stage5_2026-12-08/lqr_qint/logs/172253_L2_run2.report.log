@@ -1,0 +1,33 @@
+[INFO] [1796779374.200031692] [run_report]: waiting for /maze/map and a new route
+[INFO] [1796779374.200835477] [run_report]: map cad:L2: goal (-0.041, 0.041) r 17 mm, 13 CAD walls
+[INFO] [1796779374.329125043] [run_report]: run started (plan 1)
+[INFO] [1796779391.805287106] [run_report]: run ended (goal), written to runs/robot_20261208/lqr_qint/20261208_172311_robot_lqr_qint_L2_2:
+  success: True
+  time_to_goal_s: 17.429
+  replans: 26
+  cross_track_mean_mm: 5.336
+  cross_track_p95_mm: 15.350
+  cross_track_max_mm: 47.971
+  wall_hits: 28
+  min_wall_clearance_mm: -3.417
+  wall_hits_truth: None
+  min_wall_clearance_truth_mm: nan
+  corridor_excursion_max_mm: nan
+  max_tilt_cmd_deg: 4.584
+  max_tilt_state_deg: 4.743
+  tracking_ok_pct: 99.870
+  state_rate_hz: 44.080
+  state_gap_max_s: 0.036
+  state_gaps_over_0.2s: 0
+  latency_median_ms: 20.886
+  latency_p95_ms: 35.834
+  end: goal
+  label: robot_lqr_qint_L2_2
+  level: L2
+  platform: robot
+  controller: lqr
+  controller_config: lqr.yaml
+  run: 2
+  start_offset_mm: [0.0, 0.0]
+  notes: main@39bce7e
+  date: 2026-12-08 17:23:11
