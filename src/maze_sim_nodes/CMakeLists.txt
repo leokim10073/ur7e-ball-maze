@@ -27,4 +27,10 @@ ament_target_dependencies(grasp_weld_plugin rclcpp pluginlib)
 pluginlib_export_plugin_description_file(mujoco_ros2_control_plugins plugins.xml)
 install(TARGETS grasp_weld_plugin LIBRARY DESTINATION lib)
 
+add_library(floor_field_plugin SHARED src/floor_field_plugin.cpp)
+target_compile_features(floor_field_plugin PUBLIC cxx_std_17)
+target_link_libraries(floor_field_plugin mujoco_ros2_control_plugins::mujoco_ros2_control_plugins)
+ament_target_dependencies(floor_field_plugin rclcpp pluginlib)
+install(TARGETS floor_field_plugin LIBRARY DESTINATION lib)
+
 ament_package()

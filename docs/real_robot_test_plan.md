@@ -439,6 +439,37 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 | Run | Controller | Config changes | Goal (y/n) | Time (s) | Cross-track mean / max (mm) | Wall contacts | Replans | Max tilt cmd (°) | Gaps > 0.2 s | Notes (where it failed) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 (L1, 2026-12-07 00:01) | PID | none (main 15d173e: `pid.yaml` lookahead 3 cm; tilt_control with the 2026-12-06 noise fixes) | y | 45.6 | 4.2 / 25.6 | 26 | 17 | 4.43 (tilt_state 4.64) | 0 | stalled 4 times, 25 s of the 45: 15.4 s at (8, 18) mm (the floor dent next to the middle wall's tip), 3.5 s at (115, 45), 3.0 s at (55, 8), 2.8 s at (−80, −17) |
+| 2 (L1, 2026-12-07 18:44) | PID | `fix/pid-stall-integral`@b1c8413 (kp 2.0, stall integrator; = main after #86) | y | 14.0 | 5.1 / 27.5 | 4 | 6 | 4.58 (tilt_state 4.74) | 0 | no stall; a start at 18:44:06 before it is void (board never moved, tilt_state 0.007°, Ctrl-C) |
+| 3 (L1, 2026-12-07 18:47) | PID | `fix/pid-stall-integral`@b1c8413 | y | 12.2 | 4.4 / 16.4 | 4 | 5 | 4.58 (tilt_state 4.71) | 0 | no stall |
+| 4 (L1, 2026-12-07 18:47) | PID | `fix/pid-stall-integral`@b1c8413 | y | 13.2 | 4.2 / 15.3 | 3 | 8 | 4.37 (tilt_state 4.37) | 0 | no stall |
+| 5 (L1, 2026-12-07 18:53) | PID | `fix/pid-stall-thresholds`@ceac542 | y | 13.5 | 3.9 / 22.6 | 5 | 7 | 4.58 (tilt_state 4.72) | 0 | still 1.2 s once |
+| 6 (L1, 2026-12-07 18:54) | PID | `fix/pid-stall-thresholds`@ceac542 | y | 12.7 | 3.9 / 11.3 | 3 | 5 | 4.38 (tilt_state 4.42) | 0 | no stall |
+| 7 (L1, 2026-12-07 18:54) | PID | `fix/pid-stall-thresholds`@ceac542 | y | 12.0 | 4.1 / 12.7 | 2 | 9 | 4.31 (tilt_state 4.38) | 0 | no stall |
+| 8 (L1, 2026-12-07 18:56) | PID | `fix/pid-stall-displacement`@2d0245a | y | 12.6 | 3.8 / 15.2 | 4 | 7 | 4.25 (tilt_state 4.34) | 0 | no stall |
+| 9 (L1, 2026-12-07 18:56) | PID | `fix/pid-stall-displacement`@2d0245a | y | 11.6 | 4.9 / 16.7 | 5 | 5 | 4.58 (tilt_state 4.68) | 0 | no stall |
+| 10 (L1, 2026-12-07 18:57) | PID | `fix/pid-stall-displacement`@2d0245a | y | 12.8 | 4.7 / 23.5 | 7 | 10 | 4.58 (tilt_state 4.72) | 0 | still 1.1 s once |
+| 11 (L1, 2026-12-07 19:09) | LQR | main@5ce3942 (#89 state age; lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y | 9.5 | 4.8 / 12.6 | 4 | 4 | 4.53 (tilt_state 4.62) | 0 | no stall |
+| 12 (L1, 2026-12-07 19:15) | LQR | main@5ce3942 (#89 state age; lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y | 10.8 | 5.1 / 19.5 | 7 | 6 | 4.58 (tilt_state 4.71) | 0 | no stall; two starts before it (19:12:51, 19:13:48) are void: tilt_control had halted at 19:10:41 (`forward_velocity_controller` switched away, likely the move home), the board never moved; full_chain restarted 19:14:56 |
+| 13 (L1, 2026-12-07 19:16) | LQR | main@5ce3942 (#89 state age; lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y | 14.9 | 6.4 / 34.3 | 7 | 6 | 4.58 (tilt_state 4.73) | 0 | stalled 4.9 s at (98, −90) mm, ~30 mm before the goal, in the open (q_int 0, reference speed ramps to 0 near the goal); cut the first turn to (−15, 95) mm |
+| 14 (L1, 2026-12-07 19:31) | LQR (retest) | main@5ce3942 (#89 state age; lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y | 18.1 | 3.5 / 15.1 | 7 | 8 | 4.48 (tilt_state 4.61) | 0 | still 7.2 s at (100, −80) mm, ~25 mm before the goal (as run 13) |
+| 15 (L1, 2026-12-07 19:34) | LQR (retest) | main@5ce3942 (#89 state age; lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y | 9.9 | 4.4 / 14.1 | 7 | 8 | 4.58 (tilt_state 4.72) | 0 | no stall |
+| 16 (L1, 2026-12-07 19:35) | LQR (retest) | main@5ce3942 (#89 state age; lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y | 18.2 | 2.6 / 13.4 | 4 | 6 | 4.58 (tilt_state 4.71) | 0 | still 9.0 s pinned on the left tip of the lower wall, (−103, −34) mm: on the path (cross-track ~0), wall clearance −1 mm |
+| 17 (L1, 2026-12-07 19:38) | PID (retest) | main@5ce3942 (pid.yaml: kp 2.0, kd 0.66, ki 1.0 stall integrator) | y | 13.9 | 4.3 / 16.2 | 5 | 6 | 4.58 (tilt_state 4.74) | 0 | still 1.0 s once |
+| 18 (L1, 2026-12-07 19:39) | PID (retest) | main@5ce3942 (pid.yaml: kp 2.0, kd 0.66, ki 1.0 stall integrator) | y | 12.5 | 5.0 / 31.8 | 5 | 8 | 4.58 (tilt_state 4.74) | 0 | no stall; `reached → done` twice at the goal: a replan in the pocket (planner plan 10, 0.014 m) cleared done 0.15 s after it latched, and it latched again 0.04 s later (as #88 intends) |
+| 19 (L1, 2026-12-07 19:39) | PID (retest) | main@5ce3942 (pid.yaml: kp 2.0, kd 0.66, ki 1.0 stall integrator) | y | 13.3 | 5.3 / 40.3 | 4 | 12 | 4.58 (tilt_state 4.75) | 0 | no stall; swung to (72, −14) mm after the right U-turn, cross-track 40 mm |
+| 20 (L1, 2026-12-07 19:26) | MPC | main@5ce3942 (#89; mpc.yaml: v_ref 0.2, v_turn 0.08, horizon 30, solve_budget 12 ms) | y | 7.7 | 8.6 / 59.3 | 5 | 9 | 4.58 (tilt_state 4.74) | 0 | no stall; swung 59 mm off the path to (107, −130) mm before the goal; 9 failed solves (none 2 in a row) |
+| 21 (L1, 2026-12-07 19:26) | MPC | main@5ce3942 (#89; mpc.yaml: v_ref 0.2, v_turn 0.08, horizon 30, solve_budget 12 ms) | y | 9.3 | 5.3 / 20.6 | 9 | 9 | 4.58 (tilt_state 4.76) | 0 | no stall; 30 failed solves (none 2 in a row) |
+| 22 (L1, 2026-12-07 19:27) | MPC | main@5ce3942 (#89; mpc.yaml: v_ref 0.2, v_turn 0.08, horizon 30, solve_budget 12 ms) | y | 9.4 | 8.5 / 65.8 | 9 | 8 | 4.58 (tilt_state 4.74) | 0 | no stall; looped 66 mm off the path at the left U-turn, (−116, 33) mm; 11 failed solves (none 2 in a row) |
+| 23 (L2, 2026-12-07 19:58) | PID | main@5ce3942 (pid.yaml unchanged: kp 2.0, ki 1.0, i_max 3°) | n (timeout 90 s) | – | 2.0 / 37.9 | 14 | 19 | 4.58 (tilt_state 4.77) | 0 | pinned ~65 s against the outer right wall at (128, −20) mm, right-hand corridor (wall clearance 0, cross-track ~2 mm); still 78.5 s of 90 |
+| 24 (L2, 2026-12-07 20:06) | PID | main@5ce3942 (pid.yaml unchanged: kp 2.0, ki 1.0, i_max 3°) | y? | 61.9 | 3.9 / 19.4 | 46 | 41 | 4.58 (tilt_state 4.78) | 0 | still 39 s in total: 20 s at (128, −20) again, 3–9 s at four more spots; a start at 20:03:37 before it is void (board never moved: tilt_control halted after a controller switch) |; goal call: last real reading (−41, 68) mm at the U's mouth, then the phantom spot (see the L2 notes)
+| 25 (L2, 2026-12-07 20:09) | PID | main@5ce3942 (pid.yaml unchanged: kp 2.0, ki 1.0, i_max 3°) (`i_max` edited to 0.15 in src at 20:07 but not built: not in effect) | y? | 59.5 | 5.1 / 33.5 | 31 | 39 | 4.58 (tilt_state 4.74) | 0 | still 34 s in total: 14 s at (128, −20), 11.5 s at another spot |; goal call: last real reading (−39, 67) mm at the U's mouth, then the phantom spot (see the L2 notes)
+| 26 (L2, 2026-12-07 20:40) | LQR | main@5ce3942 (lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | n (timeout 90 s) | – | 3.5 / 16.5 | 84 | 26 | 4.58 (tilt_state 4.74) | 0 | ends pinned at the tip of the lower-left wall, (−78, −58) mm; still 50 s. Ball state ~30 Hz (camera exposure not re-applied after the 20:22 restart). A start at 20:28 before it is void: the ball state was at 14 Hz because an offline sim sweep loaded the CPU (load 19) |
+| 27 (L2, 2026-12-07 20:43) | LQR | main@5ce3942 (lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | **n** (run_report: goal 35.7 s, false) | – | 1.8 / 15.0 | 7 | 12 | 4.58 (tilt_state 4.75) | 0 | **false goal**: the last real reading is (129, −7) mm against the right wall; then one frame of the phantom ball at (−53, 53) (see the L2 notes) ended the run as "goal". Still 18.6 s, mostly at the right-wall trap |
+| 28 (L2, 2026-12-07 20:46) | LQR | main@5ce3942 (lqr.yaml: v_ref 0.1, v_turn 0.04, q_int 0) | y? | 46.0 | 5.6 / 34.1 | 85 | 42 | 4.58 (tilt_state 4.80) | 0 | last real reading (−46, 66) mm at the U's mouth, 25 mm from the goal, then the phantom spot. A start at 20:45:22 before it is void (board never moved: tilt_control restarted at 20:45:36) |
+| 29 (L2, 2026-12-07 20:48) | MPC | main@5ce3942 (mpc.yaml: v_ref 0.2, v_turn 0.08) | y | 18.2 | 7.8 / 58.9 | 40 | 25 | 4.58 (tilt_state 4.74) | 0 | tracked to (−47, 54) mm, 14 mm from the goal; no stall |
+| 30 (L2, 2026-12-07 20:50) | MPC | main@5ce3942 (mpc.yaml: v_ref 0.2, v_turn 0.08) | y? | 26.8 | 8.4 / 68.0 | 47 | 30 | 4.58 (tilt_state 4.78) | 0 | last real reading (−38, 64) mm at the U's mouth, then the phantom spot. A start at 20:50:01 before it is void (board never moved) |
+| 31 (L2, 2026-12-07 20:52) | MPC | main@5ce3942 (mpc.yaml: v_ref 0.2, v_turn 0.08) | y? | 35.0 | 7.1 / 59.3 | 71 | 40 | 4.58 (tilt_state 4.77) | 0 | last real reading (−47, 67) mm at the U's mouth, then the phantom spot; still 2.1 s |
+| 32 (L2, 2026-12-07 21:22) | MPC | main@5ce3942 (mpc.yaml: v_ref 0.2, v_turn 0.08) | y | 72.4 | 5.6 / 57.7 | 95 | 48 | 4.58 (tilt_state 4.75) | 0 | tracked to 16 mm from the goal (no phantom); still 40 s: 8.9 s at the lower-left wall tip (−77, −60), ~25 s at (−6, −47) mm; 166 failed solves, 6 in a row once (levelled); ball state 31 Hz. Four starts before it are void (board never moved, tilt_state 0.00–0.01°): 21:06:56 and 21:07:10 (tilt_control refused to start: board 1.06° from home > 1.00°), 21:18:02 and 21:19:51 (board did not move; tilt_control restarted at 21:19:24 and 21:20:24) |
 | … | | | | | | | | | | |
 
 **Lab 2026-12-07** · L1 · data: `docs/data/stage5_2026-12-07/pid/` (`run_report` folders), figures: [paths](figures/stage5_L1_2026-12-07_paths.png), [run 1](figures/stage5_L1_2026-12-07_20261207_000120_robot_pid_L1_s51.png) (`src/maze_bringup/scripts/plot_robot_runs.py`; orange = ball within 10 mm for > 2 s). Run 1 was the 5.1 check, started from the L1 start, so it is also the first full L1 run.
@@ -447,6 +478,74 @@ k ≈ 1 and `fc` ≈ 0.05–0.10 m/s² on both axes, before and after the re-lev
 - Order that works at the lab: full_chain with `controller:=none` (camera, perception, tilt_control), then `c922_setup.sh`, then planner + controller + `run_report`, so the camera is locked before anything pushes the ball.
 - After the goal the controllers keep holding the goal point (`path_tracker` `goal_tol`); stop them by hand until done-at-goal (`feat/controller-goal-done`) is merged.
 - Max tilt: commanded 4.43°, measured 4.64° (the ~0.1–0.2° step overshoot on top), close to the 4.6° limit.
+
+**PID stall A/B (2026-12-07 evening)** · L1, runs 2–10 above, 3 runs per branch, all from the L1 start · data: `docs/data/stage5_2026-12-07/pid_{integral,thresholds,displacement}/` (see its `README.md`: the run labels of the thresholds and displacement runs say `pid_integral` because the TAG was not changed; `summary.yaml` `notes` has the real branch@commit) · figures: [PID paths](figures/stage5-L1/real/s5-l1-pid-fig1-paths.png), [timeline](figures/stage5-L1/real/s5-l1-pid-fig2-timeline.png) (the merged integral and the retest; the unmerged variants are not drawn). The three branches share kp 1.4 → 2.0 and a stall integrator (ki 1.0, cap 3°); they differ only in how a stall is detected (speed thresholds, refit thresholds, net travel).
+
+| Variant | Goal | Time (s) | Mean (s) | Wall contacts | Replans | Max tilt cmd / state (°) |
+|---|---|---|---|---|---|---|
+| main PID before #86 (run 1, kp 1.4) | 1/1 | 45.6 | 45.6 | 26 | 17 | 4.43 / 4.64 |
+| integral (b1c8413, now main) | 3/3 | 14.0, 12.2, 13.2 | 13.1 | 4, 4, 3 | 6, 5, 8 | 4.58 / 4.74 |
+| thresholds (ceac542) | 3/3 | 13.5, 12.7, 12.0 | 12.7 | 5, 3, 2 | 7, 5, 9 | 4.58 / 4.72 |
+| displacement (2d0245a) | 3/3 | 12.6, 11.6, 12.8 | 12.3 | 4, 5, 7 | 7, 5, 10 | 4.58 / 4.72 |
+
+- Time the ball sat still (stayed within 5 mm for ≥ 1 s, from `states.csv`): run 1 23.5 s of 45.5; integral 0 / 0 / 0 s; thresholds 1.2 / 0 / 0 s; displacement 0 / 0 / 1.1 s. Median speed 23 mm/s → 65–77 mm/s.
+- The three variants are the same on L1 within the noise of 3 runs each. With kp 2.0 the ball almost never stalls (push kp·L ≈ 3.4° vs the ≈ 2.5° the floor needs, `pid.yaml`), so the stall detection, the only thing that differs, barely triggers. The 45.6 → ~12.5 s gain is likely mostly kp 1.4 → 2.0, but that is not proven: the integrator state is not logged and there was no kp 2.0 / ki 0 run.
+- To separate the variants: L2, or start the ball in the floor dent at (8, 18) mm (run 1's 15 s stall); and one kp 2.0 / ki 0 run on L1.
+- Max tilt: commanded 4.58° (the cap) and measured 4.68–4.74° in the same 5 of 9 runs (the ~0.15° step overshoot on top), above the 4.6° line, below the arm's 5° hard limit.
+- Logs (thresholds and displacement runs): no errors; the only warning is the Ctrl-C shutdown (`[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)`). Every PID log ends `status: tracking` → `status: reached` → `status: done`, e.g. `[maze_pid_controller]: status: reached` at 1796698420.92 then `status: done` 0.13 s later: done-at-goal (#88) works on the robot.
+
+**LQR vs PID (2026-12-07 evening)** · L1, LQR runs 11–16 above vs PID runs 2–4 and 17–19 (main's PID) · data: `docs/data/stage5_2026-12-07/lqr/` and `lqr_retest/` (runs 14–16; the operator suspected the first set and reran it with the same code and config; with `logs/`) · figures: [LQR paths](figures/stage5-L1/real/s5-l1-lqr-fig1-paths.png), [timeline](figures/stage5-L1/real/s5-l1-lqr-fig2-timeline.png), [goal approach](figures/stage5-L1/real/s5-l1-lqr-fig7-goal-approach.png).
+
+| Controller | Goal | Time (s) | Mean (s) | Wall contacts | Speed median / p95 (mm/s) | Cross-track p95 (mm) | Time within 1 mm of a wall |
+|---|---|---|---|---|---|---|---|
+| PID (main, runs 2–4) | 3/3 | 14.0, 12.2, 13.2 | 13.1 | 4, 4, 3 | 65–71 / 103–113 | 10.5–15.6 | 2–8 % |
+| PID retest (runs 17–19) | 3/3 | 13.9, 12.5, 13.3 | 13.2 | 5, 5, 4 | 58–70 / 109–119 | 11.3–15.8 | 3–6 % |
+| LQR (runs 11–13) | 3/3 | 9.5, 10.8, 14.9 | 11.7 | 4, 7, 7 | 51–95 / 155–166 | 11.7–15.9 | 9–11 % |
+| LQR retest (runs 14–16) | 3/3 | 18.1, 9.9, 18.2 | 15.4 | 7, 7, 4 | 13–83 / 147–156 | 9.2–12.5 | 12–55 % |
+
+- LQR is faster (runs 11–12 ~25 % under PID; p95 speed ~50 % higher) but touches the walls more.
+- Run 13 stalled 4.9 s in the open ~30 mm before the goal: the LQR integral is off (`q_int: 0`), and its push shrinks as the reference speed ramps to 0 at the goal, so a local slope / stiction holds the ball. Without it run 13 would be ~10 s. Next: turn `q_int` on (capped by `i_max` 1°), then if needed `v_ref` 0.1 → 0.08.
+- The retest (runs 14–16) reproduces it: 2 of 3 stalled, 7.2 s at the same spot before the goal as run 13, and 9.0 s pinned on the left tip of the lower wall (on the path, against the wall, the push points into the corner). Over all 6 LQR runs: 3 clean runs at 9.5–10.8 s, 3 with a 4.5–9 s stall; mean 13.6 s, slower than PID's 13.1. LQR's problem on the robot is the missing integral, not its speed: `q_int` on is the next test.
+- The PID retest (runs 17–19, `docs/data/stage5_2026-12-07/pid_retest/`, with `logs/`) repeats runs 2–4: 13.2 s mean vs 13.1, no stall > 1 s, 4–5 wall contacts. Over 6 runs PID is 12.2–14.0 s every time: slower than a clean LQR run, but it never stalls, so its mean (13.2 s) beats LQR's over 6 (13.6 s).
+- Max tilt: measured 4.71–4.73° in runs 12–16, as with PID (4.74–4.75° in runs 17–19).
+- Logs: LQR `status: tracking` → `reached` → `done` (#88 works for LQR too). tilt_control's log has the halt at 19:10:41 that voided the two starts before run 12.
+
+**MPC (2026-12-07 evening)** · L1, runs 20–22 above (run between LQR runs 13 and 14; numbered after the others) · data: `docs/data/stage5_2026-12-07/mpc/` (with `logs/`) · figures: [MPC paths](figures/stage5-L1/real/s5-l1-mpc-fig1-paths.png), [timeline](figures/stage5-L1/real/s5-l1-mpc-fig2-timeline.png), [impact speed](figures/stage5-L1/real/s5-l1-mpc-fig7-impact-speed.png).
+
+| Controller | Goal | Time (s) | Mean (s) | Wall contacts | Speed median / p95 (mm/s) | Cross-track p95 (mm) | Time within 1 mm of a wall |
+|---|---|---|---|---|---|---|---|
+| PID (runs 2–4, 17–19) | 6/6 | 12.2–14.0 | 13.2 | 3–5 | 58–71 / 103–119 | 10.5–15.8 | 2–8 % |
+| LQR (runs 11–16) | 6/6 | 9.5–18.2 | 13.6 | 4–7 | 13–95 / 147–166 | 9.2–15.9 | 9–55 % |
+| MPC (runs 20–22) | 3/3 | 7.7, 9.3, 9.4 | 8.8 | 5, 9, 9 | 103–132 / 188–202 | 14.7–44.6 | 7–14 % |
+
+- MPC is the fastest (8.8 s mean, no stall) but its `v_ref` is 0.2 m/s, twice the LQR's 0.1: it reaches ~200 mm/s on the straights and swings wide at the turns (cross-track up to 66 mm, a loop at the left U-turn in run 22; 9 wall contacts in runs 21–22). Not a like-for-like comparison with the LQR; next: MPC at `v_ref` 0.1 / `v_turn` 0.04, or tighter corridor weights.
+- Solver: 9, 30 and 11 failed solves per run (~1.5–5 % of ~600 updates, unconverged or over the 12 ms budget: the log does not say which), never two in a row, so the last plan always covered them (`max_fallback` 5 never reached, the board was never levelled).
+- Max tilt: commanded 4.58° (the cap) and measured 4.74–4.76°, the highest of the three controllers.
+- Logs: `status: tracking` → `reached` → `done` in all three.
+
+**PID on L2 (2026-12-07 evening)** · runs 23–25 above, main's PID unchanged · data: `docs/data/stage5_2026-12-07/pid_L2/` (with `logs/`) · figures: `src/maze_bringup/scripts/stage5_figs/l2_pid.py` (not committed).
+
+- 2 of 3 reach the goal (61.9, 59.5 s); run 23 times out. Last night's PID (kp 1.4, no integrator) timed out with 145 wall contacts; now 14–46.
+- The ball is still for 34–79 s of each run (moved < 5 mm in 1 s), against a wall 52–95 % of the time. The same spot holds it every run: the outer right wall at (128, −20) mm in the right-hand corridor (65 s, 20 s, 14 s). L2's 35 mm cells leave ~10 mm beside a 25 mm ball, so the ball rides a wall; L1 never stalled.
+- Parameters: all three ran main's `pid.yaml`. The operator edited `i_max` to 0.15 rad in src at 20:07 before run 25, but `maze_control` was not rebuilt, so the installed `pid.yaml` (3°) was used: a yaml edit needs `colcon build --packages-select maze_control`, not only `source`.
+- L2 tuning: the outer-right-wall trap is at the 4.58° cap along track, so a larger `i_max` cannot help there; an offline analysis ranks `ki` 1 → 3 first, then the stall thresholds, then keeping the integral across replans. Check the tile seam at y ≈ −30 mm first.
+
+**L2: LQR and MPC, and the phantom ball (2026-12-07 night)** · runs 26–32 above · data: `docs/data/stage5_2026-12-07/{lqr_L2,mpc_L2}/` (with `logs/`) · figures: `src/maze_bringup/scripts/stage5_figs/l2_lqr.py`, `l2_mpc.py` (not committed).
+
+- **Phantom ball at the goal.** On L2 the goal cell (the U around the pocket) looks like a dark ~48 × 48 mm square to the camera, and the ball finder scores it 0.55 against `ball.min_score` 0.5. When the real ball is lost for a frame, `/ball/state` jumps to a fixed (−52.7, +53.6) mm with `tracking_ok` 1. That point is 17.6 mm from the goal, inside `goal_tol` 20 mm, so run_report ends the run as "goal". `p6_check overlay --level L2` at 20:25 drew that false ball with no ball on the board.
+  - Every L2 "goal" ends on that spot (PID runs 24–25, LQR 27–28, MPC 30–31), except MPC run 29, which tracks to 14 mm from the goal.
+  - In run 27 the real ball was against the right wall: a false goal. In the others the last real reading is at the U's mouth, 23–27 mm from the goal, so they probably did reach it: marked "y?", with the time to goal ~0.2 s late at most.
+  - Run 23 (PID) also jumped to it for 2 frames at 85.8 s.
+  - The walls in that overlay match L2 (41.1 mm pitch; they look offset only because they are drawn at floor level and the 22 mm wall tops lean out in perspective), and every node logged `cad:L2`: the map is right.
+  - **Fix before more L2 runs:** light the goal cell, or cover it around the pocket in a floor colour, until `p6_check overlay --level L2` shows no ball on an empty board. Or raise `ball.min_score` once a bag confirms the real ball scores well above 0.55.
+- Results, with that caveat:
+  - **MPC** 4 of 4 (18.2, 26.8?, 35.0?, 72.4 s): fastest, but 40–95 wall contacts and up to 68 mm off the path. Run 32 (72.4 s) stalled 40 s, at the lower-left wall tip and at (−6, −47) mm.
+  - **LQR** 1 of 3 (46.0? s): run 26 timed out pinned on the lower-left wall tip; run 27 was stuck at the right-wall trap (the false goal); run 28 took 85 contacts.
+  - **PID** 2 of 3 (61.9?, 59.5? s).
+  - The same two traps hold every controller: the outer right wall at y ≈ −20 mm (a tile seam at y = −30) and the lower-left wall tip at (−78, −58).
+- MPC solver on L2: solves take 8.7–10.8 ms median (6.3–7.5 on L1) against `solve_budget` 12 ms, max 14–20 ms, so 1–8 % of updates fall back to the last plan (25–166 per run). Almost always one at a time; twice 6 in a row, which levels the board for a step. `solve_budget` 0.014 (of the 16.7 ms period) would cut most of them.
+- Shutdown noise in the MPC logs, harmless: a casadi input dump when Ctrl-C interrupts a solve, `RCLError: ... publisher's context is invalid` from a timer firing after shutdown, and the launch escalating to SIGTERM after 5 s.
+- Ball state ran at ~30 Hz in all LQR/MPC L2 runs (60 Hz on L1): `c922_setup.sh` was not rerun after the 20:22 and 20:45 restarts. So the L2 LQR/MPC results are with half the camera rate.
 
 **Per controller (for #49):**
 

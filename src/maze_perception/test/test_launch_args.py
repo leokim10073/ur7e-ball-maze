@@ -82,7 +82,52 @@ def test_camera_launches_run_c922_setup_after_the_camera_starts(name, monkeypatc
     monkeypatch.setenv("GAIN", "200")
     assert perform_substitutions(LaunchContext(), args["exposure"].default_value) == "125"  # the lab's value
     assert perform_substitutions(LaunchContext(), args["gain"].default_value) == "200"      # the shell's wins
-    handlers = [e.event_handler for e in ld.entities
-                if isinstance(e, RegisterEventHandler) and isinstance(e.event_handler, OnProcessStart)]
-    assert len(handlers) == 1
     assert "c922_setup" in (LAUNCH / name).read_text()
+
+
+def _scoped_include_setup(camera_module, lc):
+    """c922_setup_after's OpaqueFunction run inside a scope that is popped before the timer fires, as
+    full_chain.launch.py's GroupAction(scoped=True) include does. Returns its actions and the context."""
+    from launch.actions import ExecuteProcess
+    from launch.conditions import IfCondition
+    from launch.substitutions import LaunchConfiguration
+    ctx = LaunchContext()
+    ctx._push_launch_configurations()
+    ctx.launch_configurations.update(lc)
+    out = camera_module.c922_setup_after(ExecuteProcess(cmd=["true"]), IfCondition(LaunchConfiguration("c922_setup")))
+    acts = out.execute(ctx) or []
+    ctx._pop_launch_configurations()   # the scope ends; the timer fires after this
+    return acts, ctx
+
+
+@pytest.fixture
+def camera_module():
+    """camera.launch.py as a module (its file name has dots)."""
+    spec = importlib.util.spec_from_file_location("camera_launch", LAUNCH / "camera.launch.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_c922_setup_resolves_its_arguments_inside_a_scoped_include(camera_module):
+    """2026-12-08: full_chain.launch.py includes real.launch.py in a scoped group; the setup's
+    LaunchConfiguration('exposure') was resolved only when its timer fired, after the scope, and the
+    launch died with "launch configuration 'exposure' does not exist"."""
+    from launch.actions import RegisterEventHandler
+    acts, ctx = _scoped_include_setup(camera_module, {"c922_setup": "true", "video_device": "/dev/video6",
+                                       "exposure": "125", "gain": "140"})
+    assert "exposure" not in ctx.launch_configurations   # popped, as after full_chain's include
+    assert len(acts) == 1 and isinstance(acts[0], RegisterEventHandler)
+    timer = acts[0].event_handler._OnActionEventBase__actions_on_event[0]
+    setup = timer.actions[0]
+    # Everything the process needs is plain text now, so the empty (popped) context resolves it.
+    env = {perform_substitutions(ctx, k): perform_substitutions(ctx, v) for k, v in setup.additional_env}
+    assert env == {"EXPOSURE": "125", "GAIN": "140"}
+    cmd = [perform_substitutions(ctx, c) for c in setup.cmd]
+    assert cmd[-1] == "/dev/video6" and cmd[0].endswith("c922_setup.sh")
+
+
+def test_c922_setup_false_adds_nothing(camera_module):
+    acts, _ = _scoped_include_setup(camera_module, {"c922_setup": "false", "video_device": "/dev/video6",
+                                     "exposure": "125", "gain": "140"})
+    assert acts == []

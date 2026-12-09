@@ -1,3 +1,4 @@
+<class_libraries>
 <library path="grasp_weld_plugin">
   <class name="maze_sim_nodes/GraspWeldPlugin"
          type="maze_sim_nodes::GraspWeldPlugin"
@@ -8,3 +9,13 @@
     </description>
   </class>
 </library>
+<library path="floor_field_plugin">
+  <class name="maze_sim_nodes/FloorFieldPlugin"
+         type="maze_sim_nodes::FloorFieldPlugin"
+         base_class_type="mujoco_ros2_control_plugins::MuJoCoROS2ControlPluginBase">
+    <description>
+      The real board's floor (sim.yaml floor): slope, rolling loss and stiction forces on the ball.
+    </description>
+  </class>
+</library>
+</class_libraries>

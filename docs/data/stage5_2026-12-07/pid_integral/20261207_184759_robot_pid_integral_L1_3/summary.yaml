@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 13.2448
+replans: 8
+cross_track_mean_mm: 4.2433
+cross_track_p95_mm: 10.4927
+cross_track_max_mm: 15.2576
+wall_hits: 3
+min_wall_clearance_mm: -1.3052
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.37
+max_tilt_state_deg: 4.3657
+tracking_ok_pct: 100.0
+state_rate_hz: 59.1967
+state_gap_max_s: 0.036
+state_gaps_over_0.2s: 0
+latency_median_ms: 23.1161
+latency_p95_ms: 36.0585
+end: goal
+label: robot_pid_integral_L1_3
+level: L1
+platform: robot
+controller: pid
+controller_config: pid.yaml
+run: 3
+start_offset_mm:
+- 0.0
+- 0.0
+notes: fix/pid-stall-integral@b1c8413
+date: '2026-12-07 18:47:59'
