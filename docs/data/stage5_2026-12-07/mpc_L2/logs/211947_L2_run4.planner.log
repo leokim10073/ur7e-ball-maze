@@ -1,0 +1,8 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-07-21-19-47-578941-ros2-3306321
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [planner-1]: process started with pid [3306351]
+[planner-1] [INFO] [1796707188.032709914] [planner]: map from 'cad:L2': 60 x 60 cells
+[planner-1] [INFO] [1796707188.690004696] [planner]: plan 1: 243 poses, 28 corridors (1 lead-in), 1.149 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[planner-1] [INFO] [1796707192.077076465] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [planner-1]: process has finished cleanly [pid 3306351]

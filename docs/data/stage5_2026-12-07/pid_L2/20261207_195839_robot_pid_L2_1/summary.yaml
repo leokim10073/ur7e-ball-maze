@@ -1,0 +1,31 @@
+success: false
+time_to_goal_s: null
+replans: 19
+cross_track_mean_mm: 2.0404
+cross_track_p95_mm: 5.6297
+cross_track_max_mm: 37.9327
+wall_hits: 14
+min_wall_clearance_mm: -7.3648
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7656
+tracking_ok_pct: 99.5527
+state_rate_hz: 29.7907
+state_gap_max_s: 0.036
+state_gaps_over_0.2s: 0
+latency_median_ms: 28.3833
+latency_p95_ms: 46.9975
+end: timeout
+label: robot_pid_L2_1
+level: L2
+platform: robot
+controller: pid
+controller_config: pid.yaml
+run: 1
+start_offset_mm:
+- 0.0
+- 0.0
+notes: main@5ce3942
+date: '2026-12-07 19:58:39'

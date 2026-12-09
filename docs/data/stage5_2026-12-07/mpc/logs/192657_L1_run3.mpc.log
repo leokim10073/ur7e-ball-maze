@@ -1,0 +1,53 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-07-19-26-57-664587-ros2-3217627
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [mpc_node-1]: process started with pid [3217643]
+[mpc_node-1] [INFO] [1796700418.167530781] [maze_mpc_controller]: new route (plan 1): 176 points, 0.811 m, 27 corridors
+[mpc_node-1] [INFO] [1796700418.176951178] [maze_mpc_controller]: status: tracking
+[mpc_node-1] [INFO] [1796700418.177183400] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796700419.146980340] [maze_mpc_controller]: solve time: median 4.0 ms, max 10.8 ms (last 60)
+[mpc_node-1] [INFO] [1796700420.146878520] [maze_mpc_controller]: solve time: median 4.7 ms, max 11.4 ms (last 120)
+[mpc_node-1] [INFO] [1796700421.000722557] [maze_mpc_controller]: new route (plan 2): 126 points, 0.570 m, 21 corridors
+[mpc_node-1] [INFO] [1796700421.153237221] [maze_mpc_controller]: solve time: median 5.4 ms, max 11.4 ms (last 180)
+[mpc_node-1] [WARN] [1796700421.341370293] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700421.406258444] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796700421.541534043] [maze_mpc_controller]: new route (plan 3): 122 points, 0.559 m, 18 corridors
+[mpc_node-1] [WARN] [1796700421.623003529] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700421.692156990] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796700421.804621014] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700421.821152897] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796700421.838608944] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700421.852759138] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796700422.152233136] [maze_mpc_controller]: solve time: median 6.5 ms, max 14.4 ms (last 240)
+[mpc_node-1] [INFO] [1796700422.400867117] [maze_mpc_controller]: new route (plan 4): 101 points, 0.459 m, 16 corridors
+[mpc_node-1] [INFO] [1796700423.145623149] [maze_mpc_controller]: solve time: median 6.3 ms, max 14.4 ms (last 300)
+[mpc_node-1] [INFO] [1796700423.572047533] [maze_mpc_controller]: new route (plan 5): 67 points, 0.305 m, 12 corridors
+[mpc_node-1] [INFO] [1796700424.150633172] [maze_mpc_controller]: solve time: median 7.0 ms, max 14.4 ms (last 360)
+[mpc_node-1] [INFO] [1796700424.153524442] [maze_mpc_controller]: new route (plan 6): 77 points, 0.357 m, 10 corridors
+[mpc_node-1] [INFO] [1796700424.166961670] [maze_mpc_controller]: mpc: level (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700424.185548935] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796700424.199196720] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700424.219647121] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796700424.232713927] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700424.253110609] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796700424.586237901] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700424.600710792] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796700424.603503723] [maze_mpc_controller]: new route (plan 7): 70 points, 0.315 m, 13 corridors
+[mpc_node-1] [WARN] [1796700424.954697585] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700424.970262318] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796700425.038325980] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700425.053592685] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796700425.153381261] [maze_mpc_controller]: solve time: median 7.5 ms, max 14.4 ms (last 420)
+[mpc_node-1] [INFO] [1796700425.531709569] [maze_mpc_controller]: new route (plan 8): 74 points, 0.338 m, 10 corridors
+[mpc_node-1] [INFO] [1796700426.149325687] [maze_mpc_controller]: solve time: median 7.4 ms, max 14.4 ms (last 480)
+[mpc_node-1] [WARN] [1796700426.548226079] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700426.569228125] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796700426.614241318] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796700426.635435876] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796700426.749223847] [maze_mpc_controller]: new route (plan 9): 31 points, 0.135 m, 5 corridors
+[mpc_node-1] [INFO] [1796700427.146083084] [maze_mpc_controller]: solve time: median 7.5 ms, max 14.4 ms (last 540)
+[mpc_node-1] [INFO] [1796700427.412163478] [maze_mpc_controller]: status: reached
+[mpc_node-1] [INFO] [1796700427.472636224] [maze_mpc_controller]: status: done
+[mpc_node-1] [INFO] [1796700427.472886806] [maze_mpc_controller]: mpc: level (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796700427.621511155] [maze_mpc_controller]: new route (plan 10): 5 points, 0.013 m, 2 corridors
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [mpc_node-1]: process has finished cleanly [pid 3217643]

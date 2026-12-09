@@ -1,0 +1,33 @@
+[INFO] [1796698441.013468867] [run_report]: waiting for /maze/map and a new route
+[INFO] [1796698441.014641663] [run_report]: map cad:L1: goal (0.120, -0.072) r 17 mm, 9 CAD walls
+[INFO] [1796698441.022067949] [run_report]: run started (plan 1)
+[INFO] [1796698453.809520060] [run_report]: run ended (goal), written to runs/robot_20261207/pid_integral/20261207_185413_robot_pid_integral_L1_2:
+  success: True
+  time_to_goal_s: 12.685
+  replans: 5
+  cross_track_mean_mm: 3.929
+  cross_track_p95_mm: 10.012
+  cross_track_max_mm: 11.279
+  wall_hits: 3
+  min_wall_clearance_mm: -1.436
+  wall_hits_truth: None
+  min_wall_clearance_truth_mm: nan
+  corridor_excursion_max_mm: nan
+  max_tilt_cmd_deg: 4.380
+  max_tilt_state_deg: 4.421
+  tracking_ok_pct: 100.000
+  state_rate_hz: 59.336
+  state_gap_max_s: 0.032
+  state_gaps_over_0.2s: 0
+  latency_median_ms: 20.601
+  latency_p95_ms: 33.035
+  end: goal
+  label: robot_pid_integral_L1_2
+  level: L1
+  platform: robot
+  controller: pid
+  controller_config: pid.yaml
+  run: 2
+  start_offset_mm: [0.0, 0.0]
+  notes: fix/pid-stall-thresholds@ceac542
+  date: 2026-12-07 18:54:13

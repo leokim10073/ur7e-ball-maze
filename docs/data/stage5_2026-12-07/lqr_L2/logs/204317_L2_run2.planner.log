@@ -1,0 +1,21 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-07-20-43-17-492300-ros2-3275921
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [planner-1]: process started with pid [3275939]
+[planner-1] [INFO] [1796704997.950304382] [planner]: map from 'cad:L2': 60 x 60 cells
+[planner-1] [INFO] [1796704998.604932092] [planner]: plan 1: 241 poses, 27 corridors (0 lead-in), 1.140 m
+[planner-1] [INFO] [1796704999.359262400] [planner]: plan 2: 240 poses, 28 corridors (1 lead-in), 1.132 m
+[planner-1] [INFO] [1796704999.823954084] [planner]: plan 3: 229 poses, 28 corridors (1 lead-in), 1.077 m
+[planner-1] [INFO] [1796705000.312868296] [planner]: plan 4: 220 poses, 28 corridors (1 lead-in), 1.032 m
+[planner-1] [INFO] [1796705000.861463996] [planner]: plan 5: 206 poses, 28 corridors (1 lead-in), 0.962 m
+[planner-1] [INFO] [1796705001.657051123] [planner]: plan 6: 199 poses, 28 corridors (1 lead-in), 0.927 m
+[planner-1] [INFO] [1796705002.169600874] [planner]: plan 7: 191 poses, 25 corridors (1 lead-in), 0.891 m
+[planner-1] [INFO] [1796705002.661470494] [planner]: plan 8: 183 poses, 25 corridors (1 lead-in), 0.853 m
+[planner-1] [INFO] [1796705003.168115879] [planner]: plan 9: 173 poses, 25 corridors (1 lead-in), 0.803 m
+[planner-1] [INFO] [1796705003.664239168] [planner]: plan 10: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796705004.264646673] [planner]: plan 11: 166 poses, 25 corridors (1 lead-in), 0.768 m
+[planner-1] [INFO] [1796705004.871585090] [planner]: plan 12: 167 poses, 25 corridors (1 lead-in), 0.773 m
+[planner-1] [INFO] [1796705010.307697001] [planner]: plan 13: 168 poses, 25 corridors (1 lead-in), 0.778 m
+[planner-1] [INFO] [1796705034.419455304] [planner]: plan 14: 7 poses, 2 corridors (1 lead-in), 0.022 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[planner-1] [INFO] [1796705034.590970370] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [planner-1]: process has finished cleanly [pid 3275939]

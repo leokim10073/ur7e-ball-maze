@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 9.4009
+replans: 8
+cross_track_mean_mm: 8.4831
+cross_track_p95_mm: 44.5946
+cross_track_max_mm: 65.8403
+wall_hits: 9
+min_wall_clearance_mm: -1.8375
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.741
+tracking_ok_pct: 100.0
+state_rate_hz: 59.4428
+state_gap_max_s: 0.02
+state_gaps_over_0.2s: 0
+latency_median_ms: 20.9414
+latency_p95_ms: 33.1093
+end: goal
+label: robot_mpc_L1_3
+level: L1
+platform: robot
+controller: mpc
+controller_config: mpc.yaml
+run: 3
+start_offset_mm:
+- 0.0
+- 0.0
+notes: main@5ce3942
+date: '2026-12-07 19:27:07'

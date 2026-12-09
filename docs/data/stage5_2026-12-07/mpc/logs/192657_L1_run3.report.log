@@ -1,0 +1,33 @@
+[INFO] [1796700417.907618218] [run_report]: waiting for /maze/map and a new route
+[INFO] [1796700417.908446038] [run_report]: map cad:L1: goal (0.120, -0.072) r 17 mm, 9 CAD walls
+[INFO] [1796700418.035483740] [run_report]: run started (plan 1)
+[INFO] [1796700427.509628281] [run_report]: run ended (goal), written to runs/robot_20261207/mpc/20261207_192707_robot_mpc_L1_3:
+  success: True
+  time_to_goal_s: 9.401
+  replans: 8
+  cross_track_mean_mm: 8.483
+  cross_track_p95_mm: 44.595
+  cross_track_max_mm: 65.840
+  wall_hits: 9
+  min_wall_clearance_mm: -1.838
+  wall_hits_truth: None
+  min_wall_clearance_truth_mm: nan
+  corridor_excursion_max_mm: nan
+  max_tilt_cmd_deg: 4.584
+  max_tilt_state_deg: 4.741
+  tracking_ok_pct: 100.000
+  state_rate_hz: 59.443
+  state_gap_max_s: 0.020
+  state_gaps_over_0.2s: 0
+  latency_median_ms: 20.941
+  latency_p95_ms: 33.109
+  end: goal
+  label: robot_mpc_L1_3
+  level: L1
+  platform: robot
+  controller: mpc
+  controller_config: mpc.yaml
+  run: 3
+  start_offset_mm: [0.0, 0.0]
+  notes: main@5ce3942
+  date: 2026-12-07 19:27:07
