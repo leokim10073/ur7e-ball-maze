@@ -48,11 +48,14 @@ maze_lqr_controller:
       # integral gain. Otherwise q_int 10000 raises the position gain 1.98 -> 3.28 rad/m (steady).
       int_decoupled: true
       # Stall integrator, as the PID's (lqr_law.py): the target stays lookahead ahead of a moving
-      # ball, so the integral may build up only while the ball is stalled. 0 = plain integral.
-      v_stall: 0.01               # stalled: |v| below this -> integrate [m/s]
-      v_hold: 0.04                # climbing: |v| below this -> hold the integral [m/s]
-      # Offline, a ball freed before a turn then leaves the path by 8-9 mm at 0.3 and 15-16 mm at
-      # 1.0 (the PID's value). If the ball stalls again right after it starts to climb, try 1.0.
+      # ball, so the integral may build up only while the ball is slow. 0 = plain integral.
+      # Robot, 2026-12-08, 0.01 / 0.04: the ball slowed 73 -> 23 mm/s along the bottom row with
+      # the integral idle and met the step at x = 73 mm at rest, where the tilt limit does not
+      # move it. 0.05 / 0.10 push as soon as it is slower than half v_ref (offline model only).
+      v_stall: 0.05               # slow: |v| below this -> integrate [m/s]
+      v_hold: 0.10                # up to v_ref: |v| below this -> hold the integral [m/s]
+      # Offline, a ball freed before a turn then leaves the path by 15 mm at 0.3 (8-9 mm with
+      # v_stall 0.01 / v_hold 0.04). The PID's value is 1.0: more push kept, more overshoot.
       i_decay: 0.3                # faster: the integral fades with this time constant [s]
       # Smoothing of the command, as the MPC's r_du; 0 = off. Without it the command
       # chattered at ~8 Hz in MuJoCo (issue #58); 10000 matches the MPC's smoothness there.

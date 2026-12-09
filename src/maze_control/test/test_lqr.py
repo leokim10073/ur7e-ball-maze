@@ -293,7 +293,8 @@ def test_stall_integrator_frees_a_stuck_ball(lqr_params, sim_params, hold_deg):
 def test_integral_stays_off_while_the_ball_moves(lqr_params, sim_params):
     """The moving reference keeps the target lookahead ahead of the ball; the
     stall integrator must not integrate that lead (a plain integral: 270 mm/s
-    and 55 mm past the end of the line path)."""
+    and 55 mm past the end of the line path). What builds up while the ball
+    starts from rest (below v_stall) is small and fades once it is at speed."""
     path, p0, T = SCENARIOS['line']
     ctrl = LqrPathController.from_params(lqr_params)
     sim = BallSim.from_params(sim_params, pos0=p0)
@@ -308,7 +309,8 @@ def test_integral_stays_off_while_the_ball_moves(lqr_params, sim_params):
         if np.linalg.norm(sim.vel) > lqr_params['lqr']['v_hold']:
             push.append(np.linalg.norm(ctrl.law.K[3] * ctrl.law.integral / ctrl.law.K[-1]))
     assert len(push) > 100
-    assert np.degrees(max(push)) < 0.2
+    assert np.degrees(max(push)) < 0.6
+    assert np.degrees(push[-1]) < 0.05
 
 
 def test_integral_cap_is_on_the_steady_push(lqr_params):
