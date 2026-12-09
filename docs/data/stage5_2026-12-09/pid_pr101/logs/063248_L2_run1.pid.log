@@ -1,0 +1,8 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-09-06-32-49-097782-ros2-631576
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [pid_node-1]: process started with pid [631593]
+[pid_node-1] [INFO] [1796826769.594131300] [maze_pid_controller]: status: no_path
+[pid_node-1] [INFO] [1796826769.602913302] [maze_pid_controller]: new path: 241 points, 1.138 m
+[pid_node-1] [INFO] [1796826769.604811782] [maze_pid_controller]: status: tracking
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [pid_node-1]: process has finished cleanly [pid 631593]

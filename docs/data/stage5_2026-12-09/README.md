@@ -1,0 +1,35 @@
+# Stage 5 robot runs, 2026-12-09: PID speed mode with the L2 tuning (PR #101) on L2
+
+`run_report` folders (`summary.yaml` and `states.csv`, with the tilt command, the measured tilt and the plan number).
+Per-run logs are in `<folder>/logs/` (`<time>_L2_run<n>.{pid,planner,report}.log`).
+
+Setup:
+- Level L2, ball at the L2 start, board as after the 2026-12-08 fix.
+- main 4f31346 with `exposure:=150`. Ball state at 63 Hz, tracking 100 %.
+- Code: `feat/pid-L2-speed-tuning-2026-12-08`@d4508a5 (PR #101). This is the PID speed mode without unstick:
+  - it pushes along the ball's own path direction and integrates while the ball rocks in place;
+  - L2 tuning: `kv` 0.9, `v_turn` 0.06, `a_ref` 0.3, `max_rate` 0.4;
+  - unchanged: `v_ref` 0.15.
+
+## `pid_pr101/`
+
+| Run | Result | Wall contacts | Cross-track mean / max (mm) | Still | Where it was held |
+|---|---|---|---|---|---|
+| `063255` (run 1, false start) | stopped by hand after 6 s | 0 | – | 6 s | the start: the command sat at +4.58° in x but the measured tilt stayed 0.00°, so the arm did not move (tilt_control not running) |
+| `063336` (run 1) | **goal 15.0 s** | 20 | 4.9 / 34.7 | 3 s | – |
+| `063528` (run 2) | timeout 90 s | 29 | 1.0 / 25.4 | 77 s | **(6, 83) mm, 77 s** |
+| `064026` (run 3) | timeout 90 s | 23 | 1.8 / 40.4 | 80 s | **(22, 87) 54 s, then (11, 77) 26 s** |
+
+**The bottom row is no longer the problem.**
+- All three real runs got over the bottom-row step at x ≈ 75 mm. That step held the PID, LQR and MPC on 2026-12-08.
+- Run 1 reached the goal in 15.0 s, the fastest L2 goal so far: the LQR qint best was 17.4 s and the MPC integral best 17.8 s.
+
+**The new trap is the inner top corridor at x ≈ 5–25 mm, y ≈ 77–87 mm.** The route there heads −x toward the cup.
+- Runs 2 and 3 were held there with the x command at the −4.58° limit for 75–77 s, and the measured tilt followed it. The cross command was +0.1 / +0.8°.
+- The ball was off the wall, 2.6–4.8 mm clearance. So a full push along the route does not move it. It is a physical step, probably a tile seam near x ≈ 0–20 mm.
+- Run 1 got through the same stretch in 2 s at speed (median 83 mm/s).
+- The MPC integral runs of 2026-12-08 also slowed and stopped in this area: at (28, 79) and (11, 63), and its 903a700 run was held 22 s at (28, 64).
+
+Next:
+- Check the board at x ≈ 0–25, y ≈ 60–90 by hand.
+- Or give the PID a run-up there (back-off / unstick); the push is already at the tilt limit.
