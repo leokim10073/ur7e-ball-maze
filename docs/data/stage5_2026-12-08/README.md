@@ -1,4 +1,4 @@
-# Stage 5 robot runs, 2026-12-08: PID unstick, LQR and MPC on L2, before and after the board fix; LQR with the integral on
+# Stage 5 robot runs, 2026-12-08: PID unstick, LQR and MPC on L2, before and after the board fix; LQR and MPC with the integral on
 
 `run_report` folders (`summary.yaml` and `states.csv`; `states.csv` now also has the tilt command, the measured tilt and the plan number, #91). Per-run logs are in `<folder>/logs/` (`<time>_L2_run<n>.{pid|lqr|mpc,planner,report}.log` (a start that never left `no_state` has logs but no run folder)).
 
@@ -124,3 +124,32 @@ Camera fixed: main with #96, `exposure:=150`, `c922_setup` ran. Ball state at 60
   - With the moving reference, the along-track error sits near `lookahead` (2 cm), which is inside `i_zone`. So the integral also winds up on free straights and carries the ball fast into the turns.
   - The same shows in the offline tests: 9 test_lqr tests fail, with max cross-track 55 mm on the line path against a 15 mm limit.
 - Not run on L1 yet.
+
+## MPC with the integral on: 3/3 goal (feat/mpc-integral-L2-2026-12-08@5217ecc, ~18:08)
+
+`mpc_int2/`: the MPC with an integral action. The integral is a tilt bias b in the model, v' = (5/7) g (θ − b) − c v.
+- Settings: `k_int` 2.0, `i_zone` 0.03, `i_max` 3°.
+- 5217ecc also keeps b across a replan while tracking.
+- Unchanged: `v_ref` 0.2, `solve_budget` 12 ms.
+- Ball state at 62 Hz, tracking 100 %. Board as after the fix.
+- `mpc_solve.csv` now has `bias_x_deg` and `bias_y_deg`.
+
+| Run | Result | Wall contacts | Replans | Cross-track mean / max (mm) | Still | Solves not ok |
+|---|---|---|---|---|---|---|
+| 180807 (run 1) | **goal 17.8 s** | 26 | 24 | 6.1 / 47.1 | 1 s | 4.0 % |
+| 180851 (run 2) | **goal 26.7 s** | 36 | 33 | 9.1 / 41.6 | 4 s, 2 s at (−79, −57) | 7.6 % |
+| 180939 (run 3) | **goal 34.3 s** | 39 | 33 | 10.5 / 92.4 | 7 s, at (28, 79) and (11, 63) | 7.1 % |
+
+[Paths](../../figures/stage5_L2_2026-12-08_mpc_int2_paths.png).
+
+- **First MPC goals on L2 today.**
+  - Main MPC (16:28) was held 63 s at the lower-left wall tip.
+  - The corridor_grow MPC (16:35) was held 56 s in the bottom row.
+  - With the integral, the bottom row and the lower-left tip cost at most 2 s.
+- **The slow part is now the open area above the cup**, x 0–60, y 40–90. Runs 2 and 3 wander there before turning down into the cup:
+  - run 3 goes 92 mm off the path at (90, 74);
+  - runs 2 and 3 stall 2–3 s at (28, 79) and (11, 63).
+- **The bias stays on while the ball moves.** |b| has a median of 1.4–1.6° and a p95 of 2.6–2.8°.
+  - It is built up on the climbs and then carried, since 5217ecc keeps it through replans, into the open area, where nothing holds the ball.
+  - Like the LQR integral, it should probably build only while the ball is stalled and fade while it moves.
+- Not in this commit: `mpc_int/` run 1 at 18:00 with 903a700, the version before 5217ecc. Timeout 90 s; 22 s held at (28, 64), in the same open area.
