@@ -1,0 +1,6 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-08-16-26-27-414937-ros2-57823
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [planner-1]: process started with pid [57842]
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[planner-1] [INFO] [1796775989.045011411] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [planner-1]: process has finished cleanly [pid 57842]

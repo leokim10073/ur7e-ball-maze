@@ -1,0 +1,3 @@
+[INFO] [1796776739.149421431] [run_report]: waiting for /maze/map and a new route
+[INFO] [1796776739.150263612] [run_report]: map cad:L2: goal (-0.041, 0.041) r 17 mm, 13 CAD walls
+[INFO] [1796776740.418110661] [run_report]: run started (plan 2)

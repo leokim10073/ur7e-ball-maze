@@ -1,0 +1,19 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-08-16-53-55-501354-ros2-84593
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [lqr_node-1]: process started with pid [84619]
+[lqr_node-1] [INFO] [1796777636.087377492] [maze_lqr_controller]: LQR gain per axis: pos=0.441, vel=0.185, tilt=0.013, u_prev=0.223
+[lqr_node-1] [INFO] [1796777636.089038380] [maze_lqr_controller]: status: no_state
+[lqr_node-1] [INFO] [1796777636.957842504] [maze_lqr_controller]: new path: 241 points, 1.138 m
+[lqr_node-1] [INFO] [1796777636.969992300] [maze_lqr_controller]: status: tracking
+[lqr_node-1] [INFO] [1796777638.929404196] [maze_lqr_controller]: new path: 194 points, 0.909 m
+[lqr_node-1] [INFO] [1796777639.401926402] [maze_lqr_controller]: new path: 200 points, 0.934 m
+[lqr_node-1] [INFO] [1796777639.886352892] [maze_lqr_controller]: new path: 191 points, 0.896 m
+[lqr_node-1] [INFO] [1796777640.382537735] [maze_lqr_controller]: new path: 180 points, 0.838 m
+[lqr_node-1] [INFO] [1796777640.880091359] [maze_lqr_controller]: new path: 167 points, 0.773 m
+[lqr_node-1] [INFO] [1796777641.352639923] [maze_lqr_controller]: new path: 158 points, 0.728 m
+[lqr_node-1] [INFO] [1796777641.787131187] [maze_lqr_controller]: new path: 145 points, 0.671 m
+[lqr_node-1] [INFO] [1796777642.369407094] [maze_lqr_controller]: new path: 141 points, 0.649 m
+[lqr_node-1] [INFO] [1796777642.838655746] [maze_lqr_controller]: new path: 136 points, 0.624 m
+[lqr_node-1] [INFO] [1796777643.502830102] [maze_lqr_controller]: new path: 135 points, 0.618 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [lqr_node-1]: process has finished cleanly [pid 84619]

@@ -1,0 +1,19 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-08-16-17-04-455848-ros2-49796
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [pid_node-1]: process started with pid [49813]
+[pid_node-1] [INFO] [1796775425.031059808] [maze_pid_controller]: status: no_path
+[pid_node-1] [INFO] [1796775425.558260317] [maze_pid_controller]: new path: 243 points, 1.147 m
+[pid_node-1] [INFO] [1796775425.573792990] [maze_pid_controller]: status: tracking
+[pid_node-1] [INFO] [1796775426.014880304] [maze_pid_controller]: new path: 241 points, 1.136 m
+[pid_node-1] [INFO] [1796775426.643136852] [maze_pid_controller]: new path: 230 points, 1.084 m
+[pid_node-1] [INFO] [1796775427.097503571] [maze_pid_controller]: new path: 224 points, 1.052 m
+[pid_node-1] [INFO] [1796775428.186837867] [maze_pid_controller]: new path: 199 points, 0.927 m
+[pid_node-1] [INFO] [1796775428.653842011] [maze_pid_controller]: new path: 188 points, 0.881 m
+[pid_node-1] [INFO] [1796775429.096565744] [maze_pid_controller]: new path: 181 points, 0.845 m
+[pid_node-1] [INFO] [1796775429.547284747] [maze_pid_controller]: new path: 175 points, 0.813 m
+[pid_node-1] [INFO] [1796775429.984935796] [maze_pid_controller]: new path: 171 points, 0.793 m
+[pid_node-1] [INFO] [1796775430.435014287] [maze_pid_controller]: new path: 168 points, 0.778 m
+[pid_node-1] [INFO] [1796775430.860568454] [maze_pid_controller]: new path: 167 points, 0.773 m
+[pid_node-1] [INFO] [1796775432.020899903] [maze_pid_controller]: new path: 166 points, 0.768 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [pid_node-1]: process has finished cleanly [pid 49813]

@@ -1,0 +1,31 @@
+success: false
+time_to_goal_s: null
+replans: 16
+cross_track_mean_mm: 2.6167
+cross_track_p95_mm: 6.0727
+cross_track_max_mm: 16.5172
+wall_hits: 14
+min_wall_clearance_mm: -2.006
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7208
+tracking_ok_pct: 100.0
+state_rate_hz: 54.5639
+state_gap_max_s: 0.036
+state_gaps_over_0.2s: 0
+latency_median_ms: 22.2723
+latency_p95_ms: 35.4238
+end: ctrl-c
+label: robot_lqr_stall_L2_1
+level: L2
+platform: robot
+controller: lqr
+controller_config: lqr.yaml
+run: 1
+start_offset_mm:
+- 0.0
+- 0.0
+notes: feat/lqr-stall-integrator-2026-12-08@104ff7e
+date: '2026-12-08 18:16:58'

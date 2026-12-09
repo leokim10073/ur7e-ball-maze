@@ -1,0 +1,25 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-08-16-49-38-363315-ros2-81026
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [lqr_node-1]: process started with pid [81042]
+[lqr_node-1] [INFO] [1796777378.844797160] [maze_lqr_controller]: LQR gain per axis: pos=0.441, vel=0.185, tilt=0.013, u_prev=0.223
+[lqr_node-1] [INFO] [1796777378.853257015] [maze_lqr_controller]: new path: 241 points, 1.138 m
+[lqr_node-1] [INFO] [1796777378.855252951] [maze_lqr_controller]: status: tracking
+[lqr_node-1] [INFO] [1796777381.268146745] [maze_lqr_controller]: new path: 192 points, 0.901 m
+[lqr_node-1] [INFO] [1796777381.767155916] [maze_lqr_controller]: new path: 183 points, 0.856 m
+[lqr_node-1] [INFO] [1796777382.279459613] [maze_lqr_controller]: new path: 170 points, 0.788 m
+[lqr_node-1] [INFO] [1796777382.747659878] [maze_lqr_controller]: new path: 163 points, 0.753 m
+[lqr_node-1] [INFO] [1796777383.211767348] [maze_lqr_controller]: new path: 149 points, 0.683 m
+[lqr_node-1] [INFO] [1796777383.919693060] [maze_lqr_controller]: new path: 143 points, 0.659 m
+[lqr_node-1] [INFO] [1796777384.761560732] [maze_lqr_controller]: new path: 144 points, 0.664 m
+[lqr_node-1] [INFO] [1796777396.001471098] [maze_lqr_controller]: new path: 143 points, 0.659 m
+[lqr_node-1] [INFO] [1796777397.493787443] [maze_lqr_controller]: new path: 144 points, 0.663 m
+[lqr_node-1] [INFO] [1796777401.213938549] [maze_lqr_controller]: new path: 145 points, 0.668 m
+[lqr_node-1] [INFO] [1796777402.039927564] [maze_lqr_controller]: new path: 143 points, 0.659 m
+[lqr_node-1] [INFO] [1796777403.005784355] [maze_lqr_controller]: new path: 141 points, 0.649 m
+[lqr_node-1] [INFO] [1796777404.280285774] [maze_lqr_controller]: new path: 142 points, 0.653 m
+[lqr_node-1] [INFO] [1796777410.305035215] [maze_lqr_controller]: new path: 140 points, 0.642 m
+[lqr_node-1] [INFO] [1796777411.164212534] [maze_lqr_controller]: new path: 139 points, 0.639 m
+[lqr_node-1] [INFO] [1796777411.656703635] [maze_lqr_controller]: new path: 140 points, 0.643 m
+[lqr_node-1] [INFO] [1796777415.187914169] [maze_lqr_controller]: new path: 139 points, 0.639 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [lqr_node-1]: process has finished cleanly [pid 81042]

@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 21.4146
+replans: 30
+cross_track_mean_mm: 5.7428
+cross_track_p95_mm: 20.3005
+cross_track_max_mm: 54.4757
+wall_hits: 43
+min_wall_clearance_mm: -3.4864
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7381
+tracking_ok_pct: 99.6991
+state_rate_hz: 46.5247
+state_gap_max_s: 0.036
+state_gaps_over_0.2s: 0
+latency_median_ms: 22.8126
+latency_p95_ms: 39.4629
+end: goal
+label: robot_lqr_qint_L2_3
+level: L2
+platform: robot
+controller: lqr
+controller_config: lqr.yaml
+run: 3
+start_offset_mm:
+- 0.0
+- 0.0
+notes: main@39bce7e
+date: '2026-12-08 17:23:49'
