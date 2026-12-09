@@ -121,6 +121,7 @@ def test_climbs_a_slope_p_alone_cannot(run, pid_params):
     def end_dist(ki):
         p = copy.deepcopy(pid_params)
         p['pid']['ki'] = ki
+        p['reference']['v_ref'] = 0.0          # the look-ahead law (speed mode: test_pid_speed.py)
         sim = SlopeSim(c=0.8, tau=0.01, delay=0.06, pos0=path[0])
         log = run_closed_loop(PidPathController.from_params(p), sim, path, 25.0)
         return np.linalg.norm(log['pos'][-1] - path[-1])

@@ -39,6 +39,23 @@ maze_pid_controller:
       v_stall: 0.01               # stalled: |v| below this -> integrate [m/s]
       v_hold: 0.04                # climbing: |v| below this -> hold the integral [m/s]
       i_decay: 1.0                # faster: the integral fades with this time constant [s]
+      # Speed mode only (reference.v_ref > 0, pid_law.py): along the path kv * (v_ref - v) + u_loss,
+      # across it PD + ki_n * int(cross-track offset), which learns the floor slope (lab 0.8-1.5 deg
+      # toward +x; 2026-12-08 the ball rode the L2 outer right wall at 0.7 deg of correction).
+      kv: 0.6                     # rad / (m/s): 0.15 m/s from rest -> clipped at max_tilt
+      u_loss: 0.0122              # rad (0.7 deg): cancels the measured 0.085 m/s^2 rolling loss
+      ki_n: 4.0                   # rad / (m s): 6 mm off the path -> 1.4 deg/s; 5 lost the 220 ms-lag test
+      i_n_max: 0.035              # cap on the cross-track integral term [rad] (2 deg)
+
+    # Speed profile along the path (common/speed_profile.py, as lqr.yaml / mpc.yaml); v_ref 0 =
+    # the look-ahead law all the way. Look-ahead PID topped out near kp*L/kd ~ 90 mm/s and reached
+    # the L2 right-wall step at 20-40 mm/s; the MPC got over it at ~120 mm/s (2026-12-08).
+    reference:
+      v_ref: 0.15                 # on straights [m/s]
+      v_turn: 0.04                # at a 90 deg turn [m/s]
+      a_ref: 0.15                 # speed change along the path at most [m/s^2]
+      corner_window: 0.02         # [m]
+      slow_dist: 0.05             # within this of the goal: back to the look-ahead law [m]
 
     tracker:
       lookahead: 0.03             # L [m]: 5 cm cuts through wall tips at U-turns (docs/c3_results.md)
