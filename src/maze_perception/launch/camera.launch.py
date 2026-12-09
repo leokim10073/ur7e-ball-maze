@@ -9,10 +9,11 @@ or the environment. c922_setup:=false skips it.
 """
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, RegisterEventHandler, TimerAction
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction, RegisterEventHandler, TimerAction
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessStart
 from launch.substitutions import EnvironmentVariable, LaunchConfiguration, PathJoinSubstitution
+from launch.utilities import perform_substitutions
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackagePrefix, FindPackageShare
 
@@ -33,15 +34,24 @@ def c922_setup_args():
 
 
 def c922_setup_after(camera_process, condition):
-    """Run c922_setup.sh on `video_device` SETUP_DELAY s after `camera_process` starts (real.launch.py uses it too)."""
-    setup = ExecuteProcess(
-        cmd=[PathJoinSubstitution([FindPackagePrefix("maze_perception"), "lib", "maze_perception", "c922_setup.sh"]),
-             LaunchConfiguration("video_device")],
-        additional_env={"EXPOSURE": LaunchConfiguration("exposure"), "GAIN": LaunchConfiguration("gain")},
-        name="c922_setup", output="screen")
-    return RegisterEventHandler(
-        OnProcessStart(target_action=camera_process, on_start=[TimerAction(period=SETUP_DELAY, actions=[setup])]),
-        condition=condition)
+    """Run c922_setup.sh on `video_device` SETUP_DELAY s after `camera_process` starts (real.launch.py uses it too).
+
+    The arguments are resolved here, when the launch file is processed, not when the timer fires:
+    under a scoped include (full_chain.launch.py's GroupAction(scoped=True)) the include's
+    launch configurations are gone by then ("launch configuration 'exposure' does not exist")."""
+    def resolve(context):
+        if not condition.evaluate(context):
+            return []
+        value = lambda name: perform_substitutions(context, [LaunchConfiguration(name)])  # noqa: E731
+        setup = ExecuteProcess(
+            cmd=[perform_substitutions(context, [PathJoinSubstitution(
+                     [FindPackagePrefix("maze_perception"), "lib", "maze_perception", "c922_setup.sh"])]),
+                 value("video_device")],
+            additional_env={"EXPOSURE": value("exposure"), "GAIN": value("gain")},
+            name="c922_setup", output="screen")
+        return [RegisterEventHandler(OnProcessStart(
+            target_action=camera_process, on_start=[TimerAction(period=SETUP_DELAY, actions=[setup])]))]
+    return OpaqueFunction(function=resolve)
 
 
 def generate_launch_description():
