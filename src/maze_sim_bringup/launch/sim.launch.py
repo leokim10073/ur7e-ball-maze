@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, OpaqueFunction, Shutdown
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetEnvironmentVariable, Shutdown
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -94,7 +94,12 @@ def _setup(context):
     robot_description = {"robot_description": ParameterValue(urdf, value_type=str)}
     controllers = str(bringup / "config" / "controllers.yaml")
 
-    nodes = [
+    nodes = []
+    if "FASTRTPS_DEFAULT_PROFILES_FILE" not in os.environ:
+        # shared memory big enough for the camera's 1280x720 images: with the default 0.5 MB
+        # segment the ball tracker gets about 25 of 62.5 frames a second (#43)
+        nodes.append(SetEnvironmentVariable("FASTRTPS_DEFAULT_PROFILES_FILE", str(bringup / "config" / "fastdds_sim.xml")))
+    nodes += [
         Node(
             package="robot_state_publisher",
             executable="robot_state_publisher",
