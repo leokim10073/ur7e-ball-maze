@@ -88,7 +88,7 @@ maze_mpc_controller:
     limits:
       # 0.08 -> 0.085 on 2026-12-08: the sticking spots on L2 gave way at ~4.5 deg, right at the
       # old limit (the ball sat for seconds with the command on it). Contract 4 allows 0.087.
-      max_tilt: 0.085             # per axis [rad] (4.9 deg)
+      max_tilt: 0.08              # per axis [rad] (4.6 deg); 0.085 (4.9 deg) was too close to the arm limit 0.087 (contract 4)
       max_rate: 0.3               # per axis [rad/s] (17 deg/s)
 
     # The MPC uses the tracker for its progress along the path only (projection window,
