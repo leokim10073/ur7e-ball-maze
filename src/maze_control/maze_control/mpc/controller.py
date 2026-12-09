@@ -59,12 +59,22 @@ class MpcPathController(PidPathController):
 
     def on_route(self, points, arc_length, corridors, pose_corridor, plan_id):
         """Load a PlannedRoute. Returns True when it starts a new run: a new
-        plan_id or different points. Empty points clear the path."""
+        plan_id or different points. Empty points clear the path.
+
+        A replan while the ball is being tracked keeps the law's tilt bias
+        (the integral): on the robot the planner replans about twice a second
+        while the ball moves (L2, 2026-12-08: 99 plans in 90 s), and clearing
+        the bias each time left it below 1 deg except on a ball at rest."""
         pts = np.asarray(points, float).reshape(-1, 2)
         if plan_id != self.plan_id:
             self._raw_path = None             # same points, new plan: new run
         self.plan_id = plan_id
+        tracking = self.status in ('tracking', 'reached') and not self.stopped \
+            and not self.tracker.done
+        bias = self.law.bias.copy()
         changed = self.on_path(pts)
+        if changed and tracking and len(pts):
+            self.law.bias = bias
         corr = np.asarray(corridors, float).reshape(-1, 4)
         if len(pts) and len(corr):
             self._route = (np.asarray(arc_length, float).ravel(), corr,

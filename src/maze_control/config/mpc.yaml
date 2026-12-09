@@ -53,7 +53,7 @@ maze_mpc_controller:
       # e = p + v t_lead - R_0: the ball at the first reference point's time (t_lead 83 ms ahead) at
       # its present velocity; 0 on the path at the reference speed, 7-16 mm for a resting ball
       # (v_turn .. v_ref), where k_int 2.0 raises the tilt by ~0.8-1.8 deg/s (the LQR: ~1 deg/s).
-      # A new route clears b.
+      # A replan while the ball is tracked keeps b; a new run (after done or a stop) clears it.
       k_int: 2.0                  # b -= k_int e dt [rad/(m s)]; 0 = off
       i_zone: 0.03                # integrate only while |e| < i_zone, else b = 0 [m]
       i_max: 0.0523599            # cap on |b| [rad] (3 deg)

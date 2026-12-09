@@ -513,6 +513,21 @@ def test_same_points_new_plan_id_starts_new_run(mpc_params):
     assert not ctrl.stopped and ctrl.law.n_fail == 0 and ctrl.law.last_plan is None
 
 
+def test_replan_while_tracking_keeps_the_tilt_bias(mpc_params):
+    """The planner replans about twice a second on the robot: the integral
+    carries over, but not into a run that starts after a stop."""
+    ctrl, path = started(mpc_params, 'L')
+    arc, corr, pose_corr = corridors_for(path[1:], 0.02)
+    ctrl.law.bias = np.array([0.02, -0.01])
+    assert ctrl.on_route(path[1:], arc, corr, pose_corr, plan_id=2)
+    assert ctrl.law.bias == pytest.approx([0.02, -0.01])
+    assert ctrl.law.last_plan is None          # the rest of the law starts over
+    ctrl.stopped = True
+    arc, corr, pose_corr = corridors_for(path, 0.02)
+    assert ctrl.on_route(path, arc, corr, pose_corr, plan_id=3)
+    assert np.all(ctrl.law.bias == 0.0)
+
+
 def test_single_point_path_has_zero_velocity_reference(mpc_params):
     ctrl, path = started(mpc_params, 'point')
     ref = ctrl.horizon_ref()
