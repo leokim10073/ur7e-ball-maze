@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 7.0196
+replans: 5
+cross_track_mean_mm: 4.6045
+cross_track_p95_mm: 12.4346
+cross_track_max_mm: 16.8166
+wall_hits: 6
+min_wall_clearance_mm: -1.4885
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7269
+tracking_ok_pct: 100.0
+state_rate_hz: 59.1506
+state_gap_max_s: 0.036
+state_gaps_over_0.2s: 0
+latency_median_ms: 23.0271
+latency_p95_ms: 35.67
+end: goal
+label: robot_mpc_rho1e3_L1_3
+level: L1
+platform: robot
+controller: mpc
+controller_config: mpc.yaml
+run: 3
+start_offset_mm:
+- 0.0
+- 0.0
+notes: feat/mpc-integral-L2-2026-12-08@4ddf4d6
+date: '2026-12-09 08:30:06'

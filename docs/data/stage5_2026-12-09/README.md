@@ -128,3 +128,11 @@ The same L1 board as on 12-07, after the L2 sets. Run folders and logs carry `_L
 | `082626` (run 1) | goal 8.7 s | 9 | 15.3 |
 | `082705` (run 2) | goal 6.9 s | 6 | 14.6 |
 | `082726` (run 3) | goal 10.0 s | 8 | 22.3 |
+
+`mpc_rho1e3/` on L1: `feat/mpc-integral-L2-2026-12-08`@4ddf4d6.
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `082934` (run 1) | goal 7.5 s | 6 | 32.4 |
+| `082950` (run 2) | goal 7.7 s | 5 | 14.0 |
+| `083006` (run 3) | goal 7.0 s | 6 | 16.8 |
