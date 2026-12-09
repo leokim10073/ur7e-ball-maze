@@ -164,8 +164,8 @@ def test_state_rows_carry_the_last_tilts_and_the_plan_number():
 def test_mpc_solve_row_names_the_mode():
     from maze_bringup.metrics import MPC_SOLVE_COLUMNS, mpc_solve_row
 
-    row = mpc_solve_row(12.5, [9.87654, 1.0, 2.0, 3.0, 1.23456, -0.1, 0.05])
+    row = mpc_solve_row(12.5, [9.87654, 1.0, 2.0, 3.0, 1.23456, -0.1, 0.05, 1.23456, -3.0])
     assert dict(zip(MPC_SOLVE_COLUMNS, row)) == {
         "t": 12.5, "solve_ms": 9.877, "solver_ok": 1, "mode": "fallback", "n_fail": 3,
-        "slack_max_mm": 1.235, "x": -0.1, "y": 0.05}
-    assert mpc_solve_row(0.0, [1.0, 0.0, 9.0, 0.0, 0.0, 0.0, 0.0])[3] == "9"  # a mode this list does not know
+        "slack_max_mm": 1.235, "x": -0.1, "y": 0.05, "bias_x_deg": 1.235, "bias_y_deg": -3.0}
+    assert mpc_solve_row(0.0, [1.0, 0.0, 9.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])[3] == "9"  # a mode this list does not know

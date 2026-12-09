@@ -26,8 +26,10 @@ MODES = ('level', 'ok', 'fallback', 'late')
 # solver_ok: 1 = converged and within the limits; mode: index into MODES, after
 # this update (fallback also when solver_ok but solve_ms is over solve_budget);
 # n_fail: failed solves in a row; slack_max_mm: how far the plan leaves its
-# corridors at most; x, y: the ball position the solve started from [m].
-SOLVE_FIELDS = ('solve_ms', 'solver_ok', 'mode', 'n_fail', 'slack_max_mm', 'x', 'y')
+# corridors at most; x, y: the ball position the solve started from [m];
+# bias_x_deg, bias_y_deg: the integral's tilt bias the solve used.
+SOLVE_FIELDS = ('solve_ms', 'solver_ok', 'mode', 'n_fail', 'slack_max_mm', 'x', 'y',
+                'bias_x_deg', 'bias_y_deg')
 
 
 class MpcNode(PidNode):
@@ -91,7 +93,7 @@ class MpcNode(PidNode):
         x, y = (float('nan'),) * 2 if pos is None else (float(pos[0]), float(pos[1]))
         self.solve_pub.publish(Float64MultiArray(data=[
             1000.0 * t_solve, float(ok), float(MODES.index(law.mode)), float(law.n_fail),
-            1000.0 * slack, x, y]))
+            1000.0 * slack, x, y, *np.degrees(law.bias).tolist()]))
 
     def log_solve_time(self):
         t = self.ctrl.law.solve_times
