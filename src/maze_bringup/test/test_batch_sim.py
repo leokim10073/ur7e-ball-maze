@@ -30,6 +30,17 @@ def test_sim_configs_as_full_chain_picks_them(monkeypatch):
     assert batch_sim.controller_config("lqr", {"lqr": "/tmp/lqr.yaml"}) == "/tmp/lqr.yaml"
 
 
+def test_level_config_as_full_chain_picks_it(monkeypatch, tmp_path):
+    import ament_index_python.packages as aip
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "lqr.L2.yaml").write_text("")
+    monkeypatch.setattr(aip, "get_package_share_directory", lambda pkg: str(tmp_path))
+    assert batch_sim.level_config("lqr", "L2", {}) == str(tmp_path / "config" / "lqr.L2.yaml")
+    assert batch_sim.level_config("lqr", "L1", {}) == ""            # the level has no file
+    assert batch_sim.level_config("pid", "L2", {}) == ""
+    assert batch_sim.level_config("lqr", "L2", {"lqr": "/tmp/lqr.yaml"}) == ""   # --config is used alone
+
+
 def test_parse_overrides():
     assert batch_sim.parse_overrides(["lqr=a.yaml", "mpc=b=c.yaml"]) == {"lqr": "a.yaml", "mpc": "b=c.yaml"}
     assert batch_sim.parse_overrides(None) == {}

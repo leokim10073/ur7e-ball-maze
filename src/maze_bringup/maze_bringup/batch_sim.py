@@ -66,6 +66,16 @@ def controller_config(controller: str, overrides: Dict[str, str]) -> str:
     return os.path.join(get_package_share_directory("maze_control"), "config", f"{controller}.yaml")
 
 
+def level_config(controller: str, level: str, overrides: Dict[str, str]) -> str:
+    """The level's own values that go on top of <controller>.yaml, <controller>.<level>.yaml, as
+    full_chain picks them; '' when the level has none or --config overrides the controller's file."""
+    if controller in overrides:
+        return ""
+    from ament_index_python.packages import get_package_share_directory
+    path = os.path.join(get_package_share_directory("maze_control"), "config", f"{controller}.{level}.yaml")
+    return path if os.path.isfile(path) else ""
+
+
 def no_run_summary(controller, cfg, level, run, offset, label, why) -> Dict:
     """summary.yaml for a run that run_report never started (the chain did not plan)."""
     return {"success": False, "time_to_goal_s": None, "end": why, "label": label, "level": level,
@@ -225,8 +235,10 @@ class Sim:
         self.rclpy.try_shutdown()
 
 
-def run_one(sim: Sim, procs: Procs, a, controller: str, cfg: str, run: int, offset, out: Path) -> Path:
-    """One run; returns the run's folder (written by run_report, or here for a run that never started)."""
+def run_one(sim: Sim, procs: Procs, a, controller: str, cfg: str, level_cfg: str, run: int, offset,
+            out: Path) -> Path:
+    """One run; returns the run's folder (written by run_report, or here for a run that never started).
+    `level_cfg`: the level's own values on top of `cfg` (level_config), '' for none."""
     label = f"{controller}_{a.level}_{run:03d}"
     run_dir = out / controller
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -240,7 +252,7 @@ def run_one(sim: Sim, procs: Procs, a, controller: str, cfg: str, run: int, offs
         "-p", "use_sim_time:=true", "-p", f"label:={label}", "-p", f"out_dir:={run_dir}",
         "-p", f"timeout:={a.timeout}", "-p", f"level:={a.level}", "-p", f"ball_radius:={a.ball_radius}",
         "-p", f"cad_scripts:={a.repo / 'maze_CAD' / 'scripts'}",
-        "-p", "platform:=sim", "-p", f"controller:={controller}", "-p", f"controller_config:={cfg}",
+        "-p", "platform:=sim", "-p", f"controller:={controller}", "-p", f"controller_config:={level_cfg or cfg}",
         "-p", f"run:={run}", "-p", f"start_offset_mm:=[{offset[0]}, {offset[1]}]",
     ], logs / f"{label}_report.log")
     sim.spin_until(lambda: False, a.report_lead)  # run_report subscribed before the first route; level hold on
@@ -251,7 +263,8 @@ def run_one(sim: Sim, procs: Procs, a, controller: str, cfg: str, run: int, offs
     planner = procs.start(["ros2", "launch", "maze_planning", "planner.launch.py", "use_sim_time:=true"],
                           logs / f"{label}_planner.log")
     ctrl = procs.start(["ros2", "launch", "maze_control", f"{controller}.launch.py", "use_sim_time:=true",
-                        f"config:={cfg}"], logs / f"{label}_controller.log", env=env)
+                        f"config:={cfg}", *([f"level:={a.level}"] if level_cfg else [])],
+                       logs / f"{label}_controller.log", env=env)
     try:
         # spin while waiting: the level hold runs until the controller publishes
         sim.spin_until(lambda: report.poll() is not None, a.wall_timeout)
@@ -268,7 +281,7 @@ def run_one(sim: Sim, procs: Procs, a, controller: str, cfg: str, run: int, offs
     d = run_dir / f"{time.strftime('%Y%m%d_%H%M%S')}_{label}"
     d.mkdir(parents=True, exist_ok=True)
     (d / "summary.yaml").write_text(yaml.safe_dump(
-        no_run_summary(controller, cfg, a.level, run, offset, label, "no_run"), sort_keys=False))
+        no_run_summary(controller, level_cfg or cfg, a.level, run, offset, label, "no_run"), sort_keys=False))
     return d
 
 
@@ -300,13 +313,14 @@ def main(argv=None):
     (out / "logs").mkdir(exist_ok=True)
     overrides = parse_overrides(a.config)
     configs = {c: controller_config(c, overrides) for c in a.controllers}
+    level_configs = {c: level_config(c, a.level, overrides) for c in a.controllers}
     offsets = start_offsets(a.runs, a.jitter_mm, a.seed)
     (out / "batch.yaml").write_text(yaml.safe_dump({
         "date": time.strftime("%Y-%m-%d %H:%M:%S"), "commit": git_commit(a.repo), "level": a.level,
         "runs": a.runs, "seed": a.seed, "jitter_mm": a.jitter_mm, "timeout_s": a.timeout,
         "sim_config": a.sim_config or "maze_sim_description/config/sim.yaml",
-        "controllers": {c: os.path.basename(p) for c, p in configs.items()},
-        "controller_config_paths": configs, "start_offsets_mm": [list(o) for o in offsets],
+        "controllers": {c: os.path.basename(level_configs[c] or p) for c, p in configs.items()},
+        "controller_config_paths": configs, "controller_level_config_paths": level_configs, "start_offsets_mm": [list(o) for o in offsets],
     }, sort_keys=False))
 
     procs = Procs()
@@ -324,7 +338,7 @@ def main(argv=None):
         for run, offset in enumerate(offsets):
             for c in a.controllers:
                 t0 = time.monotonic()
-                d = run_one(sim, procs, a, c, configs[c], run, offset, out)
+                d = run_one(sim, procs, a, c, configs[c], level_configs[c], run, offset, out)
                 s = yaml.safe_load((d / "summary.yaml").read_text()) or {}
                 t = s.get("time_to_goal_s")
                 print(f"[{run + 1}/{a.runs}] {c:3s} offset ({offset[0]:+.1f}, {offset[1]:+.1f}) mm: "

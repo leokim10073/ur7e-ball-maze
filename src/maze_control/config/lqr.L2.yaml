@@ -1,0 +1,17 @@
+# LQR on L2: only the values that differ from lqr.yaml, loaded on top of it when level is L2
+# (full_chain.launch.py level:=L2, lqr.launch.py level:=L2, batch_sim --level L2).
+#
+# Integral state on (stage 5, 2026-12-08): with q_int 0 the LQR pushed a stuck ball with a fixed
+# ~3.2 deg and was held at L2's wall steps for up to 59 s. 10000 gives an integral gain of
+# 0.87 rad/(m s) (PID ki 1.0) and raises the position gain 0.44 -> 0.80. L2 on the robot at 60 Hz:
+# 3/3 goal in 17.4-21.4 s (runs/robot_20261208/lqr_qint), leaving the path by up to 48-55 mm: the
+# target stays lookahead ahead of a moving ball, so the integral also builds up on free straights.
+# Not for L1: not run there, and offline it overshoots the line / L / U paths by about 50 mm.
+maze_lqr_controller:
+  ros__parameters:
+    lqr:
+      q_int: 10000.0              # integral state on
+      # > lookahead (0.02): a stuck ball sits about lookahead behind its target, so with 0.02
+      # the integral could stay off exactly when it is needed.
+      i_zone: 0.03                # integrate only while |e| < i_zone [m]
+      i_max: 0.0523599            # cap on the integral term [rad] (3 deg, as the PID)

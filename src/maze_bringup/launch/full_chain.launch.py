@@ -20,8 +20,12 @@ Order (each step waits for the one before, so nothing commands an arm that is no
      (not with controller:=none, for tilt_probe and the lab's open-loop stages).
 
 The ball controller's config: <controller>.yaml (pid, lqr, mpc), the same in the sim and on the robot;
-mpc needs casadi. Override with controller_config:=<file>.
+mpc needs casadi. A level's own values go on top of it when maze_control/config has
+<controller>.<level>.yaml (lqr.L2.yaml: only the keys that differ). controller_config:=<file> replaces
+both: that file alone is what runs.
 """
+
+import os
 
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, ExecuteProcess, GroupAction, IncludeLaunchDescription, LogInfo,
@@ -71,8 +75,13 @@ def _setup(context):
     t = "true" if sim else "false"
 
     ctrl_cfg = cfg["controller_config"]
+    ctrl_args = {"use_sim_time": t, "config": ctrl_cfg}
+    ctrl_used = ctrl_cfg  # for the log and the report: the level's file when there is one
     if not ctrl_cfg:
         ctrl_cfg = _share("maze_control", "config", f"{controller}.yaml").perform(context)
+        level_cfg = _share("maze_control", "config", f"{controller}.{cfg['level']}.yaml").perform(context)
+        ctrl_args = {"use_sim_time": t, "config": ctrl_cfg, "level": cfg["level"]}  # <controller>.launch.py adds it
+        ctrl_used = level_cfg if os.path.isfile(level_cfg) else ctrl_cfg
     tilt_params = cfg["tilt_params"] or _share("maze_arm_control", "config", "tilt_control.yaml").perform(context)
 
     # 1. the sim, or the real camera
@@ -107,16 +116,16 @@ def _setup(context):
     # 3. planner, ball controller, report
     third = [
         LogInfo(msg="forward_velocity_controller is active: starting the planner and the "
-                    f"{controller} controller ({ctrl_cfg})"),
+                    f"{controller} controller ({ctrl_used})"),
         _launch("maze_planning", "planner.launch.py", {"use_sim_time": t}),
-        _launch("maze_control", f"{controller}.launch.py", {"use_sim_time": t, "config": ctrl_cfg}),
+        _launch("maze_control", f"{controller}.launch.py", ctrl_args),
     ]
     if cfg["report"].lower() == "true":
         third.append(Node(package="maze_bringup", executable="run_report", output="screen",
                           parameters=[{"use_sim_time": sim, "label": cfg["label"] or f"{controller}_{cfg['level']}",
                                        "level": cfg["level"], "ball_radius": float(cfg["ball_radius"]),
                                        "platform": "sim" if sim else "robot", "controller": controller,
-                                       "controller_config": ctrl_cfg}],
+                                       "controller_config": ctrl_used}],
                           on_exit=Shutdown() if cfg["exit_after_run"].lower() == "true" else None))
 
     wait_velocity = ExecuteProcess(cmd=["bash", "-c", WAIT_VELOCITY], name="wait_velocity_controller")
@@ -141,7 +150,8 @@ def generate_launch_description():
         DeclareLaunchArgument("controller", default_value="pid",
                               description="pid | lqr | mpc | none (tilt_control only, for tilt_probe)"),
         DeclareLaunchArgument("controller_config", default_value="",
-                              description="ball controller YAML; empty = the default for controller and sim"),
+                              description="ball controller YAML, used alone; empty = <controller>.yaml "
+                                          "plus <controller>.<level>.yaml if the level has one"),
         DeclareLaunchArgument("level", default_value="L1", description="maze level (maze_CAD/scripts/levels.py)"),
         DeclareLaunchArgument("ball_radius", default_value="0.0125", description="m; the 25 mm marble (#19)"),
         DeclareLaunchArgument("tilt_params", default_value="",

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from launch import LaunchContext
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler
 from launch.utilities import perform_substitutions
 
 LAUNCH = Path(__file__).resolve().parents[1] / "launch" / "full_chain.launch.py"
@@ -41,6 +41,8 @@ def _walk(entities):
         sub = getattr(e, "get_sub_entities", lambda: [])()
         if sub:
             yield from _walk(sub)
+        if isinstance(e, RegisterEventHandler):  # what starts once the event comes (the controller)
+            yield from _walk(e.describe_conditional_sub_entities()[0][1])
 
 
 def _text(context, value):
@@ -95,3 +97,12 @@ def test_robot_py_keeps_the_old_layout():
 def test_unknown_tracker_is_refused():
     with pytest.raises(RuntimeError, match="tracker"):
         _includes(tracker="rust")
+
+
+def test_controller_gets_the_level_unless_its_config_is_overridden():
+    """<controller>.launch.py adds the level's own file (lqr.L2.yaml) to <controller>.yaml; a
+    controller_config:= is used alone."""
+    lqr = _includes(controller="lqr", level="L2")["lqr.launch.py"]
+    assert lqr["config"] == "/share/maze_control/config/lqr.yaml" and lqr["level"] == "L2"
+    lqr = _includes(controller="lqr", level="L2", controller_config="/tmp/mine.yaml")["lqr.launch.py"]
+    assert lqr["config"] == "/tmp/mine.yaml" and "level" not in lqr

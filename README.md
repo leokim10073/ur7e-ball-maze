@@ -388,7 +388,7 @@ colcon build --symlink-install && source install/setup.bash
 ros2 launch maze_control pid.launch.py use_sim_time:=true   # false (default) on the robot
 ```
 
-Each controller's config is `<controller>.yaml`, used on the robot and in the sim. A controller gets a `<controller>_sim.yaml` with the same keys only when the sim needs different values, so sim tuning never changes what runs on the robot; today there is none (`lqr_sim.yaml` was removed once `lqr.yaml` did better in the sim, see [docs/c3_results.md](docs/c3_results.md)).
+Each controller's config is `<controller>.yaml`, used on the robot and in the sim. A level that needs other values gets `<controller>.<level>.yaml` next to it with only the keys that differ ([`lqr.L2.yaml`](src/maze_control/config/lqr.L2.yaml): the integral on, which L2's wall steps need and L1 was never run with); `full_chain.launch.py level:=L2`, `<controller>.launch.py level:=L2` and `batch_sim --level L2` load it on top of `<controller>.yaml`, and the run's `controller_config` then names the level's file. L1 has no such file, so it runs `<controller>.yaml` alone. `controller_config:=<file>` is used alone, without the level's file. A controller gets a `<controller>_sim.yaml` with the same keys only when the sim needs different values, so sim tuning never changes what runs on the robot; today there is none (`lqr_sim.yaml` was removed once `lqr.yaml` did better in the sim, see [docs/c3_results.md](docs/c3_results.md)).
 
 | Topic | Type | Notes |
 |---|---|---|
