@@ -388,6 +388,22 @@ def test_integral_stays_off_a_ball_moving_with_the_reference(lqr_params):
     assert np.abs(ctrl.bias).max() < 1e-12
 
 
+def test_stall_rule_builds_holds_and_fades_by_speed(lqr_params):
+    """v_stall 0.03, v_hold 0.06, i_decay 0.3: the bias builds up on a
+    stalled ball, holds while it starts to move and fades once it runs."""
+    ctrl = int_ctrl(lqr_params, v_stall=0.03, v_hold=0.06, i_decay=0.3)
+    ref = ref_const(ctrl.N, R=(0.01, 0.0))
+    for _ in range(60):
+        ctrl.step(ref, np.zeros(2), np.array([0.0, 0.02]), ctrl.dt)
+    built = ctrl.bias.copy()
+    assert built[0] > 0.01
+    ctrl.step(ref, np.zeros(2), np.array([0.03, 0.03]), ctrl.dt)      # 42 mm/s: hold
+    assert ctrl.bias == pytest.approx(built)
+    for _ in range(18):                                               # 0.3 s at 100 mm/s
+        ctrl.step(ref, np.zeros(2), np.array([0.1, 0.0]), ctrl.dt)
+    assert ctrl.bias == pytest.approx(built * np.exp(-1.0), rel=1e-6)
+
+
 def test_integral_freezes_at_the_tilt_limit(lqr_params):
     """Anti-windup: while the command sits on the tilt limit in the direction
     the integral pushes, the bias holds."""

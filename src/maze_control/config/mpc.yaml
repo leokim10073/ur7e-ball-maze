@@ -57,6 +57,13 @@ maze_mpc_controller:
       k_int: 2.0                  # b -= k_int e dt [rad/(m s)]; 0 = off
       i_zone: 0.03                # integrate only while |e| < i_zone, else b = 0 [m]
       i_max: 0.0523599            # cap on |b| [rad] (3 deg)
+      # Stall rule, the PID's and the LQR's keys; v_stall 0 = integrate at any speed. Robot L2
+      # 2026-12-08 (mpc_int2, 3/3 goal) without it: the ~2 deg built up at the corner near
+      # (-0.08, -0.06) was still there two segments on and sent the ball 33-46 mm past the turn
+      # into the room. A ball held at a sticking spot reads up to ~30 mm/s (it rocks), hence 0.03.
+      v_stall: 0.03               # |v| below this: b builds up [m/s]
+      v_hold: 0.06                # |v| below this: b holds [m/s]
+      i_decay: 0.3                # faster: b fades with this time constant [s]; 0 = holds
       rho_lin: 10000.0            # corridor slack, linear (exact penalty) [1/m]
       rho_quad: 10000.0           # corridor slack, quadratic; 1e6 made the QP ill-conditioned (22 ms median)
       # Speeds from scripts/compare/sweep_corner_speed.py (20 randomized runs per path, 5 mm corridors, dead time 40-70 ms):
@@ -79,7 +86,9 @@ maze_mpc_controller:
 
     # Same as the PID: below arm control's hard limits (contract 4: 0.087 rad, 0.5 rad/s).
     limits:
-      max_tilt: 0.08              # per axis [rad] (4.6 deg)
+      # 0.08 -> 0.085 on 2026-12-08: the sticking spots on L2 gave way at ~4.5 deg, right at the
+      # old limit (the ball sat for seconds with the command on it). Contract 4 allows 0.087.
+      max_tilt: 0.085             # per axis [rad] (4.9 deg)
       max_rate: 0.3               # per axis [rad/s] (17 deg/s)
 
     # The MPC uses the tracker for its progress along the path only (projection window,

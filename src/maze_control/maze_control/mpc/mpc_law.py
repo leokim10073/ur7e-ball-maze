@@ -33,6 +33,12 @@ path at the reference speed has e = 0; one at rest has the reference's lead
 (V t_lead) plus its cross-track error. Against p - R_0 alone, which the lead
 keeps nonzero while the ball moves as it should, the bias does not wind up to
 its cap on a free ball (offline that took the cross-track from 5 to 21 mm).
+Stall rule (``v_stall > 0``, the PID's and the LQR's keys): the bias builds up
+only while the ball is slower than v_stall, holds up to v_hold and fades with
+time constant i_decay above it. It then frees a stuck ball and is gone a few
+tenths of a second after the ball runs again. Without it (robot L2, mpc_int2)
+the 2 deg built up at one sticking spot was still there two path segments
+later and sent the ball 33-46 mm past the next turn.
 The bias is a parameter of the QP, not an offset on its output, so the plan
 keeps the tilt and rate limits with it; added to the output it would come
 back in as u_prev and r_du would hold on to it. On the robot (L2, 2026-12-08)
@@ -255,11 +261,13 @@ class MPCController:
 
     def __init__(self, cftoc, Ad, Bd, delay, solve_budget, max_fallback,
                  k_ball=5.0 / 7.0 * G, c=0.0, Ed=None, k_int=0.0, i_zone=0.03,
-                 i_max=0.0):
+                 i_max=0.0, v_stall=0.0, v_hold=0.0, i_decay=0.0):
         """``k_ball``, ``c``: the model's (5/7) g and rolling loss, for
         state_now. ``Ed``: bias_matrix of the model (the CFTOC's).
         ``k_int`` [rad/(m s)], ``i_zone`` [m], ``i_max`` [rad]: the integral
-        that sets the tilt bias; k_int 0 = off, i_max 0 = no cap."""
+        that sets the tilt bias; k_int 0 = off, i_max 0 = no cap.
+        ``v_stall`` [m/s] > 0: the stall rule, with ``v_hold`` [m/s] and
+        ``i_decay`` [s] (0 = no fading); 0 integrates at any speed."""
         self.cftoc = cftoc
         self.k_ball, self.c = float(k_ball), float(c)
         self.N, self.dt = cftoc.N, cftoc.dt
@@ -273,6 +281,9 @@ class MPCController:
         self.theta = np.zeros(2)                # estimated actual tilt per axis
         self.Ed = np.zeros((3, 1)) if Ed is None else np.asarray(Ed, float).reshape(3, 1)
         self.k_int, self.i_zone, self.i_max = float(k_int), float(i_zone), float(i_max)
+        self.v_stall = float(v_stall)
+        self.v_hold = max(float(v_hold), self.v_stall)
+        self.i_decay = float(i_decay)
         self.bias = np.zeros(2)                 # tilt the board eats, per axis [rad]
         # commands sent but not yet acting on the board, oldest first
         self._pending = collections.deque([np.zeros(2)] * self.n_delay)
@@ -299,7 +310,8 @@ class MPCController:
         return cls(cftoc, Ad, Bd, model['delay'], mpc['solve_budget'],
                    mpc['max_fallback'], k_ball=5.0 / 7.0 * g, c=model['c'], Ed=Ed,
                    k_int=mpc.get('k_int', 0.0), i_zone=mpc.get('i_zone', 0.03),
-                   i_max=mpc.get('i_max', 0.0))
+                   i_max=mpc.get('i_max', 0.0), v_stall=mpc.get('v_stall', 0.0),
+                   v_hold=mpc.get('v_hold', 0.0), i_decay=mpc.get('i_decay', 0.0))
 
     def state_now(self, pos, vel, age):
         """(pos, vel) of a ball state ``age`` seconds old, moved to now (as
@@ -338,10 +350,16 @@ class MPCController:
             x = self.Ad @ x + self.Bd @ u.reshape(1, 2) + drift
         return np.concatenate([x[:, 0], x[:, 1]])
 
-    def _integrate(self, e, dt):
-        """The tilt bias after one more period of error e = pos - reference
-        (the LQR's integral rules): zero outside i_zone, capped at i_max, held
-        on an axis whose command is on the tilt limit the bias pushes into."""
+    def _integrate(self, e, speed, dt):
+        """The tilt bias after one more period of error e (the LQR's integral
+        rules): zero outside i_zone, capped at i_max, held on an axis whose
+        command is on the tilt limit the bias pushes into. With the stall rule
+        it builds up only below v_stall and fades above v_hold (``speed``:
+        the ball's, m/s)."""
+        if self.v_stall > 0.0 and speed >= self.v_stall:
+            if speed < self.v_hold or self.i_decay <= 0.0:
+                return self.bias.copy()
+            return self.bias * np.exp(-max(dt, 0.0) / self.i_decay)
         new = np.where(np.abs(e) < self.i_zone, self.bias - self.k_int * e * dt, 0.0)
         if self.i_max > 0.0:
             new = np.clip(new, -self.i_max, self.i_max)
@@ -369,7 +387,8 @@ class MPCController:
         else:
             if self.k_int > 0.0:
                 t_lead = (self.n_delay + 1) * self.dt
-                self.bias = self._integrate(pos + vel * t_lead - ref.R[:, 0], dt)
+                self.bias = self._integrate(pos + vel * t_lead - ref.R[:, 0],
+                                            float(np.linalg.norm(vel)), dt)
             plan = self.cftoc.solve(self._predict(pos, vel), ref, self.u, self.bias)
             self.solve_times.append(plan.t_solve)
             self.n_solves += 1
