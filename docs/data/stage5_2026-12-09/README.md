@@ -53,3 +53,38 @@ Code: `feat/lqr-stall-integrator-2026-12-08`@5093777. The integral builds below 
 | `065821` (run 1) | goal 19.0 s | 20 | 23.4 |
 | `065854` (run 2) | goal 19.5 s | 41 | 29.5 |
 | `065931` (run 3) | goal 16.9 s | 23 | 16.9 |
+
+## `mpc_stall/` and `mpc_stall_tilt08/`: MPC integral with the stall rule (~07:03 and ~07:07)
+
+Code: `feat/mpc-integral-L2-2026-12-08`@7d63ef6.
+- Integral: `k_int` 2.0, `i_max` 3°.
+- Stall rule: `v_stall` 0.03, `v_hold` 0.06, `i_decay` 0.3.
+- `v_ref` 0.2.
+
+Logs only, no analysis yet.
+
+`mpc_stall/`: as committed, `max_tilt` 0.085 rad (4.87°).
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `070313` (run 1) | goal 13.7 s | 28 | 19.5 |
+| `070347` (run 2) | goal 17.3 s | 36 | 42.7 |
+| `070417` (run 3) | goal 17.2 s | 31 | 71.1 |
+
+`mpc_stall_tilt08/`: the same code with `max_tilt` set back to 0.080 rad (4.58°) in the working tree. This edit is not committed, and the notes in summary.yaml say only `@7d63ef6`.
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `070715` (run 1) | goal 16.1 s | 27 | 20.5 |
+| `070750` (run 2) | goal 25.9 s | 43 | 60.3 |
+| `070812` (run 3) | goal 13.4 s | 26 | 21.9 |
+
+## `pid_smooth/`: PID L2 tuning, smoother (~07:10)
+
+Code: `feat/pid-L2-speed-tuning-2026-12-08`@0201727. This is PR #101 plus `max_rate` 0.4 → 0.3 and `kv` 0.9 → 0.75. Logs only, no analysis yet.
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `071046` (run 1) | goal 16.5 s | 33 | 31.8 |
+| `071148` (run 2) | goal 13.4 s | 25 | 31.3 |
+| `071220` (run 3) | goal 13.4 s | 35 | 28.7 |
