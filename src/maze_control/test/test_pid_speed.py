@@ -166,3 +166,121 @@ def test_v_ref_zero_is_the_look_ahead_law(pid_params, sim_params):
                             BallSim.from_params(sim_params, pos0=PATH_DOWN[0]), PATH_DOWN, 4.0)
             for p in (a, b)]
     np.testing.assert_array_equal(logs[0]['cmd'], logs[1]['cmd'])
+
+
+# ------------------------------------------------- 12-08: the lower-left wall tip
+R_BALL = 0.0125
+TIP_WALLS = [(-0.0647, 0.10, -0.065, -0.059),   # the lower wall, its tip at x = -64.7 mm
+             (-0.20, -0.100, -0.20, 0.0),       # the left inner wall's face
+             (-0.20, 0.10, -0.023, 0.0)]        # the wall above the next corridor
+PATH_TIP = np.array([[-0.124, -0.124], [-0.082, -0.124], [-0.082, -0.041], [0.06, -0.041]])
+
+
+class TipSim(BallSim):
+    """L2's lower-left corner: up a 35 mm column, then +x round the tip of the
+    lower wall. Walls (boxes) stop the ball centre a radius off, with friction
+    ``mu`` on the press; a step up the column at the tip's height
+    (``a_step`` over ``width``, ball moving +y); Coulomb rolling loss."""
+
+    def __init__(self, *a, a_step=0.0, y_step=-0.062, width=0.004, mu=0.3,
+                 coulomb=0.085, **kw):
+        super().__init__(*a, **kw)
+        self.a_step, self.y_step, self.width = a_step, y_step, width
+        self.mu, self.coulomb = mu, coulomb
+        self.n = np.zeros(2)          # normal of the wall in contact, if any
+
+    def _accel(self, vel, tilt):
+        acc = super()._accel(vel, tilt)
+        speed = np.linalg.norm(vel)
+        if speed > 1e-4:
+            acc -= self.coulomb * vel / speed
+        if self.y_step - self.width < self.pos[1] < self.y_step and vel[1] > 0.0 \
+                and self.pos[0] < -0.06:
+            acc[1] -= self.a_step
+        press = -float(acc @ self.n)
+        if press > 0.0:
+            acc = acc + press * self.n
+            tv = vel - (vel @ self.n) * self.n
+            if np.linalg.norm(tv) > 1e-4:
+                acc -= self.mu * press * tv / np.linalg.norm(tv)
+        return acc
+
+    def advance(self, t_end):
+        while self.t < t_end - 1e-12:
+            super().advance(min(self.t + self.dt_phys, t_end))
+            self.n = np.zeros(2)
+            for x0, x1, y0, y1 in TIP_WALLS:
+                q = np.clip(self.pos, (x0, y0), (x1, y1))
+                d = self.pos - q
+                dn = np.linalg.norm(d)
+                if dn < R_BALL:
+                    n = d / dn if dn > 1e-9 else np.array([0.0, -1.0])
+                    self.pos = q + n * R_BALL
+                    vn = self.vel @ n
+                    if vn < 0.0:
+                        self.vel -= vn * n
+                    self.n = n
+
+
+def _run_tip(pid_params, sim_params, **ref):
+    p = copy.deepcopy(pid_params)
+    p['reference'].update(ref)
+    sim = TipSim.from_params(sim_params, pos0=(-0.110, -0.124), a_step=0.4)
+    log = run_closed_loop(PidPathController.from_params(p), sim, PATH_TIP, 15.0)
+    beside = (log['pos'][:, 0] < -0.06) & (log['pos'][:, 1] > -0.075) & (log['pos'][:, 1] < -0.045)
+    return np.linalg.norm(log['pos'][-1] - PATH_TIP[-1]), beside.sum() * DT
+
+
+def test_push_at_the_look_ahead_direction_holds_the_ball_at_the_wall_tip(pid_params, sim_params):
+    """The push along the path's direction 3 cm ahead turns +x while the ball
+    is still beside the tip: it presses into the tip's end, under the step."""
+    end, beside = _run_tip(pid_params, sim_params, along_lead=0.03, lead_time=0.0)
+    assert beside > 6.0
+
+
+def test_push_along_the_balls_own_direction_climbs_past_the_tip(pid_params, sim_params):
+    end, beside = _run_tip(pid_params, sim_params)
+    assert end < 0.01 and beside < 4.0
+
+
+# ------------------------------------------------------------------- stuck
+def _ctrl_on_path_down(pid_params):
+    """v_ref 0.05 (as near a turn): a v_ref push at max_tilt would freeze the
+    integral (anti-windup) and hide the test."""
+    p = copy.deepcopy(pid_params)
+    p['reference']['v_ref'] = 0.05
+    ctrl = PidPathController.from_params(p)
+    ctrl.on_path(PATH_DOWN)
+    return ctrl
+
+
+def _rock(ctrl, seconds, t0=0.0, amp=0.006, speed=0.03, centre=(0.1225, 0.05)):
+    """Ball rocking along y around centre at |v| = speed (over v_stall)."""
+    t = t0
+    while t < t0 + seconds - 1e-9:
+        phase = np.sin(2 * np.pi * 1.0 * t)
+        ctrl.on_state(t, (centre[0], centre[1] + amp * phase), (0.0, speed * np.sign(np.cos(2 * np.pi * t))))
+        ctrl.update(t)
+        t += DT
+    return t
+
+
+def test_ball_rocking_in_place_builds_the_stall_integral(pid_params):
+    ctrl = _ctrl_on_path_down(pid_params)
+    _rock(ctrl, 3.0)
+    assert np.linalg.norm(ctrl.pid.integral) > 0.0
+    off = copy.deepcopy(pid_params)
+    off['pid']['stuck_window'] = 0.0
+    ctrl = _ctrl_on_path_down(off)
+    _rock(ctrl, 3.0)
+    assert np.linalg.norm(ctrl.pid.integral) == 0.0      # the speed test alone: never stalled
+
+
+def test_a_replan_keeps_the_stall_integral_in_speed_mode(pid_params):
+    ctrl = _ctrl_on_path_down(pid_params)
+    t = _rock(ctrl, 3.0)
+    i0 = ctrl.pid.integral.copy()
+    ctrl.on_path(PATH_DOWN + (0.0, -0.001))              # the planner replans from the ball
+    assert np.array_equal(ctrl.pid.integral, i0)
+    _rock(ctrl, 1.0, t0=t)
+    assert np.linalg.norm(ctrl.pid.integral) > np.linalg.norm(i0)

@@ -48,6 +48,10 @@ error is split along the path's direction t and across it.
   see of the offset there gave 0.7 deg, under the slope. It is in board
   axes (the slope is the board's), so it carries through turns and replans;
   reset() leaves it, reset_cross() clears it.
+* Stuck (speed mode, from the controller): the stall integrator also builds
+  up while the ball rocks in place. Stage 5 2026-12-08, L2 lower-left wall
+  tip: the ball rocked at 18 mm/s mean for 63 s, so |v| < v_stall almost
+  never held and the integral stayed near 0.
 """
 
 import numpy as np
@@ -85,14 +89,15 @@ class PIDController:
         step = self.max_rate * max(dt, 0.0)
         return self.u + np.clip(u_sat - self.u, -step, step)
 
-    def step(self, target, pos, vel, dt, along=None, xt=None):
+    def step(self, target, pos, vel, dt, along=None, xt=None, stuck=False):
         """One control step. Returns np.array([tilt_x, tilt_y]) in rad.
 
         ``along`` (speed mode): (t, v_ref, w), the path's unit direction, the
         reference speed along it and the weight of the speed law (1 far from
         the goal, 0 at it). ``xt``: the ball's cross-track offset, path point
         minus ball [m], for the cross-track integral. None: the look-ahead
-        law."""
+        law. ``stuck``: the caller saw the ball stay in one place (rocking
+        in it counts): the stall integrator builds up whatever its speed."""
         e = np.asarray(target, float) - np.asarray(pos, float)
         v = np.asarray(vel, float)
         e_int = e
@@ -115,7 +120,7 @@ class PIDController:
             u_pd = self.kp * e - self.kd * v
 
         speed = np.linalg.norm(v)
-        stalled = speed < self.v_stall
+        stalled = speed < self.v_stall or bool(stuck)
         if stalled:
             integral_new = self.integral + e_int * dt
         elif speed < self.v_hold:

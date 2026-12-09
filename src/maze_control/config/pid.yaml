@@ -46,6 +46,11 @@ maze_pid_controller:
       u_loss: 0.0122              # rad (0.7 deg): cancels the measured 0.085 m/s^2 rolling loss
       ki_n: 4.0                   # rad / (m s): 6 mm off the path -> 1.4 deg/s; 5 lost the 220 ms-lag test
       i_n_max: 0.035              # cap on the cross-track integral term [rad] (2 deg)
+      # Stuck: every ball state of the last stuck_window within stuck_radius of their mean (rocking
+      # in place counts) -> the stall integrator builds up at any speed. L2 2026-12-08: the ball
+      # rocked at 18 mm/s mean at the lower-left wall tip, so |v| < v_stall almost never held.
+      stuck_window: 1.0           # [s]; 0 = off (the speed test only)
+      stuck_radius: 0.012         # [m] (the 12-08 rocking: y spread +-6 mm)
 
     # Speed profile along the path (common/speed_profile.py, as lqr.yaml / mpc.yaml); v_ref 0 =
     # the look-ahead law all the way. Look-ahead PID topped out near kp*L/kd ~ 90 mm/s and reached
@@ -56,6 +61,13 @@ maze_pid_controller:
       a_ref: 0.15                 # speed change along the path at most [m/s^2]
       corner_window: 0.02         # [m]
       slow_dist: 0.05             # within this of the goal: back to the look-ahead law [m]
+      along_lead: 0.006           # push along the path's direction this far past the ball [m]: at the
+                                  # look-ahead target (3 cm) it turned while the ball was still beside a
+                                  # wall tip and pushed it into the tip (L2 lower-left tip, 2026-12-08)
+      lead_time: 0.3              # ... plus the ball's speed along the path times this [s]: with 6 mm alone it
+                                  # turned late, 75 mm cross-track on U at 220 ms lag (0.3: 11 mm, as before)
+      i_n_zone: 0.01              # cross-track integral only within this of the path [m]: a turn swung wide
+                                  # is not the slope
 
     tracker:
       lookahead: 0.03             # L [m]: 5 cm cuts through wall tips at U-turns (docs/c3_results.md)
