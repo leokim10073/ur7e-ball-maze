@@ -16,8 +16,6 @@ The run folders are all labelled `pid_unstick`, but run 3 ran main's PID (see `n
 
 ## What the unstick did
 
-[Run 1](../../figures/stage5_L2_2026-12-08_20261208_161213_robot_pid_unstick_L2_1.png), [paths](../../figures/stage5_L2_2026-12-08_pid_unstick_paths.png).
-
 **It works as designed:**
 - After about 2 s stalled it tilts the board back.
 - The ball rolls back up the right corridor, to y ≈ +40 mm, about 60 mm.
@@ -34,7 +32,7 @@ So this is a hard step at the wall, about 10 mm before the tile seam at y = −3
 
 ## LQR (main@69c341f)
 
-`lqr/`: `q_int` 0 (integral off), `v_ref` 0.1, `v_turn` 0.04. [Run 1](../../figures/stage5_L2_2026-12-08_20261208_162347_robot_lqr_L2_1.png).
+`lqr/`: `q_int` 0 (integral off), `v_ref` 0.1, `v_turn` 0.04.
 
 | Run | Result | Notes |
 |---|---|---|
@@ -46,7 +44,7 @@ The LQR log shows `status: timeout` twice, 45.2 s and 45.5 s after tracking star
 
 ## MPC (main@69c341f)
 
-`mpc/`: `v_ref` 0.2, `v_turn` 0.08, `solve_budget` 12 ms. [Run 1](../../figures/stage5_L2_2026-12-08_20261208_162820_robot_mpc_L2_1.png). The run folder also has `mpc_solve.csv` (#94), one row per solve.
+`mpc/`: `v_ref` 0.2, `v_turn` 0.08, `solve_budget` 12 ms. The run folder also has `mpc_solve.csv` (#94), one row per solve.
 
 | Run | Result | Notes |
 |---|---|---|
@@ -83,8 +81,6 @@ The board was re-seated at the right-wall trap, (129, −20) mm. After that, the
 | `lqr_fixed/` | main@69c341f | 16:50 (run 1) | stopped by hand, 40 s | **29 Hz** | **bottom row, x = 118 → 106 → 96: 27 s** |
 | `lqr_fixed/` | main@69c341f | 16:54 (run 2) | stopped by hand, 18 s | **31 Hz** | **bottom row, (75, −129): 12 s** |
 
-Figure: [paths before and after the fix](../../figures/stage5_L2_2026-12-08_before_after_board_fix_paths.png). The left panel is PID unstick, LQR and MPC before the fix; the right panel is the four runs above. The panel titles show only the first run's config; each panel mixes controllers.
-
 **The trap moved from the right wall to the bottom row.**
 - **Before the fix**: LQR and PID never got past (129, −20). MPC did get past, and in the bottom row it stopped only at x = 11 (14 s). It ran through x = 70–125 without stopping.
 - **After the fix**: LQR (both runs) and MPC got past the right wall. All three then stopped in the bottom row at **x = 73–76** and **x = 95–120**:
@@ -116,7 +112,7 @@ Camera fixed: main with #96, `exposure:=150`, `c922_setup` ran. Ball state at 60
 | 172311 (run 2) | **goal 17.4 s** | 28 | 26 | 5.3 / 48.0 | 2 s |
 | 172349 (run 3) | **goal 21.4 s** | 43 | 30 | 5.7 / 54.5 | 3 s, 2 s at (−78, −60) |
 
-[Paths](../../figures/stage5_L2_2026-12-08_lqr_qint_paths.png). All three paths are continuous into the cup: largest step 9–11 mm per frame at about 300 mm/s, and no phantom-ball jump.
+All three paths are continuous into the cup: largest step 9–11 mm per frame at about 300 mm/s, and no phantom-ball jump.
 
 - **First LQR goals on L2.** With `q_int` 0, LQR got stuck for 59 s at the right wall before the board fix, and in the bottom row after it.
 - The integral builds up the push on a stuck ball, up to the 4.58° limit, and gets it over the steps. That includes the lower-left wall tip, which held every controller on 2026-12-07; here it held run 3 for only 2 s.
@@ -139,8 +135,6 @@ Camera fixed: main with #96, `exposure:=150`, `c922_setup` ran. Ball state at 60
 | 180807 (run 1) | **goal 17.8 s** | 26 | 24 | 6.1 / 47.1 | 1 s | 4.0 % |
 | 180851 (run 2) | **goal 26.7 s** | 36 | 33 | 9.1 / 41.6 | 4 s, 2 s at (−79, −57) | 7.6 % |
 | 180939 (run 3) | **goal 34.3 s** | 39 | 33 | 10.5 / 92.4 | 7 s, at (28, 79) and (11, 63) | 7.1 % |
-
-[Paths](../../figures/stage5_L2_2026-12-08_mpc_int2_paths.png).
 
 - **First MPC goals on L2 today.**
   - Main MPC (16:28) was held 63 s at the lower-left wall tip.
@@ -166,8 +160,6 @@ Camera fixed: main with #96, `exposure:=150`, `c922_setup` ran. Ball state at 60
 |---|---|---|---|---|---|
 | 181658 (run 1) | stopped by hand, 26 s | 14 | 2.6 / 16.5 | 19 s: 4 s at (88, −128), **15 s at (74, −129)** | 8 mm/s |
 | qint 1–3 (17:22, for comparison) | goal 17.4–21.4 s | 28–43 | 4.4–5.7 / 48–55 | 2–4 s | 61–80 mm/s |
-
-[Run 1](../../figures/stage5_L2_2026-12-08_20261208_181658_robot_lqr_stall_L2_1.png).
 
 **The overshoot is gone.** Max cross-track is 16.5 mm, against 48–55 mm with qint. **But it is held at the bottom-row step, x ≈ 74, the same spot as `mpc_corridor` and `lqr_fixed`.**
 
