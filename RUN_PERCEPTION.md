@@ -48,6 +48,7 @@ Board with all 4 markers under the camera, lights as for the runs. Writes `c922_
 | Lab values | Date | Light | Notes |
 |---|---|---|---|
 | `EXPOSURE=125 GAIN=140 WB=2000` | 2026-12-06 | room lights on, yellow floor | 59.4 fps, red clipped on 0.2% of the floor; ball tracked 95.5% (`p6_check stream`, 120 s) |
+| `EXPOSURE=150 GAIN=140` | 2026-12-08/09 | L2 board | ~59 fps; at 125 the C922 drops to 30 fps on L2 |
 | `EXPOSURE=125 GAIN=255` (WB 4000) | 2026-12-05 | room lights on, old floor | camera 50–55 cm above; 59.4 fps, 4/4 markers ([sweep](docs/figures/c922_sweep_2026-12-05.png)). **Not for the yellow floor**: red clips on 80% of it, ball found 31% |
 
 Yellow floor: GAIN 115 gives 57 fps, GAIN 100 drops to 30 fps; keep GAIN ≥ 130. The sweep holds WB at `--wb` (default 2000).
@@ -63,7 +64,8 @@ C++ tracker + usb_cam in one container (default). `tracker:=py`: old Python trac
 ## 3. Lock the camera (B)
 
 The launch in step 2 does this itself about 4 s after the camera starts, with the lab values above
-(`exposure:=125 gain:=140` are its defaults; other values: `exposure:=... gain:=...`, or `WB=...` in the shell).
+(defaults: `gain:=140`, and `exposure:=` by `level`: 150 on L2, 125 on the others; other values: `exposure:=... gain:=...`,
+or `EXPOSURE` / `GAIN` / `WB` in the shell. An explicit value wins over the level).
 Look for `[c922_setup-N] ~59 fps` in its output; a `WARN` there means 30 fps.
 
 By hand, to try other values while the camera is up:

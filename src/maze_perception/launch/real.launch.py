@@ -5,7 +5,8 @@ tracker:=py: today's layout, the C922 (camera.launch.py) and the Python ball_tra
     ros2 launch maze_perception real.launch.py video_device:=/dev/video2 ball_radius:=0.0125
     ros2 launch maze_perception real.launch.py config:=$HOME/perception_test.yaml   # a trial config
 Either way c922_setup.sh runs a few seconds after the camera starts (camera.launch.py; c922_setup:=false skips it);
-exposure:= and gain:= default to the lab's values (125 / 140), or to EXPOSURE / GAIN from the shell.
+exposure:= and gain:= default to the lab's values, or to EXPOSURE / GAIN from the shell: exposure by level (150 on L2,
+else 125), gain 140.
 """
 
 import importlib.util
