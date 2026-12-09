@@ -96,3 +96,15 @@ Code: `feat/pid-L2-speed-tuning-2026-12-08`@435a9c6. This is the smoother versio
 | Run | Result | Wall contacts | Max cross-track (mm) |
 |---|---|---|---|
 | `073323` (run 1) | goal 22.0 s | 41 | 38.5 |
+
+## `mpc_rho1e3/`: MPC integral with `rho_lin` 1e4 → 1e3 (~08:11)
+
+Code: `feat/mpc-integral-L2-2026-12-08`@4ddf4d6. This is the stall-rule MPC with `max_tilt` 0.08 and the linear corridor-slack weight cut by 10. In MuJoCo L2 that cut the time at the rate limit from 53 to 33 % and the wall contacts from 25 to 15. Logs only, no analysis yet.
+
+There are two starts of run 2. The one at 08:13:13 left logs but no run folder.
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `081136` (run 1) | goal 15.3 s | 26 | 22.1 |
+| `081340` (run 2) | goal 18.2 s | 32 | 39.4 |
+| `081418` (run 3) | goal 28.1 s | 38 | 39.8 |

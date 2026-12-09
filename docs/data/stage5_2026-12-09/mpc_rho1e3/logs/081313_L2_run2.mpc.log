@@ -1,0 +1,7 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-09-08-13-13-475359-ros2-701165
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [mpc_node-1]: process started with pid [701182]
+[mpc_node-1] [INFO] [1796832794.000021817] [maze_mpc_controller]: status: no_state
+[mpc_node-1] [INFO] [1796832794.000897344] [maze_mpc_controller]: mpc: level (failed solves in a row: 0)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [mpc_node-1]: process has finished cleanly [pid 701182]
