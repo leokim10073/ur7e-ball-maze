@@ -49,9 +49,11 @@ def test_straight_line_reaches_end(run):
     assert d[-1] < 0.002
     assert log['cross_track'].max() < 0.015
     # On the way (before goal_tol) a diagonal line stays on the path: the
-    # integrator must not wind up on the look-ahead lead of one axis.
+    # integrator must not wind up on the look-ahead lead of one axis (that
+    # was 38 mm). 5 mm: from rest, kv 0.9 asks more than max_tilt along the
+    # path and the per-axis clip turns the push off the 27 deg line (4 mm).
     k = int(np.argmax(d < 0.02))
-    assert log['cross_track'][:k].max() < 0.003
+    assert log['cross_track'][:k].max() < 0.005
 
 
 def _pid(**kw):

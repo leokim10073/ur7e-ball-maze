@@ -222,8 +222,15 @@ class TipSim(BallSim):
                     self.n = n
 
 
-def _run_tip(pid_params, sim_params, **ref):
+# pid.yaml before 2026-12-08's L2 tuning: slow enough out of the corner that the
+# push direction decides whether the ball gets past the tip
+SLOW = dict(pid={'kv': 0.6}, limits={'max_rate': 0.3}, reference={'v_turn': 0.04, 'a_ref': 0.15})
+
+
+def _run_tip(pid_params, sim_params, slow=False, **ref):
     p = copy.deepcopy(pid_params)
+    for sec, kv in (SLOW.items() if slow else ()):
+        p[sec].update(kv)
     p['reference'].update(ref)
     sim = TipSim.from_params(sim_params, pos0=(-0.110, -0.124), a_step=0.4)
     log = run_closed_loop(PidPathController.from_params(p), sim, PATH_TIP, 15.0)
@@ -233,13 +240,16 @@ def _run_tip(pid_params, sim_params, **ref):
 
 def test_push_at_the_look_ahead_direction_holds_the_ball_at_the_wall_tip(pid_params, sim_params):
     """The push along the path's direction 3 cm ahead turns +x while the ball
-    is still beside the tip: it presses into the tip's end, under the step."""
-    end, beside = _run_tip(pid_params, sim_params, along_lead=0.03, lead_time=0.0)
+    is still beside the tip: it presses into the tip's end, under the step.
+    At the pre-tuning speeds (SLOW): faster out of the corner, the ball now
+    gets past either way."""
+    end, beside = _run_tip(pid_params, sim_params, slow=True, along_lead=0.03, lead_time=0.0)
     assert beside > 6.0
 
 
-def test_push_along_the_balls_own_direction_climbs_past_the_tip(pid_params, sim_params):
-    end, beside = _run_tip(pid_params, sim_params)
+@pytest.mark.parametrize('slow', [True, False])
+def test_push_along_the_balls_own_direction_climbs_past_the_tip(pid_params, sim_params, slow):
+    end, beside = _run_tip(pid_params, sim_params, slow=slow)
     assert end < 0.01 and beside < 4.0
 
 
