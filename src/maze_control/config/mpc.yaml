@@ -64,7 +64,13 @@ maze_mpc_controller:
       v_stall: 0.03               # |v| below this: b builds up [m/s]
       v_hold: 0.06                # |v| below this: b holds [m/s]
       i_decay: 0.3                # faster: b fades with this time constant [s]; 0 = holds
-      rho_lin: 10000.0            # corridor slack, linear (exact penalty) [1/m]
+      # rho_lin 1e4 -> 1e3 on 2026-12-09. The planner's corridors are 0 mm wide in the 40 mm channels
+      # (cell centres, one free row of 5 mm cells), so any offset from the centre line is slack and
+      # the linear penalty drove the command along the rate limit. MuJoCo L2 (sim_floor.yaml, the
+      # same 6 starts): time at the rate limit 53 -> 33 %, wall contacts 25 -> 15, goal 19.4 -> 18.4 s,
+      # solves over the budget 6.1 -> 2.6 %. 0 was calm (5 %) but ~8 s slower: the ball stopped for
+      # seconds near (-0.077, -0.053), once for 77 s. Not yet run on the robot.
+      rho_lin: 1000.0             # corridor slack, linear (exact penalty) [1/m]
       rho_quad: 10000.0           # corridor slack, quadratic; 1e6 made the QP ill-conditioned (22 ms median)
       # Speeds from scripts/compare/sweep_corner_speed.py (20 randomized runs per path, 5 mm corridors, dead time 40-70 ms):
       # 0.2 / 0.08 / 0.3 never left the corridor on line, L, U, an L with a 1 cm chamfer and a 45 deg
