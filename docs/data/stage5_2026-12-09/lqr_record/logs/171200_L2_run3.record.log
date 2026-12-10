@@ -1,0 +1,20 @@
+recording to bags/20261209/lqr_record/L2_run3_20261209_171200: /camera/camera_info /camera/image_raw/compressed /ball/state /perception/board_pose /maze/map /tf_static /maze/path /board/tilt_cmd /board/tilt_state /joint_states
+stdin is not a terminal device. Keyboard handling disabled.[INFO] [1796865121.225510888] [rosbag2_recorder]: Press SPACE for pausing/resuming
+[INFO] [1796865121.259767724] [rosbag2_storage]: Opened database 'bags/20261209/lqr_record/L2_run3_20261209_171200/L2_run3_20261209_171200_0.db3' for READ_WRITE.
+[INFO] [1796865121.260627478] [rosbag2_recorder]: Listening for topics...
+[INFO] [1796865121.260645046] [rosbag2_recorder]: Event publisher thread: Starting
+[INFO] [1796865121.270237727] [rosbag2_recorder]: Subscribed to topic '/perception/board_pose'
+[INFO] [1796865121.277213651] [rosbag2_recorder]: Subscribed to topic '/maze/map'
+[INFO] [1796865121.283005020] [rosbag2_recorder]: Subscribed to topic '/tf_static'
+[INFO] [1796865121.288306684] [rosbag2_recorder]: Subscribed to topic '/camera/image_raw/compressed'
+[INFO] [1796865121.293210572] [rosbag2_recorder]: Subscribed to topic '/camera/camera_info'
+[INFO] [1796865121.298157733] [rosbag2_recorder]: Subscribed to topic '/joint_states'
+[INFO] [1796865121.303554096] [rosbag2_recorder]: Subscribed to topic '/board/tilt_state'
+[INFO] [1796865121.309779793] [rosbag2_recorder]: Subscribed to topic '/ball/state'
+[INFO] [1796865121.309885359] [rosbag2_recorder]: Recording...
+[INFO] [1796865123.410277807] [rosbag2_recorder]: Subscribed to topic '/maze/path'
+[INFO] [1796865123.731642964] [rosbag2_recorder]: Subscribed to topic '/board/tilt_cmd'
+[INFO] [1796865123.731679263] [rosbag2_recorder]: All requested topics are subscribed. Stopping discovery...
+[INFO] [1796865147.840934942] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+[INFO] [1796865147.849226272] [rosbag2_recorder]: Event publisher thread: Exiting
+[INFO] [1796865147.849320812] [rosbag2_recorder]: Recording stopped

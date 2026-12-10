@@ -161,3 +161,15 @@ Each run also has a bag (compressed camera images, ball, tilt, joints, path) and
 | `173025` (L1 run 1) | goal 8.6 s | 9 | 43.1 |
 | `173057` (L1 run 2) | goal 10.6 s | 13 | 57.9 |
 | `173123` (L1 run 3) | goal 8.3 s | 4 | 21.9 |
+
+`lqr_record/`:
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `171105` (L2 run 1) | goal 20.1 s | 47 | 43.8 |
+| `171143` (L2 run 2) | goal 16.8 s | 38 | 19.5 |
+| `171225` (L2 run 3) | goal 22.0 s | 34 | 25.1 |
+| `173157` (L1 run 1) | goal 10.6 s | 7 | 20.5 |
+| `173226` (L1 run 2) | goal 10.2 s | 7 | 38.5 |
+| `173258` (L1 run 3) | goal 10.1 s | 10 | 41.0 |
+| `173551` (L1 run 4) | goal 10.8 s | 8 | 34.2 |
