@@ -80,7 +80,7 @@ def test_camera_launches_run_c922_setup_after_the_camera_starts(name, monkeypatc
     assert perform_substitutions(LaunchContext(), args["c922_setup"].default_value) == "true"
     monkeypatch.delenv("EXPOSURE", raising=False)
     monkeypatch.setenv("GAIN", "200")
-    assert perform_substitutions(LaunchContext(), args["exposure"].default_value) == "125"  # the lab's value
+    assert perform_substitutions(LaunchContext(), args["exposure"].default_value) == "auto"  # by level, below
     assert perform_substitutions(LaunchContext(), args["gain"].default_value) == "200"      # the shell's wins
     assert "c922_setup" in (LAUNCH / name).read_text()
 
@@ -131,3 +131,28 @@ def test_c922_setup_false_adds_nothing(camera_module):
     acts, _ = _scoped_include_setup(camera_module, {"c922_setup": "false", "video_device": "/dev/video6",
                                      "exposure": "125", "gain": "140"})
     assert acts == []
+
+
+def _setup_env(camera_module, lc):
+    acts, ctx = _scoped_include_setup(camera_module, {"c922_setup": "true", "video_device": "/dev/video6",
+                                                      "gain": "140", **lc})
+    setup = acts[0].event_handler._OnActionEventBase__actions_on_event[0].actions[0]
+    return {perform_substitutions(ctx, k): perform_substitutions(ctx, v) for k, v in setup.additional_env}
+
+
+@pytest.mark.parametrize("level, exposure", [("L1", "125"), ("L2", "150"), ("L3", "125")])
+def test_exposure_auto_follows_the_level(camera_module, level, exposure):
+    """2026-12-09: L2's board is darker; at 125 the C922 drops to 30 fps there, at 150 it keeps ~59 fps.
+    L1 ran at 125 (150 is untested there), so only L2 gets 150."""
+    assert _setup_env(camera_module, {"exposure": "auto", "level": level})["EXPOSURE"] == exposure
+
+
+def test_exposure_auto_without_a_level_is_125(camera_module):
+    """camera.launch.py on its own has no level argument."""
+    assert _setup_env(camera_module, {"exposure": "auto"})["EXPOSURE"] == "125"
+
+
+def test_an_explicit_exposure_wins_over_the_level(camera_module):
+    """exposure:=166 on the command line, or EXPOSURE=166 in the shell (the argument's default)."""
+    assert _setup_env(camera_module, {"exposure": "166", "level": "L2"})["EXPOSURE"] == "166"
+    assert _setup_env(camera_module, {"exposure": "125", "level": "L2"})["EXPOSURE"] == "125"

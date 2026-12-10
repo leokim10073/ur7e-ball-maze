@@ -87,8 +87,8 @@ ros2 run maze_perception c922_setup.sh <dev>                    # third terminal
 ```
 
 `camera.launch.py` and `real.launch.py` run `c922_setup.sh` themselves about 4 s after the camera starts
-(usb_cam resets the controls at every start). `exposure:=` and `gain:=` default to the lab's values (125 / 140,
-`RUN_PERCEPTION.md`), or to `EXPOSURE` / `GAIN` if the shell has them; `WB` and `FOCUS` are the script's
+(usb_cam resets the controls at every start). `exposure:=` and `gain:=` default to the lab's values (exposure by
+`level`: 150 on L2, else 125; gain 140; `RUN_PERCEPTION.md`), or to `EXPOSURE` / `GAIN` if the shell has them; `WB` and `FOCUS` are the script's
 defaults or the environment. Its lines are tagged `[c922_setup-N]` in the launch output; `c922_setup:=false` skips it. Run it by hand only to change the values
 while the camera is up.
 
