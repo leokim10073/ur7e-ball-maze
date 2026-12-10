@@ -4,7 +4,7 @@
 # On the lab machine, inside distrobox ros2:  ln -sf <repo>/docker/lab_run_ctrl.sh ~/run_ctrl.sh
 #   TAG=<name> (env): label robot_<ctrl>_<TAG>_<level>_<run>, out_dir runs/robot_<date>/<ctrl>_<TAG> (A/B variants).
 #   CHECK_ONLY=1 (env): run the pre-run checks below and stop.
-#   RECORD=0 (env): no bag. By default each run records maze_perception's record.sh topics (compressed camera
+#   RECORD=1 (env): record a bag (default: none). The run records maze_perception's record.sh topics (compressed camera
 #     images, /ball/state, tilt, joints, path; ~11 MB/s, does not slow perception: 59 Hz either way, 2026-12-09)
 #     to bags/<date>/<ctrl>[_TAG]/<level>_run<n>_<time>/ (bags/ is git-ignored, outside runs/ so log pushes skip it).
 # Logs: runs/robot_<date>/<ctrl>[_TAG]/logs/<time>_<level>_run<n>.{planner,<ctrl>,report}.log
@@ -77,7 +77,7 @@ NOTES="$BR@$COMMIT${NOTES:+; $NOTES}"
 NOTE_ARG=(-p "notes:='${NOTES//\'/}'")
 
 P4=
-if [ "${RECORD:-1}" != 0 ]; then
+if [ "${RECORD:-0}" != 0 ]; then
     mkdir -p "bags/$DAY/$CTRL$SUF"
     # stdin from /dev/null: a background job that reads the terminal is stopped (SIGTTIN) and never writes the bag
     ros2 run maze_perception record.sh "$DAY/$CTRL$SUF/${LEVEL}_run$RUN" > "$LOG.record.log" 2>&1 < /dev/null &

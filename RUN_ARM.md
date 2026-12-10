@@ -118,8 +118,8 @@ ln -sf "$PWD/docker/lab_run_ctrl.sh" ~/run_ctrl.sh # once: then ~/run_ctrl.sh is
 `WARN: tilt_control is not running`: it halted (freedrive, or going home switched the controller off).
 Go home (§5), then restart terminal A. Output: `runs/robot_<date>/<ctrl>[_<tag>]/`, logs in `logs/`.
 
-Each run also records a bag (camera images compressed, ball, tilt, joints, path; ~11 MB/s, perception
-stays at 59 Hz) to `bags/<date>/<ctrl>[_<tag>]/<level>_run<n>_<time>/`. `RECORD=0` turns it off.
+`RECORD=1` also records a bag of the run (camera images compressed, ball, tilt, joints, path; ~11 MB/s,
+perception stays at 59 Hz) to `bags/<date>/<ctrl>[_<tag>]/<level>_run<n>_<time>/`. Off by default.
 
 ## Stop
 
