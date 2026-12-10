@@ -14,6 +14,18 @@ cd ~/ur7e-ball-maze
 echo $ROS_DOMAIN_ID                     # same in every terminal
 ```
 
+## Build (lab PC)
+
+`~/maze_env.sh` has `export MAZE_NO_SIM=1` (written by `docker/lab_ros2_setup.sh`; add it by hand to an older one).
+It drops the MuJoCo dependencies, so plain colcon builds every robot package:
+
+```bash
+colcon build --symlink-install --packages-select maze_arm_control maze_control maze_perception maze_bringup
+```
+
+Without it, `maze_arm_control` and `maze_bringup` fail with `Failed to find .../maze_sim_nodes/.../package.sh`.
+A new `tilt_control` needs a restart of the launch that runs it (terminal A).
+
 ## 1. Bring up (A, keep open)
 
 ```bash
@@ -56,6 +68,10 @@ ros2 service call /io_and_status_controller/set_speed_slider ur_msgs/srv/SetSpee
 
 Positions = `home_joints` in `tilt_control_real.yaml`: change both together.
 
+The last two lines are optional before a launch that starts `tilt_control` (§6, or `full_chain` in terminal A):
+at start it checks home (within 1° / 5 mm, else `refusing to run`), then activates `forward_velocity_controller`
+itself. `lab_run_ctrl.sh` (§9) sets the slider.
+
 The first switch deactivates `forward_velocity_controller`, and a running `tilt_control` then halts until it is restarted. Switching back does not resume it: restart `tilt_control` after going home (§6, or the launch that runs it).
 
 ## 6. tilt_control (C, gripper closed on the board)
@@ -84,6 +100,23 @@ ros2 run maze_bringup tilt_probe --ros-args -p mode:=sine -p axis:=x -p amplitud
 ```
 
 `axis:=y` for the other axis. Results in `runs/<time>_probe_*`.
+
+## 9. Ball runs: pre-run checks and run (`docker/lab_run_ctrl.sh`)
+
+Terminal A runs `full_chain ... controller:=none` (RUN_PERCEPTION.md), with the arm at home (§5).
+Each run is planner + controller + `run_report`. First it checks three things and refuses to start if one fails:
+1. `forward_velocity_controller` is active (else it switches to it).
+2. `/tilt_control/phase` is `running`.
+3. The speed slider is at 100 % (it sets it).
+
+```bash
+CHECK_ONLY=1 docker/lab_run_ctrl.sh pid L2 1      # checks only, no run
+TAG=<tag> docker/lab_run_ctrl.sh pid L2 1          # <pid|lqr|mpc> <L1|L2> <run#> [notes]
+ln -sf "$PWD/docker/lab_run_ctrl.sh" ~/run_ctrl.sh # once: then ~/run_ctrl.sh is this script
+```
+
+`WARN: tilt_control is not running`: it halted (freedrive, or going home switched the controller off).
+Go home (§5), then restart terminal A. Output: `runs/robot_<date>/<ctrl>[_<tag>]/`, logs in `logs/`.
 
 ## Stop
 
