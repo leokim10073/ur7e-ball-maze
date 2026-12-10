@@ -4,6 +4,9 @@
 # On the lab machine, inside distrobox ros2:  ln -sf <repo>/docker/lab_run_ctrl.sh ~/run_ctrl.sh
 #   TAG=<name> (env): label robot_<ctrl>_<TAG>_<level>_<run>, out_dir runs/robot_<date>/<ctrl>_<TAG> (A/B variants).
 #   CHECK_ONLY=1 (env): run the pre-run checks below and stop.
+#   RECORD=1 (env): record a bag (default: none). The run records maze_perception's record.sh topics (compressed camera
+#     images, /ball/state, tilt, joints, path; ~11 MB/s, does not slow perception: 59 Hz either way, 2026-12-09)
+#     to bags/<date>/<ctrl>[_TAG]/<level>_run<n>_<time>/ (bags/ is git-ignored, outside runs/ so log pushes skip it).
 # Logs: runs/robot_<date>/<ctrl>[_TAG]/logs/<time>_<level>_run<n>.{planner,<ctrl>,report}.log
 # Ctrl-C (or the run ending) stops the planner and the controller too.
 #
@@ -73,20 +76,36 @@ NOTES="$BR@$COMMIT${NOTES:+; $NOTES}"
 # the value is parsed as YAML: quote it so '@', ':' or '#' in it stay text
 NOTE_ARG=(-p "notes:='${NOTES//\'/}'")
 
+P4=
+if [ "${RECORD:-0}" != 0 ]; then
+    mkdir -p "bags/$DAY/$CTRL$SUF"
+    # stdin from /dev/null: a background job that reads the terminal is stopped (SIGTTIN) and never writes the bag
+    ros2 run maze_perception record.sh "$DAY/$CTRL$SUF/${LEVEL}_run$RUN" > "$LOG.record.log" 2>&1 < /dev/null &
+    P4=$!
+    sleep 2  # record.sh lists the topics first; the bag should start before the run
+fi
+
 ros2 launch maze_planning planner.launch.py use_sim_time:=false > "$LOG.planner.log" 2>&1 &
 P1=$!
 ros2 launch maze_control "$CTRL.launch.py" use_sim_time:=false > "$LOG.$CTRL.log" 2>&1 &
 P2=$!
 tail -F -n +1 "$LOG.$CTRL.log" 2>/dev/null | grep --line-buffered -E "status|ERROR|WARN|rror" &
-P3=$(jobs -p %3)
+P3=$(jobs -p %%)  # the pipeline just started (not %3: with the bag recorder it is job 4)
 
 cleanup() {
     kill -TERM -"$P3" 2>/dev/null
     kill -INT -"$P1" -"$P2" 2>/dev/null
     sleep 2
     kill -TERM -"$P1" -"$P2" 2>/dev/null
+    if [ -n "$P4" ]; then
+        # the bag writes its metadata on SIGINT: let it finish (TERM would leave it without metadata.yaml)
+        kill -INT -"$P4" 2>/dev/null
+        for _ in $(seq 20); do kill -0 -"$P4" 2>/dev/null || break; sleep 0.5; done
+        kill -TERM -"$P4" 2>/dev/null
+    fi
     wait 2>/dev/null
     echo "... logs: $LOG.*"
+    [ -n "$P4" ] && echo "... bag: $(sed -n 's/^recording to \([^:]*\):.*/\1/p' "$LOG.record.log")"
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM

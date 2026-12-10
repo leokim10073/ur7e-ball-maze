@@ -73,8 +73,11 @@ if(BUILD_TESTING)
 
   # the node driving the MuJoCo sim (Contract 4 "How to check", tracking, watchdog, reset, pid_node);
   # its own DDS domain, so a sim or the PL5 stand-in running elsewhere cannot answer /board/tilt_cmd
-  find_package(launch_testing_ament_cmake REQUIRED)
-  add_launch_test(test/test_sim_tilt.py TIMEOUT 900 ENV ROS_DOMAIN_ID=79 ROS_LOCALHOST_ONLY=1)
+  # Not where MAZE_NO_SIM=1 (the lab PC): no sim there, see package.xml.
+  if(NOT "$ENV{MAZE_NO_SIM}" STREQUAL "1")
+    find_package(launch_testing_ament_cmake REQUIRED)
+    add_launch_test(test/test_sim_tilt.py TIMEOUT 900 ENV ROS_DOMAIN_ID=79 ROS_LOCALHOST_ONLY=1)
+  endif()
 endif()
 
 ament_package()
