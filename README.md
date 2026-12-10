@@ -16,6 +16,7 @@ EECS C106A / C206A final project. A UR7e holds a maze board by its edge and tilt
 
 - Proposal: [`proposal/206A_Final_Project_Proposal.pdf`](proposal/206A_Final_Project_Proposal.pdf) (source: [`proposal/main.md`](proposal/main.md))
 - Work plan and task status: [GitHub Project board](https://github.com/users/leokim10073/projects/1)
+- Robot session in the lab (home, perception + tilt_control, ball runs): [`RUN.md`](RUN.md)
 
 ## Branches and commits
 
