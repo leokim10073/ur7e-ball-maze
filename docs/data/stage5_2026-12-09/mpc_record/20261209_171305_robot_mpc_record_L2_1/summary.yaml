@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 15.2447
+replans: 24
+cross_track_mean_mm: 5.0369
+cross_track_p95_mm: 20.6879
+cross_track_max_mm: 22.5043
+wall_hits: 32
+min_wall_clearance_mm: -2.9996
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7225
+tracking_ok_pct: 100.0
+state_rate_hz: 59.3709
+state_gap_max_s: 0.032
+state_gaps_over_0.2s: 0
+latency_median_ms: 24.9178
+latency_p95_ms: 36.1863
+end: goal
+label: robot_mpc_record_L2_1
+level: L2
+platform: robot
+controller: mpc
+controller_config: mpc.yaml
+run: 1
+start_offset_mm:
+- 0.0
+- 0.0
+notes: fix/lab-build-without-sim-2026-12-09@a7ca002
+date: '2026-12-09 17:13:05'

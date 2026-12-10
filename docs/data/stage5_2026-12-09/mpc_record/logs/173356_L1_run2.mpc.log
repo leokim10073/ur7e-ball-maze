@@ -1,0 +1,32 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-09-17-33-58-455720-ros2-958742
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [mpc_node-1]: process started with pid [958761]
+[mpc_node-1] [INFO] [1796866439.014743859] [maze_mpc_controller]: new route (plan 1): 176 points, 0.809 m, 27 corridors
+[mpc_node-1] [INFO] [1796866439.024173724] [maze_mpc_controller]: status: tracking
+[mpc_node-1] [INFO] [1796866439.024569407] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796866439.991425178] [maze_mpc_controller]: solve time: median 2.9 ms, max 6.4 ms (last 60)
+[mpc_node-1] [INFO] [1796866440.783752952] [maze_mpc_controller]: new route (plan 2): 156 points, 0.714 m, 27 corridors
+[mpc_node-1] [INFO] [1796866440.992855556] [maze_mpc_controller]: solve time: median 3.2 ms, max 7.3 ms (last 120)
+[mpc_node-1] [INFO] [1796866441.992361780] [maze_mpc_controller]: solve time: median 3.3 ms, max 8.5 ms (last 180)
+[mpc_node-1] [INFO] [1796866442.032641171] [maze_mpc_controller]: new route (plan 3): 152 points, 0.692 m, 26 corridors
+[mpc_node-1] [INFO] [1796866442.785947220] [maze_mpc_controller]: new route (plan 4): 135 points, 0.614 m, 24 corridors
+[mpc_node-1] [INFO] [1796866442.992772483] [maze_mpc_controller]: solve time: median 3.3 ms, max 8.6 ms (last 240)
+[mpc_node-1] [INFO] [1796866443.994403768] [maze_mpc_controller]: solve time: median 3.5 ms, max 8.6 ms (last 300)
+[mpc_node-1] [INFO] [1796866444.200747836] [maze_mpc_controller]: new route (plan 5): 123 points, 0.563 m, 21 corridors
+[mpc_node-1] [INFO] [1796866444.637685314] [maze_mpc_controller]: new route (plan 6): 119 points, 0.552 m, 15 corridors
+[mpc_node-1] [INFO] [1796866444.994939748] [maze_mpc_controller]: solve time: median 3.7 ms, max 11.7 ms (last 360)
+[mpc_node-1] [INFO] [1796866445.084139377] [maze_mpc_controller]: new route (plan 7): 113 points, 0.518 m, 18 corridors
+[mpc_node-1] [INFO] [1796866445.513642076] [maze_mpc_controller]: new route (plan 8): 100 points, 0.453 m, 20 corridors
+[mpc_node-1] [INFO] [1796866445.991804765] [maze_mpc_controller]: solve time: median 3.8 ms, max 11.8 ms (last 420)
+[mpc_node-1] [INFO] [1796866446.035349484] [maze_mpc_controller]: new route (plan 9): 95 points, 0.430 m, 18 corridors
+[mpc_node-1] [INFO] [1796866446.992007905] [maze_mpc_controller]: solve time: median 3.5 ms, max 11.8 ms (last 480)
+[mpc_node-1] [INFO] [1796866447.993953625] [maze_mpc_controller]: solve time: median 3.6 ms, max 11.8 ms (last 540)
+[mpc_node-1] [INFO] [1796866448.264199210] [maze_mpc_controller]: new route (plan 10): 59 points, 0.277 m, 7 corridors
+[mpc_node-1] [INFO] [1796866448.996999055] [maze_mpc_controller]: solve time: median 3.6 ms, max 11.8 ms (last 600)
+[mpc_node-1] [INFO] [1796866449.532227945] [maze_mpc_controller]: new route (plan 11): 25 points, 0.109 m, 4 corridors
+[mpc_node-1] [INFO] [1796866449.990644764] [maze_mpc_controller]: solve time: median 3.5 ms, max 11.8 ms (last 600)
+[mpc_node-1] [INFO] [1796866450.605169862] [maze_mpc_controller]: status: reached
+[mpc_node-1] [INFO] [1796866450.852642863] [maze_mpc_controller]: status: done
+[mpc_node-1] [INFO] [1796866450.852933771] [maze_mpc_controller]: mpc: level (failed solves in a row: 0)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [mpc_node-1]: process has finished cleanly [pid 958761]

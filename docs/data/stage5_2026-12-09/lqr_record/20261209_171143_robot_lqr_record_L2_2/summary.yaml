@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 16.7504
+replans: 26
+cross_track_mean_mm: 4.3152
+cross_track_p95_mm: 15.1002
+cross_track_max_mm: 19.533
+wall_hits: 38
+min_wall_clearance_mm: -4.0975
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7205
+tracking_ok_pct: 100.0
+state_rate_hz: 59.3645
+state_gap_max_s: 0.036
+state_gaps_over_0.2s: 0
+latency_median_ms: 25.3689
+latency_p95_ms: 35.557
+end: goal
+label: robot_lqr_record_L2_2
+level: L2
+platform: robot
+controller: lqr
+controller_config: lqr.yaml
+run: 2
+start_offset_mm:
+- 0.0
+- 0.0
+notes: fix/lab-build-without-sim-2026-12-09@a7ca002
+date: '2026-12-09 17:11:43'

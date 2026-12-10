@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 12.5951
+replans: 19
+cross_track_mean_mm: 4.836
+cross_track_p95_mm: 14.7499
+cross_track_max_mm: 23.2571
+wall_hits: 39
+min_wall_clearance_mm: -3.159
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7503
+tracking_ok_pct: 100.0
+state_rate_hz: 59.4405
+state_gap_max_s: 0.02
+state_gaps_over_0.2s: 0
+latency_median_ms: 24.8234
+latency_p95_ms: 35.0277
+end: goal
+label: robot_pid_record_L2_3
+level: L2
+platform: robot
+controller: pid
+controller_config: pid.yaml
+run: 3
+start_offset_mm:
+- 0.0
+- 0.0
+notes: fix/lab-build-without-sim-2026-12-09@a7ca002
+date: '2026-12-09 17:09:24'
