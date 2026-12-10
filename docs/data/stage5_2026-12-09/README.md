@@ -173,3 +173,15 @@ Each run also has a bag (compressed camera images, ball, tilt, joints, path) and
 | `173226` (L1 run 2) | goal 10.2 s | 7 | 38.5 |
 | `173258` (L1 run 3) | goal 10.1 s | 10 | 41.0 |
 | `173551` (L1 run 4) | goal 10.8 s | 8 | 34.2 |
+
+`mpc_record/`:
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `171305` (L2 run 1) | goal 15.2 s | 32 | 22.5 |
+| `171411` (L2 run 2) | goal 20.0 s | 45 | 43.2 |
+| `171547` (L2 run 3) | goal 16.6 s | 37 | 37.5 |
+| `172901` (L2 run 4) | goal 13.1 s | 27 | 35.7 |
+| `173338` (L1 run 1) | goal 11.2 s | 13 | 50.0 |
+| `173410` (L1 run 2) | goal 11.9 s | 12 | 25.8 |
+| `173443` (L1 run 3) | goal 11.0 s | 7 | 24.7 |

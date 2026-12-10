@@ -1,0 +1,32 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-09-17-12-49-352942-ros2-941120
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [planner-1]: process started with pid [941145]
+[planner-1] [INFO] [1796865169.910621504] [planner]: map from 'cad:L2': 60 x 60 cells
+[planner-1] [INFO] [1796865169.943611340] [planner]: plan 1: 243 poses, 28 corridors (1 lead-in), 1.148 m
+[planner-1] [INFO] [1796865171.431403982] [planner]: plan 2: 239 poses, 28 corridors (1 lead-in), 1.127 m
+[planner-1] [INFO] [1796865171.867308795] [planner]: plan 3: 223 poses, 28 corridors (1 lead-in), 1.048 m
+[planner-1] [INFO] [1796865172.354817459] [planner]: plan 4: 205 poses, 28 corridors (1 lead-in), 0.958 m
+[planner-1] [INFO] [1796865172.791446720] [planner]: plan 5: 193 poses, 25 corridors (1 lead-in), 0.903 m
+[planner-1] [INFO] [1796865173.241892294] [planner]: plan 6: 186 poses, 25 corridors (1 lead-in), 0.868 m
+[planner-1] [INFO] [1796865173.673804082] [planner]: plan 7: 174 poses, 25 corridors (1 lead-in), 0.808 m
+[planner-1] [INFO] [1796865174.124932871] [planner]: plan 8: 164 poses, 25 corridors (1 lead-in), 0.758 m
+[planner-1] [INFO] [1796865174.558559982] [planner]: plan 9: 156 poses, 25 corridors (1 lead-in), 0.718 m
+[planner-1] [INFO] [1796865174.995542027] [planner]: plan 10: 147 poses, 24 corridors (1 lead-in), 0.673 m
+[planner-1] [INFO] [1796865175.695892099] [planner]: plan 11: 136 poses, 22 corridors (1 lead-in), 0.623 m
+[planner-1] [INFO] [1796865176.123369354] [planner]: plan 12: 126 poses, 22 corridors (1 lead-in), 0.574 m
+[planner-1] [INFO] [1796865176.646432953] [planner]: plan 13: 115 poses, 22 corridors (1 lead-in), 0.520 m
+[planner-1] [INFO] [1796865177.083213403] [planner]: plan 14: 104 poses, 20 corridors (1 lead-in), 0.470 m
+[planner-1] [INFO] [1796865177.558106514] [planner]: plan 15: 100 poses, 19 corridors (1 lead-in), 0.450 m
+[planner-1] [INFO] [1796865177.983498677] [planner]: plan 16: 93 poses, 19 corridors (0 lead-in), 0.417 m
+[planner-1] [INFO] [1796865178.412665662] [planner]: plan 17: 91 poses, 19 corridors (1 lead-in), 0.403 m
+[planner-1] [INFO] [1796865179.239521312] [planner]: plan 18: 83 poses, 16 corridors (1 lead-in), 0.374 m
+[planner-1] [INFO] [1796865179.814502416] [planner]: plan 19: 70 poses, 16 corridors (1 lead-in), 0.308 m
+[planner-1] [INFO] [1796865180.262995811] [planner]: plan 20: 59 poses, 16 corridors (1 lead-in), 0.249 m
+[planner-1] [INFO] [1796865182.215223118] [planner]: plan 21: 22 poses, 5 corridors (1 lead-in), 0.095 m
+[planner-1] [INFO] [1796865182.651486312] [planner]: plan 22: 20 poses, 6 corridors (0 lead-in), 0.079 m
+[planner-1] [INFO] [1796865183.985499902] [planner]: plan 23: 9 poses, 2 corridors (1 lead-in), 0.032 m
+[planner-1] [INFO] [1796865184.706271457] [planner]: plan 24: 10 poses, 3 corridors (1 lead-in), 0.040 m
+[planner-1] [INFO] [1796865185.180867235] [planner]: plan 25: 7 poses, 2 corridors (1 lead-in), 0.023 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[planner-1] [INFO] [1796865185.436350641] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [planner-1]: process has finished cleanly [pid 941145]
