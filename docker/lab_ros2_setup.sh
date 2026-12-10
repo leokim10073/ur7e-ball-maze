@@ -47,6 +47,8 @@ cat > "$ENV_FILE" <<EOF
 # Written by $REPO/docker/lab_ros2_setup.sh. Source in every terminal inside distrobox ros2.
 source /opt/ros/humble/setup.bash
 export PYTHONPATH="$PYLIBS\${PYTHONPATH:+:\$PYTHONPATH}"
+# no MuJoCo here: package.xml drops the sim dependencies, so colcon builds maze_arm_control and maze_bringup
+export MAZE_NO_SIM=1
 if [ -f "$REPO/install/setup.bash" ]; then source "$REPO/install/setup.bash"; fi
 EOF
 

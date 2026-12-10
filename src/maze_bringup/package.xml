@@ -7,7 +7,8 @@
   <maintainer email="leotcchen@berkeley.edu">Leo Chen</maintainer>
   <license>MIT</license>
 
-  <exec_depend>maze_sim_bringup</exec_depend>
+  <!-- for sim:=true. Off where MAZE_NO_SIM=1 (the lab PC, ~/maze_env.sh), which has no maze_sim_nodes. -->
+  <exec_depend condition="$MAZE_NO_SIM != 1">maze_sim_bringup</exec_depend>
   <exec_depend>maze_perception</exec_depend>
   <exec_depend>maze_cad_map</exec_depend>
   <exec_depend>maze_planning</exec_depend>

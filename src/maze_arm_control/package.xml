@@ -26,8 +26,10 @@
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>launch_testing_ament_cmake</test_depend>
   <test_depend>yaml_cpp_vendor</test_depend>
-  <test_depend>maze_sim_bringup</test_depend>
-  <test_depend>maze_sim_description</test_depend>
+  <!-- the MuJoCo sim test (test_sim_tilt.py). Off where MAZE_NO_SIM=1 (the lab PC, ~/maze_env.sh): no
+       maze_sim_nodes there, and colcon would not build this package with an unbuilt dependency. -->
+  <test_depend condition="$MAZE_NO_SIM != 1">maze_sim_bringup</test_depend>
+  <test_depend condition="$MAZE_NO_SIM != 1">maze_sim_description</test_depend>
   <test_depend>maze_control</test_depend>
   <test_depend>maze_arm</test_depend>
 
