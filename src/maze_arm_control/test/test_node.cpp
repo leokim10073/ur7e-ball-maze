@@ -11,6 +11,7 @@
 
 #include "maze_arm_control/so3.hpp"
 #include "test_support.hpp"
+#include "std_msgs/msg/string.hpp"
 #include "tilt_control_node.hpp"
 
 using maze_arm_control::Joints;
@@ -120,6 +121,9 @@ protected:
     state_sub = helper->create_subscription<maze_interfaces::msg::BoardTilt>(
       "/board/tilt_state", rclcpp::QoS(1).best_effort(),
       [this](const maze_interfaces::msg::BoardTilt & m) {tilt_state = m;});
+    phase_sub = helper->create_subscription<std_msgs::msg::String>(
+      "/tilt_control/phase", rclcpp::QoS(1).reliable().transient_local(),
+      [this](const std_msgs::msg::String & m) {phase = m.data;});
     exec.add_node(arm);
     exec.add_node(node);
     exec.add_node(helper);
@@ -158,6 +162,8 @@ protected:
   rclcpp::Publisher<maze_interfaces::msg::BoardTilt>::SharedPtr cmd_pub;
   rclcpp::Subscription<maze_interfaces::msg::BoardTilt>::SharedPtr state_sub;
   std::optional<maze_interfaces::msg::BoardTilt> tilt_state;
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr phase_sub;
+  std::string phase;  // the last /tilt_control/phase
 };
 
 }  // namespace
@@ -321,4 +327,35 @@ TEST_F(NodeTest, HaltsWhenVelocityControllerGoesAway)
   arm->states["forward_velocity_controller"] = "inactive";  // e.g. controller_stopper on the robot
   run(1.3, Eigen::Vector2d(0.03, 0.0));
   EXPECT_EQ(node->phase(), TiltControlNode::Phase::kHalted);
+}
+
+TEST_F(NodeTest, PublishesItsPhase)
+{
+  // /tilt_control/phase, latched: run_ctrl.sh checks for "running" before a run (2026-12-09: a run
+  // started with tilt_control halted, and the board stayed level).
+  start(test_support::home_joints());
+  run(0.3, Eigen::Vector2d(0.0, 0.0));
+  ASSERT_EQ(node->phase(), TiltControlNode::Phase::kRunning);
+  EXPECT_EQ(phase, "running");
+  arm->states["forward_velocity_controller"] = "inactive";  // freedrive, or going home
+  run(1.2, Eigen::Vector2d(0.0, 0.0));
+  ASSERT_EQ(node->phase(), TiltControlNode::Phase::kHalted);
+  EXPECT_EQ(phase, "halted");
+  // a late subscriber still gets the current phase
+  std::string late;
+  auto late_sub = helper->create_subscription<std_msgs::msg::String>(
+    "/tilt_control/phase", rclcpp::QoS(1).reliable().transient_local(),
+    [&late](const std_msgs::msg::String & m) {late = m.data;});
+  run(0.2);
+  EXPECT_EQ(late, "halted");
+}
+
+TEST_F(NodeTest, PublishesFailedWhenItRefuses)
+{
+  Joints q = test_support::home_joints();
+  q[4] += 0.05;
+  start(q);
+  run(0.3);
+  ASSERT_EQ(node->phase(), TiltControlNode::Phase::kFailed);
+  EXPECT_EQ(phase, "failed");
 }

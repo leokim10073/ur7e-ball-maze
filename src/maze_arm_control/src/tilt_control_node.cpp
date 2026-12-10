@@ -152,6 +152,8 @@ TiltControlNode::TiltControlNode(const rclcpp::NodeOptions & options)
 
   vel_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>(topic_vel, 10);
   state_pub_ = create_publisher<maze_interfaces::msg::BoardTilt>(topic_state, rclcpp::QoS(1).best_effort());
+  phase_pub_ = create_publisher<std_msgs::msg::String>("~/phase", rclcpp::QoS(1).reliable().transient_local());
+  publish_phase();
   joint_sub_ = create_subscription<sensor_msgs::msg::JointState>(
     topic_joints, rclcpp::SensorDataQoS(),
     [this](const sensor_msgs::msg::JointState & m) {on_joint_state(m);});
@@ -233,7 +235,7 @@ void TiltControlNode::on_reset_done()
   }
   RCLCPP_INFO(get_logger(), "sim reset: checking the controllers, then resync");
   publish_velocity(Joints::Zero());
-  phase_ = Phase::kSwitch;
+  set_phase(Phase::kSwitch);
 }
 
 void TiltControlNode::on_joint_state(const sensor_msgs::msg::JointState & msg)
@@ -317,10 +319,33 @@ void TiltControlNode::resync(const char * why)
     ref_->value().x() / kDeg, ref_->value().y() / kDeg);
 }
 
+void TiltControlNode::set_phase(Phase phase)
+{
+  if (phase == phase_) {
+    return;
+  }
+  phase_ = phase;
+  publish_phase();
+}
+
+void TiltControlNode::publish_phase()
+{
+  std_msgs::msg::String msg;
+  switch (phase_) {
+    case Phase::kWaitState: msg.data = "wait_state"; break;
+    case Phase::kCheckHome: msg.data = "check_home"; break;
+    case Phase::kSwitch: msg.data = "switch"; break;
+    case Phase::kRunning: msg.data = "running"; break;
+    case Phase::kHalted: msg.data = "halted"; break;
+    case Phase::kFailed: msg.data = "failed"; break;
+  }
+  phase_pub_->publish(msg);
+}
+
 void TiltControlNode::fail(const std::string & why)
 {
   publish_velocity(Joints::Zero());
-  phase_ = Phase::kFailed;
+  set_phase(Phase::kFailed);
   RCLCPP_ERROR(get_logger(), "refusing to run: %s", why.c_str());  // main() exits on failed()
 }
 
@@ -355,7 +380,7 @@ void TiltControlNode::on_timer()
   switch (phase_) {
     case Phase::kWaitState:
       if (fresh) {
-        phase_ = Phase::kCheckHome;
+        set_phase(Phase::kCheckHome);
         check_home();
       }
       return;
@@ -409,7 +434,7 @@ void TiltControlNode::check_home()
   }
   RCLCPP_INFO(get_logger(), "at home (%.2f mm, %.3f deg off); switching controllers", c.pos_err * 1e3,
     c.rot_err / kDeg);
-  phase_ = Phase::kSwitch;
+  set_phase(Phase::kSwitch);
   request_switch();
 }
 
@@ -481,7 +506,7 @@ void TiltControlNode::on_list(const ListControllers::Response & res)
 void TiltControlNode::start_running()
 {
   publish_velocity(Joints::Zero());
-  phase_ = Phase::kRunning;
+  set_phase(Phase::kRunning);
   commanding_ = false;
   warned_ = false;
   last_poll_ = now_steady();
@@ -507,7 +532,7 @@ void TiltControlNode::poll_controller()
         }
       }
       publish_velocity(Joints::Zero());
-      phase_ = Phase::kHalted;
+      set_phase(Phase::kHalted);
       RCLCPP_ERROR(get_logger(), "'%s' is no longer active: halted until restart (or /sim/reset_done)",
         velocity_controller_.c_str());
     });
