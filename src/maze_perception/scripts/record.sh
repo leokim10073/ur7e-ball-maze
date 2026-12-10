@@ -17,7 +17,9 @@ else
   echo "no /camera/image_raw/compressed: recording raw images (big)" >&2
   topics+=(/camera/image_raw)
 fi
-for t in /joint_states /board/tilt_cmd /board/tilt_state /maze/path; do
+# the velocity commands tilt_control sends and the speed scaling: for the vibration analysis (2026-12-10)
+for t in /joint_states /board/tilt_cmd /board/tilt_state /maze/path /forward_velocity_controller/commands \
+    /speed_scaling_state_broadcaster/speed_scaling; do
   grep -qx "$t" <<<"$present" && topics+=("$t")
 done
 

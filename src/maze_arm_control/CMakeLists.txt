@@ -47,7 +47,8 @@ add_executable(tilt_control src/tilt_control_main.cpp)
 target_link_libraries(tilt_control maze_arm_control_node)
 install(TARGETS tilt_control DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/plot_tilt_run.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/plot_tilt_run.py scripts/fake_controller_manager.py scripts/replay_preroll.py
+  scripts/replay_tilt_control.sh DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
