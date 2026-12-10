@@ -136,3 +136,28 @@ The same L1 board as on 12-07, after the L2 sets. Run folders and logs carry `_L
 | `082934` (run 1) | goal 7.5 s | 6 | 32.4 |
 | `082950` (run 2) | goal 7.7 s | 5 | 14.0 |
 | `083006` (run 3) | goal 7.0 s | 6 | 16.8 |
+
+## `*_record/`: the three controllers on main, L2 then L1, each run recorded (~17:07–17:36)
+
+Code: `fix/lab-build-without-sim-2026-12-09`@a7ca002. This is main de82273 (#110 exposure by level, #111 pre-run checks) plus the lab build fix and per-run bag recording.
+- PID: PR #101 (`kv` 0.9, `max_rate` 0.4, `v_ref` 0.15).
+- LQR: stall integrator (`v_stall` 0.05, `v_hold` 0.10).
+- MPC: `rho_lin` 1e3, `max_tilt` 0.08.
+- Exposure came from the level: 150 on L2, 125 on L1.
+
+Runs were started with `TAG=record ~/run_ctrl.sh <ctrl> <level> <n>` (`docker/lab_run_ctrl.sh`). Logs only, no analysis yet.
+
+Each run also has a bag (compressed camera images, ball, tilt, joints, path) and an mp4 with the path and ball trail drawn on the camera image. These stay off git: `bags/20261209/<ctrl>_record/` on the lab PC, about 200–270 MB per bag and 3–6 MB per video.
+- MPC L2 run 3: the recorder died at the end because the disk quota was full. Its `metadata.yaml` was rebuilt with `ros2 bag reindex`, and the bag covers the whole run.
+- MPC L2 run 4: its bag has every topic except the camera images (0 messages), so it has no video.
+
+`pid_record/`:
+
+| Run | Result | Wall contacts | Max cross-track (mm) |
+|---|---|---|---|
+| `170757` (L2 run 1) | goal 13.8 s | 39 | 18.4 |
+| `170847` (L2 run 2) | goal 13.6 s | 40 | 26.4 |
+| `170924` (L2 run 3) | goal 12.6 s | 39 | 23.3 |
+| `173025` (L1 run 1) | goal 8.6 s | 9 | 43.1 |
+| `173057` (L1 run 2) | goal 10.6 s | 13 | 57.9 |
+| `173123` (L1 run 3) | goal 8.3 s | 4 | 21.9 |
