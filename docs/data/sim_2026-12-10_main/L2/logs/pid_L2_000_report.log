@@ -1,0 +1,33 @@
+[INFO] [1796943100.995508622] [run_report]: waiting for /maze/map and a new route
+[INFO] [1796943100.996344334] [run_report]: map cad:L2: goal (-0.041, 0.041) r 17 mm, 13 CAD walls
+[INFO] [1796943103.262644169] [run_report]: run started (plan 1)
+[INFO] [1796943122.673800129] [run_report]: run ended (goal), written to /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/runs/sim_main_20261210_L2/pid/20261210_145202_pid_L2_000:
+  success: True
+  time_to_goal_s: 19.382
+  replans: 17
+  cross_track_mean_mm: 2.608
+  cross_track_p95_mm: 5.116
+  cross_track_max_mm: 7.611
+  wall_hits: 17
+  min_wall_clearance_mm: -0.581
+  wall_hits_truth: 16
+  min_wall_clearance_truth_mm: -0.017
+  corridor_excursion_max_mm: 7.350
+  max_tilt_cmd_deg: 4.584
+  max_tilt_state_deg: 4.795
+  tracking_ok_pct: 100.000
+  state_rate_hz: 62.390
+  state_gap_max_s: 0.018
+  state_gaps_over_0.2s: 0
+  latency_median_ms: 16.000
+  latency_p95_ms: 20.000
+  end: goal
+  label: pid_L2_000
+  level: L2
+  platform: sim
+  controller: pid
+  controller_config: /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/pid.yaml
+  run: 0
+  start_offset_mm: [0.0, 0.0]
+  notes: 
+  date: 2026-12-10 14:52:02

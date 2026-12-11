@@ -1,0 +1,64 @@
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-10-14-54-15-859678-leo-System-Product-Name-3421326
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [mpc_node-1]: process started with pid [3421364]
+[mpc_node-1] [INFO] [1796943256.439179276] [maze_mpc_controller]: new route (plan 1): 241 points, 1.139 m, 27 corridors
+[mpc_node-1] [INFO] [1796943257.190922975] [maze_mpc_controller]: status: no_state
+[mpc_node-1] [INFO] [1796943257.191343081] [maze_mpc_controller]: mpc: level (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943257.209968201] [maze_mpc_controller]: status: tracking
+[mpc_node-1] [INFO] [1796943257.210413824] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943257.869872419] [maze_mpc_controller]: solve time: median 5.7 ms, max 10.5 ms (last 41)
+[mpc_node-1] [INFO] [1796943258.226781501] [maze_mpc_controller]: new route (plan 2): 216 points, 1.014 m, 28 corridors
+[mpc_node-1] [INFO] [1796943258.661558196] [maze_mpc_controller]: new route (plan 3): 202 points, 0.944 m, 28 corridors
+[mpc_node-1] [INFO] [1796943258.866721592] [maze_mpc_controller]: solve time: median 5.6 ms, max 10.6 ms (last 101)
+[mpc_node-1] [WARN] [1796943259.779762189] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943259.793901592] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943259.873657762] [maze_mpc_controller]: solve time: median 5.9 ms, max 12.7 ms (last 161)
+[mpc_node-1] [INFO] [1796943259.932499185] [maze_mpc_controller]: new route (plan 4): 175 points, 0.815 m, 25 corridors
+[mpc_node-1] [INFO] [1796943260.577128732] [maze_mpc_controller]: new route (plan 5): 153 points, 0.705 m, 25 corridors
+[mpc_node-1] [WARN] [1796943260.829185903] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943260.840862672] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943260.868181880] [maze_mpc_controller]: solve time: median 5.7 ms, max 14.1 ms (last 221)
+[mpc_node-1] [WARN] [1796943261.196337339] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943261.206696045] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943261.223436481] [maze_mpc_controller]: new route (plan 6): 141 points, 0.650 m, 22 corridors
+[mpc_node-1] [INFO] [1796943261.870129111] [maze_mpc_controller]: solve time: median 6.1 ms, max 14.1 ms (last 281)
+[mpc_node-1] [WARN] [1796943262.760383326] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943262.771691810] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796943262.813450491] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943262.825490329] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943262.872674448] [maze_mpc_controller]: solve time: median 6.2 ms, max 14.1 ms (last 341)
+[mpc_node-1] [WARN] [1796943263.780477559] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943263.795111888] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943263.871964566] [maze_mpc_controller]: solve time: median 6.6 ms, max 15.0 ms (last 401)
+[mpc_node-1] [WARN] [1796943264.046868844] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943264.061802084] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943264.872806313] [maze_mpc_controller]: solve time: median 6.7 ms, max 15.6 ms (last 461)
+[mpc_node-1] [WARN] [1796943265.048979878] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943265.058869806] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [WARN] [1796943265.279861332] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943265.289810286] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943265.864291221] [maze_mpc_controller]: solve time: median 6.6 ms, max 17.0 ms (last 521)
+[mpc_node-1] [WARN] [1796943266.749428366] [maze_mpc_controller]: mpc: fallback (failed solves in a row: 1)
+[mpc_node-1] [INFO] [1796943266.760241189] [maze_mpc_controller]: mpc: ok (failed solves in a row: 0)
+[mpc_node-1] [INFO] [1796943266.868457433] [maze_mpc_controller]: solve time: median 6.5 ms, max 17.0 ms (last 581)
+[mpc_node-1] [INFO] [1796943267.870681402] [maze_mpc_controller]: solve time: median 6.4 ms, max 17.0 ms (last 600)
+[mpc_node-1] [INFO] [1796943268.301482586] [maze_mpc_controller]: status: reached
+[mpc_node-1] [INFO] [1796943268.528055020] [maze_mpc_controller]: status: done
+[mpc_node-1] [INFO] [1796943268.528289999] [maze_mpc_controller]: mpc: level (failed solves in a row: 0)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [mpc_node-1]: sending signal 'SIGINT' to process[mpc_node-1]
+[mpc_node-1] Traceback (most recent call last):
+[mpc_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/mpc_node", line 33, in <module>
+[mpc_node-1]     sys.exit(load_entry_point('maze-control', 'console_scripts', 'mpc_node')())
+[mpc_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/mpc/node.py", line 107, in main
+[mpc_node-1]     run(MpcNode, args)
+[mpc_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 146, in run
+[mpc_node-1]     node.destroy_node()
+[mpc_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1685, in destroy_node
+[mpc_node-1]     self.destroy_publisher(self._publishers[0])
+[mpc_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1565, in destroy_publisher
+[mpc_node-1]     publisher.destroy()
+[mpc_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 99, in destroy
+[mpc_node-1]     self.__publisher.destroy_when_not_in_use()
+[mpc_node-1] KeyboardInterrupt
+[ERROR] [mpc_node-1]: process has died [pid 3421364, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/mpc_node --ros-args -r __node:=maze_mpc_controller --params-file /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/mpc.yaml --params-file /tmp/launch_params_y68svxmy'].

@@ -1,0 +1,23 @@
+waiting for the sim and tilt_control (log: /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/runs/sim_main_20261210_L2/logs/chain.log)
+[1/5] pid offset (+0.0, +0.0) mm: goal 19.38 s wall hits 16 (truth) 17 (perception), replans 17  [25 s wall]
+[1/5] lqr offset (+0.0, +0.0) mm: goal 12.66 s wall hits 4 (truth) 4 (perception), replans 6  [18 s wall]
+[1/5] mpc offset (+0.0, +0.0) mm: goal 11.71 s wall hits 0 (truth) 0 (perception), replans 0  [17 s wall]
+[2/5] pid offset (+2.0, -0.7) mm: goal 15.31 s wall hits 23 (truth) 26 (perception), replans 17  [21 s wall]
+[2/5] lqr offset (+2.0, -0.7) mm: goal 11.85 s wall hits 4 (truth) 4 (perception), replans 6  [17 s wall]
+[2/5] mpc offset (+2.0, -0.7) mm: goal 11.72 s wall hits 1 (truth) 1 (perception), replans 3  [17 s wall]
+[3/5] pid offset (+1.1, -0.4) mm: goal 14.57 s wall hits 10 (truth) 11 (perception), replans 12  [20 s wall]
+[3/5] lqr offset (+1.1, -0.4) mm: goal 13.61 s wall hits 6 (truth) 7 (perception), replans 7  [19 s wall]
+[3/5] mpc offset (+1.1, -0.4) mm: goal 12.13 s wall hits 2 (truth) 2 (perception), replans 5  [18 s wall]
+[4/5] pid offset (-1.5, +0.8) mm: timeout  wall hits 2 (truth) 2 (perception), replans 2  [95 s wall]
+[4/5] lqr offset (-1.5, +0.8) mm: goal 14.15 s wall hits 6 (truth) 6 (perception), replans 7  [19 s wall]
+[4/5] mpc offset (-1.5, +0.8) mm: goal 11.39 s wall hits 0 (truth) 0 (perception), replans 0  [17 s wall]
+[5/5] pid offset (-2.3, +1.5) mm: goal 13.93 s wall hits 22 (truth) 23 (perception), replans 17  [19 s wall]
+[5/5] lqr offset (-2.3, +1.5) mm: goal 11.80 s wall hits 4 (truth) 4 (perception), replans 6  [17 s wall]
+[5/5] mpc offset (-2.3, +1.5) mm: goal 11.27 s wall hits 0 (truth) 1 (perception), replans 3  [17 s wall]
+| Platform | Level | Controller | Config | Goal / runs | Time mean ± std (s) | Time median (s) | Wall hits / run, sim truth | Wall hits / run, perception | Max corridor excursion (mm) | Max tilt cmd (°) | Replans / run |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| sim | L2 | pid | pid.yaml | 4 / 5 (80%) | 15.80 ± 2.46 | 14.94 | 14.6 ± 8.8 | 15.8 ± 9.6 | 5.9 | 4.6 | 13.0 |
+| sim | L2 | lqr | lqr.yaml | 5 / 5 (100%) | 12.82 ± 1.05 | 12.66 | 4.8 ± 1.1 | 5.0 ± 1.4 | 5.3 | 4.5 | 6.4 |
+| sim | L2 | mpc | mpc.yaml | 5 / 5 (100%) | 11.64 ± 0.33 | 11.71 | 0.6 ± 0.9 | 0.8 ± 0.8 | 3.8 | 4.6 | 2.2 |
+
+15 runs -> /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/runs/sim_main_20261210_L2

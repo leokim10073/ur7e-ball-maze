@@ -1,0 +1,27 @@
+date: '2026-12-10 14:51:35'
+commit: ee70941
+level: L2
+runs: 5
+seed: 1
+jitter_mm: 3.0
+timeout_s: 90.0
+sim_config: maze_sim_description/config/sim.yaml
+controllers:
+  pid: pid.yaml
+  lqr: lqr.yaml
+  mpc: mpc.yaml
+controller_config_paths:
+  pid: /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/pid.yaml
+  lqr: /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/lqr.yaml
+  mpc: /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/mpc.yaml
+start_offsets_mm:
+- - 0.0
+  - 0.0
+- - 2.043
+  - -0.657
+- - 1.08
+  - -0.361
+- - -1.485
+  - 0.776
+- - -2.297
+  - 1.474

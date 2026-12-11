@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 8.12
+replans: 4
+cross_track_mean_mm: 2.382
+cross_track_p95_mm: 6.0495
+cross_track_max_mm: 7.9721
+wall_hits: 1
+min_wall_clearance_mm: -0.058
+wall_hits_truth: 1
+min_wall_clearance_truth_mm: -0.0026
+corridor_excursion_max_mm: 4.9155
+max_tilt_cmd_deg: 4.4264
+max_tilt_state_deg: 4.5238
+tracking_ok_pct: 100.0
+state_rate_hz: 62.2535
+state_gap_max_s: 0.028
+state_gaps_over_0.2s: 0
+latency_median_ms: 16.0
+latency_p95_ms: 20.0
+end: goal
+label: lqr_L1_003
+level: L1
+platform: sim
+controller: lqr
+controller_config: /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/lqr.yaml
+run: 3
+start_offset_mm:
+- -1.485
+- 0.776
+notes: ''
+date: '2026-12-10 14:50:40'

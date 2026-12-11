@@ -1,0 +1,30 @@
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-10-14-49-14-288371-leo-System-Product-Name-3412839
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [lqr_node-1]: process started with pid [3412840]
+[lqr_node-1] [INFO] [1796942954.848864710] [maze_lqr_controller]: LQR gain per axis: pos=0.441, vel=0.185, tilt=0.013, int=0.794, u_prev=0.223
+[lqr_node-1] [INFO] [1796942954.853706867] [maze_lqr_controller]: new path: 177 points, 0.815 m
+[lqr_node-1] [INFO] [1796942954.860512858] [maze_lqr_controller]: status: no_state
+[lqr_node-1] [INFO] [1796942954.885049706] [maze_lqr_controller]: status: tracking
+[lqr_node-1] [INFO] [1796942957.361170736] [maze_lqr_controller]: new path: 123 points, 0.563 m
+[lqr_node-1] [INFO] [1796942958.016280343] [maze_lqr_controller]: new path: 117 points, 0.534 m
+[lqr_node-1] [INFO] [1796942961.585520586] [maze_lqr_controller]: new path: 29 points, 0.127 m
+[lqr_node-1] [INFO] [1796942962.533274613] [maze_lqr_controller]: status: reached
+[lqr_node-1] [INFO] [1796942962.682339300] [maze_lqr_controller]: status: done
+[lqr_node-1] [INFO] [1796942962.816246866] [maze_lqr_controller]: new path: 5 points, 0.012 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [lqr_node-1]: sending signal 'SIGINT' to process[lqr_node-1]
+[lqr_node-1] Traceback (most recent call last):
+[lqr_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/lqr_node", line 33, in <module>
+[lqr_node-1]     sys.exit(load_entry_point('maze-control', 'console_scripts', 'lqr_node')())
+[lqr_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/lqr/node.py", line 22, in main
+[lqr_node-1]     run(LqrNode, args)
+[lqr_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 146, in run
+[lqr_node-1]     node.destroy_node()
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1691, in destroy_node
+[lqr_node-1]     self.destroy_service(self._services[0])
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1615, in destroy_service
+[lqr_node-1]     service.destroy()
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/service.py", line 93, in destroy
+[lqr_node-1]     self.__service.destroy_when_not_in_use()
+[lqr_node-1] KeyboardInterrupt
+[ERROR] [lqr_node-1]: process has died [pid 3412840, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/lqr_node --ros-args -r __node:=maze_lqr_controller --params-file /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/lqr.yaml --params-file /tmp/launch_params_f2mtbcto'].

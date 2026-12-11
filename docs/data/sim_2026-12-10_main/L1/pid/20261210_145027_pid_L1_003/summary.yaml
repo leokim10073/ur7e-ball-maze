@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 8.118
+replans: 8
+cross_track_mean_mm: 2.4284
+cross_track_p95_mm: 5.9695
+cross_track_max_mm: 9.1433
+wall_hits: 6
+min_wall_clearance_mm: -0.2485
+wall_hits_truth: 5
+min_wall_clearance_truth_mm: -0.0723
+corridor_excursion_max_mm: 5.6894
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7759
+tracking_ok_pct: 100.0
+state_rate_hz: 62.3921
+state_gap_max_s: 0.018
+state_gaps_over_0.2s: 0
+latency_median_ms: 16.0
+latency_p95_ms: 20.0
+end: goal
+label: pid_L1_003
+level: L1
+platform: sim
+controller: pid
+controller_config: /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/pid.yaml
+run: 3
+start_offset_mm:
+- -1.485
+- 0.776
+notes: ''
+date: '2026-12-10 14:50:27'

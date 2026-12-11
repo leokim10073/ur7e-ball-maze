@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 11.72
+replans: 3
+cross_track_mean_mm: 1.2663
+cross_track_p95_mm: 3.1201
+cross_track_max_mm: 4.3471
+wall_hits: 1
+min_wall_clearance_mm: 0.1092
+wall_hits_truth: 1
+min_wall_clearance_truth_mm: 0.2562
+corridor_excursion_max_mm: 3.6456
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.6849
+tracking_ok_pct: 100.0
+state_rate_hz: 62.3292
+state_gap_max_s: 0.032
+state_gaps_over_0.2s: 0
+latency_median_ms: 16.0
+latency_p95_ms: 22.0
+end: goal
+label: mpc_L2_001
+level: L2
+platform: sim
+controller: mpc
+controller_config: /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/mpc.yaml
+run: 1
+start_offset_mm:
+- 2.043
+- -0.657
+notes: ''
+date: '2026-12-10 14:53:32'

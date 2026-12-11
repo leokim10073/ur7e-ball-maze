@@ -1,0 +1,48 @@
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-10-14-49-53-497971-leo-System-Product-Name-3413966
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [lqr_node-1]: process started with pid [3413967]
+[lqr_node-1] [INFO] [1796942993.772912800] [maze_lqr_controller]: LQR gain per axis: pos=0.441, vel=0.185, tilt=0.013, int=0.794, u_prev=0.223
+[lqr_node-1] [INFO] [1796942993.779044825] [maze_lqr_controller]: new path: 178 points, 0.816 m
+[lqr_node-1] [INFO] [1796942993.784815425] [maze_lqr_controller]: status: no_state
+[lqr_node-1] [INFO] [1796942993.800002986] [maze_lqr_controller]: status: tracking
+[lqr_node-1] [INFO] [1796942996.283014244] [maze_lqr_controller]: new path: 123 points, 0.563 m
+[lqr_node-1] [INFO] [1796942996.729706210] [maze_lqr_controller]: new path: 117 points, 0.539 m
+[lqr_node-1] [INFO] [1796942997.834284018] [maze_lqr_controller]: new path: 96 points, 0.438 m
+[lqr_node-1] [INFO] [1796943001.548857605] [maze_lqr_controller]: status: reached
+[lqr_node-1] [INFO] [1796943001.717035639] [maze_lqr_controller]: status: done
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [lqr_node-1]: sending signal 'SIGINT' to process[lqr_node-1]
+[lqr_node-1] Traceback (most recent call last):
+[lqr_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 142, in run
+[lqr_node-1]     rclpy.spin(node)
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+[lqr_node-1]     executor.spin_once()
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 808, in spin_once
+[lqr_node-1]     self._spin_once_impl(timeout_sec)
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 805, in _spin_once_impl
+[lqr_node-1]     raise handler.exception()
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/task.py", line 272, in _execute_coroutine_step
+[lqr_node-1]     result = coro.send(None)
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 478, in handler
+[lqr_node-1]     arg = take_from_wait_list(entity)
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 400, in _take_subscription
+[lqr_node-1]     msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+[lqr_node-1] RuntimeError: Unable to convert call argument to Python object (compile in debug mode for details)
+[lqr_node-1] 
+[lqr_node-1] During handling of the above exception, another exception occurred:
+[lqr_node-1] 
+[lqr_node-1] Traceback (most recent call last):
+[lqr_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/lqr_node", line 33, in <module>
+[lqr_node-1]     sys.exit(load_entry_point('maze-control', 'console_scripts', 'lqr_node')())
+[lqr_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/lqr/node.py", line 22, in main
+[lqr_node-1]     run(LqrNode, args)
+[lqr_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 146, in run
+[lqr_node-1]     node.destroy_node()
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1687, in destroy_node
+[lqr_node-1]     self.destroy_subscription(self._subscriptions[0])
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1583, in destroy_subscription
+[lqr_node-1]     subscription.destroy()
+[lqr_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/subscription.py", line 80, in destroy
+[lqr_node-1]     self.handle.destroy_when_not_in_use()
+[lqr_node-1] KeyboardInterrupt
+[ERROR] [lqr_node-1]: process has died [pid 3413967, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/lqr_node --ros-args -r __node:=maze_lqr_controller --params-file /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/lqr.yaml --params-file /tmp/launch_params_f22msiok'].

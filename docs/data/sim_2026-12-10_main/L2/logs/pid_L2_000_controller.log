@@ -1,0 +1,42 @@
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-10-14-51-42-846385-leo-System-Product-Name-3417344
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [pid_node-1]: process started with pid [3417352]
+[pid_node-1] [INFO] [1796943103.335309770] [maze_pid_controller]: new path: 242 points, 1.141 m
+[pid_node-1] [INFO] [1796943103.350099872] [maze_pid_controller]: status: no_state
+[pid_node-1] [INFO] [1796943103.355970204] [maze_pid_controller]: status: tracking
+[pid_node-1] [INFO] [1796943106.035591336] [maze_pid_controller]: new path: 186 points, 0.870 m
+[pid_node-1] [INFO] [1796943106.472005966] [maze_pid_controller]: new path: 174 points, 0.810 m
+[pid_node-1] [INFO] [1796943107.542090219] [maze_pid_controller]: new path: 148 points, 0.680 m
+[pid_node-1] [INFO] [1796943109.174459328] [maze_pid_controller]: new path: 141 points, 0.651 m
+[pid_node-1] [INFO] [1796943109.624371663] [maze_pid_controller]: new path: 130 points, 0.596 m
+[pid_node-1] [INFO] [1796943110.947151723] [maze_pid_controller]: new path: 107 points, 0.481 m
+[pid_node-1] [INFO] [1796943113.126161919] [maze_pid_controller]: new path: 106 points, 0.477 m
+[pid_node-1] [INFO] [1796943113.606781676] [maze_pid_controller]: new path: 103 points, 0.464 m
+[pid_node-1] [INFO] [1796943114.041919995] [maze_pid_controller]: new path: 94 points, 0.423 m
+[pid_node-1] [INFO] [1796943114.498750328] [maze_pid_controller]: new path: 92 points, 0.408 m
+[pid_node-1] [INFO] [1796943114.990549628] [maze_pid_controller]: new path: 91 points, 0.403 m
+[pid_node-1] [INFO] [1796943115.631363754] [maze_pid_controller]: new path: 83 points, 0.373 m
+[pid_node-1] [INFO] [1796943116.118336695] [maze_pid_controller]: new path: 71 points, 0.313 m
+[pid_node-1] [INFO] [1796943116.609376949] [maze_pid_controller]: new path: 62 points, 0.268 m
+[pid_node-1] [INFO] [1796943117.152529044] [maze_pid_controller]: new path: 58 points, 0.249 m
+[pid_node-1] [INFO] [1796943121.742435342] [maze_pid_controller]: new path: 10 points, 0.040 m
+[pid_node-1] [INFO] [1796943122.316989345] [maze_pid_controller]: status: reached
+[pid_node-1] [INFO] [1796943122.318338321] [maze_pid_controller]: new path: 6 points, 0.021 m
+[pid_node-1] [INFO] [1796943122.747959153] [maze_pid_controller]: status: done
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [pid_node-1]: sending signal 'SIGINT' to process[pid_node-1]
+[pid_node-1] Traceback (most recent call last):
+[pid_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/pid_node", line 33, in <module>
+[pid_node-1]     sys.exit(load_entry_point('maze-control', 'console_scripts', 'pid_node')())
+[pid_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 151, in main
+[pid_node-1]     run(PidNode, args)
+[pid_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 146, in run
+[pid_node-1]     node.destroy_node()
+[pid_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1691, in destroy_node
+[pid_node-1]     self.destroy_service(self._services[0])
+[pid_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1615, in destroy_service
+[pid_node-1]     service.destroy()
+[pid_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/service.py", line 93, in destroy
+[pid_node-1]     self.__service.destroy_when_not_in_use()
+[pid_node-1] KeyboardInterrupt
+[ERROR] [pid_node-1]: process has died [pid 3417352, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/pid_node --ros-args -r __node:=maze_pid_controller --params-file /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/pid.yaml --params-file /tmp/launch_params_z754xz1s'].

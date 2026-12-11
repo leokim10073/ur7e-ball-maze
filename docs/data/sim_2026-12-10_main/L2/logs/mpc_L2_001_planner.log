@@ -1,0 +1,13 @@
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-10-14-53-20-361420-leo-System-Product-Name-3419893
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [planner-1]: process started with pid [3419895]
+[planner-1] [INFO] [1796943200.414456713] [planner]: map from 'cad:L2': 60 x 60 cells
+[planner-1] [INFO] [1796943200.415110816] [planner]: plan 1: 241 poses, 27 corridors (0 lead-in), 1.139 m
+[planner-1] [INFO] [1796943204.414793789] [planner]: plan 2: 151 poses, 25 corridors (1 lead-in), 0.695 m
+[planner-1] [INFO] [1796943204.880585643] [planner]: plan 3: 141 poses, 22 corridors (1 lead-in), 0.650 m
+[planner-1] [INFO] [1796943205.648819227] [planner]: plan 4: 120 poses, 22 corridors (1 lead-in), 0.546 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [planner-1]: sending signal 'SIGINT' to process[planner-1]
+[planner-1] [INFO] [1796943212.377411176] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner-1] [INFO] [1796943212.378364550] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [planner-1]: process has finished cleanly [pid 3419895]

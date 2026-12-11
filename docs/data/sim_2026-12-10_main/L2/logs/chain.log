@@ -1,0 +1,875 @@
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-10-14-51-35-148831-leo-System-Product-Name-3416892
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [ros2_control_node-2]: process started with pid [3416942]
+[INFO] [robot_state_publisher-1]: process started with pid [3416940]
+[INFO] [spawner-3]: process started with pid [3416944]
+[INFO] [spawner-4]: process started with pid [3416946]
+[INFO] [pose_relay-5]: process started with pid [3416948]
+[INFO] [sim_tools-6]: process started with pid [3416950]
+[INFO] [gripper-7]: process started with pid [3416952]
+[INFO] [wait_sim_reset-8]: process started with pid [3416954]
+[robot_state_publisher-1] [INFO] [1796943095.663026315] [robot_state_publisher]: got segment base
+[robot_state_publisher-1] [INFO] [1796943095.663077103] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-1] [INFO] [1796943095.663080424] [robot_state_publisher]: got segment base_link_inertia
+[robot_state_publisher-1] [INFO] [1796943095.663082450] [robot_state_publisher]: got segment flange
+[robot_state_publisher-1] [INFO] [1796943095.663084324] [robot_state_publisher]: got segment forearm_link
+[robot_state_publisher-1] [INFO] [1796943095.663086274] [robot_state_publisher]: got segment ft_frame
+[robot_state_publisher-1] [INFO] [1796943095.663088048] [robot_state_publisher]: got segment shoulder_link
+[robot_state_publisher-1] [INFO] [1796943095.663090001] [robot_state_publisher]: got segment tool0
+[robot_state_publisher-1] [INFO] [1796943095.663091779] [robot_state_publisher]: got segment upper_arm_link
+[robot_state_publisher-1] [INFO] [1796943095.663093572] [robot_state_publisher]: got segment world
+[robot_state_publisher-1] [INFO] [1796943095.663095288] [robot_state_publisher]: got segment wrist_1_link
+[robot_state_publisher-1] [INFO] [1796943095.663097053] [robot_state_publisher]: got segment wrist_2_link
+[robot_state_publisher-1] [INFO] [1796943095.663098819] [robot_state_publisher]: got segment wrist_3_link
+[ros2_control_node-2] [0m[INFO] [1796943095.684730873] [controller_manager]: Subscribing to '~/robot_description' topic for robot description file.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.685700370] [controller_manager]: update rate is 500 Hz[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.685717956] [controller_manager]: Overruns handling is : enabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.685727210] [controller_manager]: Spawning controller_manager RT thread with scheduler priority: 50[0m
+[ros2_control_node-2] [33m[WARN] [1796943095.685810790] [controller_manager]: Could not enable FIFO RT scheduling policy: with error number <1>(Operation not permitted). See [https://control.ros.org/master/doc/ros2_control/controller_manager/doc/userdoc.html] for details on how to enable realtime scheduling.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.695993899] [controller_manager]: Received robot description file.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.696187775] [resource_manager]: Loading hardware 'MujocoSystem' [0m
+[ros2_control_node-2] [0m[INFO] [1796943095.699323461] [resource_manager]: Initialize hardware 'MujocoSystem' [0m
+[ros2_control_node-2] [0m[INFO] [1796943095.699388602] [MujocoSystemInterface]: Loading 'mujoco_model' from: '/home/leo/.ros/maze_sim/scene.xml'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.699428331] [MujocoSystemInterface]: Loading PID config from file: '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_bringup/share/maze_sim_bringup/config/mujoco_pids.yaml'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.699437822] [MujocoSystemInterface]: Constructing node and executor...[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.707693409] [MujocoSystemInterface]: Executor thread started.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.707725323] [MujocoSimulation]: Running the simulation at 100.00 percent speed[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.707734886] [MujocoSimulation]: Running in HEADLESS mode.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.707739643] [MujocoSimulation]: Scanning plugin libraries...[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.707910730] [MujocoSimulation]: Initializing simulation...[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.712200598] [MujocoSimulation]: Sim ready, continuing initialization...[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.712228050] [MujocoSimulation]: Constructing clock publisher.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.714256614] [MujocoSimulation]: Created reset_world service at: /mujoco_ros2_control_node/reset_world[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.714875566] [MujocoSimulation]: Created set_pause service at: /mujoco_ros2_control_node/set_pause[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.715478102] [MujocoSimulation]: Created step_simulation service at: /mujoco_ros2_control_node/step_simulation[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.716095768] [MujocoSimulation]: Created set_free_joint_state service at: /mujoco_ros2_control_node/set_free_joint_state[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.716105084] [MujocoSimulation]: Loading model...[0m
+[spawner-3] [INFO] [1796943095.841249225] [spawner_joint_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
+[spawner-4] [INFO] [1796943095.848490182] [spawner_forward_velocity_controller]: waiting for service /controller_manager/list_controllers to become available...
+[ros2_control_node-2] [0m[INFO] [1796943095.849673740] [MujocoSystemInterface]: Constructing publishers.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.850876889] [MujocoSystemInterface]: Registering actuators.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.850895417] [MujocoSystemInterface]: override_start_position_file not passed. Loading initial positions from ros2_control xacro.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.850899407] [MujocoSystemInterface]: Registering MuJoCo actuator 'shoulder_pan_joint' for joint 'shoulder_pan_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.852600932] [MujocoSystemInterface]: Registering MuJoCo actuator 'shoulder_lift_joint' for joint 'shoulder_lift_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.854644062] [MujocoSystemInterface]: Registering MuJoCo actuator 'elbow_joint' for joint 'elbow_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.855618608] [MujocoSystemInterface]: Registering MuJoCo actuator 'wrist_1_joint' for joint 'wrist_1_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.856471875] [MujocoSystemInterface]: Registering MuJoCo actuator 'wrist_2_joint' for joint 'wrist_2_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.857328116] [MujocoSystemInterface]: Registering MuJoCo actuator 'wrist_3_joint' for joint 'wrist_3_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858212509] [MujocoSystemInterface]: Registering MuJoCo actuator 'gripper_left_finger_joint' for joint 'gripper_left_finger_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858231048] [MujocoSystemInterface]: MuJoCo joint 'gripper_right_finger_joint' has no associated actuator. Registering as a passive joint.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858240323] [MujocoSystemInterface]: Applying initial keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858342273] [MujocoSystemInterface]: Registering joints and sensors.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858350894] [MujocoSystemInterface]: Registering joints...[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858393844] [MujocoSystemInterface]: Found the actuator 'shoulder_pan_joint' for joint 'shoulder_pan_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858409568] [MujocoSystemInterface]: Found the actuator 'shoulder_lift_joint' for joint 'shoulder_lift_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858417337] [MujocoSystemInterface]: Found the actuator 'elbow_joint' for joint 'elbow_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858424178] [MujocoSystemInterface]: Found the actuator 'wrist_1_joint' for joint 'wrist_1_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858430499] [MujocoSystemInterface]: Found the actuator 'wrist_2_joint' for joint 'wrist_2_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858436978] [MujocoSystemInterface]: Found the actuator 'wrist_3_joint' for joint 'wrist_3_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858443141] [MujocoSystemInterface]: Found the actuator 'gripper_left_finger_joint' for joint 'gripper_left_finger_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.858449298] [MujocoSystemInterface]: Using MuJoCo position actuator for the joint : 'gripper_left_finger_joint'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.859242278] [MujocoSimulation]: Starting the MuJoCo physics thread...[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.859689748] [MujocoSystemInterface]: Found 'mujoco_plugins' parameter with the following plugins: camera_plugin, free_joint_state_publisher, grasp_weld[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.861668482] [mujoco_ros2_control_node]: CameraPlugin initializing cameras...[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.861707605] [mujoco_ros2_control_node]: Publishing camera data at rate 66.666667 per second.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.861804774] [mujoco_ros2_control_node]: Adding camera: 'overhead_camera'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.861818430] [mujoco_ros2_control_node]:     policy: 'streaming'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.861827281] [mujoco_ros2_control_node]:     frame_name: 'camera_optical_frame'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.861835966] [mujoco_ros2_control_node]:     info_topic: '/camera/camera_info'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.861843734] [mujoco_ros2_control_node]:     image_topic: '/camera/image_raw'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.861851833] [mujoco_ros2_control_node]:     depth_topic: '/sim/camera/depth'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.879506026] [MujocoSystemInterface]: Successfully loaded and initialized plugin: camera_plugin[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.884210195] [mujoco_ros2_control_node.free_joint_state_publisher]: FreeJointStatePublisherPlugin initialized: publishing 2 free-joint bodies to '/sim/free_joint_states' at 100.0 Hz in the 'world' frame.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.884233941] [MujocoSystemInterface]: Successfully loaded and initialized plugin: free_joint_state_publisher[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.893384051] [mujoco_ros2_control_node]: GraspWeldPlugin: grasp weld follows gripper_left_finger_joint[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.893443228] [MujocoSystemInterface]: Successfully loaded and initialized plugin: grasp_weld[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.893639696] [MujocoSystemInterface]: on_init complete.[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.893684547] [resource_manager]: Successful initialization of hardware 'MujocoSystem'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.893748030] [resource_manager]: 'configure' hardware 'MujocoSystem' [0m
+[ros2_control_node-2] [0m[INFO] [1796943095.893753109] [resource_manager]: Successful 'configure' of hardware 'MujocoSystem'[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.893757916] [resource_manager]: 'activate' hardware 'MujocoSystem' [0m
+[ros2_control_node-2] [0m[INFO] [1796943095.893760467] [MujocoSystemInterface]: Activating MuJoCo hardware interface and starting Simulate threads...[0m
+[ros2_control_node-2] [0m[INFO] [1796943095.893764893] [resource_manager]: Successful 'activate' of hardware 'MujocoSystem'[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.057651744] [mujoco_ros2_control_node]: Initializing rendering for cameras (using GLFW)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.057862248] [mujoco_ros2_control_node]: Starting the camera rendering loop, publishing at 66.666667 Hz[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.093842834] [mujoco_ros2_control_node]: Resized offscreen buffer to 1280 x 720[0m
+[spawner-3] [INFO] [1796943096.097101598] [spawner_joint_state_broadcaster]: [96mSetting controller param "params_file" to "['/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_bringup/share/maze_sim_bringup/config/controllers.yaml']" for [1mjoint_state_broadcaster[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.101190716] [controller_manager]: Loading controller 'joint_state_broadcaster'[0m
+[spawner-4] [INFO] [1796943096.107725335] [spawner_forward_velocity_controller]: [96mSetting controller param "params_file" to "['/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_bringup/share/maze_sim_bringup/config/controllers.yaml']" for [1mforward_velocity_controller[0m
+[spawner-3] [INFO] [1796943096.109975468] [spawner_joint_state_broadcaster]: [94mLoaded [1mjoint_state_broadcaster[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.110847178] [controller_manager]: Configuring controller 'joint_state_broadcaster'[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.110928644] [joint_state_broadcaster]: Publishing state interfaces defined in 'joints' and 'interfaces' parameters.[0m
+[ros2_control_node-2] [33m[WARN] [1796943096.110956008] [joint_state_broadcaster]: Mapping from 'position' to interface 'position' will not be done, because 'position' is defined in 'interface' parameter.[0m
+[ros2_control_node-2] [33m[WARN] [1796943096.110985206] [joint_state_broadcaster]: Mapping from 'velocity' to interface 'velocity' will not be done, because 'velocity' is defined in 'interface' parameter.[0m
+[ros2_control_node-2] [33m[WARN] [1796943096.110994973] [joint_state_broadcaster]: Mapping from 'effort' to interface 'effort' will not be done, because 'effort' is defined in 'interface' parameter.[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.114130261] [controller_manager]: Loading controller 'forward_velocity_controller'[0m
+[spawner-4] [INFO] [1796943096.124298894] [spawner_forward_velocity_controller]: [94mLoaded [1mforward_velocity_controller[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.126933108] [controller_manager]: Configuring controller 'forward_velocity_controller'[0m
+[spawner-3] [INFO] [1796943096.127359376] [spawner_joint_state_broadcaster]: [92mConfigured and activated [1mjoint_state_broadcaster[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.127941295] [forward_velocity_controller]: configure successful[0m
+[spawner-3] [INFO] [1796943096.133973966] [spawner_joint_state_broadcaster]: [96mSetting controller param "params_file" to "['/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_bringup/share/maze_sim_bringup/config/controllers.yaml']" for [1mscaled_joint_trajectory_controller[0m
+[spawner-4] [INFO] [1796943096.136492173] [spawner_forward_velocity_controller]: [96mSetting controller param "params_file" to "['/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_bringup/share/maze_sim_bringup/config/controllers.yaml']" for [1mforward_position_controller[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.138519524] [controller_manager]: Loading controller 'scaled_joint_trajectory_controller'[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.146661096] [scaled_joint_trajectory_controller]: No scaling interface set. This controller will not use speed scaling.[0m
+[ros2_control_node-2] [33m[WARN] [1796943096.147977051] [scaled_joint_trajectory_controller]: [Deprecated]: "allow_nonzero_velocity_at_trajectory_end" is set to true. The default behavior will change to false.[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.149350635] [controller_manager]: Loading controller 'forward_position_controller'[0m
+[spawner-3] [INFO] [1796943096.149952423] [spawner_joint_state_broadcaster]: [94mLoaded [1mscaled_joint_trajectory_controller[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.154955850] [controller_manager]: Configuring controller 'scaled_joint_trajectory_controller'[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.155109362] [scaled_joint_trajectory_controller]: No specific joint names are used for command interfaces. Using 'joints' parameter.[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.155132040] [scaled_joint_trajectory_controller]: Command interfaces are [position] and state interfaces are [position velocity].[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.155159547] [scaled_joint_trajectory_controller]: Using 'splines' interpolation method.[0m
+[spawner-4] [INFO] [1796943096.155435015] [spawner_forward_velocity_controller]: [94mLoaded [1mforward_position_controller[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.155956272] [scaled_joint_trajectory_controller]: Controller state will be published at 100.00 Hz.[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.157467929] [scaled_joint_trajectory_controller]: Action status changes will be monitored at 20.00 Hz.[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.163868877] [controller_manager]: Configuring controller 'forward_position_controller'[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.164511309] [forward_position_controller]: configure successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.166946997] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.166962593] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.166965417] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.166968579] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.166970823] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.166973110] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[spawner-3] [INFO] [1796943096.169762094] [spawner_joint_state_broadcaster]: [92mConfigured and activated [1mscaled_joint_trajectory_controller[0m
+[spawner-3] [INFO] [1796943096.174351917] [spawner_joint_state_broadcaster]: [96mSetting controller param "params_file" to "['/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_bringup/share/maze_sim_bringup/config/controllers.yaml']" for [1mgripper_controller[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.178344046] [controller_manager]: Loading controller 'gripper_controller'[0m
+[spawner-3] [INFO] [1796943096.188312146] [spawner_joint_state_broadcaster]: [94mLoaded [1mgripper_controller[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.188447979] [controller_manager]: Configuring controller 'gripper_controller'[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.188826317] [gripper_controller]: configure successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.191185711] [MujocoSystemInterface]: Joint gripper_left_finger_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.191218738] [gripper_controller]: activate successful[0m
+[spawner-3] [INFO] [1796943096.193947553] [spawner_joint_state_broadcaster]: [92mConfigured and activated [1mgripper_controller[0m
+[INFO] [spawner-4]: process has finished cleanly [pid 3416946]
+[INFO] [spawner-3]: process has finished cleanly [pid 3416944]
+[ros2_control_node-2] [0m[INFO] [1796943096.404991062] [controller_manager]: Switch controller timeout is set to 0, using default 1s![0m
+[ros2_control_node-2] [0m[INFO] [1796943096.405482155] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.405526559] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.405540347] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.405552421] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.405563305] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.405607519] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.462797970] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.463977312] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.467880549] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.467951084] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.467976322] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.467997765] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.468018312] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943096.468037391] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.490698713] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[sim_tools-6] [INFO] [1796943097.526452992] [sim_tools]: start-up reset done
+[INFO] [wait_sim_reset-8]: process has finished cleanly [pid 3416954]
+[INFO] [launch.user]: /sim/reset_done: starting perception and tilt_control
+[INFO] [cad_map-9]: process started with pid [3417178]
+[INFO] [ball_tracker_cpp-10]: process started with pid [3417180]
+[INFO] [tilt_control-11]: process started with pid [3417182]
+[ball_tracker_cpp-10] [INFO] [1796943097.706767872] [ball_tracker]: ball radius 12.5 mm (ball_radius parameter)
+[tilt_control-11] [INFO] [1796943097.708605921] [tilt_control]: home board center (0.7612, 0.0022, 0.4070) m; waiting for joint states
+[ball_tracker_cpp-10] [INFO] [1796943097.710549888] [ball_tracker]: ball_tracker on /camera/image_raw, ArUco DICT_4X4_50, 4 marker ids, min_markers 3
+[tilt_control-11] [INFO] [1796943097.753650632] [tilt_control]: at home (0.00 mm, 0.000 deg off); switching controllers
+[ros2_control_node-2] [0m[INFO] [1796943097.845291345] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845312853] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845315373] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845317474] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845320741] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845322394] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845325502] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845327936] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845330492] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845332609] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845334710] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845336764] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943097.845368966] [forward_velocity_controller]: activate successful[0m
+[tilt_control-11] [INFO] [1796943097.848716777] [tilt_control]: resync (start): reference from measured tilt (0.00, 0.00) deg
+[tilt_control-11] [INFO] [1796943097.848751569] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [WARN] [1796943097.853671438] [tilt_control]: holding the arm (zero velocities): no tilt_cmd yet
+[ball_tracker_cpp-10] [INFO] [1796943097.858517545] [ball_tracker]: maze map 'cad:L2': 719 wall cells
+[cad_map-9] [INFO] [1796943097.869041262] [cad_map]: published cad:L2 from /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/maze_CAD/scripts: 60 x 60 cells of 5 mm, start (-0.123, 0.123), goal (-0.041, 0.041) r 0.017, 0 trap holes
+[tilt_control-11] [INFO] [1796943098.123468639] [tilt_control]: resync (commands resumed): reference from measured tilt (0.52, 0.22) deg
+[ros2_control_node-2] [0m[INFO] [1796943098.127138478] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.127197883] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.127214726] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.127228462] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.127241455] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.127253593] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.181554278] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.181761767] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.182853954] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.182875381] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.182880481] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.182884323] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.182917673] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.182921266] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943098.182957904] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943098.853907259] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943099.189373416] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189406221] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189413538] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189419334] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189424893] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189429997] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189437816] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189444039] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189449412] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189455063] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189460390] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189465538] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.189515674] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943099.204571171] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943099.205191042] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943099.208952031] [tilt_control]: resync (start): reference from measured tilt (0.06, 0.02) deg
+[tilt_control-11] [INFO] [1796943099.208982521] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943099.209156645] [tilt_control]: resync (commands resumed): reference from measured tilt (0.07, 0.03) deg
+[ball_tracker_cpp-10] [INFO] [1796943107.712448107] [ball_tracker]: 61.7 frames/s (wall clock), board found in 100%, 9.0 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943107.712486230] [ball_tracker]: ball tracked in 99% of frames, capture-to-publish 16.0 ms median, 84.0 ms worst
+[sim_tools-6] [INFO] [1796943115.901118180] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943117.712168400] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.0 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943117.712202567] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 14.0 ms median, 28.0 ms worst
+[tilt_control-11] [WARN] [1796943123.014191165] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.202 s
+[ros2_control_node-2] [0m[INFO] [1796943123.047354935] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.047404603] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.047410943] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.047416069] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.047421435] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.047426039] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943123.063241313] [tilt_control]: resync (commands resumed): reference from measured tilt (0.00, -0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943123.102183317] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.102364729] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.105106199] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.105122784] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.105129143] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.105134387] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.105139227] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.105143772] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943123.105174835] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943123.289437816] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943124.115664116] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115713665] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115722078] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115728053] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115733843] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115739494] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115745660] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115752355] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115758160] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115763987] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115773662] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115779929] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.115833635] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943124.125975875] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943124.126533728] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943124.129342744] [tilt_control]: resync (start): reference from measured tilt (0.03, 0.01) deg
+[tilt_control-11] [INFO] [1796943124.129358364] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943124.129665740] [tilt_control]: resync (commands resumed): reference from measured tilt (0.04, 0.02) deg
+[sim_tools-6] [INFO] [1796943125.901559890] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943127.714098644] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.0 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943127.714135444] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 32.0 ms worst
+[tilt_control-11] [WARN] [1796943128.224270850] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.202 s
+[tilt_control-11] [INFO] [1796943128.831404133] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.00, -0.00) deg
+[sim_tools-6] [INFO] [1796943135.902923083] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943137.713235852] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 8.6 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943137.713269523] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 30.0 ms worst
+[tilt_control-11] [WARN] [1796943140.909970008] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.200 s
+[ros2_control_node-2] [0m[INFO] [1796943140.951665377] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943140.951700163] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943140.951708309] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943140.951714654] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943140.951720805] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943140.951726723] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943140.961899253] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.00, -0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943141.004918141] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943141.005222385] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943141.007985979] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943141.008019358] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943141.008025774] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943141.008031204] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943141.008036992] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943141.008042183] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943141.008100414] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943141.179732299] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943142.013038008] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013075503] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013083379] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013089474] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013094869] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013100029] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013105624] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013111777] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013117165] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013122709] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013128095] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013133215] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.013187149] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943142.033975718] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943142.037115006] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943142.040001968] [tilt_control]: resync (start): reference from measured tilt (0.10, 0.04) deg
+[tilt_control-11] [INFO] [1796943142.040047630] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943142.041099786] [tilt_control]: resync (commands resumed): reference from measured tilt (0.10, 0.04) deg
+[sim_tools-6] [INFO] [1796943145.902365993] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943147.716389203] [ball_tracker]: 62.1 frames/s (wall clock), board found in 100%, 9.2 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943147.716426042] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 62.0 ms worst
+[sim_tools-6] [INFO] [1796943155.902041569] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943157.716755626] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.0 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943157.716800942] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 26.0 ms worst
+[tilt_control-11] [WARN] [1796943157.914889865] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.204 s
+[ros2_control_node-2] [0m[INFO] [1796943157.951812355] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943157.951837381] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943157.951840597] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943157.951844255] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943157.951846803] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943157.951849179] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943157.961059645] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.32, 0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943158.004616013] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943158.005057465] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943158.007545758] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943158.007569615] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943158.007574695] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943158.007578558] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943158.007582236] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943158.007585543] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943158.007622215] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943158.090228985] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943159.017402335] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017451106] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017454467] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017456623] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017458891] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017460876] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017463239] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017465697] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017467729] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017469811] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017471938] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017473933] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.017510397] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943159.026017801] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943159.026937601] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943159.030039873] [tilt_control]: resync (start): reference from measured tilt (0.03, 0.01) deg
+[tilt_control-11] [INFO] [1796943159.030059978] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943159.031761408] [tilt_control]: resync (commands resumed): reference from measured tilt (0.04, 0.02) deg
+[sim_tools-6] [INFO] [1796943165.902040488] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943167.715656438] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.1 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943167.715692095] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 14.0 ms median, 32.0 ms worst
+[sim_tools-6] [INFO] [1796943175.902539930] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943177.712202095] [ball_tracker]: 62.3 frames/s (wall clock), board found in 100%, 9.0 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943177.712239075] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 32.0 ms worst
+[tilt_control-11] [WARN] [1796943178.505315877] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.203 s
+[ros2_control_node-2] [0m[INFO] [1796943178.547467317] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.547498481] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.547506975] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.547512572] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.547517449] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.547522050] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943178.563107873] [tilt_control]: resync (commands resumed): reference from measured tilt (0.00, 0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943178.601113148] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.601444640] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.603658562] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.603684036] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.603691081] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.603696796] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.603701810] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.603706511] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943178.603742574] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943179.100682508] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943179.609222754] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609266332] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609274340] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609282284] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609289033] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609293743] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609298875] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609304308] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609309133] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609313935] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609318602] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609323110] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.609396697] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943179.618727819] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943179.619844489] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943179.620464369] [tilt_control]: resync (start): reference from measured tilt (0.02, 0.01) deg
+[tilt_control-11] [INFO] [1796943179.620479043] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943179.621117153] [tilt_control]: resync (commands resumed): reference from measured tilt (0.03, 0.01) deg
+[sim_tools-6] [INFO] [1796943185.902453406] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943187.712403139] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 8.7 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943187.712455756] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 32.0 ms worst
+[tilt_control-11] [WARN] [1796943195.610755962] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.202 s
+[ros2_control_node-2] [0m[INFO] [1796943195.649099988] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.649124434] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.649127391] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.649129257] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.649131348] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.649133644] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943195.663873284] [tilt_control]: resync (commands resumed): reference from measured tilt (0.00, 0.00) deg
+[tilt_control-11] [ERROR] [1796943195.675844487] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943195.702536700] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.702845588] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.705687555] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.705710296] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.705713134] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.705716116] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.705718117] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.705719976] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943195.705753330] [forward_position_controller]: activate successful[0m
+[sim_tools-6] [INFO] [1796943195.903291085] [sim_tools]: real-time factor: 1.00
+[ros2_control_node-2] [0m[INFO] [1796943196.711379137] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711416898] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711423482] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711428566] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711433448] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711437945] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711442919] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711448358] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711453150] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711458128] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711462795] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711467176] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.711514973] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943196.722672063] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943196.723379840] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943196.725844088] [tilt_control]: resync (start): reference from measured tilt (0.04, 0.02) deg
+[tilt_control-11] [INFO] [1796943196.725867835] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943196.727387868] [tilt_control]: resync (commands resumed): reference from measured tilt (0.05, 0.02) deg
+[ball_tracker_cpp-10] [INFO] [1796943197.713124048] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 8.9 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943197.713158593] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 40.0 ms worst
+[sim_tools-6] [INFO] [1796943205.902983956] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943207.716882023] [ball_tracker]: 62.3 frames/s (wall clock), board found in 100%, 9.3 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943207.716922384] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 62.0 ms worst
+[tilt_control-11] [WARN] [1796943212.510980648] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.201 s
+[ros2_control_node-2] [0m[INFO] [1796943212.547166306] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.547199392] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.547204239] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.547207562] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.547211030] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.547214449] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943212.563082020] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.85, 0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943212.601654389] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.601946484] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.603390977] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.603405202] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.603412453] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.603420755] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.603426559] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.603432241] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943212.603466068] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943212.781215358] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943213.611115698] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611147588] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611153638] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611158306] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611162698] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611166726] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611170992] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611175800] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611180065] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611184369] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611188760] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611192749] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.611239217] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943213.620682392] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943213.621393520] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943213.626134919] [tilt_control]: resync (start): reference from measured tilt (0.04, 0.02) deg
+[tilt_control-11] [INFO] [1796943213.626153029] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943213.627707485] [tilt_control]: resync (commands resumed): reference from measured tilt (0.05, 0.02) deg
+[sim_tools-6] [INFO] [1796943215.903420373] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943217.712995188] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.4 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943217.713030578] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 34.0 ms worst
+[sim_tools-6] [INFO] [1796943225.903562428] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943227.713201070] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.2 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943227.713247519] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 34.0 ms worst
+[tilt_control-11] [WARN] [1796943232.311421684] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.201 s
+[ros2_control_node-2] [0m[INFO] [1796943232.351110846] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.351163124] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.351170071] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.351175230] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.351180651] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.351185195] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943232.363735945] [tilt_control]: resync (commands resumed): reference from measured tilt (0.00, -0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943232.405248195] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.406285903] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.409791780] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.409817555] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.409825541] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.409831856] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.409837312] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.409842467] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943232.409876540] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943232.686687221] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943233.414790879] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414847525] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414866115] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414881213] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414894771] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414907624] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414923506] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414939343] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414953051] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414966937] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414980315] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.414993237] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.415092658] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943233.428412604] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943233.429171178] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943233.431563056] [tilt_control]: resync (start): reference from measured tilt (0.05, 0.02) deg
+[tilt_control-11] [INFO] [1796943233.431586337] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943233.433190629] [tilt_control]: resync (commands resumed): reference from measured tilt (0.06, 0.02) deg
+[sim_tools-6] [INFO] [1796943235.903801164] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943237.713399896] [ball_tracker]: 62.3 frames/s (wall clock), board found in 100%, 9.2 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943237.713438216] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 38.0 ms worst
+[sim_tools-6] [INFO] [1796943245.904138324] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943247.730393833] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.3 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943247.730463461] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 38.0 ms worst
+[tilt_control-11] [WARN] [1796943251.096775991] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.203 s
+[ros2_control_node-2] [0m[INFO] [1796943251.138974814] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.138997470] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.139000138] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.139002463] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.139004507] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.139006498] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943251.141332199] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.00, -0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943251.192504916] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.192705315] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.193639749] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.193654110] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.193657446] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.193659682] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.193661839] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.193663942] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943251.193705655] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943251.486929190] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943252.197476080] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197508265] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197512362] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197515757] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197518755] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197521959] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197525009] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197528915] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197532093] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197535299] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197538520] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197541373] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.197582552] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943252.212391355] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943252.212948478] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943252.216930065] [tilt_control]: resync (start): reference from measured tilt (0.07, 0.03) deg
+[tilt_control-11] [INFO] [1796943252.216945329] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943252.219103291] [tilt_control]: resync (commands resumed): reference from measured tilt (0.08, 0.03) deg
+[sim_tools-6] [INFO] [1796943255.904295044] [sim_tools]: real-time factor: 1.00
+[tilt_control-11] [WARN] [1796943256.601846418] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.202 s
+[tilt_control-11] [INFO] [1796943257.190786580] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.00, -0.00) deg
+[ball_tracker_cpp-10] [INFO] [1796943257.713817741] [ball_tracker]: 62.1 frames/s (wall clock), board found in 100%, 9.0 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943257.713882835] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 52.0 ms worst
+[sim_tools-6] [INFO] [1796943265.904015077] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943267.721273720] [ball_tracker]: 62.5 frames/s (wall clock), board found in 100%, 8.6 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943267.721314652] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 32.0 ms worst
+[tilt_control-11] [WARN] [1796943268.812138467] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.202 s
+[ros2_control_node-2] [0m[INFO] [1796943268.853740932] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.853783241] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.853792600] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.853799877] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.853806389] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.853812518] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943268.861542136] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.14, 0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943268.906230870] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.906382001] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.907322854] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.907334666] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.907337175] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.907339002] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.907340691] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.907343206] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943268.907362958] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943269.267291335] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943269.913168620] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913197858] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913200905] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913203387] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913205801] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913207942] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913210450] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913213161] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913215360] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913217731] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913220009] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913222192] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.913249935] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943269.924651492] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943269.925287948] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943269.927269955] [tilt_control]: resync (start): reference from measured tilt (0.04, 0.02) deg
+[tilt_control-11] [INFO] [1796943269.927285701] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943269.929241464] [tilt_control]: resync (commands resumed): reference from measured tilt (0.05, 0.02) deg
+[sim_tools-6] [INFO] [1796943275.904198485] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943277.717988983] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 8.6 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943277.718025370] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 30.0 ms worst
+[sim_tools-6] [INFO] [1796943285.905248206] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943287.717806789] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 8.9 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943287.717842614] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 36.0 ms worst
+[sim_tools-6] [INFO] [1796943295.904845194] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943297.715883483] [ball_tracker]: 62.3 frames/s (wall clock), board found in 100%, 9.0 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943297.715921860] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 52.0 ms worst
+[sim_tools-6] [INFO] [1796943305.905281299] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943307.714944129] [ball_tracker]: 62.3 frames/s (wall clock), board found in 100%, 8.8 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943307.714986721] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 28.0 ms worst
+[sim_tools-6] [INFO] [1796943315.905788835] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943317.716939907] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 8.9 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943317.716978600] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 38.0 ms worst
+[sim_tools-6] [INFO] [1796943325.905680505] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943327.715194830] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 8.7 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943327.715259491] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 30.0 ms worst
+[sim_tools-6] [INFO] [1796943335.905510320] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943337.720239868] [ball_tracker]: 62.5 frames/s (wall clock), board found in 100%, 8.7 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943337.720278170] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 28.0 ms worst
+[sim_tools-6] [INFO] [1796943345.905598239] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943347.723473393] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.2 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943347.723512667] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 38.0 ms worst
+[sim_tools-6] [INFO] [1796943355.906129851] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943357.720034349] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.3 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943357.720072047] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 38.0 ms worst
+[tilt_control-11] [WARN] [1796943364.034026268] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.202 s
+[ros2_control_node-2] [0m[INFO] [1796943364.079348284] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.079400393] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.079406947] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.079412159] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.079416993] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.079421590] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943364.081654974] [tilt_control]: resync (commands resumed): reference from measured tilt (-4.22, -4.58) deg
+[ros2_control_node-2] [0m[INFO] [1796943364.133165506] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.133365466] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.135324535] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.135344713] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.135351502] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.135357105] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.135362078] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.135366679] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943364.135396654] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [INFO] [1796943364.135370991] [tilt_control]: resync (joint jump): reference from measured tilt (0.00, 0.00) deg
+[tilt_control-11] [ERROR] [1796943364.209463774] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943365.141480377] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141519237] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141526994] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141533300] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141540650] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141545074] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141556331] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141562942] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141567991] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141573632] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141578811] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141583683] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.141648055] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943365.156070923] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943365.156991417] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943365.159368648] [tilt_control]: resync (start): reference from measured tilt (0.05, 0.02) deg
+[tilt_control-11] [INFO] [1796943365.159387644] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943365.159537098] [tilt_control]: resync (commands resumed): reference from measured tilt (0.06, 0.02) deg
+[sim_tools-6] [INFO] [1796943365.906486979] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943367.716012695] [ball_tracker]: 62.2 frames/s (wall clock), board found in 100%, 9.1 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943367.716077128] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 56.0 ms worst
+[sim_tools-6] [INFO] [1796943375.907655766] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943377.716180021] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 8.9 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943377.716217469] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 36.0 ms worst
+[tilt_control-11] [WARN] [1796943383.414368846] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.204 s
+[ros2_control_node-2] [0m[INFO] [1796943383.443676256] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.443700542] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.443705215] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.443708286] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.443711812] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.443715280] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943383.461709225] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.00, -0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943383.496481878] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.496700691] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.499480270] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.499506465] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.499513006] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.499518383] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.499523527] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.499528114] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943383.499560142] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943384.219821110] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943384.505844354] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505879120] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505882273] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505885879] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505888249] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505890453] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505893000] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505895812] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505897991] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505900339] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505902666] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505904811] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.505940443] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943384.512815064] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943384.513351810] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943384.514545936] [tilt_control]: resync (start): reference from measured tilt (0.02, 0.01) deg
+[tilt_control-11] [INFO] [1796943384.514561587] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943384.515356903] [tilt_control]: resync (commands resumed): reference from measured tilt (0.02, 0.01) deg
+[sim_tools-6] [INFO] [1796943385.907865549] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943387.717148297] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 8.8 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943387.717185793] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 30.0 ms worst
+[sim_tools-6] [INFO] [1796943395.906930301] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943397.720819951] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.0 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943397.720871660] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 28.0 ms worst
+[tilt_control-11] [WARN] [1796943399.994683882] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.201 s
+[ros2_control_node-2] [0m[INFO] [1796943400.093432201] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.093467244] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.093474120] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.093479411] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.093484574] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.093489298] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943400.101431779] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.13, 0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943400.147128906] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.147335397] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.149313635] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.149328050] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.149334108] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.149336709] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.149339065] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.149341883] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943400.149373020] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943400.564950320] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943401.157028485] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157084102] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157090655] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157095989] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157101769] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157106674] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157112471] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157118113] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157123098] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157128101] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157133046] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157137778] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.157203842] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943401.167853750] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943401.168367727] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943401.169928102] [tilt_control]: resync (start): reference from measured tilt (0.03, 0.01) deg
+[tilt_control-11] [INFO] [1796943401.169939415] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943401.171311808] [tilt_control]: resync (commands resumed): reference from measured tilt (0.04, 0.02) deg
+[tilt_control-11] [WARN] [1796943405.464799160] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.201 s
+[tilt_control-11] [INFO] [1796943405.704163812] [tilt_control]: resync (commands resumed): reference from measured tilt (-0.00, -0.00) deg
+[sim_tools-6] [INFO] [1796943405.907623438] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943407.719883835] [ball_tracker]: 61.7 frames/s (wall clock), board found in 100%, 9.1 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943407.719920828] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 52.0 ms worst
+[sim_tools-6] [INFO] [1796943415.907297373] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943417.716981529] [ball_tracker]: 62.3 frames/s (wall clock), board found in 100%, 8.7 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943417.717030547] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 32.0 ms worst
+[tilt_control-11] [WARN] [1796943419.500115814] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.204 s
+[ros2_control_node-2] [0m[INFO] [1796943419.539873421] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.539907020] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.539913498] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.539918261] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.539922630] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.539926695] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943419.541052171] [tilt_control]: resync (commands resumed): reference from measured tilt (0.00, -0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943419.592911481] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.593235680] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.595002598] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.595023792] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.595030419] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.595035770] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.595040713] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.595045419] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943419.595076760] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943420.235762443] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943420.601474837] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601539877] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601548307] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601554978] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601561317] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601567041] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601573558] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601580694] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601586771] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601593097] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601599139] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601604938] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.601672406] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943420.612385239] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943420.612999512] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943420.615245999] [tilt_control]: resync (start): reference from measured tilt (0.04, 0.02) deg
+[tilt_control-11] [INFO] [1796943420.615258890] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943420.617048123] [tilt_control]: resync (commands resumed): reference from measured tilt (0.05, 0.02) deg
+[sim_tools-6] [INFO] [1796943425.907318715] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943427.719825402] [ball_tracker]: 62.2 frames/s (wall clock), board found in 100%, 8.7 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943427.719873353] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 48.0 ms worst
+[sim_tools-6] [INFO] [1796943435.907730145] [sim_tools]: real-time factor: 1.00
+[tilt_control-11] [WARN] [1796943436.510411954] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.200 s
+[ros2_control_node-2] [0m[INFO] [1796943436.548849901] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.548883497] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.548890522] [MujocoSystemInterface]: Joint elbow_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.548895935] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.548901111] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.548905984] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control disabled[0m
+[tilt_control-11] [INFO] [1796943436.561258243] [tilt_control]: resync (commands resumed): reference from measured tilt (0.00, -0.00) deg
+[ros2_control_node-2] [0m[INFO] [1796943436.602829238] [MujocoSimulation]: Reset world service called with keyframe: 'start'[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.603107684] [MujocoSimulation]: Successfully reset the MuJoCo world to the 'start' state.[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.605923533] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.605939215] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.605946262] [MujocoSystemInterface]: Joint elbow_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.605951748] [MujocoSystemInterface]: Joint wrist_1_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.605956798] [MujocoSystemInterface]: Joint wrist_2_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.605961517] [MujocoSystemInterface]: Joint wrist_3_joint: position control enabled (velocity, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943436.605994329] [forward_position_controller]: activate successful[0m
+[tilt_control-11] [ERROR] [1796943436.650609786] [tilt_control]: 'forward_velocity_controller' is no longer active: halted until restart (or /sim/reset_done)
+[ros2_control_node-2] [0m[INFO] [1796943437.611742852] [MujocoSystemInterface]: Joint shoulder_pan_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611794833] [MujocoSystemInterface]: Joint shoulder_lift_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611810263] [MujocoSystemInterface]: Joint elbow_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611815204] [MujocoSystemInterface]: Joint wrist_1_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611819334] [MujocoSystemInterface]: Joint wrist_2_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611823250] [MujocoSystemInterface]: Joint wrist_3_joint: position control disabled[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611827739] [MujocoSystemInterface]: Joint shoulder_pan_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611832636] [MujocoSystemInterface]: Joint shoulder_lift_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611836876] [MujocoSystemInterface]: Joint elbow_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611841195] [MujocoSystemInterface]: Joint wrist_1_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611845222] [MujocoSystemInterface]: Joint wrist_2_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611849177] [MujocoSystemInterface]: Joint wrist_3_joint: velocity control enabled (position, effort disabled)[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.611899699] [forward_velocity_controller]: activate successful[0m
+[ros2_control_node-2] [0m[INFO] [1796943437.618532369] [MujocoSimulation]: Successfully set free joint state for 1 body.[0m
+[tilt_control-11] [INFO] [1796943437.619112715] [tilt_control]: sim reset: checking the controllers, then resync
+[tilt_control-11] [INFO] [1796943437.620552439] [tilt_control]: resync (start): reference from measured tilt (0.02, 0.01) deg
+[tilt_control-11] [INFO] [1796943437.620560778] [tilt_control]: running: 'forward_velocity_controller' active, following tilt_cmd
+[tilt_control-11] [INFO] [1796943437.621015983] [tilt_control]: resync (commands resumed): reference from measured tilt (0.02, 0.01) deg
+[ball_tracker_cpp-10] [INFO] [1796943437.717382756] [ball_tracker]: 62.4 frames/s (wall clock), board found in 100%, 9.3 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943437.717445007] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 34.0 ms worst
+[sim_tools-6] [INFO] [1796943445.908011063] [sim_tools]: real-time factor: 1.00
+[ball_tracker_cpp-10] [INFO] [1796943447.717586079] [ball_tracker]: 62.3 frames/s (wall clock), board found in 100%, 8.6 ms per frame
+[ball_tracker_cpp-10] [INFO] [1796943447.717642006] [ball_tracker]: ball tracked in 100% of frames, capture-to-publish 16.0 ms median, 30.0 ms worst
+[tilt_control-11] [WARN] [1796943453.015715124] [tilt_control]: holding the arm (zero velocities): no tilt_cmd for 0.205 s
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[ros2_control_node-2] [0m[INFO] [1796943453.046081562] [rclcpp]: signal_handler(SIGINT/SIGTERM)[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046171889] [controller_manager]: Shutdown request received....[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046225089] [controller_manager]: Shutting down all controllers in the controller manager.[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046262411] [controller_manager]: Deactivating controller 'joint_state_broadcaster'[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046322684] [controller_manager]: Shutting down controller 'joint_state_broadcaster'[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046363348] [controller_manager]: Deactivating controller 'forward_velocity_controller'[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046402520] [controller_manager]: Shutting down controller 'forward_velocity_controller'[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046433027] [controller_manager]: Shutting down controller 'scaled_joint_trajectory_controller'[0m
+[INFO] [tilt_control-11]: sending signal 'SIGINT' to process[tilt_control-11]
+[INFO] [ball_tracker_cpp-10]: sending signal 'SIGINT' to process[ball_tracker_cpp-10]
+[INFO] [cad_map-9]: sending signal 'SIGINT' to process[cad_map-9]
+[INFO] [gripper-7]: sending signal 'SIGINT' to process[gripper-7]
+[INFO] [sim_tools-6]: sending signal 'SIGINT' to process[sim_tools-6]
+[INFO] [pose_relay-5]: sending signal 'SIGINT' to process[pose_relay-5]
+[INFO] [ros2_control_node-2]: sending signal 'SIGINT' to process[ros2_control_node-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[ball_tracker_cpp-10] [INFO] [1796943453.046062618] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-1] [INFO] [1796943453.046075362] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ERROR] [cad_map-9]: process has died [pid 3417178, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_cad_map/lib/maze_cad_map/cad_map --ros-args --params-file /tmp/launch_params_5st_8k4h'].
+[pose_relay-5] [INFO] [1796943453.046074711] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ros2_control_node-2] [0m[INFO] [1796943453.046470702] [controller_manager]: Shutting down controller 'forward_position_controller'[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046526801] [controller_manager]: Deactivating controller 'gripper_controller'[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046556983] [controller_manager]: Shutting down controller 'gripper_controller'[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046597340] [resource_manager]: 'deactivate' hardware 'MujocoSystem' [0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046613120] [MujocoSystemInterface]: Deactivating MuJoCo hardware interface and shutting down Simulate...[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046624575] [resource_manager]: Successful 'deactivate' of hardware 'MujocoSystem'[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046630144] [resource_manager]: 'shutdown' hardware 'MujocoSystem' [0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046636433] [resource_manager]: Successful 'shutdown' of hardware 'MujocoSystem'[0m
+[ros2_control_node-2] [0m[INFO] [1796943453.046642265] [controller_manager]: Shutting down the controller manager.[0m
+[ERROR] [pose_relay-5]: process has died [pid 3416948, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_nodes/lib/maze_sim_nodes/pose_relay --ros-args'].
+[ERROR] [robot_state_publisher-1]: process has died [pid 3416940, exit code -2, cmd '/opt/ros/humble/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_params_x6447vk2 --params-file /tmp/launch_params_f8lz5awx'].
+[ERROR] [gripper-7]: process has died [pid 3416952, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_bringup/lib/maze_sim_bringup/gripper --ros-args --params-file /tmp/launch_params__6q9kbl2'].
+[ERROR] [sim_tools-6]: process has died [pid 3416950, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_bringup/lib/maze_sim_bringup/sim_tools --ros-args --params-file /tmp/launch_params_fw4o9cic'].
+[ERROR] [ball_tracker_cpp-10]: process has died [pid 3417180, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_perception_cpp/lib/maze_perception_cpp/ball_tracker_cpp --ros-args --params-file /tmp/launch_params_fe_59ehb'].
+[ERROR] [ros2_control_node-2]: process has died [pid 3416942, exit code -2, cmd '/opt/ros/humble/lib/mujoco_ros2_control/ros2_control_node --ros-args --params-file /tmp/launch_params_nzfgdrah --params-file /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_sim_bringup/share/maze_sim_bringup/config/controllers.yaml --params-file /home/leo/.ros/maze_sim/plugins.yaml -r ~/robot_description:=/robot_description'].
+[INFO] [launch]: process[ros2_control_node-2] was required: shutting down launched system
+[INFO] [tilt_control-11]: process has finished cleanly [pid 3417182]
