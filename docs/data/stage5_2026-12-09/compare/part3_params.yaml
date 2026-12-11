@@ -1,0 +1,43 @@
+# Part 3: every numeric parameter of src/maze_control/config/{pid,lqr,mpc}.yaml (main, 2026-12-10), by kind.
+# Names are dotted paths under ros__parameters. Checked by `compare_history.py check`.
+#
+# physical:  measured or model values (g, rolling loss, arm lag, delay; the goal pocket's size for done_radius;
+#            the PID's u_loss cancels the measured rolling loss).
+# cost:      weights of the cost (LQR, MPC) and the gains that play that role in the PID (kp, kd, ki, ki_n)
+#            and the integral gains (q_int, k_int), when their recorded reason is general.
+# limit:     tilt and rate limits and the integral caps.
+# threshold: values tuned on the robot or in the sim to a situation: stall and stuck tests, integral zones,
+#            the reference speed profile (v_ref, v_turn, a_ref from robot runs or sim sweeps), the tracker's
+#            look-ahead and windows, the PID's push-direction lead. A gain whose recorded reason names a place
+#            or one observed situation is a threshold too: the PID's kv ('rode the L2 -y wall to the
+#            bottom-row step', pid.yaml). Re-scanned by that standard (round 2): kp (lab floor needs 2.5 deg,
+#            a floor value, close call), ki_n, q_int (matched to the PID's ki), r_du (MuJoCo chatter),
+#            k_int, rho_lin (corridors 0 mm wide everywhere), rho_quad stay cost.
+# plumbing:  rates, timeouts, solver settings and the state-age cap (two periods); the MPC horizon is put here
+#            as a solver setting (judgement call).
+pid:
+  physical: [pid.u_loss, tracker.done_radius]
+  cost: [pid.kp, pid.kd, pid.ki, pid.ki_n]
+  limit: [limits.max_tilt, limits.max_rate, pid.i_max, pid.i_n_max]
+  threshold: [pid.kv, pid.v_stall, pid.v_hold, pid.i_decay, pid.stuck_window, pid.stuck_radius,
+              reference.v_ref, reference.v_turn, reference.a_ref, reference.corner_window, reference.slow_dist,
+              reference.along_lead, reference.lead_time, reference.i_n_zone,
+              tracker.lookahead, tracker.goal_tol, tracker.search_ahead, tracker.search_back]
+  plumbing: [rate_hz, watchdog.state_timeout, watchdog.abort_timeout]
+lqr:
+  physical: [model.g, model.c, model.tau, model.delay, tracker.done_radius]
+  cost: [lqr.q_pos, lqr.q_vel, lqr.q_tilt, lqr.r, lqr.q_int, lqr.r_du]
+  limit: [limits.max_tilt, limits.max_rate, lqr.i_max]
+  threshold: [lqr.v_stall, lqr.v_hold, lqr.i_decay, lqr.i_zone,
+              reference.v_ref, reference.v_turn, reference.a_ref, reference.corner_window, reference.slow_dist,
+              tracker.lookahead, tracker.goal_tol, tracker.search_ahead, tracker.search_back]
+  plumbing: [rate_hz, model.max_age, watchdog.state_timeout, watchdog.abort_timeout]
+mpc:
+  physical: [model.g, model.c, model.tau, model.delay, tracker.done_radius]
+  cost: [mpc.q_pos, mpc.q_vel, mpc.r, mpc.r_du, mpc.k_int, mpc.rho_lin, mpc.rho_quad]
+  limit: [limits.max_tilt, limits.max_rate, mpc.i_max]
+  threshold: [mpc.i_zone, mpc.v_stall, mpc.v_hold, mpc.i_decay,
+              mpc.v_ref, mpc.v_turn, mpc.a_ref, mpc.corner_window, mpc.slow_dist,
+              tracker.lookahead, tracker.goal_tol, tracker.search_ahead, tracker.search_back]
+  plumbing: [rate_hz, model.max_age, mpc.horizon, mpc.solve_budget, mpc.max_fallback, mpc.osqp.max_iter,
+             mpc.osqp.eps_abs, mpc.osqp.eps_rel, watchdog.state_timeout, watchdog.abort_timeout]
