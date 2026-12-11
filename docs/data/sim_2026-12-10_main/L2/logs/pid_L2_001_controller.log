@@ -1,0 +1,43 @@
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-10-14-52-42-679722-leo-System-Product-Name-3418966
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [pid_node-1]: process started with pid [3418967]
+[pid_node-1] [INFO] [1796943162.946322205] [maze_pid_controller]: new path: 241 points, 1.139 m
+[pid_node-1] [INFO] [1796943162.979008339] [maze_pid_controller]: status: no_state
+[pid_node-1] [INFO] [1796943162.987554615] [maze_pid_controller]: status: tracking
+[pid_node-1] [INFO] [1796943164.982732648] [maze_pid_controller]: new path: 194 points, 0.907 m
+[pid_node-1] [INFO] [1796943167.017840092] [maze_pid_controller]: new path: 189 points, 0.883 m
+[pid_node-1] [INFO] [1796943167.481592880] [maze_pid_controller]: new path: 180 points, 0.838 m
+[pid_node-1] [INFO] [1796943168.031644927] [maze_pid_controller]: new path: 169 points, 0.782 m
+[pid_node-1] [INFO] [1796943168.490722706] [maze_pid_controller]: new path: 161 points, 0.742 m
+[pid_node-1] [INFO] [1796943168.991614082] [maze_pid_controller]: new path: 155 points, 0.712 m
+[pid_node-1] [INFO] [1796943169.483064067] [maze_pid_controller]: new path: 152 points, 0.698 m
+[pid_node-1] [INFO] [1796943170.010694668] [maze_pid_controller]: new path: 147 points, 0.676 m
+[pid_node-1] [INFO] [1796943170.577867690] [maze_pid_controller]: new path: 143 points, 0.659 m
+[pid_node-1] [INFO] [1796943171.105044787] [maze_pid_controller]: new path: 134 points, 0.617 m
+[pid_node-1] [INFO] [1796943171.538282931] [maze_pid_controller]: new path: 120 points, 0.546 m
+[pid_node-1] [INFO] [1796943172.018877508] [maze_pid_controller]: new path: 110 points, 0.496 m
+[pid_node-1] [INFO] [1796943172.466313966] [maze_pid_controller]: new path: 108 points, 0.486 m
+[pid_node-1] [INFO] [1796943172.900514799] [maze_pid_controller]: new path: 107 points, 0.482 m
+[pid_node-1] [INFO] [1796943173.941580485] [maze_pid_controller]: new path: 91 points, 0.404 m
+[pid_node-1] [INFO] [1796943175.949311341] [maze_pid_controller]: new path: 49 points, 0.209 m
+[pid_node-1] [INFO] [1796943177.403600048] [maze_pid_controller]: new path: 18 points, 0.075 m
+[pid_node-1] [INFO] [1796943178.045283417] [maze_pid_controller]: status: reached
+[pid_node-1] [INFO] [1796943178.124375604] [maze_pid_controller]: status: done
+[pid_node-1] [INFO] [1796943178.253180675] [maze_pid_controller]: new path: 5 points, 0.012 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [pid_node-1]: sending signal 'SIGINT' to process[pid_node-1]
+[pid_node-1] Traceback (most recent call last):
+[pid_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/pid_node", line 33, in <module>
+[pid_node-1]     sys.exit(load_entry_point('maze-control', 'console_scripts', 'pid_node')())
+[pid_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 151, in main
+[pid_node-1]     run(PidNode, args)
+[pid_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 146, in run
+[pid_node-1]     node.destroy_node()
+[pid_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1687, in destroy_node
+[pid_node-1]     self.destroy_subscription(self._subscriptions[0])
+[pid_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1583, in destroy_subscription
+[pid_node-1]     subscription.destroy()
+[pid_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/subscription.py", line 80, in destroy
+[pid_node-1]     self.handle.destroy_when_not_in_use()
+[pid_node-1] KeyboardInterrupt
+[ERROR] [pid_node-1]: process has died [pid 3418967, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/pid_node --ros-args -r __node:=maze_pid_controller --params-file /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/pid.yaml --params-file /tmp/launch_params_e8qlqpxr'].

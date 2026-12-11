@@ -1,0 +1,33 @@
+[INFO] [1796943181.425413794] [run_report]: waiting for /maze/map and a new route
+[INFO] [1796943181.426682130] [run_report]: map cad:L2: goal (-0.041, 0.041) r 17 mm, 13 CAD walls
+[INFO] [1796943183.348312489] [run_report]: run started (plan 1)
+[INFO] [1796943195.274427996] [run_report]: run ended (goal), written to /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/runs/sim_main_20261210_L2/lqr/20261210_145315_lqr_L2_001:
+  success: True
+  time_to_goal_s: 11.846
+  replans: 6
+  cross_track_mean_mm: 1.483
+  cross_track_p95_mm: 4.712
+  cross_track_max_mm: 5.841
+  wall_hits: 4
+  min_wall_clearance_mm: -0.191
+  wall_hits_truth: 4
+  min_wall_clearance_truth_mm: -0.006
+  corridor_excursion_max_mm: 4.987
+  max_tilt_cmd_deg: 4.584
+  max_tilt_state_deg: 4.685
+  tracking_ok_pct: 100.000
+  state_rate_hz: 62.437
+  state_gap_max_s: 0.018
+  state_gaps_over_0.2s: 0
+  latency_median_ms: 16.000
+  latency_p95_ms: 22.000
+  end: goal
+  label: lqr_L2_001
+  level: L2
+  platform: sim
+  controller: lqr
+  controller_config: /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/lqr.yaml
+  run: 1
+  start_offset_mm: [2.043, -0.657]
+  notes: 
+  date: 2026-12-10 14:53:15

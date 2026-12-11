@@ -1,0 +1,4 @@
+platform,level,controller,controller_config,runs,goals,success_rate,time_mean_s,time_std_s,time_median_s,wall_hits_truth_mean,wall_hits_truth_std,wall_hits_mean,wall_hits_std,corridor_excursion_max_mm_mean,max_tilt_cmd_deg_mean,replans_mean
+sim,L2,pid,pid.yaml,5,4,0.8,15.7975,2.4553,14.939,14.6,8.7636,15.8,9.6281,5.8875,4.5837,13.0
+sim,L2,lqr,lqr.yaml,5,5,1.0,12.8152,1.049,12.664,4.8,1.0954,5.0,1.4142,5.2986,4.5399,6.4
+sim,L2,mpc,mpc.yaml,5,5,1.0,11.644,0.3341,11.708,0.6,0.8944,0.8,0.8367,3.8149,4.5837,2.2

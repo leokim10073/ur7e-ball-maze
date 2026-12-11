@@ -1,0 +1,31 @@
+[INFO] [launch]: All log files can be found below /home/leo/.ros/log/2026-12-10-14-49-40-106005-leo-System-Product-Name-3413686
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [pid_node-1]: process started with pid [3413687]
+[pid_node-1] [INFO] [1796942980.384398252] [maze_pid_controller]: new path: 178 points, 0.816 m
+[pid_node-1] [INFO] [1796942981.144511033] [maze_pid_controller]: status: no_state
+[pid_node-1] [INFO] [1796942981.161352631] [maze_pid_controller]: status: tracking
+[pid_node-1] [INFO] [1796942982.157107996] [maze_pid_controller]: new path: 154 points, 0.706 m
+[pid_node-1] [INFO] [1796942983.367287530] [maze_pid_controller]: new path: 123 points, 0.561 m
+[pid_node-1] [INFO] [1796942983.821080996] [maze_pid_controller]: new path: 115 points, 0.529 m
+[pid_node-1] [INFO] [1796942985.760824091] [maze_pid_controller]: new path: 62 points, 0.285 m
+[pid_node-1] [INFO] [1796942987.298402812] [maze_pid_controller]: new path: 29 points, 0.128 m
+[pid_node-1] [INFO] [1796942988.163204344] [maze_pid_controller]: status: reached
+[pid_node-1] [INFO] [1796942988.426129274] [maze_pid_controller]: status: done
+[pid_node-1] [INFO] [1796942988.549445613] [maze_pid_controller]: new path: 4 points, 0.010 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [pid_node-1]: sending signal 'SIGINT' to process[pid_node-1]
+[pid_node-1] Traceback (most recent call last):
+[pid_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/pid_node", line 33, in <module>
+[pid_node-1]     sys.exit(load_entry_point('maze-control', 'console_scripts', 'pid_node')())
+[pid_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 151, in main
+[pid_node-1]     run(PidNode, args)
+[pid_node-1]   File "/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/build/maze_control/maze_control/pid/node.py", line 146, in run
+[pid_node-1]     node.destroy_node()
+[pid_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1687, in destroy_node
+[pid_node-1]     self.destroy_subscription(self._subscriptions[0])
+[pid_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1583, in destroy_subscription
+[pid_node-1]     subscription.destroy()
+[pid_node-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/subscription.py", line 80, in destroy
+[pid_node-1]     self.handle.destroy_when_not_in_use()
+[pid_node-1] KeyboardInterrupt
+[ERROR] [pid_node-1]: process has died [pid 3413687, exit code -2, cmd '/home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/lib/maze_control/pid_node --ros-args -r __node:=maze_pid_controller --params-file /home/leo/Documents/UCB/eecs_106/ee206-project/.claude/worktrees/sim-main-1210/install/maze_control/share/maze_control/config/pid.yaml --params-file /tmp/launch_params_tx0zpf63'].
