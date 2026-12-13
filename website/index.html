@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UR7e Ball Maze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0D141B);--alt:light-dark(#F3F5F7,#111A22);--card:light-dark(#FFFFFF,#16212B);--ink:light-dark(#0E1A24,#E8EDF1);--body:light-dark(#3A4754,#B6C1CB);--mute:light-dark(#687684,#8595A4);--rule:light-dark(#DCE1E6,#25323E);--acc:light-dark(#1F5FCC,#6FA3FF);--ball:#F06A2A;--pid:light-dark(#8A97A5,#7D8B99);--todo:light-dark(#A1501C,#E9A877);--night:#0C1822;--night2:#132331}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:16.5px/1.62 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:'Space Grotesk',Arial,sans-serif;color:var(--ink);letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(38px,4.4vw,56px);line-height:1.02;font-weight:700}
+h2{font-size:clamp(28px,3.2vw,38px);line-height:1.08;font-weight:600;margin-bottom:10px;text-wrap:balance}
+h3{font-size:20px;line-height:1.2;font-weight:600;margin:30px 0 8px}
+p{margin:0 0 14px}
+a{color:var(--acc)}
+img{max-width:100%;display:block}
+code{font-size:.92em;overflow-wrap:anywhere}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(5vw,16px)}
+.lede{font-size:18px;color:var(--mute);max-width:720px;margin-bottom:24px}
+nav{position:sticky;top:0;z-index:9;background:var(--night);border-bottom:1px solid #1F3242}
+nav .in{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:flex;gap:24px;align-items:center;height:54px;overflow-x:auto}
+nav a{flex:none;color:#A9BBCB;text-decoration:none;font-size:15px}
+nav a:hover,nav a:focus-visible{color:#fff}
+nav b{flex:none;color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:600;margin-right:6px}
+.hero{background:radial-gradient(120% 90% at 75% 40%,var(--night2),var(--night));color:#DCE5EC}
+.hero .in{max-width:1240px;margin:0 auto;padding:clamp(36px,5vw,72px) max(5vw,16px) clamp(32px,4vw,56px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{color:#fff}
+.hero .sub{font-size:19px;color:#B9C8D5;margin:18px 0 28px;max-width:520px}
+.hero .meta{font-size:14px;color:#7F94A6;margin-top:26px}
+.kf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #29404F}
+.kf div{padding:14px 12px 0 0}
+.kf b{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,3vw,36px);color:#fff;font-weight:600;line-height:1.1;white-space:nowrap}
+.kf span{font-size:13.5px;color:#8FA3B4;line-height:1.35;display:block;margin-top:4px}
+.stage{display:flex;flex-direction:column;gap:14px}
+.view3d{position:relative;width:100%;aspect-ratio:5/4;max-height:600px;border-radius:10px;overflow:hidden;background:radial-gradient(80% 70% at 50% 40%,#1A3042,#0E1C27)}
+.view3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.inset{position:absolute;right:12px;bottom:12px;width:clamp(96px,22%,150px);background:rgba(12,24,34,.78);border:1px solid #2E4658;border-radius:8px;padding:8px 8px 4px}
+.inset svg{width:100%;display:block}
+.inset span{display:block;font-size:11.5px;color:#9FB2C3;text-align:center;margin-top:2px}
+.hint{position:absolute;left:14px;bottom:12px;margin:0;font-size:12.5px;color:#8FA3B4;transition:opacity .4s}
+.view3d.no3d .inset{position:absolute;inset:8% 25%;width:auto;background:none;border:0}
+.view3d.no3d .hint{display:none}
+.panel{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid #2E4658;border-radius:8px;overflow:hidden}
+.seg button{font:500 14px Inter,sans-serif;color:#B9C8D5;background:transparent;border:0;padding:0 14px;min-height:40px;cursor:pointer}
+.seg button+button{border-left:1px solid #2E4658}
+.seg button[aria-pressed=true]{background:#E8EEF3;color:#0C1822}
+.seg button:focus-visible,.play:focus-visible{outline:2px solid #6FA3FF;outline-offset:2px}
+.play{font:600 14px Inter,sans-serif;background:var(--ball);color:#fff;border:0;border-radius:8px;padding:0 16px;min-height:40px;cursor:pointer}
+.read{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid #29404F;border-bottom:1px solid #29404F}
+.read div{padding:9px 10px 9px 0}
+.read b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:12.5px;color:#8FA3B4}
+.cap{font-size:13px;color:#7F94A6;line-height:1.45;margin:0}
+section{padding:clamp(44px,6vw,80px) 0}
+section.alt{background:var(--alt)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px)}
+figure{margin:18px 0 6px}
+figure img{width:100%;background:#fff;border:1px solid var(--rule);border-radius:6px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.45}
+.video{background:light-dark(#EEF1F4,#18232D);border:2px dashed var(--pid);border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;aspect-ratio:16/9;gap:6px}
+.video b{color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:19px}
+.video span{font-size:14px;color:var(--body);max-width:520px}
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
+.vgrid .video{padding:12px}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:22px 0 14px;counter-reset:s}
+.pipe div{position:relative;padding:14px 16px 14px 0;border-top:3px solid var(--rule)}
+.pipe div.on{border-top-color:var(--acc)}
+.pipe b{display:block;font-family:'Space Grotesk',sans-serif;color:var(--ink);font-size:17px}
+.pipe div.on b{color:var(--acc)}
+.pipe span{font-size:13.5px;color:var(--mute);line-height:1.4;display:block;margin-top:2px}
+.eq{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--acc);border-radius:4px;padding:12px 18px;font-size:18px;color:var(--ink);margin:10px 0 18px;overflow-x:auto;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0 8px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13.5px;padding:8px 12px 8px 0;border-bottom:2px solid var(--ink)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);color:var(--ink);vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hi td{color:var(--acc);font-weight:600}
+tr.grp td{border-top:2px solid var(--rule)}
+.todo{color:var(--todo);font-weight:600}
+.note{font-size:14px;color:var(--mute)}
+.bars{margin:6px 0 18px}
+.bars h4{margin:16px 0 6px;font:600 14px Inter,sans-serif;color:var(--ink)}
+.bars .r{display:grid;grid-template-columns:4em minmax(0,1fr) 4.2em;gap:12px;align-items:center;margin:6px 0;font-size:14.5px}
+.bars .t{height:20px;background:var(--rule);border-radius:3px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--pid)}
+.bars .r.lqr .t i{background:var(--acc)}
+.bars .r.lqr{color:var(--acc);font-weight:600}
+.bars .r .n{text-align:right}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);margin:10px 0 16px}
+.nums div{padding:16px 12px 16px 0;border-bottom:1px solid var(--rule)}
+.nums b{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(24px,3vw,32px);color:var(--ink);font-weight:600;white-space:nowrap}
+.nums span{font-size:14px;color:var(--mute)}
+.fail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,36px);padding:26px 0;border-top:1px solid var(--rule);align-items:start}
+.fail:first-of-type{border-top:0}
+.fail h3{margin-top:0}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;margin-bottom:8px;background:light-dark(#E7EEF9,#1B2C42);color:var(--acc)}
+.tag.r{background:light-dark(#FBEDE4,#3A2418);color:light-dark(#A1501C,#F0A778)}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:15px}
+dt{font-weight:600;color:var(--ink)}
+dd{margin:0}
+ul{padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.team div{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px}
+.team b{display:block}
+footer{background:var(--night);color:#8FA3B4;font-size:14px;padding:28px 0 36px}
+footer a{color:#CFE0F0}
+.draft{background:#3A2418;color:#F0C8A8;font-size:13.5px;padding:7px max(5vw,16px);text-align:center}
+@media(max-width:900px){.hero .in{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.fail{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2,.grid3,.vgrid{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read b{font-size:18px}.kf b{font-size:24px}table{font-size:13.5px}th,td{padding:7px 6px 7px 0}.panel{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="draft">Draft: dashed boxes are videos to embed; brown text marks team details still to fill in.</div>
+<nav><div class="in">
+<b>UR7e Ball Maze</b>
+<a href="#intro">Introduction</a>
+<a href="#design">Design</a>
+<a href="#implementation">Implementation</a>
+<a href="#results">Results</a>
+<a href="#challenges">Challenges</a>
+<a href="#conclusion">Conclusion</a>
+<a href="#team">Team</a>
+</div></nav>
+
+<header class="hero" id="intro-top"><div class="in">
+<div class="htxt">
+<h1>A robot arm that solves a ball maze by tilting it</h1>
+<p class="sub">A UR7e holds a 3D-printed maze by its edge and tilts it to roll a 25 mm ball to the goal, guided by an overhead camera, a path planner and a feedback controller.</p>
+<div class="kf">
+<div><b>18/18</b><span>final robot runs reach the goal: PID, LQR and MPC, both mazes</span></div>
+<div><b>7.4 s</b><span>MPC on maze L1 on the real UR7e, mean of 3 runs</span></div>
+<div><b>50/50</b><span>runs reach the goal in MuJoCo, every controller, both mazes</span></div>
+</div>
+<p class="meta">EECS C206A Final Project · Fall 2026</p>
+</div>
+<div class="stage">
+<div class="view3d" id="view3d" aria-label="3D replay of a real robot run: the UR7e holds the maze board by its tab and tilts it while the ball rolls to the goal">
+<canvas id="c3d"></canvas>
+<div class="inset"><svg id="svg" viewBox="-158 -214 316 428" role="img" aria-label="Top view of the board"></svg><span>Top view</span></div>
+<p class="hint" id="hint">Drag to rotate</p>
+</div>
+<div class="panel">
+<div class="seg" role="group" aria-label="Maze"><button id="m-L1" aria-pressed="true">Maze L1</button><button id="m-L2" aria-pressed="false">Maze L2</button></div>
+<div class="seg" role="group" aria-label="Controller"><button id="c-pid" aria-pressed="false">PID</button><button id="c-lqr" aria-pressed="false">LQR</button><button id="c-mpc" aria-pressed="true">MPC</button></div>
+<div class="seg" role="group" aria-label="Tilt scale"><button id="x-3" aria-pressed="true">Tilt ×3</button><button id="x-1" aria-pressed="false">True tilt</button></div>
+<button class="play" id="replay">Replay</button>
+</div>
+<div class="read">
+<div><b id="r-t">0.00 s</b><span>replay time</span></div>
+<div><b id="r-tx">0.00°</b><span>board tilt x</span></div>
+<div><b id="r-ty">0.00°</b><span>board tilt y</span></div>
+<div><b id="r-g">7.50 s</b><span>this run to goal</span></div><div><b id="r-w">7.4 s</b><span>robot mean, 3 runs</span></div>
+</div>
+<p class="cap">Replay of real UR7e runs from 9 December 2026, one per maze and controller: the ball position from the overhead camera and the board tilt the arm measured, in real time. The arm is drawn with the UR7e kinematics from <code>tilt_control.yaml</code>, solved for that tilt from the simulator's home pose; board and walls are from the CAD export. Tilt ×3 exaggerates the tilt so the motion is easier to see; the readout always shows the true tilt.</p>
+</div>
+</div></header>
+
+<section id="intro"><div class="wrap">
+<h2>Introduction</h2>
+<p class="lede">Ball-in-a-maze is a compact test of perception, planning and control: the ball is never touched, only steered through the tilt of the board.</p>
+<div class="grid3">
+<div><h3>Indirect actuation</h3><p>The arm holds the board by one edge, so tilting the board about its own center needs all six joints to move together.</p></div>
+<div><h3>Noisy, delayed sensing</h3><p>The ball is seen only through an overhead webcam. On the robot about 60 ms pass between the camera seeing the ball and the board responding, and every bit of that delay shows up as overshoot at corners.</p></div>
+<div><h3>Little margin</h3><p>Corridors are 42 mm on L1 and 35 mm on L2 for a 25 mm ball, so the ball has about 5 to 9 mm of room on each side.</p></div>
+</div>
+<p>We built the full loop from camera to joints, tested it in a MuJoCo simulation behind the same ROS 2 interface as the lab robot, and compared three controllers on two mazes. On the real UR7e all three controllers reach the goal on both mazes.</p>
+<div class="video" style="margin-top:22px"><b>Video: full run on the real robot</b><span>MPC on the L1 maze, start to goal hole, in real time: one uncut wide shot from 45° in front, showing the arm and board. Replace with the YouTube embed.</span></div>
+</div></section>
+
+<section id="design" class="alt"><div class="wrap">
+<h2>Design</h2>
+<p class="lede">One loop from camera to joints, identical in simulation and on the robot; only the controller changes between experiments.</p>
+<div class="pipe">
+<div><b>Camera</b><span>Overhead C922, 1280×720 at 60 fps</span></div>
+<div><b>Perception</b><span>ArUco board pose, ball position</span></div>
+<div><b>Planner</b><span>A* on the CAD map, safe corridors</span></div>
+<div class="on"><b>Controller</b><span>PID, LQR or MPC, tilt command</span></div>
+<div><b>tilt_control</b><span>Tilt about the board center</span></div>
+<div><b>UR7e</b><span>Joint velocities at 500 Hz</span></div>
+</div>
+<h3>Requirements</h3>
+<ul>
+<li>Reach the goal from the start without leaving the corridors, on two mazes of different difficulty.</li>
+<li>Run the same code in simulation and on the UR7e.</li>
+<li>Stay safe on the real arm: tilt limited to 4.6° per axis, smooth commands, and a watchdog that levels the board if commands stop.</li>
+</ul>
+<h3>Two mazes from one CAD source</h3>
+<div class="grid3" style="align-items:start">
+<figure style="margin:0"><img src="img/L1_top.png" alt="L1 maze top view"><figcaption>L1: 6 × 6 grid, 42 mm corridors.</figcaption></figure>
+<figure style="margin:0"><img src="img/L2_top.png" alt="L2 maze top view with the goal in a pocket"><figcaption>L2: 7 × 7 grid, 35 mm corridors, goal in a pocket.</figcaption></figure>
+<div><p>Both are 300 × 300 mm plates with a 50 × 60 mm tab for the gripper and four 36 mm ArUco markers at the corners. L2's planned route is 1.14 m against 0.82 m on L1, with more turns.</p><p>The same CAD export produces the printed parts, the simulator meshes and the planner's map.</p></div>
+</div>
+<h3>Design choices</h3>
+<div class="scroll"><table>
+<thead><tr><th style="width:30%">Choice</th><th>Why</th><th style="width:30%">Cost</th></tr></thead>
+<tbody>
+<tr><td>Map from CAD, not the camera</td><td>Exact geometry, no mapping step</td><td>Relies on the print matching the model</td></tr>
+<tr><td>Tilt from the arm, ball from the camera</td><td>Joint angles give board tilt far more precisely than markers</td><td>Needs accurate forward kinematics</td></tr>
+<tr><td>Simulation first</td><td>Hundreds of runs per controller before robot time</td><td>Simulator must match the robot's delays</td></tr>
+<tr><td>Three controllers</td><td>Shows what each level of modelling buys</td><td>Three sets of tuning</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="implementation"><div class="wrap">
+<h2>Implementation</h2>
+<p class="lede">ROS 2 packages for perception, planning, control and arm motion, with a MuJoCo simulation behind the same topics.</p>
+<div class="grid2">
+<div><h3 style="margin-top:0">Hardware and simulation</h3><p>UR7e with its gripper holding the board tab, a Logitech C922 above the workspace, and 3D-printed boards. Switching between simulation and the robot changes only the launch file; the simulator also publishes true ball and board poses for checking perception.</p></div>
+<figure style="margin:0"><img src="img/sim.png" alt="MuJoCo scene: UR7e holding the L1 board" style="background:#1B1F24"><figcaption>MuJoCo scene with the lab UR7e's topics and services.</figcaption></figure>
+</div>
+
+<h3>Perception</h3>
+<div class="grid2">
+<div><p>Board pose from the four corner markers; three are enough, so the gripper may hide one. The ball is found as the ball-shaped spot that differs most from the floor and is expressed in the board frame, so its position does not change when the board tilts.</p><p>In simulation the board pose is within 0.5 mm and 0.12° of ground truth with the board tilted up to 6°. On the robot, in the final runs, the ball state arrives at 59 Hz with a 23 ms median latency and the ball is tracked in every frame.</p></div>
+<div class="video" style="aspect-ratio:4/3"><b>Video: what the camera sees</b><span>C922 view with detected markers, board frame and tracked ball drawn on top while the board tilts.</span></div>
+</div>
+
+<h3>Planning</h3>
+<figure><img src="img/pl3_demo_L1.png" alt="L1: A* path straightened into a 24-vertex route, and 28 safe corridors"><figcaption>L1: the A* path (grey) straightened into 24 segments (blue), and the 28 corridors the ball center must stay inside.</figcaption></figure>
+<p>A* runs on a 5 mm grid where cells closer to a wall than the ball radius plus 3 mm are blocked. The staircase is straightened and wrapped in overlapping corridors. MPC uses the corridors as constraints; PID and LQR follow the route. If the ball leaves its corridor, the planner replans from where it is.</p>
+
+<h3>Actuation</h3>
+<figure><img src="img/tilt_tracking.png" alt="Tilt tracking in simulation"><figcaption>tilt_control in MuJoCo: commanded tilt (grey), true tilt (blue), tilt from forward kinematics (orange). 5° steps settle to 0.015° with at most 0.05° overshoot; a 3°, 0.5 Hz sine is tracked within 0.24°; the board center moves under 0.5 mm.</figcaption></figure>
+<p>tilt_control turns a desired board tilt into joint velocities through the Jacobian, so the board turns about its own center rather than the wrist. Its forward kinematics is tested against a Python reference that matches the MuJoCo model to under 1 µm. On the robot, the tilt computed from the joints agrees with the tilt the camera measures from the markers to a median of 0.24°.</p>
+<h3>Videos: the board tilting, seen from the side</h3>
+<p class="note">The same six runs as the top-view videos under Results, filmed from the side with the camera level with the board. They show how far the board tilts and that it turns about its own center, not the wrist.</p>
+<div class="vgrid">
+<div class="video"><b>L1 · PID</b><span>Side view of the same run, camera level with the board edge, real time.</span></div>
+<div class="video"><b>L1 · LQR</b><span>Side view of the same run, camera level with the board edge, real time.</span></div>
+<div class="video"><b>L1 · MPC</b><span>Side view of the same run, camera level with the board edge, real time.</span></div>
+<div class="video"><b>L2 · PID</b><span>Side view of the same run, camera level with the board edge, real time.</span></div>
+<div class="video"><b>L2 · LQR</b><span>Side view of the same run, camera level with the board edge, real time.</span></div>
+<div class="video"><b>L2 · MPC</b><span>Side view of the same run, camera level with the board edge, real time.</span></div>
+</div>
+
+<h3>Controllers</h3>
+<p>All three share one per-axis ball model. The arm lag τ = 10 ms and a 60 ms dead time were measured on the robot:</p>
+<div class="eq">ṗ = v &nbsp;&nbsp; v̇ = (5/7)·g·θ − c·v &nbsp;&nbsp; θ̇ = (u − θ)/τ</div>
+<div class="scroll"><table>
+<thead><tr><th>Controller</th><th>How it works</th><th>Reference speed</th></tr></thead>
+<tbody>
+<tr><td><b>PID</b></td><td>Pushes along the route toward a point just ahead of the ball; needs no model</td><td>0.15 m/s</td></tr>
+<tr><td><b>LQR</b></td><td>State feedback on position, velocity and tilt, tracking a moving reference along the route</td><td>0.10 m/s</td></tr>
+<tr><td><b>MPC</b></td><td>0.5 s horizon with the corridors as soft constraints, solved with casadi and OSQP within a 12 ms budget</td><td>0.20 m/s</td></tr>
+</tbody></table></div>
+<p>All three send a tilt command at 60 Hz, capped at 4.6° per axis, and slow the reference before turns. For the robot each gained an integral term that builds only while the ball is stalled, capped at 3° (see Key challenges).</p>
+</div></section>
+
+<section id="results" class="alt"><div class="wrap">
+<h2>Results</h2>
+<p class="lede">Every controller reaches the goal on both mazes, in all 50 MuJoCo runs and in all 18 final robot runs. In simulation LQR is fastest; on the robot MPC is fastest on L1 and PID on L2.</p>
+<h3 style="margin-top:8px">Simulation</h3>
+<div class="grid2">
+<div class="bars" id="bars"></div>
+<div class="scroll"><table>
+<thead><tr><th>Maze</th><th>Controller</th><th class="n">Time (s)</th><th class="n">Wall contacts</th></tr></thead>
+<tbody id="simtab"></tbody></table>
+<p class="note">50 runs per row in MuJoCo with the controllers of 30 November, before the robot tuning; all 50/50 reached the goal. Time is mean ± standard deviation; wall contacts per run. On L2, MPC needed about 20 replans per run.</p></div>
+</div>
+
+<h3>Real robot: closed loop</h3>
+<figure><img src="img/robot_paths_1209.png" alt="Ball paths of the 18 final robot runs on 9 December 2026, one panel per maze and controller, with the planned route dashed"><figcaption>Ball paths of the 18 final robot runs (9 December 2026), three per controller and maze, from the overhead camera. Dashed: planned route. Two LQR runs on L1 were recorded from mid-maze; see the note below the table.</figcaption></figure>
+<div class="grid2">
+<div class="scroll"><table>
+<thead><tr><th>Maze</th><th>Controller</th><th class="n">Reached</th><th class="n">Time to goal (s)</th><th class="n">Mean (s)</th></tr></thead>
+<tbody>
+<tr><td>L1</td><td>PID</td><td class="n">3 / 3</td><td class="n">10.8, 9.5, 8.5</td><td class="n">9.6</td></tr>
+<tr><td></td><td>LQR</td><td class="n">3 / 3</td><td class="n">≈10.9*, ≈9.2*, 10.0</td><td class="n">≈10.0</td></tr>
+<tr class="hi"><td></td><td>MPC</td><td class="n">3 / 3</td><td class="n">7.5, 7.7, 7.0</td><td class="n">7.4</td></tr>
+<tr class="hi grp"><td>L2</td><td>PID</td><td class="n">3 / 3</td><td class="n">14.5, 12.9, ≈16.7*</td><td class="n">≈14.7</td></tr>
+<tr><td></td><td>LQR</td><td class="n">3 / 3</td><td class="n">19.0, 19.5, 16.9</td><td class="n">18.5</td></tr>
+<tr><td></td><td>MPC</td><td class="n">3 / 3</td><td class="n">≈15.7*, 18.2, 28.1</td><td class="n">≈20.7</td></tr>
+</tbody></table>
+<p class="note">* The recording started after the run did, by 0.4–2.3 s. The missing time is estimated from a complete run of the same controller reaching the same point. Three runs per row is a small sample, and the reference speeds differ (PID 0.15, LQR 0.10, MPC 0.20 m/s).</p></div>
+<div><p><b>Why the ranking differs from simulation.</b> The simulated floor is flat, while the printed board has tile seams and small steps that stop a slow ball, and the three controllers run at different reference speeds. On L1, MPC, which has the highest reference speed, is fastest and most repeatable (7.0–7.7 s). On L2's 35 mm corridors MPC strays further from the route (7 mm mean against 4–5 mm) and PID is fastest.</p>
+<p><b>Wall contacts</b> on the robot are counted from the camera (estimated clearance below 0.5 mm), 5–12 per run on L1 and 20–45 on L2, so they are not comparable with the simulator's exact count.</p></div>
+</div>
+<h3>Real robot: tilt response</h3>
+<div class="nums">
+<div><b>25–56 ms</b><span>dead time</span></div>
+<div><b>0.07–0.23 s</b><span>step settling time</span></div>
+<div><b>0.013°</b><span>cross-axis coupling</span></div>
+<div><b>0.17°</b><span>error on a 0.5 Hz sine</span></div>
+<div><b>0.24°</b><span>joint vs camera tilt, median</span></div>
+<div><b>0.2 s</b><span>watchdog: levels the board if commands stop</span></div>
+</div>
+<h3>Videos: one run per controller and maze</h3>
+<p class="note">Each video is filmed from above, from the maze start to the goal, at real speed.</p>
+<div class="vgrid">
+<div class="video"><b>L1 · PID</b><span>One full run from the start, top view, real time.</span></div>
+<div class="video"><b>L1 · LQR</b><span>One full run from the start, top view, real time.</span></div>
+<div class="video"><b>L1 · MPC</b><span>One full run from the start, top view, real time.</span></div>
+<div class="video"><b>L2 · PID</b><span>One full run from the start, top view, real time.</span></div>
+<div class="video"><b>L2 · LQR</b><span>One full run from the start, top view, real time.</span></div>
+<div class="video"><b>L2 · MPC</b><span>One full run from the start, top view, real time.</span></div>
+</div>
+</div></section>
+
+<section id="challenges"><div class="wrap">
+<h2>Key challenges and how we solved them</h2>
+<p class="lede">Two problems came up in simulation and three only on the robot. Each fix is part of the code that produced the results above.</p>
+
+<div class="fail">
+<div>
+<span class="tag">Simulation · PID</span>
+<h3>Cutting corners at U-turns</h3>
+<dl>
+<dt>Problem</dt><dd>With a 5 cm look-ahead, the PID target jumped past wall tips at U-turns and the ball stopped against the wall: 29/50 on L1, 17/50 on L2.</dd>
+<dt>Solution</dt><dd>Look-ahead cut to 3 cm; the integrator works only within a set distance of the target.</dd>
+<dt>Result</dt><dd>50/50 on both mazes.</dd>
+</dl>
+</div>
+<figure style="margin:0"><img src="img/L2_pid_before_after.png" alt="L2 ball paths in MuJoCo: PID with 5 cm look-ahead, 17/50 reached, and with 3 cm, 50/50"><figcaption>L2 in MuJoCo, 50 runs each. Left: 5 cm look-ahead. Right: 3 cm.</figcaption></figure>
+</div>
+
+<div class="fail">
+<div>
+<span class="tag r">Real robot · board</span>
+<h3>The floor is not flat</h3>
+<dl>
+<dt>Problem</dt><dd>Tile seams and small steps in the printed board stop the ball where the model says it should roll. The first full L1 run with PID took 45.6 s, 25 s of it stalled; on L2 every controller stopped at the same two spots.</dd>
+<dt>Solution</dt><dd>An integral term in all three controllers that builds only while the ball is stalled and fades once it moves, capped at 3°, and a re-seated board on L2.</dd>
+<dt>Result</dt><dd>L1 PID runs dropped to 12–14 s the same evening (with a higher gain as well). On L2 all nine final runs reach the goal.</dd>
+</dl>
+</div>
+<div>
+<span class="tag">Simulation · LQR</span>
+<h3>A reference that moves with the ball</h3>
+<dl>
+<dt>Problem</dt><dd>Regulating to a fixed look-ahead point held the ball against wall tips at U-turns, and the command oscillated at about 8 Hz.</dd>
+<dt>Solution</dt><dd>A moving reference with a speed profile (0.1 m/s on straights, 0.04 m/s at turns) and a cost on command changes.</dd>
+<dt>Result</dt><dd>50/50 on both mazes in MuJoCo and the fastest simulated times: 8.3 s on L1, 12.0 s on L2.</dd>
+</dl>
+</div>
+</div>
+
+<div class="fail">
+<div>
+<span class="tag r">Real robot · camera</span>
+<h3>Dark frames halve the frame rate</h3>
+<dl>
+<dt>Problem</dt><dd>The C922 drops to 30 fps when the image is too dark. In some L2 runs the ball state came at 30 Hz, adding about 17 ms of delay.</dd>
+<dt>Solution</dt><dd>Exposure and gain are locked by a setup script that now runs every time the camera launches.</dd>
+<dt>Result</dt><dd>59 Hz ball state and 100% tracking in all final runs.</dd>
+</dl>
+</div>
+<div>
+<span class="tag r">Real robot · arm</span>
+<h3>A protective stop</h3>
+<dl>
+<dt>Problem</dt><dd>A 60 Hz command from our test script reached the joints as a staircase and triggered a UR protective stop (C306A3).</dd>
+<dt>Solution</dt><dd>The script now sends at 500 Hz, and tilt_control ramps and filters low-rate commands.</dd>
+<dt>Result</dt><dd>Smooth tilt steps that settle in 0.07–0.23 s.</dd>
+</dl>
+</div>
+</div>
+</div></section>
+<section id="conclusion" class="alt"><div class="wrap">
+<h2>Conclusion</h2>
+<p class="lede">The loop works end to end with the same code in simulation and on the real UR7e, and all three controllers solve both mazes on the robot. The hardest problems on the robot were the board and the camera, not the control law.</p>
+<div class="grid3">
+<div><h3>Done</h3><ul>
+<li>Camera-to-joints loop shared by simulation and robot</li>
+<li>Two CAD mazes; A* planner with safe corridors</li>
+<li>PID, LQR and MPC: 50/50 on both mazes in MuJoCo</li>
+<li>All three reach the goal on both mazes on the robot, 18 of 18 final runs</li>
+</ul></div>
+<div><h3>Changed from the proposal</h3><ul>
+<li>MPCC (contouring MPC) not built</li>
+<li>No model of ball–wall impacts</li>
+<li>Map taken from CAD instead of the camera</li>
+</ul></div>
+<div><h3>Future work</h3><ul>
+<li>More robot runs per controller, at matched reference speeds</li>
+<li>Model the board's seams and steps in the simulator</li>
+<li>Reject a false ball detection at L2's dark goal cell</li>
+</ul></div>
+</div>
+</div></section>
+
+<section id="team"><div class="wrap">
+<h2>Team</h2>
+<div class="team" style="margin-top:18px">
+<div><b class="todo">Name</b><span>Role and contributions</span></div>
+<div><b class="todo">Name</b><span>Role and contributions</span></div>
+<div><b class="todo">Name</b><span>Role and contributions</span></div>
+<div><b class="todo">Name</b><span>Role and contributions</span></div>
+</div>
+<h3>Additional materials</h3>
+<ul>
+<li>Code: <a href="https://github.com/leokim10073/ur7e-ball-maze">github.com/leokim10073/ur7e-ball-maze</a></li>
+<li>CAD for both mazes: <code>maze_CAD/</code> in the repository</li>
+<li>Robot run data and logs: <code>docs/data/</code> in the repository</li>
+<li class="todo">Slides and full video list</li>
+</ul>
+</div></section>
+
+<footer><div class="wrap">UR7e Ball Maze · EECS C206A, Fall 2026 · <a href="https://github.com/leokim10073/ur7e-ball-maze">Source code</a></div></footer>
+
+<script src="data.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+{
+const D=window.MAZE_DATA;
+const sim=[
+{m:'L1',c:'PID',t:13.74,s:0.14,w:'0.1'},
+{m:'L1',c:'LQR',t:8.27,s:0.45,w:'1.1'},
+{m:'L1',c:'MPC',t:8.55,s:1.09,w:'4.0'},
+{m:'L2',c:'PID',t:18.99,s:0.26,w:'0.3'},
+{m:'L2',c:'LQR',t:11.98,s:0.29,w:'1.3'},
+{m:'L2',c:'MPC',t:19.88,s:7.62,w:'37.5'}];
+const max=Math.max(...sim.map(r=>r.t));
+document.getElementById('simtab').innerHTML=sim.map((r,i)=>`<tr class="${r.c==='LQR'?'hi':''} ${i===3?'grp':''}"><td>${i%3===0?r.m:''}</td><td>${r.c}</td><td class="n">${r.t.toFixed(2)} ± ${r.s.toFixed(2)}</td><td class="n">${r.w}</td></tr>`).join('');
+document.getElementById('bars').innerHTML=['L1','L2'].map(m=>`<h4>${m}: mean time to goal in MuJoCo</h4>`+sim.filter(r=>r.m===m).map(r=>`<div class="r ${r.c==='LQR'?'lqr':''}"><span>${r.c}</span><div class="t"><i style="width:${(r.t/max*100).toFixed(1)}%"></i></div><span class="n">${r.t.toFixed(1)} s</span></div>`).join('')).join('');
+
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lv="L1",cn="mpc",ex=3,t0=null,hold=0,raf=0;
+const run=()=>D[lv+'_'+cn];
+
+/* ---------- top-view inset (SVG, board frame in mm, y up) ---------- */
+const svg=$('svg');
+function buildTop(){
+  const L=D.levels[lv];
+  const walls=L.walls.map(w=>`<rect x="${w[0]}" y="${w[1]}" width="${w[3]-w[0]}" height="${w[4]-w[1]}"/>`).join('');
+  const pads=[[-150,150],[92,150],[-150,-208],[92,-208]].map(p=>`<rect x="${p[0]}" y="${p[1]}" width="58" height="58" fill="#E6EBEF"/><rect x="${p[0]+11}" y="${p[1]+11}" width="36" height="36" fill="#0C1822"/>`).join('');
+  svg.innerHTML=`<g transform="scale(1,-1)">${pads}<rect x="-200" y="-30" width="50" height="60" fill="#C9D2DA"/><rect x="-150" y="-150" width="300" height="300" fill="#EEF2F5"/>
+  ${cn==='mpc'?L.corr.map(c=>`<rect x="${c[0]}" y="${c[2]}" width="${c[1]-c[0]}" height="${c[3]-c[2]}" fill="#3B82F6" fill-opacity=".07" stroke="#3B82F6" stroke-opacity=".35" stroke-width="1"/>`).join(''):''}<polyline points="${L.route.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#9FB2C3" stroke-width="2" stroke-dasharray="5 6"/>
+  <circle cx="${L.goal[0]}" cy="${L.goal[1]}" r="17" fill="#0C1822"/>
+  <g fill="#3E566C">${walls}</g>
+  <polyline id="trail2" fill="none" stroke="#3B82F6" stroke-width="4" stroke-linejoin="round"/>
+  <circle id="ball2" r="12.5" fill="#F06A2A"/></g>`;
+}
+
+/* ---------- 3D scene (ROS frame, z up, metres) ---------- */
+const has3d=!!window.THREE;
+let R3=null;
+if(has3d){
+  const T=THREE,cv=$('c3d'),box=$('view3d');
+  const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.outputEncoding=T.sRGBEncoding;
+  const scene=new T.Scene();
+  const cam=new T.PerspectiveCamera(32,1,0.05,20);
+  const world=new T.Group();world.rotation.x=-Math.PI/2;scene.add(world);
+  const P=(x,y,z)=>new T.Vector3(x,z,-y);            // ROS point -> three
+  cam.position.copy(P(1.42,-0.98,0.92));
+  const ctl=new T.OrbitControls(cam,cv);
+  ctl.target.copy(P(0.56,0.0,0.33));ctl.enablePan=false;ctl.enableDamping=true;
+  ctl.minDistance=0.7;ctl.maxDistance=4.2;ctl.maxPolarAngle=Math.PI*0.49;
+  ctl.autoRotate=!reduce;ctl.autoRotateSpeed=0.35;
+  ctl.addEventListener('start',()=>{ctl.autoRotate=false;$('hint').style.opacity=0;});
+  scene.add(new T.HemisphereLight(0xdfe9f3,0x1a2633,0.75));
+  const sun=new T.DirectionalLight(0xffffff,0.95);sun.position.copy(P(1.6,-1.8,2.6));sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1.2,right:1.2,top:1.2,bottom:-1.2,near:0.5,far:6});
+  scene.add(sun);sun.target.position.copy(P(0.4,0,0));scene.add(sun.target);
+  const M=(c,r=0.55,m=0.1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+  const mArm=M(0xD9DEE3,0.45,0.15),mCap=M(0x2B3642,0.5,0.2),mRing=M(0x4B8FD6,0.4,0.1),mGrip=M(0x1E252D,0.6,0.2),mFing=M(0x8A949E,0.4,0.4);
+  const mPlate=M(0xEEF2F5,0.85,0),mWall=M(0x3E566C,0.7,0),mTab=M(0xC9D2DA,0.8,0),mBlack=M(0x0C1822,0.9,0),mBall=M(0xF06A2A,0.25,0.05);
+  // table
+  const table=new T.Mesh(new T.PlaneGeometry(4,4),new T.ShadowMaterial({opacity:0.32}));
+  table.receiveShadow=true;world.add(table);
+  const grid=new T.GridHelper(3,30,0x35506a,0x223444);grid.rotation.x=Math.PI/2;grid.position.z=0.0005;grid.material.transparent=true;grid.material.opacity=0.45;world.add(grid);
+  const cyl=(r,mat)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,1,40),mat);m.castShadow=true;world.add(m);return m;};
+  const Y=new T.Vector3(0,1,0);
+  function seg(mesh,a,b){ // a,b ROS Vector3 (world group coords)
+    const d=b.clone().sub(a),L=d.length();mesh.position.copy(a).add(b).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(Y,d.normalize());mesh.scale.set(1,Math.max(L,1e-4),1);
+  }
+  // robot parts
+  const base=cyl(0.075,mCap),baseTop=cyl(0.064,mArm);
+  const hous=[0.062,0.062,0.052,0.046,0.046,0.046].map((r,i)=>cyl(r,i<1?mArm:mArm));
+  const caps=[0,1,2,3,4,5].map(i=>cyl([0.063,0.063,0.053,0.047,0.047,0.047][i],mCap));
+  const rings=[1,2,3,4,5].map(i=>cyl([0.0635,0.0535,0.0475,0.0475,0.0475][i-1],mRing));
+  const upper=cyl(0.046,mArm),fore=cyl(0.038,mArm),w1=cyl(0.04,mArm),w2=cyl(0.04,mArm);
+  const flange=cyl(0.032,mCap);
+  // gripper (tool0 frame) and board (board frame) as groups positioned by matrix
+  const tool=new T.Group();tool.matrixAutoUpdate=false;world.add(tool);
+  const bx=(sx,sy,sz,mat,x,y,z,parent)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
+  bx(0.075,0.09,0.1,mGrip,0,0,0.06,tool);
+  bx(0.008,0.021,0.042,mFing,0.0105,0,0.131,tool);bx(0.008,0.021,0.042,mFing,-0.0105,0,0.131,tool);
+  const board=new T.Group();board.matrixAutoUpdate=false;world.add(board);
+  const boardParts=new T.Group();board.add(boardParts);
+  const mm=v=>v/1000;
+  const ballM=new T.Mesh(new T.SphereGeometry(0.0125,32,24),mBall);ballM.castShadow=true;board.add(ballM);
+  const trailGeo=new T.BufferGeometry();const trailPos=new Float32Array(3*1200);trailGeo.setAttribute('position',new T.BufferAttribute(trailPos,3));
+  const trail=new T.Line(trailGeo,new T.LineBasicMaterial({color:0x3B82F6}));board.add(trail);
+  // overhead camera (sim.yaml: position 0.87,0,1.40, looking down)
+  const camBox=new T.Mesh(new T.BoxGeometry(0.03,0.095,0.03),mGrip);camBox.position.set(0.87,0,1.40);world.add(camBox);
+  const fr=new T.LineSegments(new T.BufferGeometry(),new T.LineDashedMaterial({color:0x6F8BA3,dashSize:0.02,gapSize:0.02,transparent:true,opacity:0.35}));world.add(fr);
+  function buildBoard(){
+    boardParts.clear();const L=D.levels[lv];
+    bx(0.3,0.3,0.006,mPlate,0,0,-0.003,boardParts);
+    [[-150,150],[92,150],[-150,-208],[92,-208]].forEach(p=>{bx(0.058,0.058,0.006,mPlate,mm(p[0]+29),mm(p[1]+29),-0.003,boardParts);bx(0.036,0.036,0.0008,mBlack,mm(p[0]+29),mm(p[1]+29),0.0004,boardParts);});
+    bx(0.05,0.06,0.012,mTab,-0.175,0,0,boardParts);
+    L.walls.forEach(w=>bx(mm(w[3]-w[0]),mm(w[4]-w[1]),mm(w[5]-w[2]),mWall,mm((w[0]+w[3])/2),mm((w[1]+w[4])/2),mm((w[2]+w[5])/2),boardParts));
+    const g=new T.Mesh(new T.CircleGeometry(0.017,40),mBlack);g.position.set(mm(L.goal[0]),mm(L.goal[1]),0.0004);boardParts.add(g);
+  }
+  // kinematics
+  const K=D.arm,base0=new T.Matrix4().makeScale(-1,-1,1);
+  const Tm=new T.Matrix4().set(...K.Tmount.flat());
+  function dh(q,i){const ct=Math.cos(q),st=Math.sin(q),ca=Math.cos(K.alpha[i]),sa=Math.sin(K.alpha[i]);
+    return new T.Matrix4().set(ct,-st*ca,st*sa,K.a[i]*ct, st,ct*ca,-ct*sa,K.a[i]*st, 0,sa,ca,K.d[i], 0,0,0,1);}
+  const o=m=>new T.Vector3().setFromMatrixPosition(m), z=m=>new T.Vector3().setFromMatrixColumn(m,2).normalize();
+  function pose(q){
+    const F=[base0.clone()];for(let i=0;i<6;i++)F.push(F[i].clone().multiply(dh(q[i],i)));
+    const O=F.map(o),Z=F.map(z);
+    const at=(i,off)=>O[i].clone().addScaledVector(Z[i],off);
+    seg(base,new T.Vector3(0,0,0),new T.Vector3(0,0,0.03));seg(baseTop,new T.Vector3(0,0,0.03),new T.Vector3(0,0,0.11));
+    // joint housings: joint i+1 turns about z of frame i
+    const hc=[[0,0.11,0.21],[1,0.07,0.21],[2,0.0,0.17],[3,0.02,0.15],[4,-0.05,0.05],[5,-0.045,0.045]];
+    hc.forEach(([i,a0,a1],k)=>{
+      const lo=at(i,a0),hi=at(i,a1);
+      seg(hous[k],lo,hi);
+      seg(caps[k],hi.clone().addScaledVector(Z[i],-0.006),hi.clone().addScaledVector(Z[i],0.003));
+      if(k>0)seg(rings[k-1],lo.clone().addScaledVector(Z[i],0.004),lo.clone().addScaledVector(Z[i],0.011));
+    });
+    seg(upper,at(1,0.138),at(2,0.138));
+    seg(fore,at(2,0.03),at(3,0.03));
+    seg(w1,O[3].clone().addScaledVector(Z[3],0.075),O[4]);
+    seg(w2,O[4],O[5]);
+    seg(flange,O[6].clone().addScaledVector(Z[6],-0.012),O[6]);
+    tool.matrix.copy(F[6]);
+    const B=F[6].clone().multiply(Tm);board.matrix.copy(B);
+    // camera frustum to the plate corners
+    const pts=[];[[-0.15,-0.15],[0.15,-0.15],[0.15,0.15],[-0.15,0.15]].forEach(c=>{pts.push(0.87,0,1.385);const v=new T.Vector3(c[0],c[1],0).applyMatrix4(B);pts.push(v.x,v.y,v.z);});
+    fr.geometry.setAttribute('position',new T.Float32BufferAttribute(pts,3));fr.computeLineDistances();
+  }
+  function resize(){const w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  const ro=new ResizeObserver(resize);ro.observe(box);resize();
+  R3={buildBoard,pose,render:()=>{ctl.update();renderer.render(scene,cam);},ball:ballM,trail,trailGeo,trailPos};
+}else{ $('view3d').classList.add('no3d'); }
+
+function frame(i){
+  const d=run(),n=d.pos.length;i=Math.max(0,Math.min(i,n-1));
+  const p=d.pos[i],tl=d.tilt[i];
+  $('ball2').setAttribute('cx',p[0]);$('ball2').setAttribute('cy',p[1]);
+  $('trail2').setAttribute('points',d.pos.slice(0,i+1).map(q=>q[0]+','+q[1]).join(' '));
+  if(R3){
+    R3.pose(D.q[lv+'_'+cn+'_'+ex][i]);
+    R3.ball.position.set(p[0]/1000,p[1]/1000,0.0125);
+    const m=Math.min(i+1,400),s=Math.max(0,i+1-m);
+    for(let k=0;k<m;k++){const q=d.pos[s+k];R3.trailPos[3*k]=q[0]/1000;R3.trailPos[3*k+1]=q[1]/1000;R3.trailPos[3*k+2]=0.0015;}
+    R3.trailGeo.attributes.position.needsUpdate=true;R3.trailGeo.setDrawRange(0,m);
+  }
+  const t=i/d.rate;
+  $('r-t').textContent=t.toFixed(2)+' s';
+  $('r-tx').textContent=(tl[0]>=0?'+':'−')+Math.abs(tl[0]).toFixed(2)+'°';
+  $('r-ty').textContent=(tl[1]>=0?'+':'−')+Math.abs(tl[1]).toFixed(2)+'°';
+}
+let cur=0;
+function loop(ts){
+  const d=run();
+  if(!reduce){
+    if(t0===null)t0=ts;
+    cur=Math.floor((ts-t0)/1000*d.rate);
+    if(cur>=d.pos.length-1){cur=d.pos.length-1;if(!hold)hold=ts;if(ts-hold>2000){t0=null;hold=0;}}
+  }
+  frame(cur);if(R3)R3.render();
+  raf=requestAnimationFrame(loop);
+}
+function build(){buildTop();if(R3)R3.buildBoard();{const M={L1_pid:'9.6',L1_lqr:'≈10.0',L1_mpc:'7.4',L2_pid:'≈14.7',L2_lqr:'18.5',L2_mpc:'≈20.7'}[lv+'_'+cn];$('r-g').textContent=run().t_goal.toFixed(2)+' s';$('r-w').textContent=M+' s';}t0=null;hold=0;cur=reduce?run().pos.length-1:0;}
+function setPressed(ids,on){ids.forEach(x=>$(x).setAttribute('aria-pressed',x===on));}
+$('m-L1').onclick=()=>{lv='L1';setPressed(['m-L1','m-L2'],'m-L1');build();};
+$('m-L2').onclick=()=>{lv='L2';setPressed(['m-L1','m-L2'],'m-L2');build();};
+['lqr','pid','mpc'].forEach(c=>$('c-'+c).onclick=()=>{cn=c;setPressed(['c-lqr','c-pid','c-mpc'],'c-'+c);build();});
+$('x-1').onclick=()=>{ex=1;setPressed(['x-1','x-3'],'x-1');};
+$('x-3').onclick=()=>{ex=3;setPressed(['x-1','x-3'],'x-3');};
+$('replay').onclick=()=>{t0=null;hold=0;cur=0;};
+build();raf=requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
