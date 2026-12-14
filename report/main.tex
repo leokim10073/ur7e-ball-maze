@@ -61,7 +61,6 @@ CasADi formulates the quadratic program (QP) for OSQP. We apply the first rate a
 \end{minipage}
 \newpage
 \sect{III. Feasibility Under Fixed and Moving Constraints}
-\fig{exp1_terminal}{2}{Converged starts out of 441 after 20\,s. Bars share a 0--180 scale. At $N=20$, one unresolved numerical failure with the set was counted as initially infeasible.}
 \noindent\panel
 \subsec{A. Terminal cost and invariant set}
 To separate braking from path geometry, we regulate a single moving axis to zero in a fixed box $|p|\le10$\,mm. The grid spans $\pm10$\,mm and $\pm0.15$\,m/s with zero initial tilt. Convergence requires $|p|<1$\,mm, $|v|<5$\,mm/s and $|\theta|<0.002$\,rad throughout the final second.
@@ -89,7 +88,7 @@ Cost and set &161&0&161\\\bottomrule
 
 \lead{Interpretation}The cost changes which plan the optimizer selects while leaving the initial feasible set unchanged. The set rejects 12 additional starts. Every accepted start then converges, although the cost alone converges from two more states overall. The free design also has 74 runs that remain feasible without settling. These counts estimate finite-time performance on a grid, not the full region of attraction.
 
-At $N=20$ all three designs converge from 163 starts. Extra preview closes the observed gap in this regulation task.
+At $N=20$ all three designs converge from 163 starts (Fig.~2). Extra preview closes the observed gap in this regulation task.
 \nextpanel
 \subsec{B. Hard and soft corridor constraints}
 When the reference enters a turn, a predicted position must belong to the box assigned to that time. A ball trailing the reference may still be inside the previous box. Thus a hard problem can become infeasible even when the ball remains on the physical route.
@@ -113,7 +112,8 @@ Soft, $0.1\times$ &16.25&2.7&0\\\bottomrule
 \lead{Closed-loop effect}Even the nominal hard run encountered 22 infeasible steps. With disturbances, the higher penalty avoided infeasible steps and reduced mean exits by 0.7 at a cost of 0.03\,s. The lower penalty saved another 0.25\,s relative to the higher one but more than tripled the exit count. Exactness at a feasible sample says little about a later state where the hard problem has no solution.
 
 \lead{Why exits still occur}Slack measures predicted violation of an assigned box. An exit counts a transition more than 0.1\,mm outside the union of all route boxes in the simulated plant. Lagging the reference can require slack without an exit. Conversely, model error can cause an exit after a feasible solve.
-\end{minipage}
+\end{minipage}\par\vfill
+\fig{exp1_terminal}{2}{Converged starts out of 441 after 20\,s. Bars share a 0--180 scale. At $N=20$, one unresolved numerical failure with the set was counted as initially infeasible.}
 \newpage
 \sect{IV. Disturbance Estimation and Robust Constraint Tightening}
 \fig{exp3_offset_free}{3}{Noise-free hold errors at five operating points. The two rows use different scales (mm and nm). The final case adds $c=0.8$\,s$^{-1}$ of rolling loss. Nanometer values are simulation residuals.}
