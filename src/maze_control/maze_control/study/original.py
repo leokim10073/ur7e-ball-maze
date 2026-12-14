@@ -53,3 +53,64 @@ class OriginalMpcLaw:
         self.last = {'ok': bool(ok), 't_solve': float(t_solve), 'slack': float(slack),
                      'status': '' if ok else c.mode}
         return (u - np.asarray(theta, float)) / self.p.dt
+
+
+class _OriginalPathLaw:
+    """A project path controller (PidPathController or a subclass) on the study law
+    protocol: it gets the maze's route as its path, every step the ball state and its
+    own clock, and its tilt command is tracked in one period, omega = (u - theta) / dt
+    (as OriginalMpcLaw). The study's horizon reference is not used: these controllers
+    build their own target from the path (look-ahead and speed profile of their yaml).
+
+    Changed against the yaml, because the study plant differs from the robot: the rate
+    is 1 / p.dt, the model's dead time and max_age are 0 (the study plant has none), the
+    tilt and rate limits are the study's, and done_radius is 0 (no goal pocket in the
+    study plant; as scripts/compare/compare_controllers.py no_done).
+    """
+    N, ramp = 1, False
+    CONFIG, NODE, CTRL = None, None, None
+
+    def __init__(self, p: StudyParams, maze):
+        cfg = copy.deepcopy(load_params(self.CONFIG, self.NODE))
+        cfg['rate_hz'] = 1.0 / p.dt
+        cfg['limits'] = {'max_tilt': p.theta_max, 'max_rate': p.omega_max}
+        cfg['tracker']['done_radius'] = 0.0
+        if 'model' in cfg:
+            cfg['model']['delay'] = 0.0
+            cfg['model']['max_age'] = 0.0
+        self.p, self.cfg, self.path = p, cfg, np.asarray(maze.path, float)
+        self.reset()
+
+    def reset(self):
+        self.ctrl = self.CTRL.from_params(self.cfg)
+        self.ctrl.on_path(self.path)
+        self.t = 0.0
+        self.last = {'ok': True, 't_solve': 0.0, 'slack': 0.0, 'status': ''}
+
+    def step(self, ref, pos, vel, theta):
+        law = self.ctrl.pid
+        if hasattr(law, 'theta'):
+            law.theta = np.asarray(theta, float).copy()   # measured tilt, not the observer's
+        self.ctrl.on_state(self.t, pos, vel)
+        u = self.ctrl.update(self.t)
+        self.t += self.p.dt
+        return (u - np.asarray(theta, float)) / self.p.dt
+
+
+class OriginalPidLaw(_OriginalPathLaw):
+    """The project's PID with config/pid.yaml (3 cm look-ahead, speed mode)."""
+    CONFIG, NODE = 'pid.yaml', None
+
+
+class OriginalLqrLaw(_OriginalPathLaw):
+    """The project's LQR with config/lqr.yaml (moving reference on the speed profile)."""
+    CONFIG, NODE = 'lqr.yaml', None
+
+
+def _bind():
+    from maze_control.lqr.controller import LqrPathController
+    from maze_control.pid.controller import PidPathController
+    OriginalPidLaw.CTRL, OriginalLqrLaw.CTRL = PidPathController, LqrPathController
+
+
+_bind()
