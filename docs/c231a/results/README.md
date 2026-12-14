@@ -68,6 +68,17 @@ the nominal plant but up to 1.5 contacts per run on disturbed M2 and 2.85-5.7 on
 disturbed M3: the study does not show the MPC avoiding the walls on M3 under
 disturbance. The offset-free MPC is the fastest on the disturbed plant.
 
+Added for the report (sections 9-11): per-trial data on 50 matched seeds leave every
+order of two laws in mean time and mean exits as it was at 20 seeds, and give paired
+intervals against the soft MPC. The baselines above are untuned. The project's tuned
+LQR (`lqr.yaml`, with its own slower reference and integral action) keeps the route in
+every disturbed run; against the soft MPC it is 0.47 s faster on M2 and M3 and 0.58 s
+slower on M1 with no more exits, and against the offset-free MPC it is slower on every
+maze, with fewer exits on M2 and more on M3. The study does not show an MPC law ahead
+of a tuned LQR in keeping these routes. In a minimal MuJoCo model with walls, all 84
+runs of the MPC laws reach the goal, 42 of them with a 60 ms dead time; wall hits and
+corridor exits there are different events.
+
 ---
 
 ## 1. Terminal ingredients
@@ -430,6 +441,10 @@ seeds with `k_scale` in [0.9, 1.1], a board bias uniform in +-0.005 rad per axis
 rolling loss `c` in [0, 0.8] 1/s, position noise 0.3 mm and velocity noise 3 mm/s.
 Run time: about 75 s.
 
+The disturbed numbers below are means over the 20 seeds. Section 9 has every run, the
+standard deviations, 50 seeds and paired intervals; section 10 runs the project's tuned
+PID and LQR in place of the simplified `pd` and `lqr` of this section.
+
 ![Success, contacts and time to goal](exp6_mazes.png)
 
 In the time panel a filled bar is `t_goal` (successful runs); a law with no successful
@@ -677,6 +692,296 @@ does not, with no more contacts (0 against 0.1 per run on disturbed M3). What th
 terminal cost changes is the contacts, which drop for every variant on the disturbed
 plant, at 0.06 to 1.38 s more time to goal on the nominal plant.
 
+## 9. Experiment 6 per trial: spread and paired intervals
+
+Added for the report (PR #116). Experiment 6 kept only the mean over its 20 disturbed
+seeds; here every disturbed run is one row, and the sample is extended to 50 seeds.
+
+Setup: the laws, mazes and disturbed plant of experiment 6. Seed `s` draws the plant
+(`k_scale`, bias per axis, `c`) from `default_rng(1000 + s)` and the noise from seed `s`,
+the same for every law, so seeds pair the laws. Seeds 0-19 are experiment 6's; the
+script checks that their means reproduce the disturbed rows of `exp6_mazes.csv` (they
+do, to 1e-9), so section 6's numbers are unchanged. `exp6_trials.csv` has one row per
+(maze, law, seed) with the seed's disturbance, `reached`, `success` (goal and route
+kept), time, exits (`contacts`: entries of the ball centre into the region outside the
+corridor), largest excursion, retries and failures. A run that does not reach the goal
+keeps its row; none occurred (850 of 850 runs reached the goal). The tube on M3 is
+refused by its design check before any run: its 50 rows have `status = refused` and are
+not counted as runs or failures.
+
+Mean ± standard deviation over seeds (ddof 1), from `exp6_trial_summary.csv`:
+
+| maze | law | goal / route kept (of 20) | time [s], 20 seeds | exits, 20 seeds | goal / route kept (of 50) | time [s], 50 seeds | exits, 50 seeds | max excursion [mm], 50 seeds |
+|---|---|---|---|---|---|---|---|---|
+| M1 | `pd` | 20 / 0 | 8.49 ± 0.31 | 4.95 ± 0.60 | 50 / 0 | 8.46 ± 0.28 | 5.22 ± 0.62 | 13.94 ± 1.69 |
+| M1 | `lqr` | 20 / 0 | 8.58 ± 0.26 | 5.80 ± 0.41 | 50 / 0 | 8.55 ± 0.27 | 5.82 ± 0.63 | 14.76 ± 1.77 |
+| M1 | `mpc_soft` | 20 / 20 | 8.17 ± 0.42 | 0.00 ± 0.00 | 50 / 50 | 8.14 ± 0.40 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| M1 | `mpc_cost` | 20 / 20 | 8.26 ± 0.44 | 0.00 ± 0.00 | 50 / 50 | 8.23 ± 0.42 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| M1 | `offset_free` | 20 / 20 | 7.61 ± 0.10 | 0.00 ± 0.00 | 50 / 50 | 7.60 ± 0.09 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| M1 | `tube_soft` | 20 / 20 | 8.25 ± 0.48 | 0.00 ± 0.00 | 50 / 50 | 8.22 ± 0.45 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| M2 | `pd` | 20 / 0 | 12.05 ± 0.41 | 7.00 ± 0.00 | 50 / 0 | 11.99 ± 0.39 | 7.00 ± 0.00 | 10.55 ± 1.61 |
+| M2 | `lqr` | 20 / 0 | 11.84 ± 0.45 | 7.00 ± 0.00 | 50 / 0 | 11.78 ± 0.43 | 7.00 ± 0.00 | 11.21 ± 2.15 |
+| M2 | `mpc_soft` | 20 / 20 | 11.85 ± 0.66 | 0.20 ± 0.52 | 50 / 50 | 11.81 ± 0.61 | 0.24 ± 0.59 | 0.07 ± 0.17 |
+| M2 | `mpc_cost` | 20 / 20 | 12.01 ± 0.71 | 0.80 ± 1.11 | 50 / 50 | 11.99 ± 0.65 | 0.96 ± 1.09 | 0.28 ± 0.34 |
+| M2 | `offset_free` | 20 / 20 | 10.89 ± 0.13 | 1.50 ± 2.14 | 50 / 50 | 10.89 ± 0.12 | 1.16 ± 1.88 | 0.17 ± 0.25 |
+| M2 | `tube_soft` | 20 / 20 | 13.22 ± 1.24 | 0.00 ± 0.00 | 50 / 50 | 13.26 ± 1.16 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| M3 | `pd` | 20 / 0 | 18.70 ± 0.71 | 10.45 ± 1.47 | 50 / 0 | 18.67 ± 0.66 | 10.46 ± 1.43 | 12.45 ± 1.51 |
+| M3 | `lqr` | 20 / 0 | 18.41 ± 0.83 | 11.25 ± 1.21 | 50 / 0 | 18.36 ± 0.77 | 11.34 ± 1.14 | 12.75 ± 2.35 |
+| M3 | `mpc_soft` | 20 / 20 | 18.07 ± 1.09 | 4.60 ± 3.41 | 50 / 50 | 18.06 ± 0.98 | 4.76 ± 2.71 | 0.64 ± 0.30 |
+| M3 | `mpc_cost` | 20 / 20 | 18.18 ± 1.03 | 5.70 ± 2.20 | 50 / 50 | 18.15 ± 0.94 | 5.84 ± 2.37 | 0.82 ± 0.36 |
+| M3 | `offset_free` | 20 / 20 | 16.53 ± 0.20 | 2.85 ± 3.07 | 50 / 50 | 16.51 ± 0.18 | 2.74 ± 2.97 | 0.34 ± 0.36 |
+| M3 | `tube_soft` | refused | n/a | n/a | refused | n/a | n/a | n/a |
+
+Paired differences, law minus `mpc_soft` on the same seeds, with a 95 % interval from a
+bootstrap over seeds (10000 resamples of the per-seed differences, percentile interval),
+from `exp6_paired_diff.csv`:
+
+| maze | law | pairs (20 / 50) | time difference [s], 20 seeds | time difference [s], 50 seeds | exits difference, 20 seeds | exits difference, 50 seeds |
+|---|---|---|---|---|---|---|
+| M1 | `pd` | 20 / 50 | +0.32 [+0.26, +0.39] | +0.32 [+0.28, +0.37] | +4.95 [+4.70, +5.20] | +5.22 [+5.04, +5.40] |
+| M1 | `lqr` | 20 / 50 | +0.41 [+0.32, +0.51] | +0.41 [+0.35, +0.47] | +5.80 [+5.60, +5.95] | +5.82 [+5.64, +5.98] |
+| M1 | `mpc_cost` | 20 / 50 | +0.09 [+0.08, +0.10] | +0.09 [+0.08, +0.10] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| M1 | `offset_free` | 20 / 50 | -0.56 [-0.70, -0.42] | -0.54 [-0.62, -0.45] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| M1 | `tube_soft` | 20 / 50 | +0.08 [+0.05, +0.12] | +0.08 [+0.06, +0.10] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| M2 | `pd` | 20 / 50 | +0.20 [+0.08, +0.32] | +0.18 [+0.11, +0.25] | +6.80 [+6.55, +7.00] | +6.76 [+6.58, +6.92] |
+| M2 | `lqr` | 20 / 50 | -0.01 [-0.12, +0.10] | -0.03 [-0.09, +0.03] | +6.80 [+6.55, +7.00] | +6.76 [+6.58, +6.90] |
+| M2 | `mpc_cost` | 20 / 50 | +0.16 [+0.14, +0.19] | +0.18 [+0.16, +0.19] | +0.60 [+0.20, +1.05] | +0.72 [+0.42, +1.04] |
+| M2 | `offset_free` | 20 / 50 | -0.96 [-1.20, -0.72] | -0.92 [-1.06, -0.79] | +1.30 [+0.40, +2.35] | +0.92 [+0.38, +1.50] |
+| M2 | `tube_soft` | 20 / 50 | +1.37 [+1.11, +1.65] | +1.45 [+1.28, +1.63] | -0.20 [-0.45, +0.00] | -0.24 [-0.42, -0.10] |
+| M3 | `pd` | 20 / 50 | +0.63 [+0.46, +0.81] | +0.61 [+0.51, +0.71] | +5.85 [+3.90, +7.70] | +5.70 [+4.70, +6.68] |
+| M3 | `lqr` | 20 / 50 | +0.34 [+0.21, +0.47] | +0.30 [+0.23, +0.38] | +6.65 [+4.80, +8.40] | +6.58 [+5.62, +7.50] |
+| M3 | `mpc_cost` | 20 / 50 | +0.11 [+0.07, +0.15] | +0.09 [+0.07, +0.12] | +1.10 [-0.25, +2.50] | +1.08 [+0.30, +1.88] |
+| M3 | `offset_free` | 20 / 50 | -1.54 [-1.93, -1.16] | -1.55 [-1.78, -1.33] | -1.75 [-3.50, -0.10] | -2.02 [-3.06, -1.02] |
+| M3 | `tube_soft` | 0 / 0 | n/a | n/a | n/a | n/a |
+
+Disturbed solve times, from a serial run in one process after the pool had finished
+(20 seeds per case, every step of every seed pooled, the 0.5 s after the goal and each
+run's cold first solve included; the whole `solve` call, an exact-solver retry
+included), from `exp6_solve_times.csv`. The exact solver (the qpOASES twin a law retries
+on) is built before each run. In every other run of the study it is built lazily inside
+the first retried solve, which takes about 40 ms once per run. The 35-36 ms maxima of
+section 6's nominal tube runs (last column) are consistent with that construction and
+not with a slow QP: with the solver built beforehand no solve here is that long.
+Section 6 had the timings for the nominal run only:
+
+| maze | law | solves | median [ms] | p99 [ms] | max [ms] | share over 20 ms | retried solves | nominal median / p99 / max [ms] (section 6) |
+|---|---|---|---|---|---|---|---|---|
+| M1 | `mpc_soft` | 8688 | 0.79 | 0.99 | 7.28 | 0.00 % | 0 | 0.78 / 0.92 / 1.29 |
+| M1 | `mpc_cost` | 8778 | 0.82 | 1.35 | 13.72 | 0.00 % | 2 | 0.79 / 0.97 / 1.40 |
+| M1 | `offset_free` | 8126 | 0.79 | 0.95 | 1.89 | 0.00 % | 0 | 0.78 / 0.96 / 1.81 |
+| M1 | `tube_soft` | 8771 | 0.93 | 12.13 | 14.53 | 0.00 % | 98 | 0.83 / 12.17 / 35.92 |
+| M2 | `mpc_soft` | 12368 | 0.80 | 1.53 | 13.70 | 0.00 % | 1 | 0.79 / 1.16 / 1.30 |
+| M2 | `mpc_cost` | 12531 | 0.84 | 3.53 | 13.67 | 0.00 % | 1 | 0.80 / 1.10 / 1.43 |
+| M2 | `offset_free` | 11410 | 0.81 | 5.73 | 14.08 | 0.00 % | 37 | 0.78 / 1.11 / 1.28 |
+| M2 | `tube_soft` | 13738 | 9.81 | 14.77 | 17.30 | 0.00 % | 5679 | 9.86 / 15.14 / 35.74 |
+| M3 | `mpc_soft` | 18589 | 0.85 | 5.73 | 14.28 | 0.00 % | 32 | 0.79 / 4.39 / 6.03 |
+| M3 | `mpc_cost` | 18696 | 0.92 | 6.45 | 14.24 | 0.00 % | 32 | 0.81 / 4.19 / 8.67 |
+| M3 | `offset_free` | 17047 | 0.86 | 7.54 | 15.03 | 0.00 % | 67 | 0.80 / 3.31 / 4.47 |
+
+Findings:
+
+- Going from 20 to 50 seeds changes the order of no two laws in mean time or mean
+  exits on any maze (checked over every pair of laws).
+- `offset_free` is faster than `mpc_soft` on every maze (0.54, 0.92 and 1.55 s; no
+  interval contains 0). Its exits differ by maze: more on M2 (+0.92 per run,
+  [+0.38, +1.50]), fewer on M3 (-2.02, [-3.06, -1.02]).
+- `mpc_cost` is 0.09-0.18 s slower than `mpc_soft` and has more exits on M2 (+0.72,
+  [+0.42, +1.04]) and M3 (+1.08, [+0.30, +1.88]); on M3 the 20-seed interval still
+  contained 0.
+- `tube_soft` on M2 costs 1.45 s ([+1.28, +1.63]) for 0.24 fewer exits per run
+  ([-0.42, -0.10]): it has none in 50 runs, `mpc_soft` has 12 in 50 runs.
+- The spread of the exits is as large as their mean on M2 and M3 (`mpc_soft` on M3:
+  4.76 ± 2.71), so a difference of one exit per run between two laws needs the paired
+  interval, not the two means.
+- Solve times on the disturbed plant, exact solver built beforehand: the median stays
+  below 1 ms for every law except the tube on M2 (9.81 ms, 5679 of 13738 solves
+  retried); the 99th percentile is at most 14.8 ms and the longest solve 17.3 ms, so no
+  solve of the 138742 exceeds the 20 ms period. Against the nominal run the medians are
+  about the same (at most 0.11 ms apart) and, for the laws other than the tube, the
+  99th percentile is higher on M2 and M3 (more retries). With the solver built lazily,
+  as in a first version of this run, up to 20 solves per case (one per seed) took
+  35-56 ms: a deployed controller has to build it before the run.
+
+Limits: the intervals describe the spread over this disturbance distribution on this
+plant model, not over model error outside it. They are percentile-bootstrap intervals,
+somewhat narrow at 20 seeds, and 28 of them are reported per sample size with no
+correction for multiplicity: an interval that ends near 0 (the tube's exits on M2 at 20
+seeds, [-0.45, +0.00]) is weak evidence. Solve times are from one machine and one run,
+with the margin to the 20 ms period being 2.7 ms at the maximum; sensing and actuation
+are not in them.
+
+## 10. The project's tuned PID and LQR
+
+Experiment 6's baselines are simplified on purpose (one fixed gain, a one-point
+reference) and were never tuned. The project has tuned ones: `PidPathController` with
+`config/pid.yaml` (3 cm look-ahead, speed mode) and `LqrPathController` with
+`config/lqr.yaml` (a moving reference built by the speed-profile module the project's
+MPC uses, integral action, a command-rate weight), tuned on the robot and in the full
+MuJoCo chain ([c3_results.md](../../c3_results.md)).
+
+Setup: `pid_106` and `lqr_106` are those two controllers on the study's law protocol
+(`maze_control/study/original.py`, as experiment 7 does for the project's MPC). Changed
+against the yaml files, because the study plant differs from the robot: the rate is
+1 / dt (50 Hz), the model's dead time and state-age correction are 0, the tilt and
+rate limits are the study's, and `done_radius` is 0. They build their own target from
+the route and do not get the corridor. Plant and seeds as section 9; the `mpc_soft`
+rows are identical to section 9's (checked by the script).
+
+Two things are not matched with the study's MPC, and both matter for reading the table.
+Reference: each controller keeps its yaml's speed profile and look-ahead, the PID
+`v_ref` 0.15 m/s, `v_turn` 0.06, `a_ref` 0.3 m/s^2, look-ahead 3 cm, the LQR `v_ref`
+0.10, `v_turn` 0.04, `a_ref` 0.15, look-ahead 2 cm (it tracks a target ahead of the
+ball, so the ball can run faster than `v_ref`), against the study's 0.20 / 0.08 / 0.3
+with a ramp from the ball's speed; so PR #116's "matched reference generation" is not
+met, and time to goal is not a like-for-like outcome of the law. Disturbance
+compensation: the LQR has a stall integrator and a rolling-loss feedforward (`c = 0.3`
+in its model), the PID a cross-track integral and a loss term; `mpc_soft` models
+neither the bias nor the rolling loss of the disturbed plant, `offset_free` estimates
+both. The fair MPC counterpart of `lqr_106` is therefore `offset_free`, and the
+differences are given against both.
+
+| maze | law | goal / route kept (of 20) | time [s], 20 seeds | exits, 20 seeds | goal / route kept (of 50) | time [s], 50 seeds | exits, 50 seeds | max excursion [mm], 50 seeds |
+|---|---|---|---|---|---|---|---|---|
+| M1 | `pid_106` | 20 / 20 | 8.17 ± 0.39 | 0.00 ± 0.00 | 50 / 50 | 8.16 ± 0.37 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| M1 | `lqr_106` | 20 / 20 | 8.75 ± 0.36 | 0.10 ± 0.45 | 50 / 50 | 8.72 ± 0.34 | 0.04 ± 0.28 | 0.01 ± 0.07 |
+| M1 | `mpc_soft` | 20 / 20 | 8.17 ± 0.42 | 0.00 ± 0.00 | 50 / 50 | 8.14 ± 0.40 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| M1 | `offset_free` | 20 / 20 | 7.61 ± 0.10 | 0.00 ± 0.00 | 50 / 50 | 7.60 ± 0.09 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| M2 | `pid_106` | 20 / 20 | 11.00 ± 0.54 | 6.95 ± 0.39 | 50 / 50 | 10.97 ± 0.52 | 7.04 ± 0.45 | 2.92 ± 0.31 |
+| M2 | `lqr_106` | 20 / 20 | 11.39 ± 0.41 | 0.05 ± 0.22 | 50 / 50 | 11.34 ± 0.40 | 0.02 ± 0.14 | 0.00 ± 0.03 |
+| M2 | `mpc_soft` | 20 / 20 | 11.85 ± 0.66 | 0.20 ± 0.52 | 50 / 50 | 11.81 ± 0.61 | 0.24 ± 0.59 | 0.07 ± 0.17 |
+| M2 | `offset_free` | 20 / 20 | 10.89 ± 0.13 | 1.50 ± 2.14 | 50 / 50 | 10.89 ± 0.12 | 1.16 ± 1.88 | 0.17 ± 0.25 |
+| M3 | `pid_106` | 20 / 11 | 16.77 ± 0.72 | 11.95 ± 0.22 | 50 / 25 | 16.72 ± 0.67 | 11.92 ± 0.27 | 4.14 ± 0.76 |
+| M3 | `lqr_106` | 20 / 20 | 17.64 ± 0.70 | 4.30 ± 4.00 | 50 / 50 | 17.59 ± 0.66 | 4.40 ± 3.51 | 1.06 ± 0.80 |
+| M3 | `mpc_soft` | 20 / 20 | 18.07 ± 1.09 | 4.60 ± 3.41 | 50 / 50 | 18.06 ± 0.98 | 4.76 ± 2.71 | 0.64 ± 0.30 |
+| M3 | `offset_free` | 20 / 20 | 16.53 ± 0.20 | 2.85 ± 3.07 | 50 / 50 | 16.51 ± 0.18 | 2.74 ± 2.97 | 0.34 ± 0.36 |
+
+Paired differences, law minus `mpc_soft`:
+
+| maze | law | time difference [s], 20 seeds | time difference [s], 50 seeds | exits difference, 20 seeds | exits difference, 50 seeds |
+|---|---|---|---|---|---|
+| M1 | `pid_106` | +0.00 [-0.02, +0.03] | +0.02 [-0.01, +0.05] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| M1 | `lqr_106` | +0.58 [+0.55, +0.61] | +0.58 [+0.56, +0.60] | +0.10 [+0.00, +0.30] | +0.04 [+0.00, +0.12] |
+| M2 | `pid_106` | -0.85 [-0.95, -0.76] | -0.84 [-0.89, -0.78] | +6.75 [+6.45, +7.00] | +6.80 [+6.58, +7.00] |
+| M2 | `lqr_106` | -0.46 [-0.58, -0.34] | -0.47 [-0.54, -0.40] | -0.15 [-0.45, +0.05] | -0.22 [-0.40, -0.06] |
+| M3 | `pid_106` | -1.30 [-1.51, -1.10] | -1.34 [-1.46, -1.22] | +7.35 [+5.85, +8.85] | +7.16 [+6.40, +7.90] |
+| M3 | `lqr_106` | -0.43 [-0.60, -0.25] | -0.47 [-0.56, -0.37] | -0.30 [-1.30, +0.60] | -0.36 [-0.94, +0.22] |
+
+Paired differences, law minus `offset_free`:
+
+| maze | law | time difference [s], 20 seeds | time difference [s], 50 seeds | exits difference, 20 seeds | exits difference, 50 seeds |
+|---|---|---|---|---|---|
+| M1 | `pid_106` | +0.57 [+0.44, +0.69] | +0.56 [+0.48, +0.63] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| M1 | `lqr_106` | +1.14 [+1.03, +1.25] | +1.12 [+1.05, +1.19] | +0.10 [+0.00, +0.30] | +0.04 [+0.00, +0.12] |
+| M2 | `pid_106` | +0.11 [-0.08, +0.28] | +0.09 [-0.03, +0.20] | +5.45 [+4.45, +6.30] | +5.88 [+5.32, +6.40] |
+| M2 | `lqr_106` | +0.50 [+0.37, +0.63] | +0.46 [+0.38, +0.54] | -1.45 [-2.40, -0.55] | -1.14 [-1.68, -0.66] |
+| M3 | `pid_106` | +0.25 [+0.02, +0.46] | +0.21 [+0.07, +0.35] | +9.10 [+7.70, +10.40] | +9.18 [+8.34, +9.98] |
+| M3 | `lqr_106` | +1.11 [+0.90, +1.33] | +1.08 [+0.95, +1.22] | +1.45 [-0.50, +3.45] | +1.66 [+0.48, +2.88] |
+
+![tuned baselines](exp9_trajectories.png)
+
+Nominal runs: the simplified `pd` and `lqr` and the tuned `pid_106` and `lqr_106` left,
+`mpc_soft` and `offset_free` right.
+
+Findings:
+
+- The statement of section 6 that the baselines never keep the route holds for the
+  simplified baselines only. `lqr_106` keeps the route in all 150 disturbed runs.
+- `lqr_106` against `mpc_soft`: 0.47 s faster on M2 and on M3, 0.58 s slower on M1;
+  fewer exits on M2 (-0.22 per run, [-0.40, -0.06]) and no difference shown on M3
+  (-0.36, [-0.94, +0.22]). Its largest excursion on M3 is higher (1.06 ± 0.80 mm
+  against 0.64 ± 0.30 mm).
+- `lqr_106` against `offset_free`, the MPC that also compensates the disturbance: slower
+  on every maze (1.12, 0.46 and 1.08 s); fewer exits on M2 (-1.14 per run,
+  [-1.68, -0.66]) and more on M3 (+1.66, [+0.48, +2.88]).
+- So on these routes and this plant the study does not show an MPC law ahead of the
+  project's tuned LQR in keeping the route: which is ahead depends on the maze and on
+  the measure, and the time differences mix the law with its reference speeds.
+- `pid_106` is faster than `mpc_soft` and `lqr_106` on M2 and M3 but cuts every corner: about 7
+  exits per run on M2 (2.9 mm out) and 12 on M3 (4.1 mm out), and on M3 it keeps the
+  route (excursion at most the 4 mm half-width) in 25 of 50 runs.
+
+Limits: the two controllers were tuned for the robot (dead time 0.06 s, an arm, a
+camera), not retuned for the study plant or for M3's 4 mm corridor, and the study plant
+has neither delay nor walls. The comparison says nothing about constraints the LQR
+cannot express (it has no corridor); it says that on these three routes tracking a
+well-shaped reference is enough to stay inside the corridor.
+
+## 11. MuJoCo check with walls and dead time
+
+Every experiment above runs on `StudyPlant`: point-mass rolling, no walls (a ball
+outside the corridor rolls on), no delay. Here the MPC laws of experiment 6 run on
+`MujocoPlant` (`maze_control/study/mujoco_plant.py`).
+
+Scope: a minimal MuJoCo model, not the project's scene. A sphere (radius, mass and
+friction of `maze_sim_description/config/sim.yaml`) rolls by contact physics on a flat
+floor between box walls; the board is tilted by rotating gravity; the commanded tilt
+rate optionally reaches the board 0.06 s late (`model.delay` of `config/mpc.yaml`; the
+study laws do not model it). No arm, no camera, no perception. M2's walls are the CAD
+walls of L2; M3 is not a CAD level and its walls are built from its own dimensions
+(`serpentine_walls`). The project's full chain in MuJoCo exists for its own ROS
+controllers only ([c3_results.md](../../c3_results.md): the project's MPC on L2, 50 of
+50 at the goal, 37.5 wall hits per run with the tuning of that date); the study laws
+are not ROS nodes and cannot run there.
+
+Two separate counts per run. `contacts`, as everywhere in this document: the ball
+centre leaves the corridor (a corridor exit; nothing physical). `wall_hits`: the ball's
+surface comes within 0.5 mm of a wall, counted by `maze_bringup.metrics.ContactCounter`
+with the settings of `wall_hits_truth` in the project's sim runs.
+
+Cases: M2 and M3; `mpc_soft`, `mpc_cost`, `offset_free`, `tube_soft` (refused on M3);
+delay 0 and 60 ms; one nominal run and seeds 0-4 with the tilt bias of that seed
+(section 9) and the measurement noise. Gain mismatch and the rolling loss `c` are not
+applied. The contacts have `condim` 6 as in the project scene, so sim.yaml's rolling
+friction acts, but it is small: a ball rolling at 0.2 m/s on the level floor loses
+0.005 m/s in 1 s (equivalent to a tilt of 0.7 mrad, against the 5 mrad bias). From
+`exp10_mujoco.csv`:
+
+| maze | law | delay [ms] | nominal: time [s] / exits / wall hits | seeds 0-4: goal / route kept | time [s] | exits per run | wall hits per run | max excursion [mm] |
+|---|---|---|---|---|---|---|---|---|
+| M2 | `mpc_soft` | 0 | 10.74 / 0 / 0 | 5 / 5 of 5 | 10.84 | 0.2 | 1.6 | 0.13 |
+| M2 | `mpc_soft` | 60 | 10.76 / 0 / 0 | 5 / 5 of 5 | 10.75 | 0.0 | 0.4 | 0.00 |
+| M2 | `mpc_cost` | 0 | 10.84 / 0 / 0 | 5 / 5 of 5 | 10.89 | 0.0 | 0.4 | 0.02 |
+| M2 | `mpc_cost` | 60 | 10.88 / 0 / 0 | 5 / 5 of 5 | 10.91 | 0.0 | 0.0 | 0.00 |
+| M2 | `offset_free` | 0 | 10.70 / 0 / 0 | 5 / 5 of 5 | 10.70 | 0.0 | 0.6 | 0.00 |
+| M2 | `offset_free` | 60 | 10.70 / 0 / 0 | 5 / 5 of 5 | 10.69 | 0.0 | 0.0 | 0.00 |
+| M2 | `tube_soft` | 0 | 11.34 / 0 / 0 | 5 / 5 of 5 | 11.41 | 0.0 | 0.0 | 0.00 |
+| M2 | `tube_soft` | 60 | 11.42 / 0 / 1 | 5 / 5 of 5 | 11.88 | 0.6 | 3.6 | 0.29 |
+| M3 | `mpc_soft` | 0 | 16.26 / 0 / 0 | 5 / 5 of 5 | 16.54 | 2.6 | 4.0 | 0.26 |
+| M3 | `mpc_soft` | 60 | 16.22 / 0 / 0 | 5 / 5 of 5 | 16.41 | 1.6 | 2.4 | 0.24 |
+| M3 | `mpc_cost` | 0 | 16.52 / 0 / 0 | 5 / 5 of 5 | 16.64 | 3.6 | 2.0 | 0.64 |
+| M3 | `mpc_cost` | 60 | 16.46 / 0 / 0 | 5 / 5 of 5 | 16.57 | 2.2 | 0.6 | 0.52 |
+| M3 | `offset_free` | 0 | 16.24 / 0 / 0 | 5 / 5 of 5 | 16.27 | 0.0 | 0.4 | 0.01 |
+| M3 | `offset_free` | 60 | 16.14 / 0 / 0 | 5 / 5 of 5 | 16.24 | 0.0 | 0.0 | 0.00 |
+| M3 | `tube_soft` | both | refused | refused | n/a | n/a | n/a | n/a |
+
+![MuJoCo runs](exp10_mujoco.png)
+
+Findings:
+
+- All 84 runs reach the goal, with and without the 60 ms dead time, and no solve fails.
+  That they also keep the route says little here: see the limits.
+- A wall hit and a corridor exit are different events: 15 runs have wall hits and no
+  exit, 8 have exits and no wall hit, 11 have both. On L2 the ball's surface is 5.07 mm
+  from the wall when the centre is on the route (41.14 mm cell, 6 mm wall, 25 mm ball),
+  and M2's corridor is 6 mm wide to each side, so the ball can touch a wall inside its
+  corridor.
+- The dead time does not make these runs worse overall: 36 wall hits and 22 exits in
+  the 42 runs with it, 45 and 32 without. It is not uniform: the tube on M2 goes from 0
+  to 3.6 wall hits per run. With 5 seeds per case none of this is evidence that the
+  delay helps or hurts.
+- `offset_free` has the fewest wall hits on M3 (0.4 and 0.0 per run against 4.0 and 2.4
+  for `mpc_soft`), as it has the fewest exits there in section 9.
+
+Limits: 5 seeds per case. The walls hold the ball in: on M3 the wall is 4 mm from the
+ball's surface when the centre is on the route, exactly the corridor's half-width, and
+on M2 5.07 mm against 6 mm, so along a walled stretch the centre cannot leave the
+corridor; exits can only happen at turns and openings (largest excursion 0.93 mm on M3,
+0.83 mm on M2), `route kept` cannot fail there, and the exit counts are not comparable
+with section 9's. The outcome measures of this section are reaching the goal and the
+wall hits. No arm dynamics (the tilt follows the delayed command exactly); the ball
+state is the true one plus white noise, not a camera's; the board's tilt is not a
+moving body, so nothing depends on the board's acceleration; almost no rolling loss.
+
 ## Reproduce
 
 Requirements: Python 3 (the study ran on 3.10) with `casadi` including its `osqp` and
@@ -701,6 +1006,19 @@ cases (what the tests use; its numbers are not the ones above).
 | 6 | `python3 scripts/study/exp6_mazes.py [--quick] [--out DIR]` | about 75 s (earlier run, not re-measured) | 3 s |
 | 7 | `python3 scripts/study/exp7_original.py [--quick] [--out DIR]` | 26 s | 5 s |
 | 8 | `python3 scripts/study/exp8_corridor_terminal.py [--quick] [--out DIR]` | 4 min (217 s) | 24 s |
+| 6, per trial | `python3 scripts/study/exp6_trials.py [--seeds 50] [--timing-seeds 20] [--quick] [--out DIR]` | about 10 min (trials 2 min, timing 8 min) | 3 s |
+| 9 | `python3 scripts/study/exp9_baselines.py [--seeds 50] [--quick] [--out DIR]` | 78 s | 5 s |
+| 10 | `python3 scripts/study/exp10_mujoco.py [--quick] [--out DIR]`, in the `maze-sim` distrobox (below) | 21 s | 3 s |
+
+Experiment 10 needs `mujoco` (3.12 here), which the host Python of the study does not
+have; the project's `maze-sim` distrobox has it, and casadi comes from the host's user
+packages:
+
+```bash
+distrobox enter maze-sim -- bash -lc 'cd src/maze_control && PYTHONPATH=$HOME/.local/lib/python3.10/site-packages python3 scripts/study/exp10_mujoco.py'
+```
+
+Without `mujoco` the script stops with a message and its tests are skipped.
 
 Tests: `python3 -m pytest test/test_study_*.py -q`. Run times are wall times on the
 machine of the study (experiments 2, 3 and 4 were run at the same time, experiment 5
