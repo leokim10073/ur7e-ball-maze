@@ -125,7 +125,7 @@ for k, (ax, c) in enumerate(zip(axs, CTRLS)):
     ax.text(-138, -137, f"{nh} wall hits, {nr} replans in {len(runs)} runs", fontsize=8.5, color=SUB,
             bbox=dict(fc="white", ec="none", pad=1, alpha=0.8), zorder=8)
     if k: ax.set_ylabel("")
-fig.suptitle(f"L1, {SIM_TAG}: PID, LQR and MPC, 10 runs each overlaid", x=0.01, y=0.99, ha="left", fontsize=12, fontweight="bold")
+fig.suptitle(f"L1, {SIM_TAG}: PID, LQR and MPC, {len(R[CTRLS[0]])} runs each overlaid", x=0.01, y=0.99, ha="left", fontsize=12, fontweight="bold")
 fs.legend_row(fig, [plt.Line2D([], [], color=fs.CTRL[c], lw=1.5, label=f"{c.upper()} ball paths") for c in CTRLS]
               + [plt.Line2D([], [], ls="", marker="o", ms=8, mfc=INK, mec="white", label="stall ≥ 2 s (size = duration)"), fs.h_hit()] + fs.h_board(), y=.935)
 fig.tight_layout(rect=(0, .01, 1, .9)); fig.savefig(f"{OUT}/sim-l1-fig1-paths.png"); plt.close(fig); print("wrote fig1")

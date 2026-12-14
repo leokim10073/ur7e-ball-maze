@@ -2,7 +2,7 @@
 
 This file is the contract between our own modules: what each one publishes, in which frame and units, how often, and what happens when something goes wrong. The message definitions live in `src/maze_interfaces/msg/`; this file explains them.
 
-Robot-side topics (`/joint_states`, `/forward_velocity_controller/commands`, `/camera/image_raw`, ...) are fixed by the lab driver and copied by the sim; see the README's [Simulation → Interfaces](../README.md#interfaces) table. Perception's board pose topics are in the README's [Perception](../README.md#perception) section.
+Robot-side topics (`/joint_states`, `/forward_velocity_controller/commands`, `/camera/image_raw`, ...) are fixed by the lab driver and copied by the sim; see the sim README's [Interfaces](../src/maze_sim_bringup/README.md#interfaces) table. Perception's board pose topics are in the [perception README](../src/maze_perception/README.md).
 
 - Last updated: 2026-11-19
 - Status: v0, reviewed
