@@ -77,13 +77,19 @@ def make_law(name, p):
     raise ValueError(f'unknown law {name!r}')
 
 
-def disturbed_plant(maze, s):
+def disturbance(s):
+    """The plant mismatch of seed s: gain scale, tilt bias [rad] per axis, rolling loss [1/s]."""
     rng = np.random.default_rng(1000 + s)
     ks = rng.uniform(0.9, 1.1)
     bias = rng.uniform(-0.005, 0.005, 2)
     c = rng.uniform(0.0, 0.8)
-    return StudyPlant(k_scale=ks, c=c, bias=bias, noise_pos=3e-4, noise_vel=3e-3, seed=s,
-                      pos0=maze.start)
+    return {'k_scale': ks, 'bias_x': bias[0], 'bias_y': bias[1], 'c': c}
+
+
+def disturbed_plant(maze, s):
+    d = disturbance(s)
+    return StudyPlant(k_scale=d['k_scale'], c=d['c'], bias=np.array([d['bias_x'], d['bias_y']]),
+                      noise_pos=3e-4, noise_vel=3e-3, seed=s, pos0=maze.start)
 
 
 def _quiet_worker():
