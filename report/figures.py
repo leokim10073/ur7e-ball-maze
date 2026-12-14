@@ -43,22 +43,40 @@ for j, n in enumerate(['3','5','10','20']):
         label(x+317,y,count,color,size=37)
 im.save(out/'exp1_terminal.png')
 
-im = Image.new('RGB',(2000,330),'white')
+im = Image.new('RGB', (2000, 390), 'white')
 draw = ImageDraw.Draw(im)
-rows = data('exp3_offset_free')
-for i,(law,title,col) in enumerate([('nominal','Nominal error (mm)',blue),('offset_free','Compensated error (nm)',teal)]):
-    y=148+112*i
-    label(12,y,title,col,size=36)
-    for j,r in enumerate(r for r in rows if r['task']=='hold' and r['law']==law):
-        x=485+j*305
-        if not i:
-            label(x+130,36,str(round(float(r['bias'])*1000))+' mrad'+(' + drag' if float(r['c']) else ''),anchor='mm',size=34)
-        value=float(r['ss_err_mm'])*(1 if not i else 1e6)
-        label(x+130,y-24,f'{value:.2f}' if value>=.01 else '<0.01',col,'mm',36)
-        draw.rectangle((x,y+14,x+260,y+40),'#e8edf2')
-        draw.rectangle((x,y+14,x+round(value*260/(16 if not i else 1.25)),y+40),col)
+rows = [r for r in data('exp3_offset_free') if r['task']=='hold']
+for panel, (title, ticks) in enumerate([
+        ('Steady-state error (mm)', [0, 4, 8, 12, 16]),
+        ('Offset-free settling time (s)', [.6, .8, 1, 1.2, 1.4])]):
+    left = 85 + 1020*panel
+    def xy(bias, value):
+        return left+40*bias, round(291-214*(value-ticks[0])/(ticks[-1]-ticks[0]))
+    label(left, 27, title, size=38)
+    for t in ticks:
+        x, y = xy(0, t)
+        draw.line((x, y, x+800, y), '#cbd4dd', 2)
+        label(x-18, y, f'{t:g}', anchor='rm')
+    for t in range(0, 21, 5):
+        label(left+40*t, 322, t, anchor='mm')
+    label(left+400, 368, 'Board bias (mrad)', anchor='mm')
+    for law, color in [('nominal',blue), ('offset_free',teal)]:
+        if panel and law=='nominal':
+            continue
+        field = 'settle_s' if panel else 'ss_err_mm'
+        points = sorted(xy(float(r['bias'])*1000, float(r[field]))
+                        for r in rows if r['law']==law and not float(r['c']))
+        draw.line(points, color, 6)
+        for x,y in points:
+            marker = draw.ellipse if law=='nominal' else draw.rectangle
+            marker((x-9,y-9,x+9,y+9), color)
+label(380, 164, 'Nominal', blue)
+label(643, 253, 'Offset-free', teal)
+drag = next(r for r in rows if r['law']=='offset_free' and float(r['c']))
+x,y = xy(1000*float(drag['bias']), float(drag['settle_s']))
+draw.polygon([(x,y-14),(x+14,y),(x,y+14),(x-14,y)], amber)
+label(x+27, y, 'With drag', amber)
 im.save(out/'exp3_offset_free.png')
-
 im=Image.new('RGB',(920,404),'white')
 draw=ImageDraw.Draw(im)
 rows=data('exp4_tube')

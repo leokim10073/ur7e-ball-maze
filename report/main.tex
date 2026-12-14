@@ -61,6 +61,7 @@ CasADi formulates the quadratic program (QP) for OSQP. We apply the first rate a
 \end{minipage}
 \newpage
 \sect{III. Feasibility Under Fixed and Moving Constraints}
+\fig{exp1_terminal}{2}{Converged starts out of 441 after 20\,s. Bars share a 0--180 scale. At $N=20$, one unresolved numerical failure with the set was counted as initially infeasible.}
 \noindent\panel
 \subsec{A. Terminal cost and invariant set}
 To separate braking from path geometry, we regulate a single moving axis to zero in a fixed box $|p|\le10$\,mm. The grid spans $\pm10$\,mm and $\pm0.15$\,m/s with zero initial tilt. Convergence requires $|p|<1$\,mm, $|v|<5$\,mm/s and $|\theta|<0.002$\,rad throughout the final second.
@@ -112,11 +113,10 @@ Soft, $0.1\times$ &16.25&2.7&0\\\bottomrule
 \lead{Closed-loop effect}Even the nominal hard run encountered 22 infeasible steps. With disturbances, the higher penalty avoided infeasible steps and reduced mean exits by 0.7 at a cost of 0.03\,s. The lower penalty saved another 0.25\,s relative to the higher one but more than tripled the exit count. Exactness at a feasible sample says little about a later state where the hard problem has no solution.
 
 \lead{Why exits still occur}Slack measures predicted violation of an assigned box. An exit counts a transition more than 0.1\,mm outside the union of all route boxes in the simulated plant. Lagging the reference can require slack without an exit. Conversely, model error can cause an exit after a feasible solve.
-\end{minipage}\par\vfill
-\fig{exp1_terminal}{2}{Converged starts out of 441 after 20\,s. Bars share a 0--180 scale. At $N=20$, one unresolved numerical failure with the set was counted as initially infeasible.}
+\end{minipage}
 \newpage
 \sect{IV. Disturbance Estimation and Robust Constraint Tightening}
-\fig{exp3_offset_free}{3}{Noise-free hold errors at five operating points. The two rows use different scales (mm and nm). The final case adds $c=0.8$\,s$^{-1}$ of rolling loss. Nanometer values are simulation residuals.}
+\fig{exp3_offset_free}{3}{Noise-free hold tests. Lines connect trials without drag. At 10\,mrad, adding rolling loss ($c=0.8$\,s$^{-1}$, diamond) increased the offset-free settling time within 1\,mm from 0.86 to 1.28\,s.}
 \noindent\panel
 \subsec{A. Offset-free control for persistent bias}
 The offline plant integrates at 1\,ms using
