@@ -1,0 +1,232 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[hmargin=.70in,vmargin=.67in,headheight=13pt,headsep=12pt]{geometry}
+\usepackage{amsmath,graphicx,booktabs,mathptmx}
+\pagestyle{myheadings}\markboth{}{ME C231A / EE C220B \qquad FALL 2026 \hfill WU AND CHEN \quad BALL-IN-MAZE MPC \qquad}
+\setlength{\parindent}{1em}
+\newcommand{\sect}[1]{\par\medskip{\centering\normalsize\scshape #1\par}\smallskip\noindent\ignorespaces}
+\newcommand{\subsec}[1]{\par\medskip\noindent{\itshape #1}\par\smallskip\noindent\ignorespaces}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1.} }
+\newcommand{\panel}{\begin{minipage}[t]{.48\linewidth}\setlength{\parindent}{1em}}
+\newcommand{\nextpanel}{\end{minipage}\hfill\panel}
+\newcommand{\fig}[3]{\par\noindent\includegraphics[width=\linewidth]{figures/#1.png}\par{\small\noindent\textbf{Fig. #2.} #3\par}\medskip}
+\linespread{0.93}
+\begin{document}
+\fontsize{9.5}{11.4}\selectfont
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\begin{center}
+{\LARGE Model Predictive Control for a Ball in a Maze\\[3pt] Feasibility, Tracking, and Robustness\par}
+\medskip Steven Wu \qquad Leo Chen\\
+University of California, Berkeley
+\end{center}
+\noindent\textbf{\textit{Abstract}---}
+Reaching a maze exit can conceal substantial departures from the intended route. We study how model predictive control (MPC) handles this distinction between progress and path adherence. In a fixed corridor, a terminal invariant set eliminated observed losses of feasibility at the cost of rejecting some initial states. On a narrow serpentine route, compensating for persistent acceleration errors reduced mean completion time from 18.07 to 16.53\,s and corridor exits from 4.60 to 2.85 per run. On a wider route, the same compensation increased crossings. These offline simulations show why controller selection depends on both geometry and the chosen performance measure.
+\par\smallskip\noindent\textbf{\textit{Index Terms}---Model predictive control, invariant sets, exact penalties, disturbance estimation.}
+\medskip
+\fig{exp6_trajectories}{1}{Nominal trajectories on three routes. Gray boxes show the allowed region for the ball center. The broad diagonal boxes on M1 make corner cutting easier. M3 repeatedly reverses direction within an 8\,mm channel.}
+\noindent\panel
+\sect{I. Introduction and Model}
+A UR7e tilting a 30\,cm square maze motivates our study. As the ball approaches a corner, the controller must reduce its forward velocity while building lateral acceleration. A feasible prediction can end too early to capture the required braking. We examine this effect in a fixed box before testing moving corridors.
+
+Gaber et al.\ studied adaptive nonlinear control on a physical labyrinth [1]. We use a linear predictor to isolate five choices in simulation. How do terminal conditions and corridor penalties affect feasibility? When do bias estimation and constraint tightening reduce excursions? How much preview justifies its computational cost?
+
+\lead{Dynamics}For each axis, let $p,v,\theta$ denote ball position, velocity and board tilt. The input $u$ commands tilt rate. For a solid sphere rolling without slip at small angles,
+\[
+\dot p=v,\qquad \dot v=k\theta,\qquad
+\dot\theta=u,\qquad k=5g/7.
+\]
+The factor $5/7$ accounts for rotational inertia. For $x=[p,v,\theta]^\top$, a zero-order hold of $T=20$\,ms gives $x^+=Ax+Bu$ per axis, where
+\begin{equation}\tag{1}
+A=\begin{bmatrix}1&T&kT^2/2\\0&1&kT\\0&0&1\end{bmatrix},
+\quad B=\begin{bmatrix}kT^3/6\\kT^2/2\\T\end{bmatrix}.
+\end{equation}
+We assume immediate rate actuation and sensing.
+\nextpanel
+\sect{II. Receding-Horizon Control}
+At each sample we project the ball onto the route and ramp reference speed from its along-path speed at up to $0.3$\,m/s$^2$. Each reference selects an axis-aligned box. For errors $e_j=p_j-r_j$, $s_j=v_j-\dot r_j$, we minimize over rates and slacks
+\begin{align*}
+J={}&\sum_{j=1}^{N}\big(2500\|e_j\|^2+100\|s_j\|^2\\
+&\qquad+10\|u_{j-1}\|^2\big)+V_f(x_N)+J_\epsilon\tag{2}
+\end{align*}
+subject to the discrete dynamics and
+\begin{align*}
+|\theta_j|&\le0.08\ \mathrm{rad},\quad |u_{j-1}|\le0.3\ \mathrm{rad/s},\\
+G_jp_j&\le h_j+D\epsilon_j,\quad \epsilon_j\ge0. \tag{3}
+\end{align*}
+Here $D$ repeats each axis slack for both box faces. Hard constraints set $\epsilon_j=0$. The default soft design uses $J_\epsilon=1000\sum_j\|\epsilon_j\|_1$, $V_f=0$ and $N=20$ (0.4\,s). Separable dynamics and costs allow axis-wise optimization.
+
+CasADi formulates the quadratic program (QP) for OSQP. We apply the first rate and replan. In the maze comparison, qpOASES retries unconverged solves. Failure triggers a shifted prior plan or leveling if no plan exists.
+\end{minipage}
+\newpage
+\sect{III. Feasibility Under Fixed and Moving Constraints}
+\fig{exp1_terminal}{2}{Converged starts out of 441 after 20\,s. Bars share a 0--180 scale. At $N=20$, one unresolved numerical failure with the set was counted as initially infeasible.}
+\noindent\panel
+\subsec{A. Terminal cost and invariant set}
+To separate braking from path geometry, we regulate a single moving axis to zero in a fixed box $|p|\le10$\,mm. The grid spans $\pm10$\,mm and $\pm0.15$\,m/s with zero initial tilt. Convergence requires $|p|<1$\,mm, $|v|<5$\,mm/s and $|\theta|<0.002$\,rad throughout the final second.
+
+We compare a free endpoint, a cost $V_f=x_N^\top P x_N$, and that cost with $x_N\in X_f$. For $Q=\mathrm{diag}(2500,100,0)$ and $R=10$, the stabilizing Riccati solution and feedback $u=-Kx$ satisfy
+\begin{align*}
+K&=(R+B^\top PB)^{-1}B^\top PA,\\
+P&=Q+K^\top RK+(A-BK)^\top P(A-BK).\tag{4}
+\end{align*}
+Starting with the box, $|v|\le0.5$\,m/s and the tilt and feedback limits, we iterate to a fixed point $X_f$ using
+\[
+X_{i+1}=\{x\in X_i:(A-BK)x\in X_i\}.
+\]
+With an exact model and fixed constraints, the remaining plan followed by $-Kx_N$ forms a feasible candidate at the next sample. Changing boxes invalidate this argument unless their compatibility is established.
+
+\medskip\noindent{\small\textbf{Table I.} Outcomes at $N=10$ out of 441 starts. Lost counts initially feasible runs that later lose feasibility.\par}
+\smallskip
+\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Design & Feasible at start & Lost & Converged\\\midrule
+Free &173&88&11\\
+Cost &173&10&163\\
+Cost and set &161&0&161\\\bottomrule
+\end{tabular*}
+
+\lead{Interpretation}The cost changes which plan the optimizer selects while leaving the initial feasible set unchanged. The set rejects 12 additional starts. Every accepted start then converges, although the cost alone converges from two more states overall. The free design also has 74 runs that remain feasible without settling. These counts estimate finite-time performance on a grid, not the full region of attraction.
+
+At $N=20$ all three designs converge from 163 starts. Extra preview closes the observed gap in this regulation task.
+\nextpanel
+\subsec{B. Hard and soft corridor constraints}
+When the reference enters a turn, a predicted position must belong to the box assigned to that time. A ball trailing the reference may still be inside the previous box. Thus a hard problem can become infeasible even when the ball remains on the physical route.
+
+\lead{Penalty selection}For a feasible hard QP with strong duality, let $\lambda^*$ denote optimal box multipliers. Relaxing the faces by $D\epsilon$ can improve the objective by at most $(D^\top\lambda^*)^\top\epsilon$. Thus an exact linear penalty follows when
+\begin{equation}\tag{5}
+\rho>\|D^\top\lambda^*\|_\infty.
+\end{equation}
+Only one face per axis can bind in a positive-width box. The largest multiplier across 13 active samples on nominal M3 was about 1844. Multiplying it by 1.1 reproduced the hard solutions on these samples, whereas 0.9 did not. This test gives no uniform threshold along a disturbed trajectory.
+
+\medskip\noindent{\small\textbf{Table II.} Disturbed M3 with gain error and noise only. We scale the penalty by the sampled maximum. Counts are means per run.\par}
+\smallskip
+\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Corridor & Time (s)& Exits & Infeasible steps\\\midrule
+Hard &16.47&1.5&37.7\\
+Soft, $2\times$ &16.50&0.8&0\\
+Soft, $0.1\times$ &16.25&2.7&0\\\bottomrule
+\end{tabular*}
+
+\lead{Closed-loop effect}Even the nominal hard run encountered 22 infeasible steps. With disturbances, the higher penalty avoided infeasible steps and reduced mean exits by 0.7 at a cost of 0.03\,s. The lower penalty saved another 0.25\,s relative to the higher one but more than tripled the exit count. Exactness at a feasible sample says little about a later state where the hard problem has no solution.
+
+\lead{Why exits still occur}Slack measures predicted violation of an assigned box. An exit counts a transition more than 0.1\,mm outside the union of all route boxes in the simulated plant. Lagging the reference can require slack without an exit. Conversely, model error can cause an exit after a feasible solve.
+\end{minipage}
+\newpage
+\sect{IV. Disturbance Estimation and Robust Constraint Tightening}
+\fig{exp3_offset_free}{3}{Noise-free hold errors at five operating points. The two rows use different scales (mm and nm). The final case adds $c=0.8$\,s$^{-1}$ of rolling loss. Nanometer values are simulation residuals.}
+\noindent\panel
+\subsec{A. Offset-free control for persistent bias}
+The offline plant integrates at 1\,ms using
+\[
+\ddot p=\alpha k\sin(\theta+b)-c\dot p.
+\]
+Here $\alpha$ scales rolling gain, $b$ shifts the board zero and $c$ models rolling loss. We first isolate bias by holding a stationary target. For small tilt and $\alpha=1$, a bias produces acceleration $d\simeq kb$. Following the disturbance-model approach [2], we augment each axis with a constant acceleration state,
+
+\begin{equation}\tag{6}
+\xi^+=\underbrace{\begin{bmatrix}A&E\\0&1\end{bmatrix}}_{A_a}\xi+
+\underbrace{\begin{bmatrix}B\\0\end{bmatrix}}_{B_a}u,\quad
+E=\begin{bmatrix}T^2/2\\T\\0\end{bmatrix}.
+\end{equation}
+The measurement $y=C_a\xi$ selects position, velocity and tilt from $\xi=[x^\top,d]^\top$. Since the velocity increment contains $Td$, successive observations reveal the missing acceleration. A steady-state Kalman filter predicts with the applied rate recovered from successive tilt samples and then corrects the prediction,
+\begin{align*}
+\hat\xi^-_k&=A_a\hat\xi_{k-1}+B_a u_{k-1},\\
+\hat\xi_k&=\hat\xi^-_k+L(y_k-C_a\hat\xi^-_k).\tag{7}
+\end{align*}
+The QP adds $E\hat d_k$ at every prediction step. At rest the required tilt satisfies $k\theta_s+\hat d_k=0$. Thus a positive estimated board bias calls for a negative equilibrium tilt, provided $|\hat d_k/k|\le0.08$.
+
+\lead{Hold test}Biases of 0.005--0.02\,rad produced nominal steady errors of 3.84--15.35\,mm. Compensation reduced these to about $10^{-6}$\,mm in noise-free simulation (Fig.~3). This residual measures numerical convergence. During motion, the term $-cv$ changes with speed, so a constant disturbance estimate can lag at turns.
+
+\lead{Tracking implication}The observer corrects the predicted acceleration. It leaves the allowed position region unchanged. To reserve space for errors before they occur, we next tighten the constraints.
+\nextpanel
+\subsec{B. Tube feedback for bounded gain error}
+For the gain study let $|\alpha-1|\le\delta$. A nominal state $z$ starts at the measured state and follows $z^+=Az+B\nu$. The controller applies $u=\nu-K(x-z)$ [3]. With error $\eta=x-z$ the linear model gives
+\begin{equation}\tag{8}
+\eta^+=F\eta+w,\qquad F=A-BK.
+\end{equation}
+The gain mismatch affects the first two rows of (1). Using tilt and rate limits gives the componentwise bound
+\[
+|w|\le\bar w=\delta k\big(0.08E+
+0.3[T^3/6,T^2/2,0]^\top\big).
+\]
+For a constraint row $g$, repeated substitution and the triangle inequality give the margin
+\begin{equation}\tag{9}
+m(g)=\sum_{i=0}^{\infty}|gF^i|\bar w .
+\end{equation}
+We use position and tilt selectors and the gain row $K$ for the rate. The implementation sums 400 terms and checks that the last term is below $10^{-9}$. A certified bound would also account for the remaining tail.
+
+\par\centerline{\includegraphics[width=.83\linewidth]{figures/exp4_tube.png}}\par{\small\textbf{Fig. 4.} Remaining half-width (mm) after tightening. Negative values identify rejected designs. M1 uses the nominal box half-width.}\par
+
+\lead{When tightening fails}A 5\% bound consumes 2.99\,mm per side. At 10\%, M2 retains only 0.02\,mm per side and M3 cannot fit the tube. Of five admissible designs, only M1 at 5\% kept the hard nominal QP feasible throughout. Infeasibility interrupts the containment argument even with stable error dynamics.
+
+Soft tightening yielded zero exits across 15 gain tests. On M2 at $\alpha=0.9$ it reduced exits from three to zero while increasing time from 10.88 to 11.40\,s. This benefit carries no hard guarantee under slack, measurement noise or unmodeled bias.
+\end{minipage}
+\newpage
+\sect{V. Tuning and Closed-Loop Evaluation}
+\noindent\panel
+\subsec{A. Selecting the prediction horizon}
+We vary one parameter at a time on M2 with five gain and noise realizations. The terminal cost tracks the final reference position and velocity with equilibrium tilt. A moving target is generally not an equilibrium, so (4) motivates a tracking weight without proving stability along the maze.
+
+\medskip{\small\centering TABLE III\\M2 HORIZON SWEEP AT 50 Hz\par}
+\smallskip
+\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrr@{}}
+\toprule
+$N$ & Cost & Success & Time (s) & Exits & p99 (ms)\\\midrule
+5 & Yes &3/5&12.52&7.0&0.38\\
+10 & No &0/5&---&25.0&2.20\\
+10 & Yes &5/5&11.08&2.2&1.94\\
+20 & No &5/5&10.74&0.2&1.81\\
+20 & Yes &5/5&10.81&0&1.14\\
+40 & Yes &5/5&10.78&0&3.69\\\bottomrule
+\end{tabular*}
+{\small Time averages successful runs. Exits average all runs. The last column gives the 99th percentile of solve time without retries.\par}
+
+\lead{Preview versus computation}At ten steps the terminal cost restored route success. At twenty steps both designs succeeded. Doubling preview again saved only 0.03\,s with the cost while increasing the 99th percentile more than threefold. Solver failures triggered fallback at short horizons, so the observed gap includes numerical effects.
+
+\lead{Sampling and weights}Keeping $NT=0.4$\,s fixed, 30, 50 and 60\,Hz gave 10.79, 10.81 and 10.85\,s with the cost. At 50\,Hz, reducing the position weight from 2500 to 250 increased mean exits from zero to 5.8 and the 99th percentile from 1.14 to 11.23\,ms. Raising it to 25000 saved just 0.01\,s. We retain 2500 and 50\,Hz.
+
+\subsec{B. Comparison protocol}
+For each maze and controller we use one nominal run and 20 disturbed seeds with $\alpha\in[0.9,1.1]$, $|b|\le0.005$\,rad per axis, $c\in[0,0.8]$\,s$^{-1}$ and Gaussian measurement noise (0.3\,mm and 3\,mm/s). M1 and M2 follow existing routes. M3 is a synthetic serpentine. Their box half-widths are 10, 6 and 4\,mm. Table II and the tuning sweep omit bias and rolling loss.
+
+\lead{Metrics}The simulator has no physical walls. Route success requires reaching the goal with maximum excursion no greater than one corridor half-width. A successful run can therefore include exits. Excursion uses the nearest box anywhere on the route, which can understate departures near parallel segments.
+
+\lead{Baselines}PD and LQR reached the goal but failed the route criterion on every maze. Their fixed gains were untuned and they tracked a single point at profile speed. MPC used a speed ramp and preview. These differences prevent attributing the entire gap to constraint handling.
+
+\lead{Uncertainty}For each fixed law and maze, treating seeds as independent draws gives a two-sided exact 95\% binomial interval of $[83.2,100]\%$ for 20/20 successes and $[0,16.8]\%$ for 0/20. The lower limit for 20/20 is $0.025^{1/20}$. We do not pool shared seeds. Archived means [4] cannot yield paired intervals for time or exits.
+\nextpanel
+\subsec{C. How geometry changes the preferred controller}
+{\small\centering TABLE IV\\DISTURBED MAZES: MEAN TIME AND EXITS PER RUN\par}
+\smallskip
+\setlength{\tabcolsep}{3pt}\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{M1}&\multicolumn{2}{c}{M2}&\multicolumn{2}{c}{M3}\\
+Design & s & Exits & s & Exits & s & Exits\\\midrule
+Soft &8.17&0&11.85&0.2&18.07&4.60\\
+With cost &8.26&0&12.01&0.8&18.18&5.70\\
+Offset-free &7.61&0&10.89&1.5&16.53&2.85\\
+Soft tube &8.25&0&13.22&0&---&---\\\bottomrule
+\end{tabular*}
+{\small All evaluated MPC variants met the route criterion in all 20 runs per maze. Dashes indicate insufficient width.\par}
+
+\lead{Geometry matters}On M3, offset compensation saved 1.54\,s (8.5\%) and reduced exits by 38\% relative to soft MPC. On M2 it saved 0.96\,s but increased exits from 0.2 to 1.5. A more accurate equilibrium does not ensure better cornering. M1 recorded zero exits for all MPC variants, but six of its 17 segments use broad diagonal boxes.
+
+\lead{Excursion severity}On M3 the offset-free design reduced mean maximum excursion from 0.53 to 0.37\,mm. On M2 it rose from 0.07 to 0.23\,mm. Both depth and frequency favor compensation on M3 and plain soft MPC on M2. The soft tube eliminated M2 exits at a cost of 1.37\,s relative to soft MPC.
+
+\lead{Computation}On nominal M2 the soft tube took 9.86\,ms at the median versus 0.79\,ms for soft MPC. Its maximum reached 35.74\,ms and 0.17\% of calls exceeded the 20\,ms period. The 248 retries on nominal M2 count toward timing. Sensing and actuation are excluded.
+
+\sect{VI. Conclusion and Limitations}
+In a fixed corridor the terminal cost improved short-horizon convergence, while an invariant set excluded starts that could not reach the terminal region in time. With moving corridors a high soft penalty allowed replanning when the hard QP failed.
+
+We favor offset compensation for speed and fewer exits on M3. On M2 soft tightening removed measured exits but occasionally exceeded the sampling period. Testing a delay-aware model, physical wall contacts and equally tuned baselines would help determine whether these rankings transfer to the UR7e.
+
+\sect{References}
+\small
+\newcommand{\refitem}[2]{\par\smallskip\noindent\hangindent=1.6em\makebox[1.6em][l]{[#1]}#2\par}
+\refitem{1}{J. Gaber, T. Bi, and R. D'Andrea, Adaptive nonlinear model predictive control for a real-world labyrinth game, \textit{arXiv:2406.08650}, 2024.}
+\refitem{2}{G. Pannocchia and J. B. Rawlings, Disturbance models for offset-free model-predictive control, \textit{AIChE J.}, vol. 49, no. 2, pp. 426--437, 2003.}
+\refitem{3}{D. Q. Mayne, M. M. Seron, and S. V. Rakovi\'c, Robust model predictive control of constrained linear systems with bounded disturbances, \textit{Automatica}, vol. 41, pp. 219--224, 2005.}
+\refitem{4}{S. Wu and L. Chen, UR-aMAZE-ing, commit \texttt{a4b7e4e}, 2026. \texttt{github.com/leokim10073/ur7e-ball-maze}, data in \texttt{docs/c231a/results}.}
+\end{minipage}
+\end{document}
