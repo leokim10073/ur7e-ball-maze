@@ -1,5 +1,9 @@
 # Stage 5 robot runs, 2026-12-09: PID speed mode with the L2 tuning (PR #101) on L2
 
+What we found, in one page (controllers and board vibration, with links to the figures): [`FINDINGS.md`](FINDINGS.md).
+
+Comparison of PID, LQR and MPC on the `*_record` runs (findings, verdicts per claim, what each took): [`COMPARISON.md`](COMPARISON.md).
+
 `run_report` folders (`summary.yaml` and `states.csv`, with the tilt command, the measured tilt and the plan number).
 Per-run logs are in `<folder>/logs/` (`<time>_L2_run<n>.{pid,planner,report}.log`).
 

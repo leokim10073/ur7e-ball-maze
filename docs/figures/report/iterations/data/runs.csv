@@ -1,0 +1,100 @@
+controller,step,order,short,level,board,run,day,end,goal,phantom,duration_s,still_s,wall_hits,ct_max_mm,state_hz,notes
+pid,P0,0,kp 1.4,L1,L1,20261207_000120_robot_pid_L1_s51,2026-12-07,goal,True,False,45.56,23.51,26,25.6,59.2,''
+pid,P1a,1,stall int.,L1,L1,20261207_184450_robot_pid_integral_L1_1,2026-12-07,goal,True,False,13.96,0.0,4,27.5,58.7,fix/pid-stall-integral@b1c8413
+pid,P1a,1,stall int.,L1,L1,20261207_184729_robot_pid_integral_L1_2,2026-12-07,goal,True,False,12.21,0.0,4,16.4,59.2,fix/pid-stall-integral@b1c8413
+pid,P1a,1,stall int.,L1,L1,20261207_184759_robot_pid_integral_L1_3,2026-12-07,goal,True,False,13.24,0.0,3,15.3,59.2,fix/pid-stall-integral@b1c8413
+pid,P1b,2,thresholds,L1,L1,20261207_185341_robot_pid_integral_L1_1,2026-12-07,goal,True,False,13.53,1.17,5,22.6,59.3,fix/pid-stall-thresholds@ceac542
+pid,P1b,2,thresholds,L1,L1,20261207_185413_robot_pid_integral_L1_2,2026-12-07,goal,True,False,12.69,0.0,3,11.3,59.3,fix/pid-stall-thresholds@ceac542
+pid,P1b,2,thresholds,L1,L1,20261207_185444_robot_pid_integral_L1_3,2026-12-07,goal,True,False,12.02,0.0,2,12.7,58.8,fix/pid-stall-thresholds@ceac542
+pid,P1c,3,displacement,L1,L1,20261207_185617_robot_pid_integral_L1_1,2026-12-07,goal,True,False,12.62,0.0,4,15.2,58.9,fix/pid-stall-displacement@2d0245a
+pid,P1c,3,displacement,L1,L1,20261207_185651_robot_pid_integral_L1_2,2026-12-07,goal,True,False,11.55,0.0,5,16.7,59.3,fix/pid-stall-displacement@2d0245a
+pid,P1c,3,displacement,L1,L1,20261207_185725_robot_pid_integral_L1_3,2026-12-07,goal,True,False,12.84,1.08,7,23.5,59.1,fix/pid-stall-displacement@2d0245a
+pid,P1,4,main #86,L1,L1,20261207_193834_robot_pid_retest_L1_1,2026-12-07,goal,True,False,13.94,1.03,5,16.2,59.4,main@5ce3942
+pid,P1,4,main #86,L1,L1,20261207_193903_robot_pid_retest_L1_2,2026-12-07,goal,True,False,12.48,0.0,5,31.8,59.4,main@5ce3942
+pid,P1,4,main #86,L1,L1,20261207_193930_robot_pid_retest_L1_3,2026-12-07,goal,True,False,13.27,0.0,4,40.3,59.3,main@5ce3942
+pid,P1,4,main #86,L2,B0,20261207_195839_robot_pid_L2_1,2026-12-07,timeout,False,False,90.03,79.38,14,37.9,29.8,main@5ce3942
+pid,P1,4,main #86,L2,B0,20261207_200608_robot_pid_L2_2,2026-12-07,goal (phantom),True,True,61.85,38.81,46,19.4,30.5,main@5ce3942
+pid,P1,4,main #86,L2,B0,20261207_200944_robot_pid_L2_3,2026-12-07,goal (phantom),True,True,59.52,34.67,31,33.5,29.9,main@5ce3942
+pid,P1,4,main #86,L2,B0,20261208_161835_robot_pid_unstick_L2_3,2026-12-08,timeout,False,False,89.98,84.82,8,9.8,55.2,main@69c341f
+pid,P1,4,main #86,L2,B1,20261208_163953_robot_pid_fixed_L2_1,2026-12-08,ctrl-c,False,False,52.78,46.29,7,16.4,42.9,main@69c341f
+pid,P2,5,unstick,L2,B0,20261208_161213_robot_pid_unstick_L2_1,2026-12-08,ctrl-c,False,False,60.46,36.5,8,46.8,59.3,feat/stage5-controller-tuning@3db7ad9
+pid,P2,5,unstick,L2,B0,20261208_161519_robot_pid_unstick_L2_2,2026-12-08,ctrl-c,False,False,20.1,11.44,7,43.8,59.3,feat/stage5-controller-tuning@3db7ad9
+pid,P3,6,speed mode,L2,B1,20261209_063336_robot_pid_pr101_L2_1,2026-12-09,goal,True,False,14.98,2.93,20,34.7,58.9,feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+pid,P3,6,speed mode,L2,B1,20261209_063528_robot_pid_pr101_L2_2,2026-12-09,timeout,False,False,89.14,76.67,29,25.4,59.2,feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+pid,P3,6,speed mode,L2,B1,20261209_064026_robot_pid_pr101_L2_3,2026-12-09,timeout,False,False,90.02,79.73,23,40.4,59.1,feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+pid,P3,6,speed mode,L1,L1,20261209_082240_robot_pid_pr101_L1_1,2026-12-09,goal,True,False,10.76,1.01,12,14.6,58.9,feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+pid,P3,6,speed mode,L1,L1,20261209_082302_robot_pid_pr101_L1_2,2026-12-09,goal,True,False,9.52,1.26,9,26.6,59.1,feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+pid,P3,6,speed mode,L1,L1,20261209_082318_robot_pid_pr101_L1_3,2026-12-09,goal,True,False,8.51,1.03,6,23.6,59.1,feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+pid,P3,6,speed mode,L2,B2,20261209_065251_robot_pid_pr101_fix2_L2_1,2026-12-09,goal,True,False,14.55,1.08,38,24.0,59.1,feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+pid,P3,6,speed mode,L2,B2,20261209_065320_robot_pid_pr101_fix2_L2_2,2026-12-09,goal,True,False,12.89,0.0,32,21.9,59.4,feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+pid,P3,6,speed mode,L2,B2,20261209_065350_robot_pid_pr101_fix2_L2_3,2026-12-09,goal,True,False,15.93,3.39,45,22.0,59.2,feat/pid-L2-speed-tuning-2026-12-08@d4508a5
+pid,P4,7,smoother,L2,B2,20261209_071046_robot_pid_smooth_L2_1,2026-12-09,goal,True,False,16.51,2.57,33,31.8,59.1,feat/pid-L2-speed-tuning-2026-12-08@0201727
+pid,P4,7,smoother,L2,B2,20261209_071148_robot_pid_smooth_L2_2,2026-12-09,goal,True,False,13.4,1.06,25,31.3,59.2,feat/pid-L2-speed-tuning-2026-12-08@0201727
+pid,P4,7,smoother,L2,B2,20261209_071220_robot_pid_smooth_L2_3,2026-12-09,goal,True,False,13.37,1.01,35,28.7,59.1,feat/pid-L2-speed-tuning-2026-12-08@0201727
+pid,P5,8,slower,L2,B2,20261209_073323_robot_pid_slow_L2_1,2026-12-09,goal,True,False,22.01,1.07,41,38.5,59.4,feat/pid-L2-speed-tuning-2026-12-08@435a9c6
+pid,P3*,9,P3 on main,L2,B2,20261209_170757_robot_pid_record_L2_1,2026-12-09,goal,True,False,13.81,1.01,39,18.4,59.3,fix/lab-build-without-sim-2026-12-09@a7ca002
+pid,P3*,9,P3 on main,L2,B2,20261209_170847_robot_pid_record_L2_2,2026-12-09,goal,True,False,13.63,0.0,40,26.4,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+pid,P3*,9,P3 on main,L2,B2,20261209_170924_robot_pid_record_L2_3,2026-12-09,goal,True,False,12.6,0.0,39,23.3,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+pid,P3*,9,P3 on main,L1,L1,20261209_173025_robot_pid_record_L1_1,2026-12-09,goal,True,False,8.62,1.03,9,43.1,59.2,fix/lab-build-without-sim-2026-12-09@a7ca002
+pid,P3*,9,P3 on main,L1,L1,20261209_173057_robot_pid_record_L1_2,2026-12-09,goal,True,False,10.56,1.19,13,57.9,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+pid,P3*,9,P3 on main,L1,L1,20261209_173123_robot_pid_record_L1_3,2026-12-09,goal,True,False,8.27,1.28,4,21.9,59.3,fix/lab-build-without-sim-2026-12-09@a7ca002
+lqr,L0,0,q_int 0,L1,L1,20261207_190916_robot_lqr_L1_1,2026-12-07,goal,True,False,9.49,0.0,4,12.6,58.7,main@5ce3942
+lqr,L0,0,q_int 0,L1,L1,20261207_191518_robot_lqr_L1_2,2026-12-07,goal,True,False,10.8,0.0,7,19.5,59.2,main@5ce3942
+lqr,L0,0,q_int 0,L1,L1,20261207_191610_robot_lqr_L1_3,2026-12-07,goal,True,False,14.88,4.59,7,34.3,58.9,main@5ce3942
+lqr,L0,0,q_int 0,L1,L1,20261207_193140_robot_lqr_retest_L1_1,2026-12-07,goal,True,False,18.15,8.22,7,15.1,57.9,main@5ce3942
+lqr,L0,0,q_int 0,L1,L1,20261207_193444_robot_lqr_retest_L1_2,2026-12-07,goal,True,False,9.86,0.0,7,14.1,58.4,main@5ce3942
+lqr,L0,0,q_int 0,L1,L1,20261207_193516_robot_lqr_retest_L1_3,2026-12-07,goal,True,False,18.15,9.03,4,13.4,59.2,main@5ce3942
+lqr,L0,0,q_int 0,L2,B0,20261207_204003_robot_lqr_L2_1,2026-12-07,timeout,False,False,90.03,79.2,84,16.5,29.7,main@5ce3942
+lqr,L0,0,q_int 0,L2,B0,20261207_204354_robot_lqr_L2_2,2026-12-07,goal (false goal),False,False,35.4,30.53,7,15.0,29.7,main@5ce3942
+lqr,L0,0,q_int 0,L2,B0,20261207_204630_robot_lqr_L2_3,2026-12-07,goal (phantom),True,True,46.03,20.93,85,34.1,29.7,main@5ce3942
+lqr,L0,0,q_int 0,L2,B0,20261208_162347_robot_lqr_L2_1,2026-12-08,ctrl-c,False,False,62.91,59.41,4,9.1,42.0,main@69c341f
+lqr,L0,0,q_int 0,L2,B1,20261208_165018_robot_lqr_fixed_L2_1,2026-12-08,ctrl-c,False,False,39.96,29.53,33,16.3,29.8,main@69c341f
+lqr,L0,0,q_int 0,L2,B1,20261208_165415_robot_lqr_fixed_L2_2,2026-12-08,ctrl-c,False,False,18.41,12.44,8,33.6,30.7,main@69c341f
+lqr,L1,1,q_int on,L2,B1,20261208_172233_robot_lqr_qint_L2_1,2026-12-08,goal,True,False,18.02,4.98,38,48.9,46.3,main@39bce7e
+lqr,L1,1,q_int on,L2,B1,20261208_172311_robot_lqr_qint_L2_2,2026-12-08,goal,True,False,17.43,1.9,28,48.0,44.1,main@39bce7e
+lqr,L1,1,q_int on,L2,B1,20261208_172349_robot_lqr_qint_L2_3,2026-12-08,goal,True,False,21.41,4.79,43,54.5,46.5,main@39bce7e
+lqr,L2,2,stall int.,L2,B1,20261208_181658_robot_lqr_stall_L2_1,2026-12-08,ctrl-c,False,False,25.54,18.87,14,16.5,54.6,feat/lqr-stall-integrator-2026-12-08@104ff7e
+lqr,L3,3,stall int. 2,L2,B2,20261209_065821_robot_lqr_stall2_L2_1,2026-12-09,goal,True,False,19.04,3.59,20,23.4,59.4,feat/lqr-stall-integrator-2026-12-08@5093777
+lqr,L3,3,stall int. 2,L2,B2,20261209_065854_robot_lqr_stall2_L2_2,2026-12-09,goal,True,False,19.46,4.61,41,29.5,59.4,feat/lqr-stall-integrator-2026-12-08@5093777
+lqr,L3,3,stall int. 2,L2,B2,20261209_065931_robot_lqr_stall2_L2_3,2026-12-09,goal,True,False,16.92,1.72,23,16.9,58.8,feat/lqr-stall-integrator-2026-12-08@5093777
+lqr,L3,3,stall int. 2,L1,L1,20261209_082626_robot_lqr_stall2_L1_1,2026-12-09,goal,True,False,8.68,1.47,9,15.3,59.0,feat/lqr-stall-integrator-2026-12-08@5093777
+lqr,L3,3,stall int. 2,L1,L1,20261209_082705_robot_lqr_stall2_L1_2,2026-12-09,goal,True,False,6.85,0.0,6,14.6,59.1,feat/lqr-stall-integrator-2026-12-08@5093777
+lqr,L3,3,stall int. 2,L1,L1,20261209_082726_robot_lqr_stall2_L1_3,2026-12-09,goal,True,False,10.01,0.0,8,22.3,59.1,feat/lqr-stall-integrator-2026-12-08@5093777
+lqr,L3*,4,L3 on main,L2,B2,20261209_171105_robot_lqr_record_L2_1,2026-12-09,goal,True,False,20.1,2.79,47,43.8,59.2,fix/lab-build-without-sim-2026-12-09@a7ca002
+lqr,L3*,4,L3 on main,L2,B2,20261209_171143_robot_lqr_record_L2_2,2026-12-09,goal,True,False,16.75,2.36,38,19.5,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+lqr,L3*,4,L3 on main,L2,B2,20261209_171225_robot_lqr_record_L2_3,2026-12-09,goal,True,False,21.98,6.76,34,25.1,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+lqr,L3*,4,L3 on main,L1,L1,20261209_173157_robot_lqr_record_L1_1,2026-12-09,goal,True,False,10.62,1.04,7,20.5,59.3,fix/lab-build-without-sim-2026-12-09@a7ca002
+lqr,L3*,4,L3 on main,L1,L1,20261209_173226_robot_lqr_record_L1_2,2026-12-09,goal,True,False,10.25,0.0,7,38.5,59.2,fix/lab-build-without-sim-2026-12-09@a7ca002
+lqr,L3*,4,L3 on main,L1,L1,20261209_173258_robot_lqr_record_L1_3,2026-12-09,goal,True,False,10.1,0.0,10,41.0,59.3,fix/lab-build-without-sim-2026-12-09@a7ca002
+lqr,L3*,4,L3 on main,L1,L1,20261209_173551_robot_lqr_record_L1_4,2026-12-09,goal,True,False,10.83,0.0,8,34.2,59.2,fix/lab-build-without-sim-2026-12-09@a7ca002
+mpc,M0,0,baseline,L1,L1,20261207_192606_robot_mpc_L1_1,2026-12-07,goal,True,False,7.73,0.0,5,59.3,59.4,main@5ce3942
+mpc,M0,0,baseline,L1,L1,20261207_192638_robot_mpc_L1_2,2026-12-07,goal,True,False,9.3,0.0,9,20.6,59.3,main@5ce3942
+mpc,M0,0,baseline,L1,L1,20261207_192707_robot_mpc_L1_3,2026-12-07,goal,True,False,9.4,1.04,9,65.8,59.4,main@5ce3942
+mpc,M0,0,baseline,L2,B0,20261207_204855_robot_mpc_L2_1,2026-12-07,goal,True,False,18.23,2.07,40,58.9,29.7,main@5ce3942
+mpc,M0,0,baseline,L2,B0,20261207_205048_robot_mpc_L2_2,2026-12-07,goal (phantom),True,True,26.78,0.0,47,68.0,29.7,main@5ce3942
+mpc,M0,0,baseline,L2,B0,20261207_205247_robot_mpc_L2_3,2026-12-07,goal (phantom),True,True,35.0,3.58,71,59.3,29.7,main@5ce3942
+mpc,M0,0,baseline,L2,B0,20261207_212210_robot_mpc_L2_4,2026-12-07,goal,True,False,72.37,42.55,95,57.7,29.7,main@5ce3942
+mpc,M0,0,baseline,L2,B0,20261208_162820_robot_mpc_L2_1,2026-12-08,timeout,False,False,90.02,75.59,162,51.9,59.2,main@69c341f
+mpc,M1,1,corridor +2,L2,B1,20261208_163512_robot_mpc_corridor_L2_1,2026-12-08,ctrl-c,False,False,64.7,60.23,37,16.1,56.5,feat/stage5-controller-tuning@3db7ad9
+mpc,M2,2,integral,L2,B1,20261208_180807_robot_mpc_int2_L2_1,2026-12-08,goal,True,False,17.82,0.0,26,47.1,58.1,feat/mpc-integral-L2-2026-12-08@5217ecc
+mpc,M2,2,integral,L2,B1,20261208_180851_robot_mpc_int2_L2_2,2026-12-08,goal,True,False,26.68,3.44,36,41.6,52.1,feat/mpc-integral-L2-2026-12-08@5217ecc
+mpc,M2,2,integral,L2,B1,20261208_180939_robot_mpc_int2_L2_3,2026-12-08,goal,True,False,34.35,6.41,39,92.4,51.5,feat/mpc-integral-L2-2026-12-08@5217ecc
+mpc,M3,3,stall rule,L2,B2,20261209_070313_robot_mpc_stall_L2_1,2026-12-09,goal,True,False,13.73,0.0,28,19.5,59.4,feat/mpc-integral-L2-2026-12-08@7d63ef6
+mpc,M3,3,stall rule,L2,B2,20261209_070347_robot_mpc_stall_L2_2,2026-12-09,goal,True,False,17.31,0.0,36,42.7,59.4,feat/mpc-integral-L2-2026-12-08@7d63ef6
+mpc,M3,3,stall rule,L2,B2,20261209_070417_robot_mpc_stall_L2_3,2026-12-09,goal,True,False,17.23,1.09,31,71.1,59.3,feat/mpc-integral-L2-2026-12-08@7d63ef6
+mpc,M3b,4,tilt 4.58,L2,B2,20261209_070715_robot_mpc_stall_tilt08_L2_1,2026-12-09,goal,True,False,16.12,2.48,27,20.5,59.4,feat/mpc-integral-L2-2026-12-08@7d63ef6
+mpc,M3b,4,tilt 4.58,L2,B2,20261209_070750_robot_mpc_stall_tilt08_L2_2,2026-12-09,goal,True,False,25.88,0.0,43,60.3,59.4,feat/mpc-integral-L2-2026-12-08@7d63ef6
+mpc,M3b,4,tilt 4.58,L2,B2,20261209_070812_robot_mpc_stall_tilt08_L2_3,2026-12-09,goal,True,False,13.37,0.0,26,21.9,59.3,feat/mpc-integral-L2-2026-12-08@7d63ef6
+mpc,M4,5,rho_lin 1e3,L2,B2,20261209_081136_robot_mpc_rho1e3_L2_1,2026-12-09,goal,True,False,15.29,0.0,26,22.1,59.4,feat/mpc-integral-L2-2026-12-08@4ddf4d6
+mpc,M4,5,rho_lin 1e3,L2,B2,20261209_081340_robot_mpc_rho1e3_L2_2,2026-12-09,goal,True,False,18.18,0.0,32,39.4,59.4,feat/mpc-integral-L2-2026-12-08@4ddf4d6
+mpc,M4,5,rho_lin 1e3,L2,B2,20261209_081418_robot_mpc_rho1e3_L2_3,2026-12-09,goal,True,False,28.07,0.0,38,39.8,59.4,feat/mpc-integral-L2-2026-12-08@4ddf4d6
+mpc,M4,5,rho_lin 1e3,L1,L1,20261209_082934_robot_mpc_rho1e3_L1_1,2026-12-09,goal,True,False,7.5,0.0,6,32.4,59.3,feat/mpc-integral-L2-2026-12-08@4ddf4d6
+mpc,M4,5,rho_lin 1e3,L1,L1,20261209_082950_robot_mpc_rho1e3_L1_2,2026-12-09,goal,True,False,7.67,1.06,5,14.0,59.3,feat/mpc-integral-L2-2026-12-08@4ddf4d6
+mpc,M4,5,rho_lin 1e3,L1,L1,20261209_083006_robot_mpc_rho1e3_L1_3,2026-12-09,goal,True,False,7.02,0.0,6,16.8,59.2,feat/mpc-integral-L2-2026-12-08@4ddf4d6
+mpc,M4*,6,M4 on main,L2,B2,20261209_171305_robot_mpc_record_L2_1,2026-12-09,goal,True,False,15.24,1.2,32,22.5,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+mpc,M4*,6,M4 on main,L2,B2,20261209_171411_robot_mpc_record_L2_2,2026-12-09,goal,True,False,20.0,0.0,45,43.2,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+mpc,M4*,6,M4 on main,L2,B2,20261209_171547_robot_mpc_record_L2_3,2026-12-09,goal,True,False,16.6,0.0,37,37.5,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+mpc,M4*,6,M4 on main,L2,B2,20261209_172901_robot_mpc_record_L2_4,2026-12-09,goal,True,False,13.1,0.0,27,35.7,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+mpc,M4*,6,M4 on main,L1,L1,20261209_173338_robot_mpc_record_L1_1,2026-12-09,goal,True,False,11.2,0.0,13,50.0,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+mpc,M4*,6,M4 on main,L1,L1,20261209_173410_robot_mpc_record_L1_2,2026-12-09,goal,True,False,11.87,1.28,12,25.8,59.4,fix/lab-build-without-sim-2026-12-09@a7ca002
+mpc,M4*,6,M4 on main,L1,L1,20261209_173443_robot_mpc_record_L1_3,2026-12-09,goal,True,False,11.01,0.0,7,24.7,59.3,fix/lab-build-without-sim-2026-12-09@a7ca002

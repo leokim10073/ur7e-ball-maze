@@ -92,3 +92,70 @@ Figures 5 and 6 are `fig_runs` and `fig_walls` in `s5_figset.py`; all six script
 
 Which runs: only runs of the configuration that is on main (or the one under test); A/B variants that were not
 merged are not drawn (L1 PID: the thresholds and displacement variants and the pre-#86 baseline are left out).
+
+## Controller comparison, 2026-12-09
+
+`compare_1209.py` runs the numbers of `s5_compare.py` over the 20 `*_record` runs of 2026-12-09 (PID / LQR / MPC, L1 and
+L2) and draws the slide figures. Only those 20 runs are used in Parts 1 and 2. The findings are in
+`docs/data/stage5_2026-12-09/COMPARISON.md`; its section 7 has the same rebuild steps as here.
+
+1. Routes and full-rate tilt command from the bags (once; needs `bag/20261209/`, not in git, and `rosbag2_py` in the
+   `maze-sim` distrobox). The output, `compare/routes/` and `compare/tilt_cmd/`, is committed, so later steps need no bags:
+
+       distrobox enter maze-sim -- bash -c 'source install/setup.bash && python3 src/maze_bringup/scripts/stage5_figs/compare_extract.py bag/20261209 docs/data/stage5_2026-12-09 docs/data/stage5_2026-12-09/compare'
+
+2. Parts 1 and 2, tables and figures (host python, no ROS):
+
+       mkdir -p docs/figures/stage5-compare
+       PYTHONPATH=src/maze_bringup:src/maze_control python3 src/maze_bringup/scripts/stage5_figs/compare_1209.py \
+           . docs/data/stage5_2026-12-09 docs/figures/stage5-compare
+
+3. Part 3 (`compare_history.py`: change table check, before/after table, counts; `compare_1209.py changes`: figure):
+
+       S=src/maze_bringup/scripts/stage5_figs; C=docs/data/stage5_2026-12-09/compare
+       export PYTHONPATH=src/maze_bringup:src/maze_control
+       python3 $S/compare_history.py check . $C/part3_changes.csv $C/part3_params.yaml
+       python3 $S/compare_history.py before_after . $C/part3_changes.csv $C/part3_before_after.csv
+       python3 $S/compare_history.py counts $C/part3_changes.csv $C/part3_params.yaml
+       python3 $S/compare_1209.py changes $C/part3_changes.csv $C/part3_params.yaml docs/figures/stage5-compare/changes.png
+
+   `before_after` reads commits that are unreachable objects in this clone only (`ceac542`, `2d0245a`, `b55ec28`,
+   `3db7ad9`, `1ed6de9`, `0201727`, `435a9c6`, `10fcf44`): it rebuilds the same table only here, and only until git
+   prunes them. Giving them refs is the owner's decision.
+
+Tables, in `docs/data/stage5_2026-12-09/compare/` (floats with 4 significant digits, empty cell = NaN, rows sorted by
+level, controller, run, so a rerun is byte-identical):
+
+- `part1_runs.csv`, one row per run: time to goal (the span of `states.csv`), `s_end` (route arc length of the last
+  tracked sample, mm), `ideal_time` (time to drive the route to `s_end` at the controller's own reference speed, the
+  goal ramp floored at 20 mm/s) and `time_ratio`, wall contacts and contact time, held spots, cross-track, and the time
+  and share per segment. Two held times: `held_time` is the sum of the held spans (first to last sample of each span;
+  `compare_history.py` uses it), `time_held` the sum of the sample steps of the samples labelled held, on the same
+  basis as `time_straight` and `time_turn` so the three add up to the run's time; they differ by about one sample step
+  per span.
+- `part1_segments.csv`, one row per run and segment type (straight / turn / held): time, share, speed ratio,
+  cross-track, `wall_contacts` (each contact counted once, in the segment of its deepest sample) and `contact_time`
+  (each contact's time split over the segments it passes through). The three segments add up to the run's numbers.
+- `part2_gate.csv` (tilt-limit share and both rate-limit shares), `part2_turns.csv` (one row per turn and run),
+  `part2_runs.csv` (one row per run: T2-T7), `part_summary.csv` (min, median, max and number of runs per level,
+  controller and metric).
+- `part3_changes.csv` (hand-classified, one row per change: date, controller, sha, subject, class, kept, failed_without,
+  runs_before, runs_after, note), `part3_params.yaml` (the numeric parameters of each config by kind), and
+  `part3_before_after.csv` (computed: per change and level, a before and an after row with day, board state, runs,
+  commits, camera rate, outcomes, time to goal, longest and total held time, cross-track, tilt-limit share and the note
+  that says what else changed). The notes also rest on two lookups entered by hand from the day READMEs,
+  `WORKTREE_EDITS` and `RUN_COMMIT` in `compare_history.py`.
+
+Notes: no metric is cut before the end of `states.csv`, which ends at the controller's own done check (`trim_at_goal`
+would cut at 12 mm from the goal, but no run gets that close). `brake_dist` is 0 for "never brakes" and empty for "no
+usable straight"; `part2_runs.csv` gives its median and the count of zeros. `tilt_limit_share` counts a sample if
+either tilt axis is on the limit (the same in `part1_runs.csv` and `part2_gate.csv`). MPC slack is off the centre line,
+not a wall.
+
+Figures: `settings.png`, `time_vs_ideal.png`, `segments.png`, `speed_along_route.png`, `turns.png`,
+`constraint_activity.png`, `command.png`, `changes.png`. Every run is a dot; there are no p-values.
+
+Tests:
+
+    PYTHONPATH=src/maze_bringup:src/maze_control python3 -m pytest src/maze_bringup/test/test_s5_compare.py \
+        src/maze_bringup/test/test_compare_extract.py src/maze_bringup/test/test_compare_history.py -v
