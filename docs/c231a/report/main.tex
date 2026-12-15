@@ -1,17 +1,19 @@
 \documentclass[conference]{IEEEtran}
 \usepackage{amsmath,graphicx,booktabs,cite,url}
+\usepackage[hidelinks]{hyperref}
 \newcommand{\lead}[1]{\par\textit{#1:} }
 \begin{document}
 \title{Model Predictive Control for a Ball in a Maze:\\ Feasibility, Tracking, and Robustness}
 \author{\IEEEauthorblockN{Steven Wu (3043179454) \qquad Leo Chen (3043220248)}
 \IEEEauthorblockA{University of California, Berkeley\\
-GitHub: \url{https://github.com/leokim10073/ur7e-ball-maze}}}
+GitHub: \url{https://github.com/leokim10073/ur7e-ball-maze}\\
+Video: \url{https://youtu.be/aYNHoYZDJFU}}}
 \maketitle
 \begin{abstract}
-We study in simulation five design choices for a linear model predictive controller (MPC) that steers a ball on a tilting board through three mazes of decreasing corridor width: the terminal set, soft corridor constraints, a disturbance estimate, constraint tightening and the horizon length. Since a ball can reach the goal after leaving the intended route on the way, we count corridor exits as well as completion time. In a fixed box with an exact model, a terminal set kept every accepted start feasible but accepted fewer starts. A disturbance estimate helped most in the narrowest maze, where it reduced the mean completion time from 18.06 to 16.51\,s and the mean number of exits from 4.76 to 2.74 per run; in the intermediate maze it shortened the run but raised the exits. Soft constraint tightening removed all exits in the intermediate maze at a cost of 1.45\,s, and its tube does not fit the narrowest maze. Which design to prefer depends on the corridor width and on whether time or path accuracy matters more.
+\mdseries We study in simulation five design choices for a linear model predictive controller (MPC) that steers a ball on a tilting board through three mazes of decreasing corridor width: the terminal set, soft corridor constraints, a disturbance estimate, constraint tightening and the horizon length. Since a ball can reach the goal after leaving the intended route on the way, we count corridor exits as well as completion time. In a fixed box with an exact model, a terminal set kept every accepted start feasible but accepted fewer starts. A disturbance estimate helped most in the narrowest maze, where it reduced the mean completion time from 18.06 to 16.51\,s and the mean number of exits from 4.76 to 2.74 per run; in the intermediate maze it shortened the run but raised the exits. Soft constraint tightening removed all exits in the intermediate maze at a cost of 1.45\,s, and its tube does not fit the narrowest maze. Which design to prefer depends on the corridor width and on whether time or path accuracy matters more.
 \end{abstract}
 \begin{IEEEkeywords}
-Model predictive control, invariant sets, exact penalties, disturbance estimation
+\mdseries Model predictive control, invariant sets, exact penalties, disturbance estimation
 \end{IEEEkeywords}
 \begin{figure*}[!t]
 \centering
@@ -120,7 +122,7 @@ and estimate it with a steady-state Kalman filter on the measured $p$, $v$ and $
 \caption{Holding a stationary target under a tilt bias. The diamond adds rolling loss.}
 \end{figure}
 
-The estimate removes the offset. Holding a stationary target, biases of 0.005 to 0.02\,rad left steady errors of 3.84 to 15.35\,mm without the estimate and numerically zero with it (Fig.~3). The estimate corrects the predicted acceleration but leaves the allowed region unchanged. Its effect on the mazes is in Section~\ref{s:eval}.
+The estimate removes the offset. Holding a stationary target, biases of 0.005 to 0.02\,rad left steady errors of 3.84 to 15.35\,mm without the estimate and numerically zero with it (Fig.~3). With the estimate the ball settled within 1\,mm in 0.74 to 0.94\,s, and in 1.28\,s at 10\,mrad with a rolling loss of 0.8\,s$^{-1}$. The estimate corrects the predicted acceleration but leaves the allowed region unchanged. Its effect on the mazes is in Section~\ref{s:eval}.
 
 \section{Tube MPC}\label{s:tube}
 To keep the corridor under a gain error, we tighten it by a tube. Let the error be bounded, $|\alpha-1|\le\delta$. A nominal state $z$ follows $z^+=Az+B\nu$, and the controller applies $u=\nu-K(x-z)$~\cite{r3}. The error $\eta=x-z$ then obeys
@@ -144,7 +146,7 @@ M3 (4\,mm) &1.01&$-1.98$&$-7.96$\\\bottomrule
 \end{tabular*}
 \end{table}
 
-Tightening is expensive: a 5\% gain bound already costs 2.99\,mm per side (Table~III). At 10\%, M2 keeps 0.02\,mm and the tube does not fit M3. The guarantee also needs the tightened hard QP to stay feasible, which held only on M1 at 5\%. We therefore apply the margin as a soft constraint. In that form it gave zero exits in all 15 gain tests, and on M2 with $\alpha=0.9$ it cut exits from three to zero while raising the time from 10.88 to 11.40\,s, but it no longer carries a guarantee.
+Tightening is expensive: a 5\% gain bound already costs 2.99\,mm per side (Table~III). At 10\%, M2 keeps 0.02\,mm and the tube does not fit M3. The guarantee also needs the tightened hard QP to stay feasible, which held only on M1 at 5\%. We therefore apply the margin as a soft constraint. In that form it gave zero exits in all 15 gain tests (the five positive entries of Table~III, each on plants with $\alpha=1-\delta$, 1 and $1+\delta$), and on M2 with $\alpha=0.9$ it cut exits from three to zero while raising the time from 10.88 to 11.40\,s, but it no longer carries a guarantee.
 
 \section{Tuning}\label{s:tune}
 We vary one parameter at a time on M2 over five runs with gain error and noise.
@@ -164,10 +166,10 @@ $N$ & Cost & Success & Time (s) & Exits & Solve (ms)\\\midrule
 \end{tabular*}
 \end{table}
 
-Twenty steps are enough on M2 (Table~IV). At ten steps the controller succeeds only with a terminal cost, and at five it succeeds in only three of five runs. Doubling the horizon to forty saves 0.03\,s and more than triples the solve time. The sample time matters little: with the preview fixed at 0.4\,s, 30, 50 and 60\,Hz gave 10.79, 10.81 and 10.85\,s, with 99th-percentile solve times of 0.66, 1.19 and 1.58\,ms. The position weight matters more: reducing it from 2500 to 250 raised the exits from zero to 5.8 per run, and raising it to 25000 saved 0.01\,s. We keep $N=20$, 50\,Hz and a weight of 2500.
+Here the terminal cost weights the last state's error from the final reference position and velocity, with the equilibrium tilt as reference. Twenty steps are enough on M2 (Table~IV). At ten steps the controller succeeds only with a terminal cost, and at five it succeeds in only three of five runs. Doubling the horizon to forty saves 0.03\,s and more than triples the solve time. The sample time matters little: with the preview fixed at 0.4\,s, 30, 50 and 60\,Hz gave 10.79, 10.81 and 10.85\,s, with 99th-percentile solve times of 0.66, 1.19 and 1.58\,ms. The position weight matters more: reducing it from 2500 to 250 raised the exits from zero to 5.8 per run, and raising it to 25000 saved 0.01\,s. We keep $N=20$, 50\,Hz and a weight of 2500.
 
 \section{Comparison on Three Mazes}\label{s:eval}
-We now run the designs on all three mazes. Each of 50 runs per maze draws a plant with $\alpha\in[0.9,1.1]$, $|b|\le0.005$\,rad, $c\in[0,0.8]$\,s$^{-1}$ and measurement noise, and every controller sees the same 50 plants. The MPC laws run without a terminal cost, which on the mazes raised the exits on M2 and M3 by 0.72 and 1.08 per run. The baselines are the project's tuned PID and tuned LQR. Neither sees the corridor, both follow slower references of their own (0.15 and 0.10\,m/s on straights), and the LQR has integrators, so their times are not a like-for-like comparison with MPC.
+We now run the designs on all three mazes. Each of 50 runs per maze draws a plant with $\alpha\in[0.9,1.1]$, $|b|\le0.005$\,rad, $c\in[0,0.8]$\,s$^{-1}$ and measurement noise, and every controller sees the same 50 plants. The MPC laws run without a terminal cost, which on the mazes raised the exits on M2 and M3 by 0.72 and 1.08 per run. The soft tube uses $\delta=10\%$ to cover the sampled gains, so it does not fit M3 (Table~III). The baselines are the project's tuned PID and tuned LQR. Neither sees the corridor, both follow slower references of their own (0.15 and 0.10\,m/s on straights), and the LQR has integrators, so their times are not a like-for-like comparison with MPC.
 
 \begin{table}[!t]
 \caption{Mean time (s) and exits per run over 50 runs. All runs succeeded except the tuned PID on M3 (25 of 50). Dashes: the tube does not fit.}
@@ -187,7 +189,7 @@ Tuned LQR &8.72&0.04&11.34&0.02&17.59&4.40\\\bottomrule
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_paired.pdf}
-\caption{Mean difference to soft MPC on the same 50 plants, with 95\% intervals. Left of zero is faster or fewer exits.}
+\caption{Mean difference to soft MPC on the same 50 plants, with 95\% intervals. Left of zero is faster or fewer exits. The PID is not drawn; its exits are off the scale.}
 \end{figure}
 
 \lead{MPC designs}Offset-free MPC is faster than soft MPC on every maze, by 0.54, 0.92 and 1.55\,s (Table~V, Fig.~4). On M3 it also cuts the exits from 4.76 to 2.74 per run, but on M2 it raises them from 0.24 to 1.16, so a better equilibrium does not by itself give better cornering. The soft tube is the only design with no exits on M2, at a cost of 1.45\,s, and it does not fit M3. On M1 no MPC design leaves the corridor.
@@ -199,13 +201,13 @@ Tuned LQR &8.72&0.04&11.34&0.02&17.59&4.40\\\bottomrule
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_mujoco.pdf}
-\caption{Nominal MuJoCo runs with walls and a 60\,ms delay. A cross marks where the ball first came within 0.5\,mm of a wall.}
+\caption{Nominal MuJoCo runs with walls and a 60\,ms delay. A cross marks where the ball first came within 0.5\,mm of a wall. Runs with a terminal cost are not drawn.}
 \end{figure}
 
 \section{Conclusion}
 (1)~In a fixed box, a terminal set preserves feasibility but accepts fewer starts; the terminal cost gives most of the gain, and at twenty steps neither is needed. (2)~A soft penalty above the largest multiplier is exact, and unlike hard constraints it keeps the QP solvable when the corridor moves; our default penalty is below that bound on M3. (3)~A disturbance estimate removes the steady-state error and shortens every maze run. (4)~Tightening for a 5\% gain error costs 3\,mm per side, and at 10\% the narrowest maze has no room left. (5)~Twenty steps are enough on M2, and a longer horizon only costs solve time.
 
-Offset-free MPC was the best design we found for the narrowest maze, and soft tightening for the intermediate one when accuracy matters more than time. The tuned PID lost the route once the corridor narrowed. The tuned LQR kept it in every run, so these runs do not show that MPC is needed to keep the route; what MPC adds is explicit handling of the tilt, rate and corridor limits.
+Among the MPC designs, offset-free MPC was the best for the narrowest maze, and soft tightening for the intermediate one when accuracy matters more than time. The tuned PID lost the route once the corridor narrowed. The tuned LQR kept it in every run, so these runs do not show that MPC is needed to keep the route; what MPC adds is explicit handling of the tilt, rate and corridor limits.
 
 These results come from simulation of a linear model at 50\,Hz, whose predictor omits the arm lag and dead time of the robot, and we did not attempt the explicit MPC of our proposal. The baselines follow their own references, and nothing here ran on the UR7e, so whether the ranking transfers is open.
 
