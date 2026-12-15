@@ -1,0 +1,71 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tabularx,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{6pt}{2pt}{\normalsize\bfseries}}
+\renewcommand\thesection{}
+\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.4em}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries UR-aMAZE-ing: An MPC Design Study on Ball-in-Maze Control}\\[6pt]
+Steven Wu (3043179454) \quad Leo Chen (3043220248)\\[2pt]
+ME C231A / EE C220B, Fall 2026 --- Project Overview
+\end{center}
+
+\section{Problem}
+A UR7e arm tilts a $30\times30$\,cm maze board about two axes to roll a steel ball from start to goal. The maze setup comes from our EECS 206A project; \emph{this project is about MPC} and is evaluated in simulation. The maze is a good testbed because it makes every constraint-handling question concrete: tilt and tilt-rate limits, walls that restrict position, model mismatch (friction, calibration bias) and a hard real-time budget ($\Delta t\approx 20$--$30$\,ms). We test on three mazes of increasing difficulty (simple path; dead ends and more turns; longer path with narrow channels).
+
+\section{Nominal MPC}
+State $x=[p_x,p_y,v_x,v_y,\theta_x,\theta_y]^\top$ (ball position, velocity, board tilt), input $u=[\omega_x,\omega_y]^\top$ (tilt rates). For a rolling solid sphere at small tilt, $\ddot p_x\approx\tfrac57 g\,\theta_y$, $\ddot p_y\approx-\tfrac57 g\,\theta_x$, $\dot\theta=\omega$, so after discretization $x_{k+1}=Ax_k+Bu_k$. Each axis is a triple integrator, and the two axes are coupled only through the constraints. An A* search gives a waypoint path, which is split into convex corridor rectangles $G_kp_k\le h_k$ (time-varying linear state constraints). Each step solves the QP
+\begin{equation*}
+\min_{u_{0:N-1}}\ \sum_{k=0}^{N-1}\big(\|p_k-r_k\|_Q^2+\|u_k\|_R^2\big)+V_f(x_N)\quad
+\text{s.t. } x_{k+1}=Ax_k+Bu_k,\ |\theta_k|\le\theta_{\max},\ |u_k|\le\omega_{\max},\ G_kp_k\le h_k,\ x_N\in\mathcal X_f .
+\end{equation*}
+
+\section{MPC design questions (core of the project)}
+We keep plant, maze and cost fixed and vary one MPC design choice at a time:
+\begin{enumerate}
+\item \textbf{Terminal ingredients.} $V_f(x)=x^\top Px$ with $P$ from the DARE, and $\mathcal X_f$ the maximal positively invariant set under the LQR gain $K$ inside the constraints, computed numerically. \emph{Does it preserve recursive feasibility? How much larger is the region of attraction than with $V_f=0$, $\mathcal X_f=\mathbb R^n$ for a given $N$?}
+\item \textbf{Soft vs.\ hard corridor constraints.} Replace the hard wall constraint by $G_kp_k\le h_k+\epsilon_k$, $\epsilon_k\ge0$, with penalty $\rho\|\epsilon_k\|_1$. \emph{How large must $\rho$ be for the exact-penalty property to hold, and what is lost versus hard constraints (wall contacts, feasibility under disturbance)?}
+\item \textbf{Offset-free MPC.} Augment the model with a constant disturbance $d$ (friction, board bias), estimate it with an observer, and compute the steady-state target. \emph{Is the steady-state error removed under a modeled bias?}
+\item \textbf{Robust MPC (tube).} Tighten the corridor by a margin from a bounded model error, $G_kz_k\le h_k-\text{margin}$, with ancillary feedback $u=v+K(x-z)$. \emph{How much conservatism buys guaranteed wall avoidance under $\pm$ mismatch in the $\tfrac57 g$ coefficient?}
+\item \textbf{Tuning.} Horizon $N$, weights $Q/R$ and $\Delta t$ versus success rate, time to goal and QP solve time (which must stay below $\Delta t$).
+\end{enumerate}
+\textbf{Stretch goal:} for a single axis (3 states), in corridor-relative coordinates so the wall bounds are a constant $\pm w$, compute an \emph{explicit} MPC law (multiparametric QP) and compare its evaluation time to the online QP.
+
+\section{Evaluation and plan}
+Baselines: one LQR and one PID controller on the same plant, mainly to show when constraints start to matter; the main comparison is among the MPC variants above. Metrics: success rate per maze, time to goal, wall contacts, region of attraction, steady-state error, and solve time. Everything is evaluated in our MuJoCo simulator, with friction, model mismatch and sensor noise injected.\\
+Timeline: 11/30 model, baselines, nominal MPC and terminal set in simulation; 12/5 soft constraints and offset-free MPC on mazes 2--3; 12/9 tube MPC and tests on all three mazes; 12/15 tuning study, stretch goal, report and video.
+
+\section{Previous work}
+Hold UR Pla7e~[1] balanced a ball on a UR7e plate with per-axis unconstrained MPC and no obstacles. Gaber et al.~[2] used nonlinear MPC and CyberRunner~[3] model-based RL on a dedicated two-motor labyrinth. We instead study how terminal sets, soft and robust constraint handling and offset-free design behave in a coupled-constraint maze MPC.
+
+\section{Learning goals}
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+\textbf{Member} & \textbf{Learning goals} & \textbf{Ownership}\\
+\midrule
+Steven & Formulate constrained finite-time optimal control; understand terminal cost/set, recursive feasibility and stability; compare MPC with LQR/PID &
+Maze design, model, PID/LQR baselines, nominal MPC with corridor constraints, terminal ingredients (1)\\
+\addlinespace
+Leo & Handle constraint softening, robustness and model mismatch; check real-time feasibility with noisy state estimates &
+Soft constraints (2), offset-free MPC with observer (3), tube MPC (4), tuning and solve-time study (5), simulation and validation, stretch goal\\
+\bottomrule
+\end{tabularx}
+
+{\footnotesize
+\noindent[1] R.~Colletti et al., ``Hold UR Pla7e: Ball-on-Plate Control with a UR7e,'' EECS 206A Final Project, UC Berkeley, 2026.\\
+{}[2] J.~Gaber, T.~Bi, R.~D'Andrea, ``Adaptive nonlinear model predictive control for a real-world labyrinth game,'' IEEE CDC, 2024.\\
+{}[3] T.~Bi, R.~D'Andrea, ``Sample-efficient learning to solve a real-world labyrinth game using data-augmented model-based RL,'' IEEE ICRA, 2024.\par}
+
+\end{document}
