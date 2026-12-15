@@ -1,6 +1,11 @@
 # UR7e ball-in-maze
 
-EECS C106A / C206A final project. A UR7e holds a maze board by its edge and tilts it to roll a ball from start to goal as fast as possible without dropping it into a hole. An overhead webcam tracks the board and the ball, a planner finds the route, and one of three ball controllers (PID, LQR, MPC) turns it into board tilt. The whole pipeline is developed in a MuJoCo simulation behind the same ROS 2 interface as the robot, so the same code runs on both.
+This repository holds two course projects on one system, a ball rolled through a maze on a board that a UR7e tilts:
+
+- **EECS C106A / C206A final project** (most of this README): the full pipeline, in simulation and on the robot.
+- **ME C231A final project**: a simulation study of MPC design choices on the same system. See [C231A MPC design study](#c231a-mpc-design-study).
+
+A UR7e holds a maze board by its edge and tilts it to roll a ball from start to goal as fast as possible without dropping it into a hole. An overhead webcam tracks the board and the ball, a planner finds the route, and one of three ball controllers (PID, LQR, MPC) turns it into board tilt. The whole pipeline is developed in a MuJoCo simulation behind the same ROS 2 interface as the robot, so the same code runs on both.
 
 ![PID, LQR and MPC each rolling the ball through the L1 maze on the robot](docs/media/robot_L1.gif)
 
@@ -68,6 +73,22 @@ From [`docs/data/sim_2026-12-10_main/`](docs/data/sim_2026-12-10_main/README.md)
 
 *The same comparison in numbers, sim hatched and robot filled: the PID takes about as long on both, the LQR and the MPC take 1.3 to 1.6 times as long on the robot, and every controller touches the walls more there.*
 
+## C231A MPC design study
+
+A separate final project for ME C231A by Steven Wu and Leo Chen, on the same system: *Model Predictive Control for a Ball in a Maze: Feasibility, Tracking, and Robustness*. It asks how five choices in a linear MPC change how often the ball leaves its intended route: the terminal cost and set, soft corridor constraints, a disturbance estimate (offset-free MPC), constraint tightening (tube MPC) and the horizon length. The laws are compared with each other and with PD, LQR and the tuned PID and LQR of this project on three routes of decreasing corridor half-width: M1 (10 mm, the L1 board), M2 (6 mm, the L2 board) and M3 (4 mm, a synthetic serpentine).
+
+All of its results are from simulation and none were validated on the UR7e. Its controllers are also not the MPC of the Results section above: they are offline Python laws in [`maze_control/study/`](src/maze_control/maze_control/study/) (20-step horizon, 50 Hz), run by the experiment scripts in [`scripts/study/`](src/maze_control/scripts/study/) on a study plant with gain error, tilt bias and rolling loss, and in a minimal MuJoCo plant with walls and a 60 ms command delay.
+
+![Ball paths of the baselines and the MPC laws on M1, M2 and M3, on the maze walls](docs/c231a/results/exp6_trajectories.png)
+
+*Nominal study plant, one run per law on each route, on the maze walls: baselines on the left, MPC laws on the right. Blue is the corridor given to the MPC, the dotted line the route.*
+
+No single design was best on every route; which one to use depends on the corridor width and on whether time or path accuracy matters more.
+
+- Report (4 pages): [`docs/c231a/report/main.pdf`](docs/c231a/report/main.pdf)
+- Results per experiment, with the data behind every number: [`docs/c231a/results/README.md`](docs/c231a/results/README.md)
+- Presentation (5 min): [youtu.be/aYNHoYZDJFU](https://youtu.be/aYNHoYZDJFU)
+
 ## Quick start (simulation)
 
 ![The UR7e holding the L1 maze board at the start pose](docs/media/sim.png)
@@ -115,6 +136,7 @@ ros2 launch maze_bringup full_chain.launch.py controller:=mpc level:=L1
 - Proposal: [`proposal/206A_Final_Project_Proposal.pdf`](proposal/206A_Final_Project_Proposal.pdf) (source: [`proposal/main.md`](proposal/main.md))
 - Sim controller comparison, 50 runs per controller (2026-11-30): [`docs/c3_results.md`](docs/c3_results.md)
 - Robot run data and analyses: [`docs/data/`](docs/data/), figures in [`docs/figures/`](docs/figures/)
+- C231A MPC design study: [report](docs/c231a/report/main.pdf), [results](docs/c231a/results/README.md), [reading notes](docs/c231a/reading_notes.md)
 - Design specs: [`docs/superpowers/specs/`](docs/superpowers/specs/)
 - Work plan and task status: [GitHub Project board](https://github.com/users/leokim10073/projects/1)
 
