@@ -119,12 +119,18 @@ TiltControlNode::TiltControlNode(const rclcpp::NodeOptions & options)
   ReferenceParams rp{required<double>("limits.max_tilt"), required<double>("limits.max_rate"),
     required<double>("reference.max_accel"), required<double>("reference.smoothing_tau"),
     required<double>("reference.feedforward_tau"), required<bool>("reference.filter_position")};
-  const auto notch = to_vec<2>(required<DV>("reference.notch_freq"), "reference.notch_freq");
-  rp.notch_freq = {notch[0], notch[1]};
+  rp.notch_freq = {required<DV>("reference.notch_x"), required<DV>("reference.notch_y")};
   rp.notch_q = required<double>("reference.notch_q");
   // a centre at or above half the joint-state rate (500 Hz) is meaningless; 100 Hz is far past any use
-  if (!((notch.array() >= 0.0).all() && (notch.array() < 100.0).all() && rp.notch_q > 0.0)) {
-    throw std::runtime_error("tilt_control: reference.notch_freq must be in [0, 100) Hz and notch_q > 0");
+  for (const auto & axis : rp.notch_freq) {
+    for (double f : axis) {
+      if (!(f >= 0.0 && f < 100.0)) {
+        throw std::runtime_error("tilt_control: reference.notch_x / notch_y must be in [0, 100) Hz");
+      }
+    }
+  }
+  if (!(rp.notch_q > 0.0)) {
+    throw std::runtime_error("tilt_control: reference.notch_q must be > 0");
   }
   ControllerParams cp;
   cp.k_pos = required<double>("gains.k_pos");

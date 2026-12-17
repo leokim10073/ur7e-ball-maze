@@ -52,11 +52,12 @@ tilt_control:
                                  # agrees with the lagged feed-forward (false: steps overshoot ~0.2 deg, also past
                                  # max_tilt in test_sim_tilt test_4), at feedforward_tau (8 ms) more lag.
                                  # false = the lab's quiet 2026-12-06 build; try true at the lab (A/B) before changing it
-      notch_freq: [0.0, 0.0]     # notch centre per axis [tilt_x, tilt_y], Hz, between the hold and smoothing_tau; 0 = off.
-                                 # 2026-12-16 sine sweep (L1, no ball): board tilt_x (ArUco) / command peaked at ~13x at
-                                 # 7.5 Hz with the joints (FK) at ~1x; free ringing: f_n 8.1-8.2 Hz, zeta 0.025-0.035 at
-                                 # ~0.4 deg (7.8 Hz at ~0.9 deg); y has no mode in 2-12 Hz. Lab A/B: notch_freq:=[8.0,0.0]
-      notch_q: 2.0               # centre / -3 dB width (Q 2 at 8 Hz: 6-10 Hz, covers the mode's 7.5-8.3 Hz); at 2 Hz it adds ~8 ms of lag (test_reference)
+      notch_x: [0.0]             # notch centres on tilt_x, Hz, in series between the hold and smoothing_tau; 0 = off
+      notch_y: [0.0]             # same on tilt_y
+                                 # 2026-12-16 L1 (no ball): board tilt_x flap f_n 7.5-8.2 Hz (zeta ~0.03), 10-12 Hz twist; one
+                                 # 8 Hz Q 2 notch cut 7.5-10 Hz but the board still moved 4-6x the joints over 6.5-12 Hz.
+                                 # Lab A/B: notch_x [7.5, 11.0], notch_q 1.5: <= 0.34 of 6.5-12 Hz, ~21 ms more lag at 2 Hz (test_reference)
+      notch_q: 2.0               # centre / -3 dB width of every notch; lower: wider, more lag in the ball loop's band
 
     gains:                       # twist = k * pose error (+ reference rate feed-forward)
       k_pos: 20.0                # 1/s

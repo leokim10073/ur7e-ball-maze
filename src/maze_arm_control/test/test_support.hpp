@@ -53,7 +53,7 @@ inline maze_arm_control::ReferenceParams reference_params()
   maze_arm_control::ReferenceParams rp{p["limits"]["max_tilt"].as<double>(), p["limits"]["max_rate"].as<double>(),
     p["reference"]["max_accel"].as<double>(), p["reference"]["smoothing_tau"].as<double>(),
     p["reference"]["feedforward_tau"].as<double>(), p["reference"]["filter_position"].as<bool>()};
-  rp.notch_freq = {p["reference"]["notch_freq"][0].as<double>(), p["reference"]["notch_freq"][1].as<double>()};
+  rp.notch_freq = {p["reference"]["notch_x"].as<std::vector<double>>(), p["reference"]["notch_y"].as<std::vector<double>>()};
   rp.notch_q = p["reference"]["notch_q"].as<double>();
   return rp;
 }

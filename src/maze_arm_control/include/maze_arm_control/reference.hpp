@@ -13,13 +13,15 @@
 // the reference speeds up and runs past it while it brakes (~max_accel * feedforward_tau / k_pos, ~0.2 deg,
 // on any step). filter_position low-passes the position the controller tracks the same way (target()),
 // so position and feed-forward agree again, at feedforward_tau more lag; false: target() = value().
-// An optional notch per axis sits between the hold and the low-pass (notch_freq, notch_q): it takes a
-// band out of the command before the arm sees it. On the robot (2026-12-16 sine sweep, L1) the board's
+// Optional notches per axis sit between the hold and the low-pass (notch_freq, notch_q), in series: they
+// take bands out of the command before the arm sees it. On the robot (2026-12-16 sine sweep, L1) the board's
 // tilt_x has a lightly damped mode at ~8 Hz (f_n 8.1-8.2 Hz, zeta ~0.03; forced peak ~13x at 7.5 Hz) with
-// the joints at ~1x; the ball controllers' commands carry 6-12 Hz. Off (0) by default until a lab A/B.
+// the joints at ~1x, and a 10-12 Hz twist; with one 8 Hz notch the board still moved 4-6x the joints over
+// all of 6.5-12 Hz (robot A/B). Two notches, 7.5 and 11 Hz at Q 1.5, pass <= 0.34 of 6.5-12 Hz. Off (0) by default until a lab A/B.
 #pragma once
 
 #include <array>
+#include <vector>
 
 #include <Eigen/Dense>
 
@@ -34,9 +36,9 @@ struct ReferenceParams
   double smoothing_tau;  // s
   double feedforward_tau;  // s, low-pass on rate() for feedforward(); 0: none
   bool filter_position = false;  // target(): value() low-passed with feedforward_tau too
-  // Notch centre per axis (tilt_x, tilt_y), Hz; 0: no notch on that axis. Unity gain at DC.
-  std::array<double, 2> notch_freq{0.0, 0.0};
-  double notch_q = 2.0;  // centre / -3 dB width; lower: wider, more lag in the ball loop's band
+  // Notch centres per axis (tilt_x, tilt_y), Hz, applied in series; 0 entries are skipped. Unity gain at DC.
+  std::array<std::vector<double>, 2> notch_freq{};
+  double notch_q = 2.0;  // centre / -3 dB width, all notches; lower: wider, more lag in the ball loop's band
 };
 
 class ReferenceShaper
@@ -81,9 +83,8 @@ private:
   // first-order hold: from ramp_from_ (at ramp_start_) to command_ over period_
   Eigen::Vector2d ramp_from_ = Eigen::Vector2d::Zero();
   Eigen::Vector2d held_ = Eigen::Vector2d::Zero();
-  // notch state (trapezoidal state-variable filter, stable for any dt): its two integrators
-  Eigen::Vector2d notch_ic1_ = Eigen::Vector2d::Zero();
-  Eigen::Vector2d notch_ic2_ = Eigen::Vector2d::Zero();
+  // notch states (trapezoidal state-variable filters, stable for any dt): two integrators per notch
+  std::array<std::vector<double>, 2> notch_ic1_{}, notch_ic2_{};
   double time_ = 0.0, ramp_start_ = 0.0, last_change_ = -1.0, period_ = 0.0;
   Eigen::Vector2d filtered_ = Eigen::Vector2d::Zero();
   Eigen::Vector2d filtered_rate_ = Eigen::Vector2d::Zero();

@@ -63,4 +63,4 @@ def test_notch_is_off_in_both_files():
     """The notch (2026-12-16) is off until a lab A/B: neither file turns it on."""
     lab = yaml.safe_load((REPO / "tilt_control_real.yaml").read_text())["tilt_control"]["ros__parameters"]
     for p in (_params(), lab):
-        assert p["reference"]["notch_freq"] == [0.0, 0.0]
+        assert p["reference"]["notch_x"] == [0.0] and p["reference"]["notch_y"] == [0.0]

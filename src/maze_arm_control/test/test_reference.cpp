@@ -412,11 +412,12 @@ std::pair<double, double> tone(const std::vector<double> & x, double f)
 // Drive a sine of amplitude a at f on both axes (a new command every step, as at 500 Hz), notch on x
 // only; returns the steady x and y responses (the last `keep` seconds, a whole number of periods).
 std::pair<std::vector<double>, std::vector<double>> sine_both_axes(
-  double f, double a, double notch_hz, double settle, double keep)
+  double f, double a, std::vector<double> notch_x, double settle, double keep, double q = 2.0)
 {
   auto p = test_support::reference_params();
-  p.notch_freq = {notch_hz, 0.0};
-  p.notch_q = 2.0;
+  p.notch_freq[0] = notch_x;
+  p.notch_freq[1].clear();
+  p.notch_q = q;
   ReferenceShaper ref(p);
   ref.reset({0, 0});
   std::vector<double> x, y;
@@ -438,14 +439,15 @@ std::pair<std::vector<double>, std::vector<double>> sine_both_axes(
 TEST(Reference, NotchOffByDefault)
 {
   const auto p = test_support::reference_params();
-  EXPECT_EQ(p.notch_freq[0], 0.0);
-  EXPECT_EQ(p.notch_freq[1], 0.0);
+  for (const auto & axis : p.notch_freq) {
+    for (double f : axis) {EXPECT_EQ(f, 0.0);}
+  }
 }
 
 TEST(Reference, NotchRemovesItsFrequencyOnItsAxisOnly)
 {
   // 7.5 Hz, the forced peak of the board x mode on the robot (2026-12-16 sweep): x is notched, y is not.
-  const auto [x, y] = sine_both_axes(7.5, 0.002, 7.5, 2.0, 2.0);
+  const auto [x, y] = sine_both_axes(7.5, 0.002, {7.5}, 2.0, 2.0);
   const double ax = tone(x, 7.5).first, ay = tone(y, 7.5).first;
   std::printf("7.5 Hz through the notch: x %.3g, y %.3g rad\n", ax, ay);
   EXPECT_GT(ay, 0.8 * 0.002);
@@ -456,7 +458,7 @@ TEST(Reference, NotchBarelyTouchesTheBallLoopBand)
 {
   // The ball controllers work at 0.5-3 Hz: at 2 Hz the notch (Q 2) keeps the amplitude within 3 % and
   // adds under 15 ms of lag.
-  const auto [x, y] = sine_both_axes(2.0, 0.02, 7.5, 2.0, 2.0);
+  const auto [x, y] = sine_both_axes(2.0, 0.02, {7.5}, 2.0, 2.0);
   const auto [ax, px] = tone(x, 2.0);
   const auto [ay, py] = tone(y, 2.0);
   const double lag = std::remainder(py - px, 2 * M_PI) / (2 * M_PI * 2.0);
@@ -469,7 +471,8 @@ TEST(Reference, NotchBarelyTouchesTheBallLoopBand)
 TEST(Reference, NotchSettlesOnAStepAndKeepsTheLimits)
 {
   auto p = test_support::reference_params();
-  p.notch_freq = {7.5, 7.5};
+  p.notch_freq[0] = {7.5, 11.0};
+  p.notch_freq[1] = {7.5};
   p.notch_q = 2.0;
   ReferenceShaper ref(p);
   ref.reset({0, 0});
@@ -489,7 +492,7 @@ TEST(Reference, NotchSettlesOnAStepAndKeepsTheLimits)
 TEST(Reference, NotchStartsAtRestFromTheMeasuredTilt)
 {
   auto p = test_support::reference_params();
-  p.notch_freq = {7.5, 0.0};
+  p.notch_freq[0] = {7.5, 11.0};
   p.notch_q = 2.0;
   ReferenceShaper ref(p);
   ref.reset({0.03, -0.02});
@@ -498,4 +501,28 @@ TEST(Reference, NotchStartsAtRestFromTheMeasuredTilt)
     EXPECT_NEAR(ref.value()[0], 0.03, 1e-12);
     EXPECT_NEAR(ref.value()[1], -0.02, 1e-12);
   }
+}
+
+TEST(Reference, TwoNotchesCoverTheWholeBoardBand)
+{
+  // 2026-12-16 robot A/B: one notch at 8 Hz cut 7.5-10 Hz, but the board moved 4-6x the joints in every
+  // band from 6.5 to 12 Hz (an 8 Hz flap and a 10-12 Hz twist). Two notches, 7.5 and 11 Hz at Q 1.5:
+  // at most 0.4 of the command passes anywhere in 6.5-12 Hz.
+  for (double f : {6.5, 8.0, 10.0, 12.0}) {
+    const auto [x, y] = sine_both_axes(f, 0.002, {7.5, 11.0}, 2.0, 2.0, 1.5);
+    const double ratio = tone(x, f).first / tone(y, f).first;
+    std::printf("%.1f Hz through 7.5 + 11 Hz notches: x/y %.3f\n", f, ratio);
+    EXPECT_LT(ratio, 0.4);
+  }
+}
+
+TEST(Reference, TwoNotchesAddLittleLagAtTwoHertz)
+{
+  const auto [x, y] = sine_both_axes(2.0, 0.02, {7.5, 11.0}, 2.0, 2.0, 1.5);
+  const auto [ax, px] = tone(x, 2.0);
+  const auto [ay, py] = tone(y, 2.0);
+  const double lag = std::remainder(py - px, 2 * M_PI) / (2 * M_PI * 2.0);
+  std::printf("2 Hz through 7.5 + 11 Hz notches: amplitude x/y %.3f, extra lag %.1f ms\n", ax / ay, lag * 1e3);
+  EXPECT_NEAR(ax / ay, 1.0, 0.05);
+  EXPECT_LT(lag, 0.030);
 }
