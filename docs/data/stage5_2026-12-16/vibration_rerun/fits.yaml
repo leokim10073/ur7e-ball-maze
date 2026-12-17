@@ -1,0 +1,24 @@
+window_s:
+- 2.0
+- 4.9
+ring_window_s:
+- 6.05
+- 7.0
+half_power_x_board_over_arm:
+  peak_freq_hz: 12.0
+  peak_board_over_arm: 8.933918529355633
+  half_power_level: 6.3172343746755155
+  f_low_hz: null
+  f_high_hz: null
+ringdown_x:
+  x_8.0Hz_0.08deg:
+    run: 20261216_191044_probe_sine_x
+    fn_hz: 7.542964483609669
+    fn_se: 0.032573057167523504
+    zeta: 0.040740481551637495
+    zeta_se: 0.004247246628381886
+    start_amp_deg: 0.16067966326474326
+    fit_rms_deg: 0.017265133603605872
+    samples: 55
+    fs_hz: 59.47142860143723
+    arm_tilt_state_pp_deg: 0.011791269514016583

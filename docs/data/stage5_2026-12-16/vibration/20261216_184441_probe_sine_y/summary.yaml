@@ -1,0 +1,27 @@
+mode: sine
+axis: y
+amplitude_deg: 0.25
+max_cross_axis_deg: 0.01002
+fit:
+  tau_s: 0.005
+  delay_s: 0.005
+  fit_rms_deg: 0.01611
+tracking:
+  error_max_deg: 0.06624
+  error_rms_deg: 0.03116
+lag_state_behind_cmd_ms: 15.99503
+aruco_minus_state_deg:
+  start_offset: -0.00813
+  drift_mean: -0.01714
+  drift_max_abs: 0.11431
+lag_aruco_behind_state_ms: 15.99503
+board_pose_rate_hz: 62.49987
+joint_velocity:
+  shoulder_lift_joint:
+    cmd_peak: 0.00103
+    error_rms: 0.00047
+    lag_ms: 293.9086
+  wrist_3_joint:
+    cmd_peak: 0.06282
+    error_rms: 0.00336
+    lag_ms: 5.99813

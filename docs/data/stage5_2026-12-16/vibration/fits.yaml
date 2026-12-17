@@ -1,0 +1,59 @@
+window_s:
+- 2.0
+- 4.9
+ring_window_s:
+- 6.05
+- 7.0
+half_power_x_board_over_arm:
+  peak_freq_hz: 7.5
+  peak_board_over_arm: 18.18818375108913
+  half_power_level: 12.8609880678621
+  f_low_hz: 7.248328077485278
+  f_high_hz: 7.833253074327952
+  fn_hz: 7.535116999536182
+  zeta: 0.038813265731552596
+ringdown_x:
+  x_7.0Hz_0.25deg:
+    run: 20261216_184239_probe_sine_x
+    fn_hz: 7.826473994914718
+    fn_se: 0.0196952452168049
+    zeta: 0.0479894732583098
+    zeta_se: 0.0024720700381852504
+    start_amp_deg: 0.9061311484452725
+    fit_rms_deg: 0.04931963751296866
+    samples: 56
+    fs_hz: 59.5239461564979
+    arm_tilt_state_pp_deg: 0.0383629649474433
+  x_7.0Hz_0.08deg:
+    run: 20261216_184542_probe_sine_x
+    fn_hz: 8.243086461408273
+    fn_se: 0.010669779949753736
+    zeta: 0.02645335306823754
+    zeta_se: 0.0013445399519668507
+    start_amp_deg: 0.39426849300820205
+    fit_rms_deg: 0.01905289381739603
+    samples: 56
+    fs_hz: 59.523884720858966
+    arm_tilt_state_pp_deg: 0.01717837391404869
+  x_7.5Hz_0.08deg:
+    run: 20261216_184741_probe_sine_x
+    fn_hz: 8.063089776627141
+    fn_se: 0.015794425401699005
+    zeta: 0.03545227331157157
+    zeta_se: 0.0020359555959152506
+    start_amp_deg: 0.6848672747607005
+    fit_rms_deg: 0.03987802725585386
+    samples: 56
+    fs_hz: 59.265903162109154
+    arm_tilt_state_pp_deg: 0.03241923045160224
+  x_8.0Hz_0.08deg:
+    run: 20261216_184600_probe_sine_x
+    fn_hz: 8.187870304181693
+    fn_se: 0.01588484319555836
+    zeta: 0.024317383096022115
+    zeta_se: 0.0020062017902025262
+    start_amp_deg: 0.39497844680336014
+    fit_rms_deg: 0.02944553436618741
+    samples: 55
+    fs_hz: 59.47150668033113
+    arm_tilt_state_pp_deg: 0.018118804098913147

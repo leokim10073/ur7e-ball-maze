@@ -1,0 +1,10 @@
+mode: level
+axis: x
+amplitude_deg: 3.0
+max_cross_axis_deg: 0.00456
+aruco_minus_state_deg:
+  start_offset: -0.00461
+  drift_mean: 0.00622
+  drift_max_abs: 0.05615
+board_pose_rate_hz: 62.49615
+joint_velocity: {}

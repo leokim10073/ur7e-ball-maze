@@ -1,0 +1,3 @@
+x 8.0 0.08 docs/data/stage5_2026-12-16/vibration_rerun/20261216_191044_probe_sine_x
+x 10.0 0.08 docs/data/stage5_2026-12-16/vibration_rerun/20261216_191057_probe_sine_x
+x 12.0 0.08 docs/data/stage5_2026-12-16/vibration_rerun/20261216_191111_probe_sine_x
