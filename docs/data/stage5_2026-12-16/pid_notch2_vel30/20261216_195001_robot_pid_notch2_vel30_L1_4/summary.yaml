@@ -1,0 +1,32 @@
+success: true
+time_to_goal_s: 17.7495
+replans: 17
+cross_track_mean_mm: 12.3979
+cross_track_p95_mm: 47.9003
+cross_track_max_mm: 64.5118
+wall_hits: 22
+min_wall_clearance_mm: -2.7771
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.8438
+tracking_ok_pct: 100.0
+state_rate_hz: 59.4305
+state_gap_max_s: 0.02
+state_gaps_over_0.2s: 0
+latency_median_ms: 25.1229
+latency_p95_ms: 37.565
+end: goal
+label: robot_pid_notch2_vel30_L1_4
+level: L1
+platform: robot
+controller: pid
+controller_config: pid.yaml
+run: 4
+start_offset_mm:
+- 0.0
+- 0.0
+notes: feat/tilt-notch-x-2026-12-16@aed709b; notch_x [7.5,11] Q1.5 + pid.vel_tau 0.03
+  (uncommitted), 2026-12-16 A/B
+date: '2026-12-16 19:50:01'

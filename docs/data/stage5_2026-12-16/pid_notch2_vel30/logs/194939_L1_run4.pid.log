@@ -1,0 +1,31 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-16-19-49-42-150258-ros2-317699
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [pid_node-1]: process started with pid [317720]
+[pid_node-1] [INFO] [1797479382.779129211] [maze_pid_controller]: status: no_state
+[pid_node-1] [INFO] [1797479383.256834795] [maze_pid_controller]: new path: 178 points, 0.813 m
+[pid_node-1] [INFO] [1797479383.654653383] [maze_pid_controller]: status: tracking
+[pid_node-1] [INFO] [1797479384.466939281] [maze_pid_controller]: new path: 161 points, 0.734 m
+[pid_node-1] [INFO] [1797479387.073386974] [maze_pid_controller]: new path: 127 points, 0.574 m
+[pid_node-1] [INFO] [1797479388.018066249] [maze_pid_controller]: new path: 114 points, 0.520 m
+[pid_node-1] [INFO] [1797479388.453383232] [maze_pid_controller]: new path: 105 points, 0.475 m
+[pid_node-1] [INFO] [1797479389.009226309] [maze_pid_controller]: new path: 105 points, 0.476 m
+[pid_node-1] [INFO] [1797479389.449427140] [maze_pid_controller]: new path: 108 points, 0.487 m
+[pid_node-1] [INFO] [1797479390.107857780] [maze_pid_controller]: new path: 102 points, 0.466 m
+[pid_node-1] [INFO] [1797479390.541849940] [maze_pid_controller]: new path: 109 points, 0.494 m
+[pid_node-1] [INFO] [1797479391.083711402] [maze_pid_controller]: new path: 98 points, 0.446 m
+[pid_node-1] [INFO] [1797479391.570720167] [maze_pid_controller]: new path: 98 points, 0.438 m
+[pid_node-1] [INFO] [1797479392.022139686] [maze_pid_controller]: new path: 104 points, 0.469 m
+[pid_node-1] [INFO] [1797479392.595443939] [maze_pid_controller]: new path: 101 points, 0.459 m
+[pid_node-1] [INFO] [1797479394.103384487] [maze_pid_controller]: new path: 72 points, 0.327 m
+[pid_node-1] [INFO] [1797479395.937566808] [maze_pid_controller]: new path: 71 points, 0.321 m
+[pid_node-1] [INFO] [1797479397.085154326] [maze_pid_controller]: new path: 67 points, 0.305 m
+[pid_node-1] [INFO] [1797479398.266168972] [maze_pid_controller]: new path: 63 points, 0.287 m
+[pid_node-1] [INFO] [1797479399.323962329] [maze_pid_controller]: new path: 39 points, 0.181 m
+[pid_node-1] [INFO] [1797479400.985167784] [maze_pid_controller]: status: reached
+[pid_node-1] [INFO] [1797479401.037418485] [maze_pid_controller]: status: done
+[pid_node-1] [INFO] [1797479401.158313382] [maze_pid_controller]: new path: 5 points, 0.013 m
+[pid_node-1] [INFO] [1797479401.172884452] [maze_pid_controller]: status: reached
+[pid_node-1] [INFO] [1797479401.240687374] [maze_pid_controller]: status: done
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [pid_node-1]: sending signal 'SIGINT' to process[pid_node-1]
+[ERROR] [pid_node-1]: process has died [pid 317720, exit code -2, cmd '/home/cc/ee106a/fa26/class/ee106a-aeh/ur7e-ball-maze/install/maze_control/lib/maze_control/pid_node --ros-args -r __node:=maze_pid_controller --params-file /home/cc/ee106a/fa26/class/ee106a-aeh/ur7e-ball-maze/install/maze_control/share/maze_control/config/pid.yaml --params-file /tmp/launch_params_iwp7felj'].

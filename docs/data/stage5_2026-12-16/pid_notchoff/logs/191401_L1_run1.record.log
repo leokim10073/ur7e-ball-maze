@@ -1,0 +1,21 @@
+recording to bags/20261216/pid_notchoff/L1_run1_20261216_191401: /camera/camera_info /ball/state /perception/board_pose /maze/map /tf_static /camera/image_raw/compressed /joint_states /board/tilt_cmd /board/tilt_state /forward_velocity_controller/commands /speed_scaling_state_broadcaster/speed_scaling
+stdin is not a terminal device. Keyboard handling disabled.[INFO] [1797477242.626863661] [rosbag2_recorder]: Press SPACE for pausing/resuming
+[INFO] [1797477242.659800156] [rosbag2_storage]: Opened database 'bags/20261216/pid_notchoff/L1_run1_20261216_191401/L1_run1_20261216_191401_0.db3' for READ_WRITE.
+[INFO] [1797477242.660988767] [rosbag2_recorder]: Listening for topics...
+[INFO] [1797477242.661002013] [rosbag2_recorder]: Event publisher thread: Starting
+[INFO] [1797477242.671143458] [rosbag2_recorder]: Subscribed to topic '/speed_scaling_state_broadcaster/speed_scaling'
+[INFO] [1797477242.676861680] [rosbag2_recorder]: Subscribed to topic '/perception/board_pose'
+[INFO] [1797477242.683747026] [rosbag2_recorder]: Subscribed to topic '/maze/map'
+[INFO] [1797477242.690018191] [rosbag2_recorder]: Subscribed to topic '/tf_static'
+[INFO] [1797477242.695647792] [rosbag2_recorder]: Subscribed to topic '/camera/image_raw/compressed'
+[INFO] [1797477242.700592627] [rosbag2_recorder]: Subscribed to topic '/forward_velocity_controller/commands'
+[INFO] [1797477242.705961083] [rosbag2_recorder]: Subscribed to topic '/camera/camera_info'
+[INFO] [1797477242.710743298] [rosbag2_recorder]: Subscribed to topic '/joint_states'
+[INFO] [1797477242.715752808] [rosbag2_recorder]: Subscribed to topic '/board/tilt_state'
+[INFO] [1797477242.721018539] [rosbag2_recorder]: Subscribed to topic '/ball/state'
+[INFO] [1797477242.721148880] [rosbag2_recorder]: Recording...
+[INFO] [1797477244.714768208] [rosbag2_recorder]: Subscribed to topic '/board/tilt_cmd'
+[INFO] [1797477244.714814567] [rosbag2_recorder]: All requested topics are subscribed. Stopping discovery...
+[INFO] [1797477267.738300897] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+[INFO] [1797477267.751510322] [rosbag2_recorder]: Event publisher thread: Exiting
+[INFO] [1797477267.751582953] [rosbag2_recorder]: Recording stopped

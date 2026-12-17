@@ -1,0 +1,33 @@
+[INFO] [1797478762.897305931] [run_report]: waiting for /maze/map and a new route
+[INFO] [1797478762.898184530] [run_report]: map cad:L1: goal (0.120, -0.072) r 17 mm, 9 CAD walls
+[INFO] [1797478764.286292695] [run_report]: run started (plan 2)
+[INFO] [1797478782.698914128] [run_report]: run ended (goal), written to runs/robot_20261216/pid_notch2_vel40/20261216_193942_robot_pid_notch2_vel40_L1_1:
+  success: True
+  time_to_goal_s: 18.323
+  replans: 17
+  cross_track_mean_mm: 12.228
+  cross_track_p95_mm: 40.495
+  cross_track_max_mm: 66.084
+  wall_hits: 22
+  min_wall_clearance_mm: -2.356
+  wall_hits_truth: None
+  min_wall_clearance_truth_mm: nan
+  corridor_excursion_max_mm: nan
+  max_tilt_cmd_deg: 4.584
+  max_tilt_state_deg: 4.824
+  tracking_ok_pct: 100.000
+  state_rate_hz: 59.209
+  state_gap_max_s: 0.036
+  state_gaps_over_0.2s: 0
+  latency_median_ms: 25.296
+  latency_p95_ms: 37.434
+  end: goal
+  label: robot_pid_notch2_vel40_L1_1
+  level: L1
+  platform: robot
+  controller: pid
+  controller_config: pid.yaml
+  run: 1
+  start_offset_mm: [0.0, 0.0]
+  notes: feat/tilt-notch-x-2026-12-16@aed709b; notch_x [7.5,11] Q1.5 + pid.vel_tau 0.04 (uncommitted), 2026-12-16 A/B
+  date: 2026-12-16 19:39:42

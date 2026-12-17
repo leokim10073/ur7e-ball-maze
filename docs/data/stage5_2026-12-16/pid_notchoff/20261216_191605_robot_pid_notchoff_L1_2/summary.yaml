@@ -1,0 +1,31 @@
+success: true
+time_to_goal_s: 13.6702
+replans: 13
+cross_track_mean_mm: 10.7133
+cross_track_p95_mm: 39.9503
+cross_track_max_mm: 61.2472
+wall_hits: 15
+min_wall_clearance_mm: -2.4333
+wall_hits_truth: null
+min_wall_clearance_truth_mm: null
+corridor_excursion_max_mm: null
+max_tilt_cmd_deg: 4.5837
+max_tilt_state_deg: 4.7896
+tracking_ok_pct: 100.0
+state_rate_hz: 59.4263
+state_gap_max_s: 0.02
+state_gaps_over_0.2s: 0
+latency_median_ms: 25.7075
+latency_p95_ms: 37.8972
+end: goal
+label: robot_pid_notchoff_L1_2
+level: L1
+platform: robot
+controller: pid
+controller_config: pid.yaml
+run: 2
+start_offset_mm:
+- 0.0
+- 0.0
+notes: feat/tilt-notch-x-2026-12-16@e938a11; notch off, 2026-12-16 A/B
+date: '2026-12-16 19:16:05'

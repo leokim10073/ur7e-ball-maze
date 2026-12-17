@@ -1,0 +1,23 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-16-19-37-42-757536-ros2-305120
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [planner-1]: process started with pid [305140]
+[planner-1] [INFO] [1797478662.872232449] [planner]: map from 'cad:L1': 60 x 60 cells
+[planner-1] [INFO] [1797478663.319114178] [planner]: plan 1: 175 poses, 27 corridors (0 lead-in), 0.807 m
+[planner-1] [INFO] [1797478664.157953027] [planner]: plan 2: 155 poses, 27 corridors (1 lead-in), 0.710 m
+[planner-1] [INFO] [1797478664.598320213] [planner]: plan 3: 161 poses, 29 corridors (0 lead-in), 0.729 m
+[planner-1] [INFO] [1797478665.096384780] [planner]: plan 4: 160 poses, 29 corridors (1 lead-in), 0.730 m
+[planner-1] [INFO] [1797478665.957377061] [planner]: plan 5: 131 poses, 21 corridors (1 lead-in), 0.596 m
+[planner-1] [INFO] [1797478666.398132821] [planner]: plan 6: 125 poses, 21 corridors (0 lead-in), 0.568 m
+[planner-1] [INFO] [1797478666.834157230] [planner]: plan 7: 124 poses, 21 corridors (1 lead-in), 0.560 m
+[planner-1] [INFO] [1797478667.273090169] [planner]: plan 8: 120 poses, 20 corridors (1 lead-in), 0.547 m
+[planner-1] [INFO] [1797478667.894279799] [planner]: plan 9: 111 poses, 18 corridors (1 lead-in), 0.505 m
+[planner-1] [INFO] [1797478668.332867806] [planner]: plan 10: 102 poses, 19 corridors (0 lead-in), 0.462 m
+[planner-1] [INFO] [1797478668.833106053] [planner]: plan 11: 95 poses, 17 corridors (1 lead-in), 0.424 m
+[planner-1] [INFO] [1797478674.237704068] [planner]: plan 12: 38 poses, 6 corridors (1 lead-in), 0.175 m
+[planner-1] [INFO] [1797478674.876912623] [planner]: plan 13: 28 poses, 5 corridors (0 lead-in), 0.117 m
+[planner-1] [INFO] [1797478675.488586966] [planner]: plan 14: 7 poses, 2 corridors (1 lead-in), 0.027 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [planner-1]: sending signal 'SIGINT' to process[planner-1]
+[planner-1] [INFO] [1797478675.873223718] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner-1] [INFO] [1797478675.876718333] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [planner-1]: process has finished cleanly [pid 305140]

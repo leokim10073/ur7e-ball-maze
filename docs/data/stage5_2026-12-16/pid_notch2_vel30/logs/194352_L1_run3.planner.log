@@ -1,0 +1,25 @@
+[INFO] [launch]: All log files can be found below /home/cc/ee106a/fa26/class/ee106a-aeh/.ros/log/2026-12-16-19-43-54-726410-ros2-311273
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [planner-1]: process started with pid [311297]
+[planner-1] [INFO] [1797479035.073259146] [planner]: map from 'cad:L1': 60 x 60 cells
+[planner-1] [INFO] [1797479035.086583636] [planner]: plan 1: 175 poses, 27 corridors (0 lead-in), 0.807 m
+[planner-1] [INFO] [1797479037.057530795] [planner]: plan 2: 149 poses, 26 corridors (1 lead-in), 0.680 m
+[planner-1] [INFO] [1797479037.497719474] [planner]: plan 3: 140 poses, 24 corridors (0 lead-in), 0.636 m
+[planner-1] [INFO] [1797479038.201680283] [planner]: plan 4: 133 poses, 24 corridors (1 lead-in), 0.606 m
+[planner-1] [INFO] [1797479038.657552912] [planner]: plan 5: 136 poses, 21 corridors (1 lead-in), 0.622 m
+[planner-1] [INFO] [1797479039.084838195] [planner]: plan 6: 133 poses, 23 corridors (0 lead-in), 0.603 m
+[planner-1] [INFO] [1797479039.740685689] [planner]: plan 7: 124 poses, 21 corridors (1 lead-in), 0.564 m
+[planner-1] [INFO] [1797479040.189169361] [planner]: plan 8: 118 poses, 18 corridors (1 lead-in), 0.549 m
+[planner-1] [INFO] [1797479040.625745594] [planner]: plan 9: 116 poses, 19 corridors (0 lead-in), 0.536 m
+[planner-1] [INFO] [1797479041.265405724] [planner]: plan 10: 107 poses, 18 corridors (1 lead-in), 0.485 m
+[planner-1] [INFO] [1797479043.468463151] [planner]: plan 11: 69 poses, 13 corridors (1 lead-in), 0.314 m
+[planner-1] [INFO] [1797479043.988749854] [planner]: plan 12: 66 poses, 12 corridors (1 lead-in), 0.302 m
+[planner-1] [INFO] [1797479044.686475046] [planner]: plan 13: 64 poses, 11 corridors (1 lead-in), 0.294 m
+[planner-1] [INFO] [1797479045.741037940] [planner]: plan 14: 41 poses, 6 corridors (1 lead-in), 0.191 m
+[planner-1] [INFO] [1797479046.177127080] [planner]: plan 15: 34 poses, 4 corridors (1 lead-in), 0.150 m
+[planner-1] [INFO] [1797479047.585843244] [planner]: plan 16: 5 poses, 2 corridors (1 lead-in), 0.014 m
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [planner-1]: sending signal 'SIGINT' to process[planner-1]
+[planner-1] [INFO] [1797479047.628572954] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner-1] [INFO] [1797479047.632388645] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [planner-1]: process has finished cleanly [pid 311297]
