@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <limits>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "maze_arm_control/reference.hpp"
@@ -393,4 +394,108 @@ TEST(Reference, FilteredPositionMovesAtTheFeedforwardRate)
     lag_peak * 1e3);
   EXPECT_LT(worst, 1e-9);
   EXPECT_LT(lag_peak, 0.05 * 2 * M_PI * 0.5 * p.feedforward_tau * 1.05);  // ~amplitude * omega * tau
+}
+
+namespace
+{
+// Amplitude and phase (rad) of x at frequency f over samples taken every kDt, by projection.
+std::pair<double, double> tone(const std::vector<double> & x, double f)
+{
+  double c = 0.0, s = 0.0;
+  for (size_t k = 0; k < x.size(); ++k) {
+    c += x[k] * std::cos(2 * M_PI * f * k * kDt);
+    s += x[k] * std::sin(2 * M_PI * f * k * kDt);
+  }
+  return {2.0 * std::hypot(c, s) / x.size(), std::atan2(c, s)};
+}
+
+// Drive a sine of amplitude a at f on both axes (a new command every step, as at 500 Hz), notch on x
+// only; returns the steady x and y responses (the last `keep` seconds, a whole number of periods).
+std::pair<std::vector<double>, std::vector<double>> sine_both_axes(
+  double f, double a, double notch_hz, double settle, double keep)
+{
+  auto p = test_support::reference_params();
+  p.notch_freq = {notch_hz, 0.0};
+  p.notch_q = 2.0;
+  ReferenceShaper ref(p);
+  ref.reset({0, 0});
+  std::vector<double> x, y;
+  const int n_settle = static_cast<int>(std::lround(settle / kDt));
+  const int n_keep = static_cast<int>(std::lround(keep / kDt));
+  for (int k = 0; k < n_settle + n_keep; ++k) {
+    const double u = a * std::sin(2 * M_PI * f * k * kDt);
+    ref.set_command({u, u});
+    ref.step(kDt);
+    if (k >= n_settle) {
+      x.push_back(ref.value()[0]);
+      y.push_back(ref.value()[1]);
+    }
+  }
+  return {x, y};
+}
+}  // namespace
+
+TEST(Reference, NotchOffByDefault)
+{
+  const auto p = test_support::reference_params();
+  EXPECT_EQ(p.notch_freq[0], 0.0);
+  EXPECT_EQ(p.notch_freq[1], 0.0);
+}
+
+TEST(Reference, NotchRemovesItsFrequencyOnItsAxisOnly)
+{
+  // 7.5 Hz, the forced peak of the board x mode on the robot (2026-12-16 sweep): x is notched, y is not.
+  const auto [x, y] = sine_both_axes(7.5, 0.002, 7.5, 2.0, 2.0);
+  const double ax = tone(x, 7.5).first, ay = tone(y, 7.5).first;
+  std::printf("7.5 Hz through the notch: x %.3g, y %.3g rad\n", ax, ay);
+  EXPECT_GT(ay, 0.8 * 0.002);
+  EXPECT_LT(ax, 0.05 * ay);
+}
+
+TEST(Reference, NotchBarelyTouchesTheBallLoopBand)
+{
+  // The ball controllers work at 0.5-3 Hz: at 2 Hz the notch (Q 2) keeps the amplitude within 3 % and
+  // adds under 15 ms of lag.
+  const auto [x, y] = sine_both_axes(2.0, 0.02, 7.5, 2.0, 2.0);
+  const auto [ax, px] = tone(x, 2.0);
+  const auto [ay, py] = tone(y, 2.0);
+  const double lag = std::remainder(py - px, 2 * M_PI) / (2 * M_PI * 2.0);
+  std::printf("2 Hz: amplitude x/y %.3f, extra lag %.1f ms\n", ax / ay, lag * 1e3);
+  EXPECT_NEAR(ax / ay, 1.0, 0.03);
+  EXPECT_GT(lag, 0.0);
+  EXPECT_LT(lag, 0.015);
+}
+
+TEST(Reference, NotchSettlesOnAStepAndKeepsTheLimits)
+{
+  auto p = test_support::reference_params();
+  p.notch_freq = {7.5, 7.5};
+  p.notch_q = 2.0;
+  ReferenceShaper ref(p);
+  ref.reset({0, 0});
+  ref.set_command({0.087, -0.03});
+  double max_rate = 0.0, max_tilt = 0.0;
+  for (int k = 0; k < 2000; ++k) {
+    ref.step(kDt);
+    max_rate = std::max(max_rate, ref.rate().cwiseAbs().maxCoeff());
+    max_tilt = std::max(max_tilt, ref.value().cwiseAbs().maxCoeff());
+  }
+  EXPECT_NEAR(ref.value()[0], 0.087, 1e-6);
+  EXPECT_NEAR(ref.value()[1], -0.03, 1e-6);
+  EXPECT_LE(max_rate, p.max_rate + 1e-9);
+  EXPECT_LE(max_tilt, p.max_tilt + 1e-12);
+}
+
+TEST(Reference, NotchStartsAtRestFromTheMeasuredTilt)
+{
+  auto p = test_support::reference_params();
+  p.notch_freq = {7.5, 0.0};
+  p.notch_q = 2.0;
+  ReferenceShaper ref(p);
+  ref.reset({0.03, -0.02});
+  for (int k = 0; k < 200; ++k) {
+    ref.step(kDt);
+    EXPECT_NEAR(ref.value()[0], 0.03, 1e-12);
+    EXPECT_NEAR(ref.value()[1], -0.02, 1e-12);
+  }
 }

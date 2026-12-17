@@ -15,6 +15,8 @@ void ReferenceShaper::reset(const Eigen::Vector2d & measured)
   command_ = ramp_from_ = held_ = filtered_ = value_ = target_ = measured.cwiseMax(-p_.max_tilt).cwiseMin(p_.max_tilt);
   ramp_start_ = time_;
   last_change_ = -1.0;  // the next command starts no period; period_ (the publisher's rate) is kept
+  notch_ic1_.setZero();
+  notch_ic2_ = value_;  // at rest on the measured tilt: the notch passes it unchanged
   rate_.setZero();
   filtered_rate_.setZero();
   command_rate_.setZero();
@@ -55,9 +57,26 @@ void ReferenceShaper::step(double dt)
   const double s = period_ > 0.0 ? std::min((time_ - ramp_start_) / period_, 1.0) : 1.0;
   held_ = ramp_from_ + s * (command_ - ramp_from_);
 
+  // notch (state-variable filter, trapezoidal integration with the centre prewarped): out = in - band
+  Eigen::Vector2d notched = held_;
+  for (int i = 0; i < 2; ++i) {
+    const double f = p_.notch_freq[i];
+    if (!(f > 0.0) || M_PI * f * dt >= 0.5 * M_PI) {
+      continue;
+    }
+    const double g = std::tan(M_PI * f * dt), k = 1.0 / p_.notch_q;
+    const double a1 = 1.0 / (1.0 + g * (g + k)), a2 = g * a1, a3 = g * a2;
+    const double v3 = held_[i] - notch_ic2_[i];
+    const double v1 = a1 * notch_ic1_[i] + a2 * v3;  // band-pass
+    const double v2 = notch_ic2_[i] + a2 * notch_ic1_[i] + a3 * v3;  // low-pass
+    notch_ic1_[i] = 2.0 * v1 - notch_ic1_[i];
+    notch_ic2_[i] = 2.0 * v2 - notch_ic2_[i];
+    notched[i] = held_[i] - k * v1;
+  }
+
   const double alpha = p_.smoothing_tau > 0.0 ? 1.0 - std::exp(-dt / p_.smoothing_tau) : 1.0;
   const Eigen::Vector2d previous = filtered_;
-  filtered_ += alpha * (held_ - filtered_);
+  filtered_ += alpha * (notched - filtered_);
   const double beta = 1.0 - std::exp(-dt / kCommandRateTau);
   command_rate_ += beta * ((filtered_ - previous) / dt - command_rate_);
   filtered_rate_ = command_rate_.cwiseMax(-p_.max_rate).cwiseMin(p_.max_rate);
