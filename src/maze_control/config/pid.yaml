@@ -55,6 +55,10 @@ maze_pid_controller:
       # rocked at 18 mm/s mean at the lower-left wall tip, so |v| < v_stall almost never held.
       stuck_window: 1.0           # [s]; 0 = off (the speed test only)
       stuck_radius: 0.012         # [m] (the 12-08 rocking: y spread +-6 mm)
+      # First-order low-pass on the ball velocity the law uses (controller.py); 0 = off.
+      # 2026-12-16: the board's 7.5-12 Hz shake feeds back through the KF velocity into tilt_cmd.
+      vel_tau: 0.0                # [s]; lab 2026-12-16 with tilt_control notch_x [7.5, 11.0]: 0.03 halved the
+                                  # board's 6-12 Hz shake (docs/data/stage5_2026-12-16); 0.04 cut no more
 
     # Speed profile along the path (common/speed_profile.py, as lqr.yaml / mpc.yaml); v_ref 0 =
     # the look-ahead law all the way. Look-ahead PID topped out near kp*L/kd ~ 90 mm/s and reached

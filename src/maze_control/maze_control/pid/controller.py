@@ -36,7 +36,7 @@ from .pid_law import PIDController
 class PidPathController:
     def __init__(self, tracker, pid, rate_hz=60.0, state_timeout=0.2,
                  abort_timeout=2.0, max_age=0.0, reference=None,
-                 stuck_window=0.0, stuck_radius=0.0):
+                 stuck_window=0.0, stuck_radius=0.0, vel_tau=0.0):
         """``max_age`` (> 0, and a law with ``state_now``, i.e. the LQR and
         the MPC): an update runs on the latest ball state moved to the update
         time, its age (update time minus arrival time) capped at max_age.
@@ -55,7 +55,13 @@ class PidPathController:
         within stuck_radius of their mean (rocking in place included), and
         the PID's stall integrator then builds up. In speed mode a replan
         keeps the stall integrator (L2 replanned every ~0.45 s while the
-        ball was stuck, 2026-12-08, and each one cleared it)."""
+        ball was stuck, 2026-12-08, and each one cleared it).
+
+        ``vel_tau`` (> 0, s): first-order low-pass on the ball velocity the
+        law uses (every use: D term, kv, the push direction's lead), per state
+        with alpha = 1 - exp(-dt / vel_tau). 2026-12-16: the board's 7.5-12 Hz
+        shake comes back through the KF velocity into the command (6-12 Hz of
+        tilt_cmd ~0.1 deg); 0 = off (as before). Reset at a new run."""
         if abort_timeout < state_timeout:
             raise ValueError(f'abort_timeout ({abort_timeout} s) must be at least '
                              f'state_timeout ({state_timeout} s)')
@@ -90,6 +96,9 @@ class PidPathController:
         self.pos_now = None           # the state used by the last update, moved to its time
         self.vel_now = None
         self.vel = None
+        self.vel_tau = float(vel_tau)
+        if self.vel_tau < 0.0:
+            raise ValueError(f'vel_tau ({vel_tau} s) must be >= 0')
         self.t_state = None
         self.t_last = None
         self.target = None
@@ -112,7 +121,8 @@ class PidPathController:
                              kv=pid.get('kv', 0.0), u_loss=pid.get('u_loss', 0.0),
                              ki_n=pid.get('ki_n', 0.0), i_n_max=pid.get('i_n_max', 0.0))
         ctrl_stuck = dict(stuck_window=pid.get('stuck_window', 0.0),
-                          stuck_radius=pid.get('stuck_radius', 0.0))
+                          stuck_radius=pid.get('stuck_radius', 0.0),
+                          vel_tau=pid.get('vel_tau', 0.0))
         return cls(tracker, ctrl, rate_hz=p['rate_hz'],
                    state_timeout=p['watchdog']['state_timeout'],
                    abort_timeout=p['watchdog']['abort_timeout'],
@@ -142,12 +152,19 @@ class PidPathController:
             # over within slow_dist cannot stop a ball arriving at v_ref (220 ms lag)
             v = np.minimum(v, np.sqrt(2.0 * r['a_ref'] * np.maximum(self.tracker.length - grid, 0.0)))
             self.pid_profile = (grid, v)
+        if new_run:
+            self.vel = None           # the velocity filter starts from the next state
         self.stopped = False          # a new path starts a new run
         return True
 
     def on_state(self, t, pos, vel):
+        vel = np.asarray(vel, float)
+        if self.vel_tau > 0.0 and self.vel is not None and self.t_state is not None:
+            dt = float(t) - self.t_state
+            if 0.0 < dt < self.abort_timeout:
+                vel = self.vel + (1.0 - np.exp(-dt / self.vel_tau)) * (vel - self.vel)
         self.pos = np.asarray(pos, float)
-        self.vel = np.asarray(vel, float)
+        self.vel = vel
         self.t_state = float(t)
 
     def update(self, t):
