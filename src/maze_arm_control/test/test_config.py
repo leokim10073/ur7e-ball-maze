@@ -43,3 +43,24 @@ def test_hard_limits_are_contract_4s():
     p = _params()
     assert p["limits"] == {"max_tilt": 0.087, "max_rate": 0.5}
     assert p["watchdog"]["command_timeout"] == 0.2 and p["watchdog"]["state_timeout"] == 0.02
+
+
+def _keys(d, prefix=""):
+    out = set()
+    for k, v in d.items():
+        out |= _keys(v, f"{prefix}{k}.") if isinstance(v, dict) else {prefix + k}
+    return out
+
+
+def test_lab_params_file_has_every_parameter():
+    """tilt_control reads every parameter with required<>: a key missing from the lab's file stops it at start-up."""
+    lab = yaml.safe_load((REPO / "tilt_control_real.yaml").read_text())["tilt_control"]["ros__parameters"]
+    missing = _keys(_params()) - _keys(lab)
+    assert not missing, f"tilt_control_real.yaml lacks {sorted(missing)}"
+
+
+def test_notch_is_off_in_both_files():
+    """The notch (2026-12-16) is off until a lab A/B: neither file turns it on."""
+    lab = yaml.safe_load((REPO / "tilt_control_real.yaml").read_text())["tilt_control"]["ros__parameters"]
+    for p in (_params(), lab):
+        assert p["reference"]["notch_freq"] == [0.0, 0.0]

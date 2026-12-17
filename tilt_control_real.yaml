@@ -58,6 +58,9 @@ tilt_control:
                                  # agrees with the lagged feed-forward (false: steps overshoot ~0.2 deg, also past
                                  # max_tilt in test_sim_tilt test_4), at feedforward_tau (8 ms) more lag.
                                  # false = the lab's quiet 2026-12-06 build; try true at the lab (A/B) before changing it
+      notch_freq: [0.0, 0.0]     # notch per axis [tilt_x, tilt_y], Hz; 0 = off (src/maze_arm_control/config/tilt_control.yaml).
+                                 # Lab A/B 2026-12-16: [8.0, 0.0] for the board's ~8 Hz tilt_x mode
+      notch_q: 2.0
 
     gains:                       # twist = k * pose error (+ reference rate feed-forward)
       k_pos: 20.0                # 1/s
