@@ -152,9 +152,12 @@ ul{padding-left:20px;margin:0 0 14px}li{margin:5px 0}
 .stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:24px}
 .view3d{position:relative;width:100%;aspect-ratio:5/4;max-height:600px;overflow:hidden;background:var(--bench2);border:1px solid var(--ink)}
 .view3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-.inset{position:absolute;right:10px;bottom:10px;width:clamp(96px,22%,150px);background:var(--paper);border:1px solid var(--ink);padding:8px 8px 4px}
+.inset{position:absolute;right:10px;bottom:10px;width:clamp(104px,22%,150px);background:var(--paper);border:1px solid var(--ink);padding:8px 8px 0;cursor:pointer;display:block;font:inherit;color:inherit}
 .inset svg{width:100%;display:block}
-.inset span{display:block;font:12px var(--head);color:var(--mute);text-align:center;margin-top:2px}
+.inset span{display:block;font:600 13px/1.2 var(--head);color:var(--paper);background:var(--ink);text-align:center;margin:8px -8px 0;padding:6px 4px}
+.inset:hover span,.inset.on span{background:var(--route);color:var(--ink)}
+.inset:disabled{cursor:default;border:0;padding:0}
+.inset:disabled span{background:none;color:var(--mute);font-weight:400}
 .hint{position:absolute;left:12px;bottom:10px;margin:0;font:500 14px var(--head);color:var(--ink);transition:opacity .4s}
 .badge{position:absolute;left:12px;top:10px;font:600 13px var(--head);color:var(--ink);background:var(--maze);padding:2px 8px}
 .view3d.no3d .inset{position:absolute;inset:8% 25%;width:auto;background:none}
