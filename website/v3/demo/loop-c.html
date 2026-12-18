@@ -42,7 +42,6 @@
 
 <div class="c-mid">
 <figure class="lp-fig" id="c-fig"><svg id="c-frame" role="img" aria-label="Overhead webcam frame of the L2 maze held by the arm, with the detected markers, the ball, the planned route and the tilt commands drawn on it"></svg></figure>
-<p class="c-hint"><span id="c-state">Showing every layer.</span><button type="button" id="c-all" hidden>Show all again</button></p>
 </div>
 
 <div class="c-col" data-side="right">
@@ -73,6 +72,7 @@
 </article>
 </div>
 </div>
+<p class="c-hint"><span id="c-state">Showing every layer.</span><button type="button" id="c-all" hidden>Show all again</button></p>
 </div></main>
 
 <script src="loop-common.js"></script>
@@ -110,11 +110,10 @@ function lock(n){locked=locked===n?0:n;focusOn(locked);}
 function buildPins(){
   Object.keys(NOTES).forEach(function(k){var n=+k;NOTES[k].pins.forEach(function(p){
     var b=h("button","c-pin",fig,k);b.type="button";b.setAttribute("aria-label",k+", "+NOTES[k].name+": show this stage alone");
-    b.style.left=((p[0]-VIEW[0])/VIEW[2]*100)+"%";b.style.top=((p[1]-VIEW[1])/VIEW[3]*100)+"%";
     b.addEventListener("click",function(){lock(n);});
     b.addEventListener("mouseenter",function(){if(!locked)focusOn(n);});
     b.addEventListener("mouseleave",function(){if(!locked)focusOn(0);});
-    pins.push({n:n,el:b});});});
+    pins.push({n:n,el:b,at:p});});});
   Object.keys(notes).forEach(function(k){var n=+k,a=notes[k];
     a.addEventListener("click",function(e){if(!e.target.closest("a"))lock(n);});
     a.addEventListener("keydown",function(e){if(e.target===a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();lock(n);}else if(e.key==="Escape"){locked=0;focusOn(0);}});
@@ -124,9 +123,23 @@ function buildPins(){
     a.addEventListener("blur",function(){if(!locked)focusOn(0);});});
   allBtn.addEventListener("click",function(){locked=0;focusOn(0);});
 }
+/* On wide screens the frame is cropped a little taller or narrower so its bottom edge lines up with the
+   bottom of the note columns; the numbers are then put back on their spots. */
+function fit(){
+  var v=VIEW.slice();
+  frame.setAttribute("viewBox",v.join(" "));
+  if(getComputedStyle(wires).display!=="none"){
+    var H=root.clientHeight,W=fig.clientWidth;
+    if(H>fig.offsetHeight+1){
+      v[3]=Math.min(720,v[2]*H/W);
+      if(v[2]*H/W>720){var w=Math.max(612,720*W/H);v[0]+=(v[2]-w)/2;v[2]=w;}
+      frame.setAttribute("viewBox",v.join(" "));}
+  }
+  pins.forEach(function(p){p.el.style.left=((p.at[0]-v[0])/v[2]*100)+"%";p.el.style.top=((p.at[1]-v[1])/v[3]*100)+"%";});
+}
 /* leader lines from each note to its first number on the frame (wide screens only) */
 function drawWires(){
-  wires.innerHTML="";lines=[];
+  fit();wires.innerHTML="";lines=[];
   if(getComputedStyle(wires).display==="none")return;
   var R=root.getBoundingClientRect();
   Object.keys(notes).forEach(function(k){var n=+k,a=notes[k].getBoundingClientRect(),left=notes[k].parentNode.getAttribute("data-side")==="left";

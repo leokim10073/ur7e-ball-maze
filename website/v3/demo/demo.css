@@ -81,8 +81,8 @@ main.dm h2{font-size:clamp(30px,3.4vw,46px);margin:0 0 4px}
 @media(max-width:700px){.b-pair,.b-lags{grid-template-columns:minmax(0,1fr)}.b-tabs{position:sticky;top:0;z-index:5}.b-tabs button{flex:1 1 auto;padding:11px 3px;font-size:13.5px}.b-tabs .n{display:none}.b-table{font-size:15px}.b-table .val{white-space:normal}.b-table th,.b-table td{padding:8px 8px}.b-table th:first-child,.b-table td:first-child{width:25%}}
 
 /* ---------- C: annotated sheet ---------- */
-.c-sheet{position:relative;display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.8fr) minmax(220px,1fr);gap:clamp(18px,2.6vw,40px);align-items:start}
-.c-col{display:flex;flex-direction:column;gap:14px;position:relative;z-index:2}
+.c-sheet{position:relative;display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.1fr) minmax(210px,1fr);gap:clamp(18px,2.6vw,40px);align-items:stretch}
+.c-col{display:flex;flex-direction:column;justify-content:space-between;gap:14px;position:relative;z-index:2}
 .c-mid{position:relative;z-index:2}
 .c-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
 .c-wires line{stroke:var(--ink);stroke-width:1.2}
