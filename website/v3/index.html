@@ -23,10 +23,17 @@
 <!-- ======================= HOME ======================= -->
 <section id="home"><div class="wrap">
 <header class="title">
+<div class="title-text">
 <h1>A robot arm that plays the ball maze</h1>
-<p class="sub">A UR7e holds a 3D-printed maze by one edge and tilts it a few degrees at a time until a 25 mm ball drops into the goal. One webcam watches the ball, the route comes from the CAD file, and PID, LQR or MPC does the steering. Below, one real camera frame from 9 December goes once around the loop.</p>
+<p class="sub">A UR7e holds a 3D-printed maze by one edge and tilts it a few degrees at a time until a 25 mm ball drops into the goal. One webcam watches the ball, the route comes from the CAD file, and PID, LQR or MPC does the steering.</p>
 <p class="who">Tien-Chun (Leo) Chen, Steven Wu, Zhuoren Li, Chelsea Yan. EECS C206A, Fall 2026.</p>
+</div>
+<figure class="title-photo">
+<img src="assets/photo/arm_L1_1200.jpg" srcset="assets/photo/arm_L1_1200.jpg 1200w, assets/photo/arm_L1_2000.jpg 2000w" sizes="(max-width:900px) 92vw, 640px" width="1200" height="900" alt="The UR7e in the lab holding the printed L1 maze by its tab, the black ball resting inside, ArUco markers on the board corners">
+<figcaption>The UR7e holding the L1 maze in the lab, 7 December.</figcaption>
+</figure>
 </header>
+<p class="story-lead">Below, one real camera frame from 9 December goes once around the loop.</p>
 
 <div class="story" id="story">
 <figure class="story-fig">
@@ -35,7 +42,7 @@
 <svg id="fs-svg" viewBox="0 0 1280 720" aria-hidden="true"></svg>
 </div>
 <div class="lagbox" id="fs-lag"><svg id="fs-lag-svg" viewBox="0 0 640 150" role="img" aria-label="Commanded and measured board tilt, one second either side of this frame"></svg></div>
-<figcaption id="fs-cap">Frame <span class="val" data-f="bag_image_index"></span> of PID run 2 on maze L2, <span class="val" data-f="t"></span> s into the run. Camera image as recorded; the marks drawn on it come from the same recording.</figcaption>
+<figcaption id="fs-cap">Frame <span class="val" data-f="bag_image_index"></span> of PID run 2 on maze L2, <span class="val" data-f="t"></span> s into the run. Camera image as recorded (trimmed to the board on wide screens); the marks drawn on it come from the same recording.</figcaption>
 </figure>
 <div class="steps">
 <div class="step" data-step="camera">
@@ -133,7 +140,7 @@
 <div class="cols" style="grid-template-columns:repeat(3,minmax(0,1fr))">
 <figure style="margin:0"><img src="../img/L1_top.png" alt="L1 maze top view"><figcaption><b>L1</b>: 6 × 6 grid, 42 mm corridors, route 0.82 m.</figcaption></figure>
 <figure style="margin:0"><img src="../img/L2_top.png" alt="L2 maze top view with the goal in a pocket"><figcaption><b>L2</b>: 7 × 7 grid, 35 mm corridors, route 1.14 m, goal in a pocket.</figcaption></figure>
-<div><p>Both are 300 × 300 mm plates with a 50 × 60 mm tab for the gripper and four 36 mm ArUco markers. One CAD export gives us the printed parts, the simulator meshes and the planner's map, so the three can't drift apart.</p><p class="hand" style="margin-top:20px">…except the printer, which added seams and little steps. See chapter 08.</p></div>
+<div><p>Both are 300 × 300 mm plates with a 50 × 60 mm tab for the gripper and four 36 mm ArUco markers. One CAD export gives us the printed parts, the simulator meshes and the planner's map, so the three can't drift apart.</p><p class="hand" style="margin-top:20px">…except the printer, which added seams and little steps. See <a href="#learned">What we learned</a>.</p></div>
 </div>
 
 <h3>What we chose, and what it cost</h3>

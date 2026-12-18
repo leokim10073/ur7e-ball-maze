@@ -20,7 +20,7 @@ function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttr
 function txt(cls,x,y,s,p){var t=el("text",{"class":cls,x:x,y:y},p);t.textContent=s;return t;}
 svg.setAttribute("viewBox","0 0 330 170");
 var defs=el("defs",{},svg),mk=el("marker",{id:"lm-ah",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);
-el("path",{d:"M0,0L10,5L0,10z",fill:"#000"},mk);
+el("path",{d:"M0,0L10,5L0,10z",fill:"#10233F"},mk);
 function wire(d){el("path",{"class":"wire",d:d,"marker-end":"url(#lm-ah)"},svg);}
 var b=BLOCKS,cy1=b.camera.y+H/2,cy2=b.arm.y+H/2;
 wire("M"+(b.camera.x+W)+","+cy1+"H"+(b.perception.x-1));

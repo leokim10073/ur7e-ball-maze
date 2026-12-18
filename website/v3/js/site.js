@@ -44,7 +44,7 @@ function path(xs,ys,sx,sy){return xs.map(function(x,i){return (i?"L":"M")+sx(x).
   [0,1,2,3,4,5,6].forEach(function(t){el("text",{x:sx(t),y:H-8,class:"axl","text-anchor":"middle"},s).textContent=t+" s";});
   el("path",{d:path(D.t,D.raw,sx,sy),fill:"none",stroke:RAW,"stroke-width":2,"stroke-linejoin":"round"},s);
   el("path",{d:path(D.t,D.lp,sx,sy),fill:"none",stroke:LP,"stroke-width":2,"stroke-linejoin":"round"},s);
-  var cx=el("line",{y1:m.t,y2:H-m.b,stroke:"#000","stroke-width":1,opacity:0},s);
+  var cx=el("line",{y1:m.t,y2:H-m.b,stroke:"#10233F","stroke-width":1,opacity:0},s);
   var d1=el("circle",{r:4,fill:RAW,stroke:"#FFF","stroke-width":2,opacity:0},s),d2=el("circle",{r:4,fill:LP,stroke:"#FFF","stroke-width":2,opacity:0},s);
   var tt=tip(box),hit=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"},s);
   function mv(e){var r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,t=(x-m.l)/(W-m.l-m.r)*6;
@@ -68,7 +68,7 @@ function path(xs,ys,sx,sy){return xs.map(function(x,i){return (i?"L":"M")+sx(x).
   var a=f.slice(1),r1=D.praw.slice(1),r2=D.plp.slice(1);
   el("path",{d:path(a,r1,sx,sy),fill:"none",stroke:RAW,"stroke-width":2},s);
   el("path",{d:path(a,r2,sx,sy),fill:"none",stroke:LP,"stroke-width":2},s);
-  var tt=tip(box),cx=el("line",{y1:m.t,y2:H-m.b,stroke:"#000",opacity:0},s),hit=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"},s);
+  var tt=tip(box),cx=el("line",{y1:m.t,y2:H-m.b,stroke:"#10233F",opacity:0},s),hit=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"},s);
   hit.addEventListener("pointermove",function(e){var r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,fx=(x-m.l)/(W-m.l-m.r)*30;
     var i=1,b=1e9;f.forEach(function(v,k){if(k&&Math.abs(v-fx)<b){b=Math.abs(v-fx);i=k;}});x=sx(f[i]);
     cx.setAttribute("x1",x);cx.setAttribute("x2",x);cx.setAttribute("opacity",.35);

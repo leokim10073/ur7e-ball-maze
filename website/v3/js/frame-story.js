@@ -35,14 +35,14 @@ function lagChart(f){
   var all=g.cmd_x.concat(g.cmd_y,g.state_x,g.state_y),lim=Math.max(1,Math.ceil(Math.max.apply(null,all.map(Math.abs))));
   [["x",0],["y",1]].forEach(function(ax,k){
     var x0=m.l+k*(half+24),sx=function(t){return x0+(t+1)/2*half;},sy=function(v){return m.t+(1-(v+lim)/(2*lim))*(H-m.t-m.b);};
-    el("line",{x1:x0,x2:x0+half,y1:sy(0),y2:sy(0),stroke:"#B9BBB3"},lagSvg);
-    el("line",{x1:sx(0),x2:sx(0),y1:m.t,y2:H-m.b,stroke:"#000","stroke-dasharray":"2 3"},lagSvg);
-    var lbl=el("text",{x:x0,y:12,"font-family":"Archivo,Arial,sans-serif","font-size":13,"font-weight":600,fill:"#000"},lagSvg);lbl.textContent="Tilt "+ax[0]+" (°)";
-    [-lim,lim].forEach(function(v){var t=el("text",{x:x0-6,y:sy(v)+4,"text-anchor":"end","font-family":"Archivo,Arial,sans-serif","font-size":11,fill:"#5C5E57"},lagSvg);t.textContent=v;});
-    [-1,0,1].forEach(function(v){var t=el("text",{x:sx(v),y:H-6,"text-anchor":"middle","font-family":"Archivo,Arial,sans-serif","font-size":11,fill:"#5C5E57"},lagSvg);t.textContent=(v>0?"+":"")+v+" s";});
+    el("line",{x1:x0,x2:x0+half,y1:sy(0),y2:sy(0),stroke:"#C3CEDB"},lagSvg);
+    el("line",{x1:sx(0),x2:sx(0),y1:m.t,y2:H-m.b,stroke:"#10233F","stroke-dasharray":"2 3"},lagSvg);
+    var lbl=el("text",{x:x0,y:12,"font-family":"Archivo,Arial,sans-serif","font-size":13,"font-weight":600,fill:"#10233F"},lagSvg);lbl.textContent="Tilt "+ax[0]+" (°)";
+    [-lim,lim].forEach(function(v){var t=el("text",{x:x0-6,y:sy(v)+4,"text-anchor":"end","font-family":"Archivo,Arial,sans-serif","font-size":11,fill:"#506079"},lagSvg);t.textContent=v;});
+    [-1,0,1].forEach(function(v){var t=el("text",{x:sx(v),y:H-6,"text-anchor":"middle","font-family":"Archivo,Arial,sans-serif","font-size":11,fill:"#506079"},lagSvg);t.textContent=(v>0?"+":"")+v+" s";});
     function line(ys,attrs){el("polyline",Object.assign({points:g.t.map(function(t,i){return sx(t).toFixed(1)+","+sy(ys[i]).toFixed(1);}).join(" "),fill:"none"},attrs),lagSvg);}
     line(g["cmd_"+ax[0]],{stroke:COL.pid,"stroke-width":2});
-    line(g["state_"+ax[0]],{stroke:"#000","stroke-width":1.4,"stroke-dasharray":"4 3"});
+    line(g["state_"+ax[0]],{stroke:"#10233F","stroke-width":1.4,"stroke-dasharray":"4 3"});
   });
 }
 
