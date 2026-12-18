@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=res16">
+<link rel="stylesheet" href="css/site.css?v=nav1">
 <link rel="stylesheet" href="css/loop.css">
 </head>
 <body>
@@ -705,7 +705,7 @@
 <tr><td>Robot, board</td><td>The board shook at 7.5 Hz</td><td>Two notch filters</td><td>Shake down 45-50%</td><td><a href="#shake">Integration</a></td></tr>
 </tbody></table></div>
 
-<h3>Suggestions from the course staff</h3>
+<h3>Suggestions from the TAs</h3>
 <div class="fb" style="grid-template-columns:repeat(2,minmax(0,1fr))">
 <div><q>Add a low-pass filter to cut the jitter</q><p>We found the board itself resonates near 7.5 Hz. A 5 Hz low-pass would add 46 ms of delay; two notch filters add about 21 ms. With PID on L1 they cut the shake by about half. <a href="#shake">Integration</a>.</p></div>
 <div><q>Explain the controllers better</q><p>The <a href="#control">Ball control</a> chapter now builds the three controllers up one idea at a time, in plain words first with the equations one click away. How they compare, in MuJoCo and on the robot, is in <a href="#results">Results</a>.</p></div>
@@ -750,7 +750,7 @@
 <script src="../vendor/OrbitControls.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/site.js?v=home4"></script>
-<script src="js/navarm.js"></script>
+<script src="js/navarm.js?v=1"></script>
 <script src="js/loop.js"></script>
 <script src="js/corner.js?v=3"></script>
 </body>
