@@ -109,7 +109,8 @@ ul{padding-left:20px;margin:0 0 14px}li{margin:5px 0}
 .title::before{content:"";position:absolute;inset:0 -50vw;z-index:-1;background:
  repeating-linear-gradient(0deg,var(--grid) 0 1px,transparent 1px 32px),
  repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px 32px),var(--ink)}
-.title h1{color:var(--paper);font-size:clamp(50px,6.6vw,104px);font-stretch:68%;line-height:.9;white-space:nowrap}
+.title-text{container-type:inline-size;min-width:0}
+.title h1{color:var(--paper);font-size:clamp(34px,6.6vw,104px);font-size:clamp(34px,14.5cqi,104px);font-stretch:68%;line-height:.9;white-space:nowrap}
 .title .tagline{font:700 clamp(24px,2.6vw,34px)/1.15 var(--head);font-stretch:88%;color:var(--paper);margin:18px 0 0;max-width:20em;text-wrap:balance}
 .title .cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
 .title .cta a{font:700 17px var(--head);text-decoration:none;padding:11px 18px;border:2px solid var(--maze);color:var(--maze)}
