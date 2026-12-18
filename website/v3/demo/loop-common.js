@@ -3,7 +3,7 @@
    code run offline on that frame, plus the MuJoCo PID run at the same point of the route; build_perception.py). */
 window.LOOP=(function(){
 var NS="http://www.w3.org/2000/svg";
-var COL={pid:"#2A7AD5",lqr:"#EE6F2D",mpc:"#0FA985",route:"#2FC9D6",maze:"#E9B93A",ink:"#10233F",mute:"#506079",rule:"#C3CEDB"};
+var COL={pid:"#2A7AD5",lqr:"#EE6F2D",mpc:"#0FA985",route:"#2FC9D6",maze:"#E9B93A",see:"#FF3D9A",ink:"#10233F",mute:"#506079",rule:"#C3CEDB"};
 var RAW="../assets/frame/raw.jpg";
 var MARKERS_MM=[[-121,179],[121,179],[121,-179],[-121,-179]]; // ids 0..3, board frame (perception.yaml)
 var FONT="Archivo,Arial,sans-serif";
@@ -61,11 +61,11 @@ function frame(svg,f,p,viewBox){
   var defs=el("defs",{},svg),L={};
   ["outline","markers","ball","route","ctl","cmd","meas"].forEach(function(k){L[k]=el("g",{"class":"lp-lyr","data-k":k},svg);});
   // perception: the plate outline from the fitted pose, the detected marker corners, the ball
-  el("polygon",{points:pts(p.outline_px),fill:"none",stroke:COL.maze,"stroke-width":3,"stroke-dasharray":"10 7"},L.outline);
+  el("polygon",{points:pts(p.outline_px),fill:"none",stroke:COL.see,"stroke-width":3,"stroke-dasharray":"10 7"},L.outline);
   Object.keys(p.markers).forEach(function(id){var c=p.markers[id];
     el("polygon",{points:pts(c),fill:"none",stroke:"#000","stroke-width":7,opacity:.4},L.markers);
-    el("polygon",{points:pts(c),fill:"none",stroke:COL.maze,"stroke-width":4},L.markers);
-    c.forEach(function(q){el("circle",{cx:q[0],cy:q[1],r:5,fill:COL.maze,stroke:"#000","stroke-width":1.5},L.markers);});});
+    el("polygon",{points:pts(c),fill:"none",stroke:COL.see,"stroke-width":4},L.markers);
+    c.forEach(function(q){el("circle",{cx:q[0],cy:q[1],r:5,fill:COL.see,stroke:"#000","stroke-width":1.5},L.markers);});});
   el("circle",{cx:f.ball_px[0],cy:f.ball_px[1],r:21,fill:"none",stroke:"#000","stroke-width":7},L.ball);
   el("circle",{cx:f.ball_px[0],cy:f.ball_px[1],r:21,fill:"none",stroke:"#fff","stroke-width":3},L.ball);
   // planner
@@ -116,15 +116,15 @@ function perceptionTiles(parent,f,p,which,brief){
       var said=ids.length===4?"All four ArUco tags are read":NUM[ids.length]+" of the four ArUco tags are read here (three are enough)";
       tile(box,"<b>1. Markers.</b> "+said+", each corner placed to a fraction of a pixel.",[x0,y0,s,s].join(" "),function(svg){
         el("image",{href:RAW,x:0,y:0,width:f.size[0],height:f.size[1]},svg);
-        el("polygon",{points:pts(c),fill:"none",stroke:COL.maze,"stroke-width":1.6},svg);
-        c.forEach(function(q){el("circle",{cx:q[0],cy:q[1],r:2.6,fill:COL.maze,stroke:"#000","stroke-width":.7},svg);});});}
+        el("polygon",{points:pts(c),fill:"none",stroke:COL.see,"stroke-width":1.6},svg);
+        c.forEach(function(q){el("circle",{cx:q[0],cy:q[1],r:2.6,fill:COL.see,stroke:"#000","stroke-width":.7},svg);});});}
     if(w==="ball"){var q=f.ball_px;
       tile(box,"<b>The ball</b> as the camera sees it, under 40 pixels across.",[q[0]-48,q[1]-48,96,96].join(" "),function(svg){
         el("image",{href:RAW,x:0,y:0,width:f.size[0],height:f.size[1]},svg);});}
     if(w==="rect")tile(box,brief?"Top-down view of the board, from the fitted pose.":"<b>2. Board pose.</b> The corners fix where the board is, so the frame can be warped to a top-down view of the 300 mm plate.","0 0 "+R[0]+" "+R[1],function(svg){
         el("image",{href:"assets/rect.jpg",x:0,y:0,width:R[0],height:R[1]},svg);});
     if(w==="notfloor")tile(box,brief?"White: not the floor’s colour. Ball score "+b.score.toFixed(2)+", "+p.settings.min_score+" needed.":"<b>3. Ball.</b> White means “not the floor’s colour”; blue is walls, left out. The ball is the white disc with floor around it: score "+b.score.toFixed(2)+", "+p.settings.min_score+" needed.","0 0 "+R[0]+" "+R[1],function(svg){
-        el("image",{href:"assets/notfloor.png",x:0,y:0,width:R[0],height:R[1]},svg);ring(svg,COL.maze);});
+        el("image",{href:"assets/notfloor.png",x:0,y:0,width:R[0],height:R[1]},svg);ring(svg,COL.see);});
   });
   return box;
 }
@@ -134,6 +134,7 @@ function values(f,p){
   return {frame:f.bag_image_index,t:f.t.toFixed(2),
     ball:"x = "+fmt(f.ball.x*1000)+" mm, y = "+fmt(f.ball.y*1000)+" mm",
     speed:Math.hypot(f.ball.vx,f.ball.vy).toFixed(2)+" m/s",
+    vel:"vx = "+fmt(f.ball.vx,2)+", vy = "+fmt(f.ball.vy,2)+" m/s",
     pid:mag(f.cmd_deg).toFixed(1)+"°",lqr:mag(f.others.lqr.cmd_deg).toFixed(1)+"°",mpc:mag(f.others.mpc.cmd_deg).toFixed(1)+"°",
     meas:mag(f.state_deg).toFixed(1)+"°",reproj:p.reprojection_px.toFixed(1)+" px",score:p.ball.score.toFixed(2),
     rerun:p.ball_minus_recorded_mm.toFixed(1)+" mm",nmark:NUM[Object.keys(p.markers).length].toLowerCase()};
