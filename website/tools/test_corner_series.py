@@ -60,3 +60,16 @@ def test_series_schema(tmp_path):
     for tr in d["robot"].values():
         assert len(tr["video_t"]) == n
         assert all(b >= a for a, b in zip(tr["video_t"], tr["video_t"][1:]))
+
+
+def test_crop_box_rounds_odd_size_down_to_even():
+    from build_clips import crop_box
+    x, y, w, h = crop_box([np.array([[2.2, 5.2], [100.5, 201.5]])])
+    assert (x, y, w, h) == (2, 5, 98, 196)
+
+
+def test_crop_box_clamps_to_image():
+    from build_clips import crop_box
+    x, y, w, h = crop_box([np.array([[-10.0, -4.0], [300.0, 800.0]])], w=280, h=720)
+    assert (x, y) == (0, 0)
+    assert x + w <= 280 and y + h <= 720
