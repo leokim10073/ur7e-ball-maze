@@ -42,7 +42,7 @@
 <div class="view3d" id="view3d" aria-label="3D replay of a real robot run: the UR7e holds the maze board by its tab and tilts it while the ball rolls to the goal">
 <canvas id="c3d"></canvas>
 <span class="badge">Real robot run</span>
-<div class="inset"><svg id="svg" viewBox="-158 -214 316 428" role="img" aria-label="Top view of the board"></svg><span>top view</span></div>
+<button type="button" class="inset" id="topview" title="Look straight down at the board"><svg id="svg" viewBox="-158 -214 316 428" role="img" aria-label="Board seen from above."></svg><span id="topview-l">Top view</span></button>
 <p class="hint" id="hint">Drag to turn the view</p>
 </div>
 </div>
@@ -51,7 +51,6 @@
 <div class="panel">
 <div class="seg" role="group" aria-label="Maze"><button id="m-L1" aria-pressed="true">L1</button><button id="m-L2" aria-pressed="false">L2</button></div>
 <div class="seg" role="group" aria-label="Controller"><button id="c-pid" aria-pressed="false">PID</button><button id="c-lqr" aria-pressed="false">LQR</button><button id="c-mpc" aria-pressed="true">MPC</button></div>
-<div class="seg" role="group" aria-label="Tilt scale"><button id="x-3" aria-pressed="true">Tilt ×3</button><button id="x-1" aria-pressed="false">True tilt</button></div>
 <button class="play" id="replay">Replay</button>
 </div>
 <div class="read">
