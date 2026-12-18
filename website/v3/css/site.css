@@ -99,6 +99,9 @@ ul{padding-left:20px;margin:0 0 14px}li{margin:5px 0}
 .pager a.next{margin-left:auto;text-align:right}.pager a:hover{text-decoration:underline}
 .zoom{cursor:zoom-in}
 
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
 /* home: title */
 .title{padding:clamp(40px,6vw,88px) 0 clamp(28px,4vw,48px)}
 .title .sub{font-size:21px;line-height:1.5;margin:24px 0 0;max-width:40em}
@@ -257,7 +260,7 @@ footer a{color:var(--paper)}
 .lightbox.on{display:flex}.lightbox img{max-width:96vw;max-height:92vh;background:#fff}
 
 /* the loop, in the corner of every page */
-.loopmap{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--paper);border:1px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:var(--head)}
+.loopmap{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--paper);border:1px solid var(--ink);font-family:var(--head)}
 .loopmap>button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--ink);color:var(--paper);font:600 14px var(--head);padding:6px 10px;cursor:pointer;text-align:left}
 .loopmap>button span{margin-left:auto;font-weight:400;color:#C9CBC4}
 .loopmap svg{display:block;width:260px;height:auto}

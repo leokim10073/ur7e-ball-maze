@@ -95,7 +95,7 @@
 </div>
 <div class="nums" style="margin-top:22px">
 <div><b>18 / 18</b><span>final robot runs reach the goal</span></div>
-<div><b>300 / 300</b><span>MuJoCo runs reach the goal</span></div>
+<div><b>300 / 300</b><span>MuJoCo runs reach the goal (30 Nov controllers)</span></div>
 <div><b>≈60 ms</b><span>camera frame to board motion</span></div>
 </div>
 </div>
@@ -486,7 +486,7 @@
 
 <!-- ======================= 07 RESULTS ======================= -->
 <section id="results"><div class="wrap">
-<header class="chap-head"><h2>Results</h2><p class="job">Every controller reaches the goal on both mazes: in all 50 MuJoCo runs each, and in all 18 final robot runs.</p></header>
+<header class="chap-head"><h2>Results</h2><p class="job">Every controller reaches the goal on both mazes in all 50 MuJoCo runs each with the 30 November controllers and in all 18 final robot runs. With the final code, MuJoCo PID missed once in five runs on L2.</p></header>
 <h3 style="margin-top:0">Simulation</h3>
 <div class="grid2">
 <div class="bars" id="bars"></div>
@@ -495,6 +495,18 @@
 <tbody id="simtab"></tbody></table>
 <p class="note">50 runs per row in MuJoCo with the controllers of 30 November, before the robot tuning; all 50/50 reached the goal. Time is mean ± standard deviation; wall contacts per run. On L2, MPC needed about 20 replans per run.</p></div>
 </div>
+<h4>The same code in MuJoCo, 10 December</h4>
+<div class="scroll"><table>
+<thead><tr><th>Maze</th><th>Controller</th><th class="n">Reached</th><th class="n">Time (s)</th><th class="n">Wall hits per run</th><th class="n">Replans per run</th></tr></thead>
+<tbody>
+<tr><td>L1</td><td>PID</td><td class="n">5 / 5</td><td class="n">8.20 ± 0.08</td><td class="n">3.6</td><td class="n">5.6</td></tr>
+<tr><td></td><td>LQR</td><td class="n">5 / 5</td><td class="n">8.02 ± 0.13</td><td class="n">1.0</td><td class="n">3.4</td></tr>
+<tr><td></td><td>MPC</td><td class="n">5 / 5</td><td class="n">7.49 ± 0.38</td><td class="n">0.0</td><td class="n">0.0</td></tr>
+<tr class="grp"><td>L2</td><td>PID</td><td class="n">4 / 5</td><td class="n">15.80 ± 2.46</td><td class="n">14.6</td><td class="n">13.0</td></tr>
+<tr><td></td><td>LQR</td><td class="n">5 / 5</td><td class="n">12.82 ± 1.05</td><td class="n">4.8</td><td class="n">6.4</td></tr>
+<tr><td></td><td>MPC</td><td class="n">5 / 5</td><td class="n">11.64 ± 0.33</td><td class="n">0.6</td><td class="n">2.2</td></tr>
+</tbody></table></div>
+<p class="note">Five runs per row with start offsets up to 3 mm, on the controller, planner, perception and tilt_control code of the 9 December robot runs (nothing under <code>src/</code> changed in between). Wall hits are counted from the simulator's ground truth. The one failure, L2 PID run 4, timed out at 90 s. These are the runs the MuJoCo view of the corner comparison uses. Data: <code>docs/data/sim_2026-12-10_main</code>.</p>
 <h3>Real robot</h3>
 <figure><img src="../img/robot_paths_1209.png" alt="Ball paths of the 18 final robot runs on 9 December 2026, one panel per maze and controller, with the planned route dashed"><figcaption>Ball paths of the 18 final robot runs (9 December 2026), three per controller and maze, from the overhead camera. Dashed: planned route. Two LQR runs on L1 were recorded from mid-maze; see the note below the table.</figcaption></figure>
 <div class="grid2">
