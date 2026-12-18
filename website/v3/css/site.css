@@ -311,11 +311,10 @@ footer a{color:var(--paper)}
 .stage .nums b{font-size:clamp(22px,2.2vw,32px)}
 .nums.nums2{grid-template-columns:repeat(2,minmax(0,1fr))}
 
-/* chapter 05: Control. A ladder of steps that open one at a time; lanes on the left show which steps each controller uses. */
+/* chapter 05: Control. A ladder of steps that open one at a time. */
 h3.lad{margin:56px 0 6px}
 .ladlead{color:var(--mute);font-size:17px;margin:0 0 22px}
-.ladder{--lw:52px;position:relative}
-.lstep{position:relative;margin:0 0 12px;padding-left:var(--lw)}
+.lstep{position:relative;margin:0 0 12px}
 .lstep .dot{flex:none;width:34px;height:34px;border-radius:50%;background:var(--paper);border:2px solid var(--k,var(--ink));font:800 17px/32px var(--head);text-align:center;color:var(--ink)}
 .lstep.has .dot{background:var(--k);color:#fff}
 .lstep>details{background:var(--paper);border:1px solid var(--rule)}
@@ -337,10 +336,8 @@ h3.lad{margin:56px 0 6px}
 .fig text.m{fill:var(--navmute);font-size:13px}
 .fig text.i{font:italic 600 17px var(--serif)}
 .fig figcaption{font:500 13px/1.4 var(--head);color:var(--mute);margin-top:6px}
-details.deriv{margin:6px 18px 16px;border-top:1px dashed var(--rule)}
-details.deriv>summary{cursor:pointer;padding:10px 0 0;font:600 15px var(--head);color:var(--link);text-decoration:underline;text-underline-offset:3px}
-details.deriv[open]>summary{margin-bottom:4px}
-details.deriv .method>p:first-child{margin-top:10px}
+.deriv{margin:6px 18px 16px;padding-top:2px;border-top:1px dashed var(--rule)}
+.deriv h4.dh{margin:14px 0 6px;font-size:16px;color:var(--mute)}
 .method ul{max-width:80ch;padding-left:20px}
 table.vals{width:auto;margin:14px 0 6px;font:15px var(--head)}
 table.vals th{font:600 15px var(--head);padding:5px 28px 5px 0;border-bottom:1px solid var(--bench2);white-space:nowrap}
@@ -351,17 +348,11 @@ table.vals td{padding:5px 0;color:var(--body)}
 .pctab .tagc{font:700 14px var(--head);color:#fff;padding:2px 8px}
 @media(max-width:900px){.lbody{grid-template-columns:minmax(0,1fr)}.lbody{gap:6px}}
 @media(max-width:600px){.lstep .dot{width:30px;height:30px;font-size:15px;line-height:26px}
- .lstep>details>summary{padding:10px 12px;gap:10px}.lbody{padding:4px 12px 6px}details.deriv{margin:6px 12px 14px}.ltext .eq{font-size:22px}}
-/* which steps each controller uses: one lane per controller, left of the steps */
-.lanehead{--lw:52px;display:grid;grid-template-columns:repeat(3,10px);column-gap:6px;width:var(--lw);margin:0 0 8px;align-items:end}
-.lanehead span{font:800 12px var(--head);color:var(--k);writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center}
-.lanes{position:absolute;left:0;top:0;bottom:-12px;width:var(--lw);display:grid;grid-template-columns:repeat(3,10px);column-gap:6px}
-.lstep:last-child .lanes{bottom:0}
-.lanes i{display:block}
-.lanes i.on{background:var(--k)}
-.lanes i.end{margin-bottom:12px}
-.lstep:last-child .lanes i.end{margin-bottom:0}
-@media(max-width:600px){.ladder,.lanehead{--lw:40px}.lanes,.lanehead{grid-template-columns:repeat(3,8px);column-gap:4px}}
+ .lstep>details>summary{padding:10px 12px;gap:10px}.lbody{padding:4px 12px 6px}.deriv{margin:6px 12px 14px}.ltext .eq{font-size:22px}}
+/* steps shared by more than one controller say so on the right */
+.used{display:flex;gap:4px;flex:none}
+.used em{font:700 12px var(--head);font-style:normal;color:#fff;background:var(--k);padding:1px 6px}
+@media(max-width:600px){.used{flex-direction:column;align-items:stretch;text-align:center}}
 /* chapter 05: what goes into the controller and where its tilt goes, as a block diagram */
 .bd{margin:0 0 34px}
 .bd-grid{display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1.15fr) 80px minmax(0,1fr) 64px minmax(0,1fr);grid-template-rows:auto 40px auto;align-items:stretch}
@@ -391,3 +382,48 @@ a.bd-n:hover b{color:var(--link)}
  .bd-a::after{right:-5px;top:auto;bottom:-8px;border:6px solid transparent;border-top:8px solid var(--ink);border-bottom:0}
  .bd-a i{left:12px;right:auto;bottom:auto;top:8px}
 }
+/* chapter 05: how each step was tested or tuned */
+.howt{margin:0 18px 16px;border-top:1px dashed var(--rule)}
+.howt>summary{cursor:pointer;padding:12px 0 2px;font:700 16px var(--head);color:var(--link);text-decoration:underline;text-underline-offset:3px;width:max-content;max-width:100%}
+.howt[open]>summary{margin-bottom:4px}
+.howb>p{font-size:16px;line-height:1.55;max-width:72ch}
+table.meas.rough{width:auto}table.meas.rough td,table.meas.rough th{padding-right:28px}
+.ladder-v{list-style:none;margin:10px 0 6px;padding:0;border-top:1px solid var(--ink)}
+.ladder-v li{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bench2);font:15px/1.35 var(--head)}
+.ladder-v .vc{font-weight:800;color:var(--ink)}
+.ladder-v .vch{color:var(--ink)}
+.ladder-v .vres{display:flex;flex-wrap:wrap;gap:6px 16px}
+.ladder-v .vv{color:var(--mute);font-size:14px}
+.ladder-v li.keep{background:var(--bench)}
+.ladder-v li.keep .vv{color:var(--ink);font-weight:700}
+.lv{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lvn{font-weight:700;color:var(--mute);font-size:13px}
+.lv b{font-weight:600}
+.gd{display:inline-flex;gap:3px}
+.gd i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink)}
+.gd i.y{background:var(--ink)}
+.hnote{font-size:14px!important;color:var(--mute)}
+table.meas td:first-child{white-space:nowrap;font:600 14px var(--head)}
+table.meas td{font-size:15px}
+@media(max-width:760px){.ladder-v li{grid-template-columns:40px minmax(0,1fr);gap:4px 10px}.ladder-v .vres,.ladder-v .vv{grid-column:2}.howt{margin:0 12px 14px}}
+/* chapter 05: what is ours in each step, and the knobs that matter */
+.twist{margin:0;padding:10px 18px;border-top:1px solid var(--rule);border-left:4px solid var(--maze);background:rgba(233,185,58,.10);font-size:16.5px;line-height:1.5;max-width:none;color:var(--ink)}
+.twist b{font:800 15px var(--head);margin-right:6px}
+.knobs{margin:2px 18px 6px;padding-top:2px;border-top:1px dashed var(--rule)}
+.knobs .kl{font:14px var(--head);color:var(--mute);margin:0 0 6px}
+.knob{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:start;padding:12px 0;border-bottom:1px solid var(--bench2)}
+.knob:last-child{border-bottom:0}
+.kn{font:700 15px/1.3 var(--head);color:var(--ink);padding-top:2px}
+.kt{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kt::before{content:"";position:absolute;left:calc(100%/6);right:calc(100%/6);top:7px;height:2px;background:var(--rule)}
+.kc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:22px}
+.kc::before{content:"";position:absolute;top:2px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--rule)}
+.kc.ours::before{top:-1px;width:18px;height:18px;background:var(--maze);border-color:#B8871A;box-shadow:0 0 0 4px rgba(233,185,58,.25)}
+.kc.ours{background:rgba(233,185,58,.14);border-radius:8px;padding:22px 6px 8px}
+.kc.ours .ks{color:#7A5600}
+.ks{font:700 14px/1.3 var(--head);color:var(--ink)}
+.kc:not(.ours) .ks{font-weight:600;color:var(--body)}
+.ko{font:14px/1.35 var(--head);color:var(--mute);margin-top:2px}
+.kc.ours .ko{color:var(--ink)}
+.ko.nt{font-style:italic;color:#8A97AB}
+@media(max-width:760px){.twist{padding:9px 12px}.knobs{margin:2px 12px 6px}.knob{grid-template-columns:minmax(0,1fr);gap:8px}.kt{gap:8px}.ks,.ko{font-size:13px}}
