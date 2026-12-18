@@ -49,9 +49,13 @@ var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").mat
 
 function current(){return nav.querySelector("a[aria-current=page]")||nav.querySelector("a");}
 var phone=window.matchMedia?matchMedia("(max-width:760px)"):{matches:false};
+var brand=document.querySelector(".top .brand");
 function measure(){var o=top.getBoundingClientRect(),n=nav.getBoundingClientRect();H=o.height;
   var r=current().getBoundingClientRect();barY=r.bottom-o.top-3;K=phone.matches?.8:1;
-  rig.style.clipPath="inset(0 "+Math.max(0,o.right-n.right)+"px 0 "+Math.max(0,n.left-o.left-2)+"px)";}   // only over the chapter list
+  // draw anywhere left of the chapter list's right end, except over the site name
+  var R=Math.round(n.right-o.left),bx=0,by=0;
+  if(brand){var rg=document.createRange();rg.selectNodeContents(brand);var t=rg.getBoundingClientRect();bx=Math.ceil(t.right-o.left+3);by=Math.ceil(t.bottom-o.top+2);}
+  rig.style.clipPath="polygon("+bx+"px 0,"+R+"px 0,"+R+"px "+H+"px,0 "+H+"px,0 "+by+"px,"+bx+"px "+by+"px)";}
 function linkBox(a){var r=a.getBoundingClientRect(),o=top.getBoundingClientRect(),cs=getComputedStyle(a),
   pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0;return {x:r.left-o.left+pl,w:r.width-pl-pr};}
 
