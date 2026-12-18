@@ -8,14 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=perc28">
 <link rel="stylesheet" href="css/loop.css">
 </head>
 <body>
 <div class="top"><div class="in">
 <a class="brand" href="#home">UR-aMAZE-ing</a>
 <nav class="chapnav" aria-label="Chapters">
-<a href="#home">Start</a><a href="#setup">Setup</a><a href="#see">See</a><a href="#plan">Plan</a><a href="#tilt">Tilt</a><a href="#control">Control</a><a href="#together">Together</a><a href="#results">Results</a><a href="#learned">Lessons</a>
+<a href="#home">Start</a><a href="#see">Perception</a><a href="#plan">Plan</a><a href="#tilt">Tilt</a><a href="#control">Control</a><a href="#together">Together</a><a href="#results">Results</a><a href="#learned">Lessons</a>
 </nav>
 <div class="toplinks"><a href="https://github.com/leokim10073/ur7e-ball-maze">Code</a><a href="https://docs.google.com/presentation/d/1663ch6W6NkxuBgKQtD6naheDLUHwB3NiSJePv6znGiE/view">Slides</a></div>
 </div></div>
@@ -76,7 +76,7 @@
 
 <div class="c-col" data-side="left">
 <article class="c-note" tabindex="0" data-n="1">
-<h3><span class="c-num">1</span><a href="#setup">Camera</a></h3>
+<h3><span class="c-num">1</span><a href="#see">Camera</a></h3>
 <p>Top-down view of the maze.</p>
 <div class="c-sigs">
 <div class="c-sig"><span class="k">Out</span><span class="v">compressed image</span><span class="r">60 fps</span></div>
@@ -128,6 +128,29 @@
 <p class="c-hint"><button type="button" id="c-all" hidden>Show all again</button></p>
 
 
+<h3 id="setup">Two mazes, one robot</h3>
+<div class="mazes">
+<figure class="mazepair">
+<div class="mp-imgs">
+<div class="mp-img" style="--ar:535/740"><img src="../img/L1_top.png" alt="L1 as the planner sees it: walls from the CAD model, start, goal and the planned route">
+<span class="pin" style="left:90%;top:67%"><i></i><b>Goal</b></span></div>
+<div class="mp-img photo" style="--ar:805/900"><img src="assets/photo/board_L1.webp" alt="The printed L1 board from above: black walls on a yellow felt floor, an ArUco marker on each corner, the grip tab on the left edge">
+<span class="pin" style="left:5%;top:50%;--below:36px;--sx:-88%"><i></i><b>Gripper holds this tab</b></span>
+<span class="pin" style="left:62%;top:70%"><i></i><b>Yellow felt, so the black walls and ball stand out for the camera</b></span></div>
+</div>
+<figcaption><b>L1</b>: the map and the printed board. 42 mm corridors, route 0.82 m.</figcaption>
+</figure>
+<figure class="mazepair">
+<div class="mp-imgs">
+<div class="mp-img" style="--ar:535/740"><img src="../img/L2_top.png" alt="L2 as the planner sees it: walls from the CAD model, start, the goal in a pocket and the planned route"></div>
+<div class="mp-img photo" style="--ar:806/900"><img src="assets/photo/board_L2.webp" alt="The printed L2 board from above, with the goal pocket left of centre and the grip tab on the left edge">
+<span class="pin" style="left:44%;top:38%"><i></i><b>Goal, in a pocket</b></span></div>
+</div>
+<figcaption><b>L2</b>: the map and the printed board. 35 mm corridors, route 1.14 m.</figcaption>
+</figure>
+</div>
+<p style="margin-top:18px;max-width:none">Both are 300 × 300 mm plates with a 50 × 60 mm tab for the gripper and four 36 mm ArUco markers. The printed floor has seams and little steps that the map does not; see <a href="#learned">What we learned</a>.</p>
+
 <h3>Why it's hard</h3>
 <div class="hard">
 <div><b class="big">5 to 9 mm</b><p>The room the 25 mm ball has on each side of a corridor.</p></div>
@@ -137,8 +160,7 @@
 
 <h3>Chapters</h3>
 <ol class="chapters">
-<li><a href="#setup"><b>The setup</b><span>Arm, camera, two printed mazes, one simulator.</span></a></li>
-<li><a href="#see"><b>Seeing the ball</b><span>From camera pixels to ball position and speed.</span></a></li>
+<li><a href="#see"><b>Perception</b><span>From camera pixels to ball position and speed.</span></a></li>
 <li><a href="#plan"><b>Planning a route</b><span>A path through the maze that keeps off the walls.</span></a></li>
 <li><a href="#tilt"><b>Tilting the board</b><span>From "tilt 2°" to six joint speeds.</span></a></li>
 <li><a href="#control"><b>Control</b><span>PID, LQR and MPC, step by step.</span></a></li>
@@ -146,89 +168,55 @@
 <li><a href="#results"><b>Results</b><span>Every run, every controller, both mazes.</span></a></li>
 <li><a href="#learned"><b>What we learned</b><span>What broke and how we fixed it.</span></a></li>
 </ol>
-<div class="pager"><a class="next" href="#setup"><span>Next</span>The setup</a></div>
-</div></section>
-
-<section id="setup"><div class="wrap">
-<header class="chap-head"><h2>The setup</h2><p class="job">A UR7e, a Logitech webcam overhead, and a maze printed from the same CAD file that feeds the simulator and the planner. Switching from MuJoCo to the real robot changes one launch file and nothing else.</p></header>
-<div class="cols even photos">
-<figure style="margin:0"><img class="zoom" src="../img/robot_setup_L1.jpg" alt="The UR7e holding the printed L1 maze by its tab, with ArUco markers on the board corners"><figcaption>The real thing: the UR7e holds the L1 board by its tab. The black squares on the corners are ArUco markers (<a href="#tagless">Seeing the ball</a> explains how we could do without them).</figcaption></figure>
-<figure style="margin:0"><img class="zoom" src="../img/sim.png" alt="MuJoCo scene: UR7e holding the L1 board" style="background:#111"><figcaption>The MuJoCo twin. It publishes on the same topics as the lab robot and also gives us the true ball and board pose, which is how we graded our own perception.</figcaption></figure>
-</div>
-
-<h3>Two mazes from one CAD file</h3>
-<div class="cols" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-<figure style="margin:0"><img src="../img/L1_top.png" alt="L1 maze top view"><figcaption><b>L1</b>: 6 × 6 grid, 42 mm corridors, route 0.82 m.</figcaption></figure>
-<figure style="margin:0"><img src="../img/L2_top.png" alt="L2 maze top view with the goal in a pocket"><figcaption><b>L2</b>: 7 × 7 grid, 35 mm corridors, route 1.14 m, goal in a pocket.</figcaption></figure>
-<div><p>Both are 300 × 300 mm plates with a 50 × 60 mm tab for the gripper and four 36 mm ArUco markers. One CAD export gives us the printed parts, the simulator meshes and the planner's map, so the three can't drift apart.</p><p class="hand" style="margin-top:20px">…except the printer, which added seams and little steps. See <a href="#learned">What we learned</a>.</p></div>
-</div>
-
-<h3>What we chose, and what it cost</h3>
-<div class="scroll"><table>
-<thead><tr><th style="width:30%">Choice</th><th>Why</th><th style="width:30%">Cost</th></tr></thead>
-<tbody>
-<tr><td>Map from CAD, not the camera</td><td>Exact geometry, no mapping step</td><td>Relies on the print matching the model</td></tr>
-<tr><td>Tilt from the arm, ball from the camera</td><td>Joint angles give board tilt far more precisely than markers</td><td>Needs accurate forward kinematics</td></tr>
-<tr><td>Simulation first</td><td>Hundreds of runs per controller before robot time</td><td>Simulator must match the robot's delays</td></tr>
-<tr><td>Three controllers</td><td>Shows what each level of modelling buys</td><td>Three sets of tuning</td></tr>
-</tbody></table></div>
-<div class="pager"><a class="prev" href="#home"><span>Back</span>Start</a><a class="next" href="#see"><span>Next</span>Seeing the ball</a></div>
+<div class="pager"><a class="next" href="#see"><span>Next</span>Perception</a></div>
 </div></section>
 
 <!-- ======================= 02 SEE ======================= -->
 <section id="see"><div class="wrap">
-<header class="chap-head"><h2>Seeing the ball</h2><p class="job">Turn each camera frame into where the ball is and how fast it moves, measured in the board's own coordinates so that tilting the board does not move the answer.</p></header>
-<dl class="io">
-<div><dt>In</dt><dd>C922 webcam, 1280×720 at 60 fps</dd></div>
-<div><dt>Out</dt><dd><code>/ball/state</code>: position and velocity, board frame</dd></div>
-<div><dt>Rate</dt><dd>59 Hz on the robot, ball tracked in 100% of frames</dd></div>
-<div><dt>Checked</dt><dd>Board pose within 0.5 mm and 0.12° of MuJoCo ground truth</dd></div>
-</dl>
-<div class="cols">
-<div>
-<ol class="steps3" style="grid-template-columns:minmax(0,1fr)">
-<li><b>Find the board</b><span>Match the corners of the ArUco markers to where they sit on the CAD board and solve for the board pose. Any three markers are enough, so the gripper is allowed to hide one.</span></li>
-<li><b>Find the ball</b><span>Warp the image to a top-down view at the height of the ball's center, score every floor pixel by how unlike the floor it looks, and look for the ball-sized blob that stands out most from its surroundings.</span></li>
-<li><b>Smooth it</b><span>A Kalman filter turns jumpy per-frame positions into position and velocity, and throws out a detection that lands too far from where the ball should be.</span></li>
+<header class="chap-head"><h2>Perception</h2><p class="job">One camera frame in, the ball's position and velocity out, in the board's own coordinates, so tilting the board does not move the answer.</p></header>
+<ol class="pflow">
+<li><div class="pf-img"><svg viewBox="283 38 655 655" role="img" aria-label="Camera frame of the L2 board with the detected markers and the board outline drawn on it"><image href="assets/frame/raw.jpg" width="1280" height="720"/><g fill="none" stroke="#2FC9D6" stroke-width="6" stroke-linejoin="round"><polygon points="839,138 861,587 397,596 403,148"/><polygon points="929,512 932,567 879,568 876,513"/><polygon points="380,523 379,579 326,578 327,523"/><polygon points="386,164 385,215 334,215 335,165"/></g></svg></div>
+<a class="pf-t" href="#see-board"><i>1</i>Find the board</a></li>
+<li><div class="pf-img"><svg viewBox="0 0 672 672" role="img" aria-label="The same frame warped to a square top-down view of the board"><image href="assets/frame/rect.jpg" width="672" height="672"/></svg></div>
+<a class="pf-t" href="#see-flat"><i>2</i>Flatten the view</a></li>
+<li><div class="pf-img"><svg viewBox="0 0 672 672" role="img" aria-label="Not-floor score: the floor is black, the ball is a bright disc, walls are masked"><image href="assets/frame/notfloor.png" width="672" height="672"/><circle cx="506" cy="346" r="40" fill="none" stroke="#2FC9D6" stroke-width="6"/></svg></div>
+<a class="pf-t" href="#see-ball"><i>3</i>Find the ball</a></li>
+<li><div class="pf-img"><svg viewBox="376 176 240 240" role="img" aria-label="Close-up of the ball with an arrow showing its velocity"><defs><marker id="pfa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C8372D"/></marker></defs><image href="assets/frame/rect.jpg" width="672" height="672"/><circle cx="506" cy="346" r="31" fill="none" stroke="#C8372D" stroke-width="3"/><line x1="506" y1="346" x2="465" y2="238" stroke="#C8372D" stroke-width="4" marker-end="url(#pfa)"/></svg></div>
+<a class="pf-t" href="#see-filter"><i>4</i>Smooth it</a></li>
 </ol>
-</div>
-<figure style="margin:0"><img class="zoom" src="../img/camera_view_L2_pid.jpg" alt="Overhead camera frame with the tracked ball, its recent trail and the planned route"><figcaption>The overhead camera 5.9 s into a PID run on L2. Green: tracked ball. Yellow: the last 2 s. Cyan: the planned route.</figcaption></figure>
-</div>
-<p>Warping at the height of the ball's center is the trick that makes the rest simple. A pixel in the warped image is directly the board coordinate of a ball sitting there, whatever the tilt, and the ball's own shadow lands somewhere else, so it doesn't get mistaken for the ball.</p>
-<details class="math"><summary>Show the math <small>board pose, ball score, Kalman filter (eqs. 1-4)</small></summary><div class="method">
-<h4>Board pose</h4>
-<p>Every frame, the corners of the detected ArUco markers (black square 34.6 mm) are matched to their known positions on the board, and the pose <math><mrow><mrow><mo>(</mo><mrow><msub><mi>R</mi><mi>c</mi></msub><mo>,</mo><msub><mi>t</mi><mi>c</mi></msub></mrow><mo>)</mo></mrow></mrow></math> of the board in the camera frame is found as a perspective-n-point problem (OpenCV IPPE, then a Levenberg–Marquardt refinement). At least three markers are needed, so the gripper may hide one, and a pose is rejected when any corner reprojects more than 6 px from where it was detected. A point <math><mrow><msub><mi>p</mi><mi>b</mi></msub></mrow></math> on the board appears at pixel <math><mrow><mrow><mo>(</mo><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow><mo>)</mo></mrow></mrow></math> through the pinhole model with intrinsics <math><mrow><mi>K</mi></mrow></math>:</p>
-<div class="disp"><math display="block"><mrow><mi>s</mi><mrow><mo>[</mo><mtable><mtr><mtd><mi>u</mi></mtd></mtr><mtr><mtd><mi>v</mi></mtd></mtr><mtr><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mi>K</mi><mrow><mo>(</mo><mrow><msub><mi>R</mi><mi>c</mi></msub><msub><mi>p</mi><mi>b</mi></msub><mo>+</mo><msub><mi>t</mi><mi>c</mi></msub></mrow><mo>)</mo></mrow></mrow></math><span class="no">(1)</span></div>
-<p>For points on a plane <math><mrow><mi>z</mi><mo>=</mo><mi>h</mi></mrow></math> of the board, (1) is a homography, so the image can be warped to a top-down view of that plane at 2 px/mm. We warp at <math><mrow><mi>z</mi><mo>=</mo><mi>r</mi></mrow></math>, the height of the ball’s center: a pixel of this image is then directly the board coordinate of a ball centered there, whatever the tilt. Anything at floor level, such as the ball’s own shadow, appears shifted toward the camera’s nadir by <math><mrow><mi>r</mi><mo>/</mo><mi>h</mi></mrow></math> times its distance from it, 3–4 mm at the board edge, and is left out of the search.</p>
-<h4>Finding the ball</h4>
-<p>Each floor pixel gets a score between 0 and 1 of how unlike the floor it is: its CIELAB distance from the median floor color, or from the floor in shadow when it is darker, minus twice the floor’s own spread. Wall pixels, from the map, are excluded. The ball is where the mean score over a disc of the ball’s radius most exceeds the mean over a ring around it:</p>
-<div class="disp"><math display="block"><mrow><mover accent="true"><mi>c</mi><mo>^</mo></mover><mo>=</mo><munder><mrow><mi mathvariant="normal">arg</mi><mspace width="0.17em"/><mi mathvariant="normal">max</mi></mrow><mi>c</mi></munder><mspace width="0.2em"/><mrow><mo>(</mo><mrow><msub><mover accent="true"><mi>s</mi><mo>‾</mo></mover><mrow><mi mathvariant="normal">disc</mi></mrow></msub><mrow><mo>(</mo><mi>c</mi><mo>)</mo></mrow><mo>−</mo><msub><mover accent="true"><mi>s</mi><mo>‾</mo></mover><mrow><mi mathvariant="normal">ring</mi></mrow></msub><mrow><mo>(</mo><mi>c</mi><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></math><span class="no">(2)</span></div>
-<p>The search runs at half resolution with box filters, then at full resolution with the disc, and the peak is refined to a fraction of a pixel with a parabola fit. A ball scores about 0.8; a candidate below the minimum score is not reported.</p>
-<h4>Ball filter</h4>
-<p>A constant-velocity Kalman filter in the board frame turns the per-frame positions into the position and velocity the controllers need. Between frames the ball keeps its velocity up to a white random acceleration <math><mrow><msub><mi>w</mi><mi>k</mi></msub></mrow></math> of 1.0 m/s² (a 5° tilt accelerates the ball by about 0.6 m/s², and a wall stops it within one frame); a measurement is the detected center with 1 mm noise per axis:</p>
-<div class="disp"><math display="block"><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><msup><mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>p</mi><mi>x</mi></msub></mtd><mtd><msub><mi>p</mi><mi>y</mi></msub></mtd><mtd><msub><mi>v</mi><mi>x</mi></msub></mtd><mtd><msub><mi>v</mi><mi>y</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mi mathvariant="normal">T</mi></msup><mo>,</mo><mspace width="1em"/><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>F</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><mo>,</mo><mspace width="1em"/><mi>F</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi mathvariant="normal">I</mi></mtd><mtd><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mi mathvariant="normal">I</mi></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mi mathvariant="normal">I</mi></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math><span class="no">(3)</span></div>
-<div class="disp"><math display="block"><mrow><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><mi>H</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>n</mi><mi>k</mi></msub><mo>,</mo><mspace width="1em"/><mi>H</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi mathvariant="normal">I</mi></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><msub><mi>n</mi><mi>k</mi></msub><mo>∼</mo><mi mathvariant="normal">𝒩</mi><mrow><mo>(</mo><mrow><mn>0</mn><mo>,</mo><msup><msub><mi>σ</mi><mi>n</mi></msub><mn>2</mn></msup><mi mathvariant="normal">I</mi></mrow><mo>)</mo></mrow><mo>,</mo><mspace width="0.5em"/><msub><mi>σ</mi><mi>n</mi></msub><mo>=</mo><mn>1</mn><mspace width="0.2em"/><mi mathvariant="normal">mm</mi></mrow></math><span class="no">(4)</span></div>
-<p>Prediction and update are the standard ones. A measurement farther than 20 mm plus three standard deviations from the prediction is taken as a misdetection and skipped, a distance gate rather than a purely statistical one, because a ball stopped by a wall lands a few millimeters off the prediction and must still be accepted. After three rejections in a row the filter restarts at the measurement, and after 1 s without a detection it forgets the ball instead of extrapolating. The state is stamped with the image capture time; the controllers predict it forward themselves.</p>
-</div></details>
+<div class="pkstep" id="see-board"><div><h3><span class="pkn">1</span>Find the board</h3><p class="pkhow">Match the corners of the ArUco markers to where they sit on the board, and solve for the board's pose.</p><div class="disp"><math display="block"><mrow><mi>s</mi><mrow><mo>[</mo><mtable><mtr><mtd><mi>u</mi></mtd></mtr><mtr><mtd><mi>v</mi></mtd></mtr><mtr><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mi>K</mi><mrow><mo>(</mo><mrow><msub><mi>R</mi><mi>c</mi></msub><msub><mi>p</mi><mi>b</mi></msub><mo>+</mo><msub><mi>t</mi><mi>c</mi></msub></mrow><mo>)</mo></mrow></mrow></math><span class="no">(1)</span></div></div><figure class="pk2"><div><svg viewBox="300 45 655 655"><image class="ph" href="assets/frame/raw.jpg" width="1280" height="720"/><polygon class="a" points="403,148 397,596 861,587 839,138"/><polygon class="a" points="929,512 932,567 879,568 876,513"/><polygon class="a" points="380,523 379,579 326,578 327,523"/><polygon class="a" points="386,164 385,215 334,215 335,165"/></svg><svg viewBox="300 45 655 655"><image class="ph" href="assets/frame/raw.jpg" width="1280" height="720"/><polygon class="bad" points="409,168 393,595 859,589 828,139"/><polygon class="bad" points="929,512 932,567 879,568 876,513"/><polygon class="bad" points="380,523 379,579 326,578 327,523"/></svg></div><p class="pkcap"><b>Why markers, and why at least three?</b><strong class="pkkey">The markers give a second, independent measurement of the board's tilt. The arm's joint angles alone assume a rigid board, and ours flexes and shakes when the arm moves.</strong> Neither measurement is exact; <a href="#real-tilt">see how they compare</a>. It also means the camera's position never has to be calibrated against the robot. Three is the minimum: the same frame fitted from three markers (left) follows the board, but from the two lower ones only (right) the fit still passes the 6 px check while the tilt is 9° wrong and the ball lands 8 mm off. We do not require all four, because the detector missed the top-right one in this very frame, and the gripper or the arm can hide one too.</p></figure></div>
+<div class="pkstep" id="see-flat"><div><h3><span class="pkn">2</span>Flatten the view</h3><p class="pkhow">With the pose known, warp the frame into a square top-down picture in board coordinates.</p></div><figure class="pk2"><div><svg viewBox="300 45 655 655"><image class="ph" href="assets/frame/raw.jpg" width="1280" height="720"/><polygon class="a" points="403,148 397,596 861,587 839,138"/></svg><svg viewBox="0 0 672 672"><image class="ph" href="assets/frame/rect.jpg" width="672" height="672"/></svg></div><p class="pkcap"><b>Why warp at all?</b>The camera (left) sees a skewed shape that changes with every tilt. Flattened (right), the board is always the same square and a pixel is a board coordinate, so nothing after this step has to know the board moved.</p></figure></div>
+<div class="pkstep" id="see-ball"><div><h3><span class="pkn">3</span>Find the ball</h3><p class="pkhow">Score every floor pixel by how unlike the floor it looks, then take the ball-sized spot that stands out most.</p><div class="disp"><math display="block"><mrow><mover accent="true"><mi>c</mi><mo>^</mo></mover><mo>=</mo><munder><mrow><mi mathvariant="normal">arg</mi><mspace width="0.17em"/><mi mathvariant="normal">max</mi></mrow><mi>c</mi></munder><mspace width="0.2em"/><mrow><mo>(</mo><mrow><msub><mover accent="true"><mi>s</mi><mo>‾</mo></mover><mrow><mi mathvariant="normal">disc</mi></mrow></msub><mrow><mo>(</mo><mi>c</mi><mo>)</mo></mrow><mo>−</mo><msub><mover accent="true"><mi>s</mi><mo>‾</mo></mover><mrow><mi mathvariant="normal">ring</mi></mrow></msub><mrow><mo>(</mo><mi>c</mi><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></math><span class="no">(2)</span></div></div><figure class="pk2"><div><svg viewBox="0 0 672 672"><image class="ph" href="assets/frame/rect.jpg" width="672" height="672"/></svg><svg viewBox="0 0 672 672"><image class="sc" href="assets/frame/notfloor.png" width="672" height="672"/><circle class="a" cx="506" cy="346" r="42"/></svg></div><p class="pkcap"><b>Why score against the floor?</b>The floor is one known color, so anything that is not floor stands out (right), in light or in shadow. The walls are black like the ball, but the map says where they are, so they are left out (blue). What remains is tested with a ball-sized disc against the ring around it: a seam is too small, a shadow edge too big. This ball scores 0.88. Below 0.5 we report no ball.</p></figure></div>
+<div class="pkstep" id="see-filter"><div><h3><span class="pkn">4</span>Smooth it</h3><p class="pkhow">A Kalman filter turns the per-frame positions into the output: the ball's position and velocity in board coordinates, 59 times a second.</p><div class="disp"><math display="block"><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><msup><mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>p</mi><mi>x</mi></msub></mtd><mtd><msub><mi>p</mi><mi>y</mi></msub></mtd><mtd><msub><mi>v</mi><mi>x</mi></msub></mtd><mtd><msub><mi>v</mi><mi>y</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mi mathvariant="normal">T</mi></msup></mrow></math></div><div class="disp"><math display="block"><mrow><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>F</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><mo>,</mo><mspace width="1em"/><mi>F</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi mathvariant="bold">I</mi></mtd><mtd><mrow><mi>Δ</mi><mi>t</mi><mi mathvariant="bold">I</mi></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mi mathvariant="bold">I</mi></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math><span class="no">(3)</span></div><div class="disp"><math display="block"><mrow><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><mi>H</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>n</mi><mi>k</mi></msub><mo>,</mo><mspace width="1em"/><mi>H</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi mathvariant="bold">I</mi></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math><span class="no">(4)</span></div><div class="disp"><math display="block"><mrow><msub><mi>n</mi><mi>k</mi></msub><mo>∼</mo><mi mathvariant="script">N</mi><mo>(</mo><mn>0</mn><mo>,</mo><msubsup><mi>σ</mi><mi>n</mi><mn>2</mn></msubsup><mi mathvariant="bold">I</mi><mo>)</mo><mo>,</mo><mspace width="1em"/><msub><mi>σ</mi><mi>n</mi></msub><mo>=</mo><mn>1</mn><mtext> mm</mtext></mrow></math></div></div><figure class="pk2"><svg viewBox="0 0 655 328" class="pl plw"><line class="grid" x1="60" x2="635" y1="297.5" y2="297.5"/><text class="tk" x="52" y="301.5" text-anchor="end">0.0</text><line class="grid" x1="60" x2="635" y1="234.7" y2="234.7"/><text class="tk" x="52" y="238.7" text-anchor="end">0.1</text><line class="grid" x1="60" x2="635" y1="171.9" y2="171.9"/><text class="tk" x="52" y="175.9" text-anchor="end">0.2</text><line class="grid" x1="60" x2="635" y1="109.2" y2="109.2"/><text class="tk" x="52" y="113.2" text-anchor="end">0.3</text><line class="grid" x1="60" x2="635" y1="46.4" y2="46.4"/><text class="tk" x="52" y="50.4" text-anchor="end">0.4</text><text class="tk" x="60.0" y="313.5" text-anchor="middle">4 s</text><text class="tk" x="251.7" y="313.5" text-anchor="middle">6 s</text><text class="tk" x="443.3" y="313.5" text-anchor="middle">8 s</text><text class="tk" x="635.0" y="313.5" text-anchor="middle">10 s</text><text class="tk" x="60" y="14.0">ball speed, m/s</text><polyline class="raw" points="60.4,275.6 61.9,236.8 63.4,196.3 65.0,159.9 66.9,217.0 68.4,217.6 70.0,177.4 71.5,162.1 73.0,188.7 74.9,253.1 76.5,212.0 78.0,172.4 79.5,112.5 81.1,125.5 83.0,233.1 84.5,263.3 86.1,240.0 87.6,202.3 89.1,170.1 91.0,194.2 92.6,166.7 94.1,201.7 95.6,190.7 97.2,196.5 99.1,214.1 100.6,193.1 102.2,199.8 103.7,196.1 105.6,221.4 107.2,212.4 108.7,198.2 110.2,206.9 111.8,181.5 113.3,218.6 115.2,216.4 116.7,164.4 118.3,172.5 119.8,220.6 121.7,245.7 123.3,197.2 124.8,186.9 126.3,231.7 127.9,252.7 129.8,226.6 131.3,155.2 132.8,171.1 134.4,232.7 135.9,275.4 137.8,262.9 139.4,183.9 140.9,147.9 142.4,183.1 144.3,231.9 145.9,235.3 147.4,249.8 148.9,228.3 150.5,222.3 152.0,206.2 153.9,243.8 155.5,238.3 157.0,237.0 158.5,231.2 160.4,226.3 162.0,226.9 163.5,250.6 165.0,233.1 166.6,221.9 168.5,238.4 170.0,231.4 171.5,223.7 173.1,204.3 174.6,205.1 176.5,233.2 178.1,233.2 179.6,176.1 181.1,213.1 182.7,169.6 184.6,203.7 186.1,180.1 187.6,186.8 189.2,184.7 190.7,167.3 192.6,195.6 194.2,196.8 195.7,172.4 197.2,165.3 199.2,211.3 200.7,208.2 202.2,181.2 203.8,159.7 205.3,211.6 206.8,256.3 208.7,264.4 210.3,208.6 211.8,151.3 213.3,167.1 215.2,241.4 216.8,275.8 218.3,275.2 219.9,255.2 221.4,182.1 223.3,107.5 224.8,209.5 226.4,250.1 227.9,247.2 229.4,262.3 231.4,253.1 232.9,233.3 234.4,241.0 236.0,213.2 237.9,257.8 239.4,109.1 240.9,189.8 242.5,208.1 244.0,215.2 245.5,223.1 247.5,241.7 249.0,211.8 250.5,241.9 252.0,15.0 254.0,266.8 255.5,207.3 257.0,108.3 258.6,200.9 260.1,227.8 262.0,276.6 263.5,258.9 265.1,240.8 266.6,173.7 268.1,109.3 270.1,245.8 271.6,260.8 273.1,146.2 274.7,202.2 276.2,223.3 278.1,242.7 279.6,224.6 281.2,220.8 282.7,218.7 284.2,219.7 286.2,237.0 287.7,229.5 289.2,233.4 290.8,219.4 292.7,215.2 294.2,186.1 295.8,207.1 297.3,234.3 298.8,233.1 300.4,217.1 302.3,187.8 303.8,71.2 305.3,187.7 306.9,197.6 308.8,247.9 310.3,172.9 311.9,185.9 313.4,173.4 314.9,136.2 316.8,174.2 318.4,187.7 319.9,208.0 321.4,91.4 323.0,175.2 324.9,206.9 326.4,140.8 327.9,60.4 329.5,195.5 331.4,200.9 332.9,177.8 334.5,163.8 336.0,206.4 337.5,143.1 339.1,15.0 341.0,180.1 342.5,158.3 344.1,88.2 345.6,188.2 347.5,172.9 349.0,144.2 350.6,150.3 352.1,205.3 353.6,143.0 355.5,254.1 357.1,122.8 358.6,164.2 360.1,185.9 361.7,248.6 363.6,141.7 365.1,54.0 366.7,205.7 368.2,62.4 369.7,156.9 371.6,251.0 373.2,227.2 374.7,200.2 376.2,91.0 377.8,205.9 379.7,229.9 381.2,267.2 382.8,266.1 384.3,104.8 386.2,195.2 387.8,232.8 389.3,197.2 390.8,122.0 392.3,102.9 393.9,165.4 395.8,100.4 397.3,171.7 398.9,234.8 400.4,91.2 402.3,219.4 403.8,284.4 405.4,253.8 406.9,218.2 408.4,227.1 410.4,256.5 411.9,192.1 413.4,210.2 415.0,261.9 416.5,222.7 418.4,236.1 419.9,211.5 421.5,202.3 423.0,200.8 424.9,229.1 426.5,216.4 428.0,213.7 429.5,190.2 431.1,171.2 432.6,201.4 434.5,200.2 436.1,177.8 437.6,224.3 439.1,229.5 441.0,262.2 442.6,255.3 444.1,251.3 445.6,261.2 447.2,271.8 449.1,272.9 450.6,237.0 452.2,259.6 453.7,259.1 455.2,239.3 457.1,266.1 458.7,258.8 460.2,250.2 461.7,229.7 463.3,226.1 465.2,234.7 466.7,229.4 468.2,234.8 469.8,269.1 471.3,271.4 473.2,290.2 474.8,282.7 476.3,283.8 477.8,252.1 479.8,270.2 481.3,247.3 482.8,252.3 484.4,226.6 485.9,217.0 487.4,216.8 489.3,228.2 490.9,174.2 492.4,183.9 493.9,251.2 495.9,258.4 497.4,236.4 498.9,246.2 500.4,240.2 502.0,217.2 503.9,245.9 505.4,218.2 507.0,258.4 508.5,238.8 510.0,224.1 511.9,262.3 513.5,259.5 515.0,225.6 516.5,235.5 518.5,247.1 520.0,236.2 521.5,227.2 523.1,248.3 524.6,272.2 526.1,244.7 528.0,261.6 529.6,262.4 531.1,251.6 532.7,246.5 534.6,266.7 536.1,246.7 537.6,235.2 539.2,224.8 540.7,160.4 542.6,277.9 544.1,220.6 545.7,288.4 547.2,268.1 548.8,268.1 550.7,265.8 552.2,278.5 553.7,249.1 555.3,223.1 556.8,238.9 558.7,253.2 560.2,241.9 561.8,251.1 563.3,253.2 564.9,241.4 566.8,243.8 568.3,225.6 569.8,249.1 571.4,228.0 573.3,249.5 574.8,255.6 576.4,237.4 577.9,204.4 579.4,229.2 581.0,220.7 582.9,203.2 584.4,256.1 585.9,228.9 587.5,210.1 589.4,278.6 590.9,220.2 592.4,274.8 594.0,287.4 595.5,276.8 597.4,289.4 599.0,280.0 600.5,285.1 602.0,261.1 603.6,244.8 605.5,241.2 607.0,245.3 608.6,242.2 610.1,218.2 612.0,236.3 613.5,221.6 615.1,243.8 616.6,238.8 618.1,258.0 619.7,267.1 621.6,277.9 623.1,275.9 624.6,287.6 626.2,285.9 628.1,279.1 629.6,277.1 631.2,285.4 632.7,266.9 634.2,267.4"/><polyline class="kf" points="60.4,209.8 61.9,225.8 63.4,228.6 65.0,216.4 66.9,209.2 68.4,210.8 70.0,205.3 71.5,194.2 73.0,188.7 74.9,204.6 76.5,216.7 78.0,213.8 79.5,197.6 81.1,177.2 83.0,179.2 84.5,195.8 86.1,213.3 87.6,220.2 89.1,214.1 91.0,205.2 92.6,194.1 94.1,190.7 95.6,189.2 97.2,189.4 99.1,198.6 100.6,202.8 102.2,203.9 103.7,202.5 105.6,205.9 107.2,208.4 108.7,207.6 110.2,207.2 111.8,202.4 113.3,203.5 115.2,207.4 116.7,201.4 118.3,193.2 119.8,194.3 121.7,207.4 123.3,211.3 124.8,209.0 126.3,212.0 127.9,220.7 129.8,226.8 131.3,215.9 132.8,202.8 134.4,201.9 135.9,214.8 137.8,233.3 139.4,231.9 140.9,216.0 142.4,202.4 144.3,202.5 145.9,208.8 147.4,219.1 148.9,225.7 150.5,228.2 152.0,225.5 153.9,228.5 155.5,231.7 157.0,234.1 158.5,234.7 160.4,232.9 162.0,231.1 163.5,233.8 165.0,234.9 166.6,233.2 168.5,233.4 170.0,233.3 171.5,231.4 173.1,225.6 174.6,219.1 176.5,219.1 178.1,221.8 179.6,214.6 181.1,210.8 182.7,201.7 184.6,197.3 186.1,192.2 187.6,188.8 189.2,186.5 190.7,181.9 192.6,182.8 194.2,185.8 195.7,184.8 197.2,180.8 199.2,186.1 200.7,192.6 202.2,193.4 203.8,187.7 205.3,189.2 206.8,202.1 208.7,224.1 210.3,230.6 211.8,219.1 213.3,204.2 215.2,209.1 216.8,223.5 218.3,242.9 219.9,254.1 221.4,245.4 223.3,209.5 224.8,200.1 226.4,207.4 227.9,219.6 229.4,232.9 231.4,244.2 232.9,245.9 234.4,245.2 236.0,238.9 237.9,240.2 239.4,229.7 240.9,213.2 242.5,204.8 244.0,208.6 245.5,215.9 247.5,225.7 249.0,232.2 250.5,252.5 252.0,234.2 254.0,212.6 255.5,223.1 257.0,253.9 258.6,245.0 260.1,227.2 262.0,234.3 263.5,253.6 265.1,271.1 266.6,262.9 268.1,222.2 270.1,211.8 271.6,219.4 273.1,246.4 274.7,246.4 276.2,232.2 278.1,224.8 279.6,225.6 281.2,227.4 282.7,226.0 284.2,223.7 286.2,225.5 287.7,227.8 289.2,229.7 290.8,228.7 292.7,225.7 294.2,217.0 295.8,210.7 297.3,215.0 298.8,223.2 300.4,225.8 302.3,222.2 303.8,197.0 305.3,183.8 306.9,183.3 308.8,199.9 310.3,218.6 311.9,217.0 313.4,209.7 314.9,203.2 316.8,190.6 318.4,183.9 319.9,185.5 321.4,195.2 323.0,193.6 324.9,194.3 326.4,196.2 327.9,182.9 329.5,172.7 331.4,180.6 332.9,192.3 334.5,190.6 336.0,200.9 337.5,215.5 339.1,194.4 341.0,169.3 342.5,179.9 344.1,193.8 345.6,194.4 347.5,216.8 349.0,255.4 350.6,240.1 352.1,227.4 353.6,215.4 355.5,217.8 357.1,223.3 358.6,208.3 360.1,196.3 361.7,208.8 363.6,253.6 365.1,233.3 366.7,207.8 368.2,227.7 369.7,229.7 371.6,231.6 373.2,256.6 374.7,282.1 376.2,261.1 377.8,237.5 379.7,237.3 381.2,243.4 382.8,252.5 384.3,261.3 386.2,230.9 387.8,216.1 389.3,231.8 390.8,280.1 392.3,254.3 393.9,222.8 395.8,239.8 397.3,229.4 398.9,237.6 400.4,270.7 402.3,252.8 403.8,244.7 405.4,249.6 406.9,254.7 408.4,251.8 410.4,248.3 411.9,248.7 413.4,238.2 415.0,235.7 416.5,233.4 418.4,235.5 419.9,231.9 421.5,224.1 423.0,215.9 424.9,215.2 426.5,215.7 428.0,215.4 429.5,211.0 431.1,201.7 432.6,197.1 434.5,195.5 436.1,191.7 437.6,221.1 439.1,252.5 441.0,271.6 442.6,264.6 444.1,255.8 445.6,252.1 447.2,255.2 449.1,260.9 450.6,262.1 452.2,261.1 453.7,259.6 455.2,255.1 457.1,255.1 458.7,255.8 460.2,255.8 461.7,250.8 463.3,243.9 465.2,240.2 466.7,236.1 468.2,233.8 469.8,239.8 471.3,257.1 473.2,277.8 474.8,290.7 476.3,290.1 477.8,280.5 479.8,273.0 481.3,265.1 482.8,259.2 484.4,250.4 485.9,240.2 487.4,231.2 489.3,225.8 490.9,213.9 492.4,202.9 493.9,217.1 495.9,247.9 497.4,266.4 498.9,262.6 500.4,252.2 502.0,241.4 503.9,236.8 505.4,231.6 507.0,234.1 508.5,236.5 510.0,235.3 511.9,242.4 513.5,248.4 515.0,247.3 516.5,244.1 518.5,243.2 520.0,241.4 521.5,238.2 523.1,238.8 524.6,245.6 526.1,248.9 528.0,253.6 529.6,256.9 531.1,257.6 532.7,256.0 534.6,258.9 536.1,262.4 537.6,258.0 539.2,248.8 540.7,228.4 542.6,229.7 544.1,230.2 545.7,244.0 547.2,264.4 548.8,280.4 550.7,285.1 552.2,278.6 553.7,269.2 555.3,256.0 556.8,247.6 558.7,244.8 560.2,242.9 561.8,243.7 563.3,245.9 564.9,246.2 566.8,245.9 568.3,241.8 569.8,246.4 571.4,245.7 573.3,245.2 574.8,246.7 576.4,245.4 577.9,236.8 579.4,231.1 581.0,226.6 582.9,218.6 584.4,222.6 585.9,225.8 587.5,227.2 589.4,243.2 590.9,263.1 592.4,270.5 594.0,274.4 595.5,276.3 597.4,278.6 599.0,280.6 600.5,282.7 602.0,279.6 603.6,271.2 605.5,259.4 607.0,252.0 608.6,246.8 610.1,239.2 612.0,234.7 613.5,230.5 615.1,234.6 616.6,244.9 618.1,252.6 619.7,256.8 621.6,263.1 623.1,268.8 624.6,276.1 626.2,283.2 628.1,285.5 629.6,283.9 631.2,283.6 632.7,284.4 634.2,282.3"/></svg><p class="pkcap"><b>Why a filter?</b>The camera only gives positions, and the controllers need velocity. Subtracting two frames 16 ms apart (thin) jumps by 4 cm/s from one frame to the next. The filter (thick), fed the same detections, is 3.7 times steadier. Six seconds of a PID run on L2.</p></figure></div>
 
-<h3 id="tagless">Going tag-less</h3>
-<p>The course staff suggested dropping the tags. Only one step uses them: finding the board pose. The ball finder already works on the plain floor color. And the arm already knows where the board is, because it is holding it: forward kinematics of the six joint angles gives the board pose up to the grasp, and <code>tilt_control</code> already uses it to hold the board.</p>
-<div class="cols">
-<div>
-<p>So a tag-less version needs one extra measurement, done once: where the camera sits relative to the robot base (a hand-eye calibration). After that the board pose in the camera frame is</p>
-<p style="font:600 16px var(--head);background:var(--paper);padding:10px 14px;border:1px solid var(--ink)">T_cam→board = T_cam→base · FK(q) · T_flange→board</p>
-<p>and every other step of perception stays as it is. We checked how well this would have worked on our robot recordings, comparing the tilt the camera measured from the tags with the tilt from the joint encoders:</p>
-<ul>
-<li>Below 3 Hz, where the steering happens, the two agree with R² of 0.984 to 0.999.</li>
-<li>The median gap between them over the final runs is 0.24°.</li>
-<li>Most of the remaining gap is fast wobble, not offset. The plots on the right are typical.</li>
-</ul>
+<h3 id="see-camera" class="pstep">Getting to 60 Hz</h3>
+<p class="pklead">The camera runs at 60 fps, but at first the ball state came at about 30 Hz. Two things were in the way.</p>
+<div class="pk3 pk3b">
+<div><h4>Frame-rate drop in low light</h4>
+<p class="pkba">30 fps &rarr; 59 fps</p><figure class="pkfig"><svg class="pkd" viewBox="0 0 560 300" role="img" aria-label="Frame rate against picture brightness for 42 exposure and gain settings: 30 fps when dark, 60 fps when bright"><line class="g" x1="52" x2="544" y1="260.0" y2="260.0"/><text class="tk" x="44" y="264.0" text-anchor="end">0</text><line class="g" x1="52" x2="544" y1="158.0" y2="158.0"/><text class="tk" x="44" y="162.0" text-anchor="end">30</text><line class="g" x1="52" x2="544" y1="56.0" y2="56.0"/><text class="tk" x="44" y="60.0" text-anchor="end">60</text><text class="tk" x="52.0" y="278" text-anchor="middle">0</text><text class="tk" x="175.0" y="278" text-anchor="middle">20</text><text class="tk" x="298.0" y="278" text-anchor="middle">40</text><text class="tk" x="421.0" y="278" text-anchor="middle">60</text><text class="tk" x="544.0" y="278" text-anchor="middle">80</text><text class="tk" x="52" y="14">frames per second</text><text class="tk" x="544" y="294" text-anchor="end">picture brightness (0 to 255)</text><circle class="lo" cx="76.0" cy="158.9" r="4.5"/><circle class="lo" cx="87.1" cy="158.9" r="4.5"/><circle class="lo" cx="99.4" cy="158.9" r="4.5"/><circle class="lo" cx="112.3" cy="158.9" r="4.5"/><circle class="lo" cx="123.3" cy="158.9" r="4.5"/><circle class="lo" cx="138.1" cy="159.1" r="4.5"/><circle class="lo" cx="158.4" cy="159.1" r="4.5"/><circle class="lo" cx="92.6" cy="159.1" r="4.5"/><circle class="lo" cx="122.1" cy="159.1" r="4.5"/><circle class="lo" cx="147.3" cy="159.1" r="4.5"/><circle class="lo" cx="170.7" cy="159.1" r="4.5"/><circle class="lo" cx="193.4" cy="158.9" r="4.5"/><circle class="lo" cx="217.4" cy="158.9" r="4.5"/><circle class="lo" cx="255.6" cy="158.9" r="4.5"/><circle class="lo" cx="111.7" cy="158.9" r="4.5"/><circle class="lo" cx="152.2" cy="158.9" r="4.5"/><circle class="lo" cx="189.1" cy="158.9" r="4.5"/><circle class="lo" cx="221.7" cy="158.9" r="4.5"/><circle class="lo" cx="251.9" cy="158.9" r="4.5"/><circle class="lo" cx="285.7" cy="158.9" r="4.5"/><circle class="lo" cx="335.5" cy="158.9" r="4.5"/><circle class="lo" cx="128.3" cy="159.1" r="4.5"/><circle class="lo" cx="179.3" cy="159.1" r="4.5"/><circle class="lo" cx="226.0" cy="159.1" r="4.5"/><circle class="lo" cx="272.2" cy="159.1" r="4.5"/><circle class="lo" cx="308.5" cy="159.1" r="4.5"/><circle class="lo" cx="349.0" cy="159.1" r="4.5"/><circle class="hi" cx="406.9" cy="76.9" r="4.5"/><circle class="lo" cx="147.9" cy="158.9" r="4.5"/><circle class="lo" cx="211.3" cy="159.1" r="4.5"/><circle class="lo" cx="265.4" cy="159.1" r="4.5"/><circle class="lo" cx="311.5" cy="159.1" r="4.5"/><circle class="lo" cx="354.6" cy="159.1" r="4.5"/><circle class="lo" cx="400.1" cy="159.1" r="4.5"/><circle class="hi" cx="467.1" cy="58.1" r="4.5"/><circle class="lo" cx="165.8" cy="158.9" r="4.5"/><circle class="lo" cx="240.8" cy="158.9" r="4.5"/><circle class="lo" cx="299.8" cy="158.9" r="4.5"/><circle class="lo" cx="354.0" cy="158.9" r="4.5"/><circle class="lo" cx="401.3" cy="158.9" r="4.5"/><circle class="hi" cx="450.5" cy="58.2" r="4.5"/><circle class="hi" cx="526.2" cy="57.8" r="4.5"/><text class="lb" x="101.2" y="144.0">too dark: 30 fps</text><text class="lb" x="531.7" y="42.0" text-anchor="end">bright enough: 60 fps</text></svg><figcaption>The C922 at 42 exposure and gain settings, same room. It runs at 60 fps only when the picture is bright enough.</figcaption></figure>
+<p><b>Cause.</b> When the picture is too dark, the C922 lengthens its exposure and silently halves its frame rate.</p>
+<p><b>Fix.</b> A script sets and locks exposure and gain every time the camera launches, with the room lights on.</p></div>
+<div><h4>Image transport overhead</h4>
+<p class="pkba">31 Hz &rarr; 59 Hz</p><figure class="pkfig"><svg class="pkd" viewBox="0 0 560 300" role="img" aria-label="Before: camera driver and Python tracker are two processes and every 2.7 MB frame is packed, sent and unpacked. After: both run in one process and the frame is handed over as a pointer.">
+<defs><marker id="pka" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0B1A2E"/></marker></defs>
+<text class="hd" x="16" y="24">Before</text><text class="tk" x="544" y="24" text-anchor="end">two processes, 31 Hz</text>
+<rect class="bx" x="16" y="38" width="150" height="74"/><text class="bt" x="91" y="72" text-anchor="middle">camera driver</text><text class="tk" x="91" y="92" text-anchor="middle">usb_cam</text>
+<rect class="bx" x="394" y="38" width="150" height="74"/><text class="bt" x="469" y="72" text-anchor="middle">tracker</text><text class="tk" x="469" y="92" text-anchor="middle">Python</text>
+<line class="ar slow" x1="170" y1="75" x2="390" y2="75" marker-end="url(#pka)"/>
+<text class="tk" x="280" y="62" text-anchor="middle">pack, send, unpack</text><text class="lb" x="280" y="98" text-anchor="middle">2.7 MB every frame</text>
+<line class="g" x1="16" x2="544" y1="146" y2="146"/>
+<text class="hd" x="16" y="176">After</text><text class="tk" x="544" y="176" text-anchor="end">one process, 59 Hz</text>
+<rect class="ct" x="16" y="190" width="528" height="98"/>
+<rect class="bx" x="32" y="204" width="150" height="70"/><text class="bt" x="107" y="236" text-anchor="middle">camera driver</text><text class="tk" x="107" y="256" text-anchor="middle">usb_cam</text>
+<rect class="bx" x="378" y="204" width="150" height="70"/><text class="bt" x="453" y="236" text-anchor="middle">tracker</text><text class="tk" x="453" y="256" text-anchor="middle">C++ component</text>
+<line class="ar" x1="186" y1="239" x2="374" y2="239" marker-end="url(#pka)"/>
+<text class="lb" x="280" y="228" text-anchor="middle">a pointer</text><text class="tk" x="280" y="260" text-anchor="middle">nothing is packed</text>
+</svg></figure>
+<p><b>Cause.</b> Each raw frame is 2.7 MB. The tracker was a separate Python program, so every frame was packed, sent and unpacked between two processes. The tracking itself took only 3 to 6 ms. Moving the image was the bottleneck.</p>
+<p><b>Fix.</b> We rewrote the tracker in C++ as a ROS component and loaded it into the same process as the camera driver. The driver now hands each frame over as a pointer.</p></div>
 </div>
-<figure style="margin:0"><img class="zoom" src="../img/fig_camera_vs_fk_time.png" alt="Board tilt from the overhead camera tags and from the joint encoders over six seconds of two robot runs, with their difference"><figcaption>Tilt from the tags (orange) against tilt from the joints (blue) in two robot runs, and their difference below each. The tags add about ±0.5° of fast noise on top of the same motion.</figcaption></figure>
-</div>
-<div class="limits"><h4>What the tags see that the joints can't</h4>
-<p>Forward kinematics assumes the board is rigid and the grip never slips. During the runs the board shook by 0.5 to 1.5 mm rms at 7 to 9 Hz. At the far corner, the part of that motion the encoders can't explain is 15 to 36 times the part they can. A tag-less version would not see that shake. At the ball's scale that is small (0.24° of tilt moves a point 150 mm away by 0.6 mm), but the calibration has to be redone whenever the camera moves. We have checked this design against recorded data only; we did not get to run it on the robot.</p></div>
-<div class="pager"><a class="prev" href="#setup"><span>Back</span>The setup</a><a class="next" href="#plan"><span>Next</span>Planning a route</a></div>
+
+<div class="pager"><a class="prev" href="#home"><span>Back</span>Start</a><a class="next" href="#plan"><span>Next</span>Planning a route</a></div>
 </div></section>
 
 <!-- ======================= 03 PLAN ======================= -->
@@ -265,7 +253,7 @@
 </div></details>
 <div class="limits"><h4>A bug we found afterwards</h4>
 <p>When we went back over the robot logs, we found that for weeks the corridor boxes in the 40 mm channels had been 0 mm wide. MPC's "stay inside the corridor" constraint therefore acted as a pull toward the center line, and nothing more. The path itself was fine, so every run still reached the goal, but the robot runs never tested MPC's main selling point. The <a href="#compare">comparison in Results</a> comes back to this.</p></div>
-<div class="pager"><a class="prev" href="#see"><span>Back</span>Seeing the ball</a><a class="next" href="#tilt"><span>Next</span>Tilting the board</a></div>
+<div class="pager"><a class="prev" href="#see"><span>Back</span>Perception</a><a class="next" href="#tilt"><span>Next</span>Tilting the board</a></div>
 </div></section>
 
 <!-- ======================= 04 TILT ======================= -->
@@ -500,6 +488,7 @@
 <p style="margin-top:14px">The split is from the robot measurement. "Hold" is the average wait before a 60 Hz command reaches the 500 Hz joint loop, and "control" is one control period. At 0.2 m/s the ball covers 12 mm in that time. LQR and MPC partly cancel it with the predictor; PID only has its damping term.</p>
 
 <h3>From simulation to the robot</h3>
+<figure style="margin:0 0 18px;max-width:560px"><img class="zoom" src="../img/sim.png" alt="MuJoCo scene: UR7e holding the L1 board" style="background:#111"><figcaption>The MuJoCo scene. It publishes on the same topics as the lab robot and also gives us the true ball and board pose, which is how we graded our own perception.</figcaption></figure>
 <div class="cols even">
 <div><h4>What carried over unchanged</h4><ul><li>Every node and topic: the switch is one launch file.</li><li>Perception, tested in MuJoCo against ground truth.</li><li><code>tilt_control</code>, whose kinematics match MuJoCo to under 1 µm.</li><li>All three controllers reached the goal on both mazes.</li></ul></div>
 <div><h4>What didn't</h4><ul><li>The ranking. LQR was fastest in MuJoCo; on the robot MPC won L1 and PID won L2.</li><li>The floor. The print has seams and steps the simulator doesn't, which is why the stall integrators exist.</li><li>The camera. Too dark and it silently drops to 30 fps, adding 17 ms.</li></ul></div>
@@ -510,6 +499,15 @@
 <div class="cols even">
 <div class="aside" style="margin-top:8px"><span class="hand">The big one: rocking</span><p>1 to 3 Hz, 2 to 6° peak to peak. The controllers command it, mostly while correcting near walls, and the arm follows faithfully. A 5 Hz filter barely touches it, by design: this is the steering.</p></div>
 <div class="aside" style="margin-top:8px"><span class="hand">The buzz: shake</span><p>7 to 9 Hz, 0.5 to 1.5 mm rms at the markers. All three controllers put some of their command into 6 to 12 Hz (PID about twice as much as the others), and that band lines up with a lightly damped mode of the arm, grip or board.</p></div>
+</div>
+<h4 id="real-tilt">Two measurements of the tilt, neither exact</h4>
+<div class="cols even">
+<div><p>We have the board's tilt from two sources, and each has its own error.</p>
+<ul><li><b>Joint angles.</b> 500 Hz and clean, but they stop at the gripper. They describe a rigid board, so they miss most of the shake.</li>
+<li><b>Markers in the camera.</b> They see the plate itself (0.01 to 0.02° rms of noise with the board still), but only at 60 Hz and about 37 ms late.</li></ul>
+<p>Up to 4 Hz, where the steering happens, the two agree within 3 to 6%. From 8 to 14 Hz the camera sees 5 to 8 times the motion the joints report.</p>
+<p>We used each one on its own: the joints to hold the board, the camera to locate the ball. Fusing the two into one tilt estimate is the natural next step. We did not do it.</p></div>
+<figure style="margin:0"><img class="zoom" src="../img/fig_camera_vs_fk_time.png" alt="Board tilt from the markers and from the joint angles in two robot runs, with their difference"><figcaption>Tilt from the markers (orange) against tilt from the joints (blue) in two robot runs, and their difference below each. The slow motion matches. The markers also show about ±0.5° of ringing near 7 Hz that the joints do not.</figcaption></figure>
 </div>
 <p>A filter is aimed at the second one. We could not run the robot again, so we did the next best thing: ran the actual recorded tilt commands through candidate filters offline and measured what comes out.</p>
 <div class="cols">
@@ -659,18 +657,17 @@
 <div class="fix"><p><b>What happened</b>The C922 drops to 30 fps when the image is too dark, so in some L2 runs the ball state came at 30 Hz, adding about 17 ms of delay.</p><p><b>What we changed</b>Exposure and gain are locked by a setup script that runs every time the camera launches.</p><p><b>After</b>59 Hz ball state and 100% tracking in all final runs.</p></div></div>
 </div>
 
-<h3 id="feedback">Three suggestions from the course staff</h3>
-<p>After the demo the staff suggested three improvements. Here is where each one went.</p>
-<div class="fb">
+<h3 id="feedback">Suggestions from the course staff</h3>
+<p>After the demo the staff suggested improvements. Here is where each one went.</p>
+<div class="fb" style="grid-template-columns:repeat(2,minmax(0,1fr))">
 <div><q>Add a low-pass filter to cut the jitter</q><p>We split the jitter into a 1-3 Hz rocking and a 7-9 Hz shake, then ran the recorded commands through candidate filters. A 2nd-order 5 Hz filter removes two thirds of the shake band but adds 46 ms of delay. <a href="#shake">Chapter 06</a>.</p></div>
 <div><q>Explain the controllers better</q><p>The <a href="#control">Control</a> chapter now builds the three controllers up one idea at a time, in plain words first with the equations one click away. The comparison, with all three taking the same corner of maze L2 on the robot and in MuJoCo, and the check of seven claims about MPC against the robot data, is in <a href="#compare">Results</a>.</p></div>
-<div><q>Try vision without tags</q><p>Only the board pose needs tags, and the arm already knows it. We checked joint-based board pose against the tags on recorded runs (R² 0.984 to 0.999 below 3 Hz). <a href="#tagless">Chapter 02</a>.</p></div>
 </div>
 
 <div class="cols" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px">
 <div><h4>Done</h4><ul><li>One camera-to-joints loop, same code in MuJoCo and on the UR7e</li><li>Two CAD mazes, A* planner with corridors</li><li>PID, LQR and MPC: 50 of 50 on both mazes in MuJoCo</li><li>All three on both mazes on the robot, 18 of 18 final runs</li></ul></div>
 <div><h4>Changed from the proposal</h4><ul><li>No contouring MPC (MPCC)</li><li>No model of ball-wall impacts</li><li>Map from CAD instead of the camera</li></ul></div>
-<div><h4>Next, in this order</h4><ul><li>The low-pass filter in closed loop, in MuJoCo and then on the robot, with the filter inside the LQR/MPC model</li><li>Fix the corridor width and rerun MPC, so T3 actually gets tested</li><li>Tag-less board pose from a hand-eye calibration</li><li>Equal reference speeds for all three, more runs each</li></ul></div>
+<div><h4>Next, in this order</h4><ul><li>The low-pass filter in closed loop, in MuJoCo and then on the robot, with the filter inside the LQR/MPC model</li><li>Fix the corridor width and rerun MPC, so T3 actually gets tested</li><li>Fuse the camera tilt and the joint tilt into one estimate</li><li>Equal reference speeds for all three, more runs each</li></ul></div>
 </div>
 
 <h3>Team</h3>
@@ -705,7 +702,7 @@
 <script src="../vendor/three.min.js"></script>
 <script src="../vendor/OrbitControls.js"></script>
 <script src="js/replay.js"></script>
-<script src="js/site.js"></script>
+<script src="js/site.js?v=home3"></script>
 <script src="js/loop.js"></script>
 <script src="js/corner.js"></script>
 </body>

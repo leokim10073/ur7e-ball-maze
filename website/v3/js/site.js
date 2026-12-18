@@ -1,6 +1,6 @@
 /* ---------- one chapter at a time, chosen by the URL hash ---------- */
 (function(){
-var ids=["home","setup","see","plan","tilt","control","together","results","learned"];
+var ids=["home","see","plan","tilt","control","together","results","learned"];
 var secs={};ids.forEach(function(id){secs[id]=document.getElementById(id);});
 var links=document.querySelectorAll(".chapnav a");
 document.body.classList.add("paged");
