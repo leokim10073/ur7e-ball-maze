@@ -107,13 +107,14 @@ main.dm h2{font-size:clamp(30px,3.4vw,46px);margin:0 0 4px}
 .c-note h3 a{color:var(--ink);text-decoration-thickness:2px;text-decoration-color:var(--maze);text-underline-offset:4px}
 .c-note h3 a::after{content:" →";font-weight:500;color:var(--mute)}
 .c-note h3 a:hover{text-decoration-color:var(--ink)}
-.c-io{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:0;font-size:15px;line-height:1.4}
-.c-io dt{font:700 12.5px/1.75 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-.c-io dd{margin:0;color:var(--body)}
-.c-io .val{white-space:normal}
-.c-ctl{white-space:nowrap;margin-right:6px}
-.c-key{font:500 13px var(--head);color:var(--mute);margin:4px 0 0}
-.c-key .key{margin-left:6px}
+.c-note{padding-bottom:0}
+.c-sigs{margin:10px -12px 0;border-top:1px solid var(--ink);background:var(--bench)}
+.c-sig{display:flex;gap:10px;align-items:baseline;padding:5px 12px;font:600 14.5px/1.35 var(--head);color:var(--ink)}
+.c-sig+.c-sig{border-top:1px solid var(--rule)}
+.c-sig .k{flex:none;width:28px;font:700 11.5px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.c-sig .r{margin-left:auto;flex:none;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.c-key{font:500 13px var(--head);color:var(--mute);margin:6px 0 0;display:flex;flex-wrap:wrap;gap:3px 12px}
+.c-note .lp-lag{margin-top:6px}
 /* switcher page */
 .dm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin:18px 0 0;padding:0;list-style:none}
 .dm-cards li{margin:0}

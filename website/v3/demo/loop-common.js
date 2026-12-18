@@ -61,7 +61,7 @@ function frame(svg,f,p,viewBox,opt){
   svg.setAttribute("viewBox",viewBox);
   el("image",{href:RAW,x:0,y:0,width:f.size[0],height:f.size[1]},svg);
   var defs=el("defs",{},svg),L={};
-  ["outline","markers","ball","route","ctl","cmd","meas"].forEach(function(k){L[k]=el("g",{"class":"lp-lyr","data-k":k},svg);});
+  ["outline","markers","ball","route","vel","ctl","cmd","meas"].forEach(function(k){L[k]=el("g",{"class":"lp-lyr","data-k":k},svg);});
   // perception: the plate outline from the fitted pose, the detected marker corners, the ball
   el("polygon",{points:pts(p.outline_px),fill:"none",stroke:COL.see,"stroke-width":3,"stroke-dasharray":"10 7"},L.outline);
   Object.keys(p.markers).forEach(function(id){var c=p.markers[id];
@@ -72,6 +72,9 @@ function frame(svg,f,p,viewBox,opt){
   el("circle",{cx:f.ball_px[0],cy:f.ball_px[1],r:21,fill:"none",stroke:"#fff","stroke-width":3},L.ball);
   // planner
   el("polyline",{points:pts(f.route_px),fill:"none",stroke:COL.route,"stroke-width":5,"stroke-linejoin":"round"},L.route);
+  // the ball's recorded velocity (part of the ball state): where it will be in 0.3 s at this speed
+  var B2P=boardToPx(f),bm=[f.ball.x*1000,f.ball.y*1000],v0=B2P(bm[0],bm[1]),v1=B2P(bm[0]+f.ball.vx*300,bm[1]+f.ball.vy*300);
+  arrow(L.vel,defs,f.ball_px,[f.ball_px[0]+v1[0]-v0[0],f.ball_px[1]+v1[1]-v0[1]],"#fff",{width:opt.thin?3.5:4});
   // controller: the three recorded commands at this spot
   ["pid","mpc","lqr"].forEach(function(c){var a=f.arrows_px[c];arrow(L.ctl,defs,a[0],far(a),COL[c],aw);});
   // arm: this run's command, and the tilt measured at the same instant
@@ -123,9 +126,9 @@ function perceptionTiles(parent,f,p,which,brief){
     if(w==="ball"){var q=f.ball_px;
       tile(box,"<b>The ball</b> as the camera sees it, under 40 pixels across.",[q[0]-48,q[1]-48,96,96].join(" "),function(svg){
         el("image",{href:RAW,x:0,y:0,width:f.size[0],height:f.size[1]},svg);});}
-    if(w==="rect")tile(box,brief?"Board, seen top-down":"<b>2. Board pose.</b> The corners fix where the board is, so the frame can be warped to a top-down view of the 300 mm plate.","0 0 "+R[0]+" "+R[1],function(svg){
+    if(w==="rect")tile(box,brief?"board, top-down":"<b>2. Board pose.</b> The corners fix where the board is, so the frame can be warped to a top-down view of the 300 mm plate.","0 0 "+R[0]+" "+R[1],function(svg){
         el("image",{href:"assets/rect.jpg",x:0,y:0,width:R[0],height:R[1]},svg);});
-    if(w==="notfloor")tile(box,brief?"Ball stands out from the floor":"<b>3. Ball.</b> White means “not the floor’s colour”; blue is walls, left out. The ball is the white disc with floor around it: score "+b.score.toFixed(2)+", "+p.settings.min_score+" needed.","0 0 "+R[0]+" "+R[1],function(svg){
+    if(w==="notfloor")tile(box,brief?"ball found":"<b>3. Ball.</b> White means “not the floor’s colour”; blue is walls, left out. The ball is the white disc with floor around it: score "+b.score.toFixed(2)+", "+p.settings.min_score+" needed.","0 0 "+R[0]+" "+R[1],function(svg){
         el("image",{href:"assets/notfloor.png",x:0,y:0,width:R[0],height:R[1]},svg);ring(svg,COL.see);});
   });
   return box;

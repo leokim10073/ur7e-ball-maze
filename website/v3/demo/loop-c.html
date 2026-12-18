@@ -24,21 +24,19 @@
 <div class="c-col" data-side="left">
 <article class="c-note" tabindex="0" data-n="1">
 <h3><span class="c-num">1</span><a href="../index.html#setup">Camera</a></h3>
-<dl class="c-io">
-<dt>Does</dt><dd>Webcam above the table films the board.</dd>
-<dt>Out</dt><dd>Image, 60 times a second (this is frame <span class="val" data-f="frame"></span>).</dd>
-</dl>
+<p>Top-down view of the maze.</p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">Out</span><span class="v">compressed image</span><span class="r">60 fps</span></div>
+</div>
 </article>
 <article class="c-note" tabindex="0" data-n="2">
 <h3><span class="c-num">2</span><a href="../index.html#see">Perception</a></h3>
-<dl class="c-io">
-<dt>In</dt><dd>The camera image.</dd>
-<dt>Does</dt><dd><i class="key" style="background:#FF3D9A"></i>Reads the corner tags to locate the board, then finds the ball on it.</dd>
-</dl>
+<p>Corner tags → board pose → ball.</p>
 <div data-tiles></div>
-<dl class="c-io">
-<dt>Out</dt><dd>Ball state:<br><span class="val" data-f="ball"></span><br><span class="val" data-f="vel"></span></dd>
-</dl>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">compressed image</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">ball state</span><span class="r">59 Hz</span></div>
+</div>
 </article>
 </div>
 
@@ -50,29 +48,30 @@
 <div class="c-col" data-side="right">
 <article class="c-note" tabindex="0" data-n="3">
 <h3><span class="c-num">3</span><a href="../index.html#plan">Planner</a></h3>
-<dl class="c-io">
-<dt>In</dt><dd>Maze walls (CAD) and ball position.</dd>
-<dt>Does</dt><dd>Finds a path to the goal, clear of the walls.</dd>
-<dt>Out</dt><dd><i class="key" style="background:var(--route)"></i>The route.</dd>
-</dl>
+<p><i class="key" style="background:var(--route)"></i>Path to the goal, clear of the walls.</p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">maze map, ball state</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">route</span></div>
+</div>
 </article>
 <article class="c-note" tabindex="0" data-n="4">
 <h3><span class="c-num">4</span><a href="../index.html#steer">Controller</a></h3>
-<dl class="c-io">
-<dt>In</dt><dd>Ball state and route.</dd>
-<dt>Does</dt><dd>Picks which way to tilt, and how much.</dd>
-<dt>Out</dt><dd>Tilt command, 60 times a second:<br><span class="c-ctl"><i class="key" style="background:var(--pid)"></i>PID <span class="val" data-f="pid"></span></span> <span class="c-ctl"><i class="key" style="background:var(--lqr)"></i>LQR <span class="val" data-f="lqr"></span></span> <span class="c-ctl"><i class="key" style="background:var(--mpc)"></i>MPC <span class="val" data-f="mpc"></span></span></dd>
-</dl>
+<p>Picks which way to push the ball. Here it is drifting right of the route, so all three push it back.</p>
+<p class="c-key"><span><i class="key" style="background:var(--pid)"></i>PID</span><span><i class="key" style="background:var(--lqr)"></i>LQR</span><span><i class="key" style="background:var(--mpc)"></i>MPC</span><span><i class="key" style="background:#fff;outline:1px solid var(--ink)"></i>ball motion</span></p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">ball state, route</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">tilt command</span><span class="r">60 Hz</span></div>
+</div>
 </article>
 <article class="c-note" tabindex="0" data-n="5">
 <h3><span class="c-num">5</span><a href="../index.html#tilt">Arm</a></h3>
-<dl class="c-io">
-<dt>In</dt><dd>The tilt command.</dd>
-<dt>Does</dt><dd>Six joints tilt the board about its centre.</dd>
-<dt>Out</dt><dd>The board tilts, about 60 ms late: now <span class="val" data-f="meas"></span> of the <span class="val" data-f="pid"></span> asked.</dd>
-</dl>
+<p>Six joints tilt the board about its centre.</p>
 <svg class="lp-lag" id="c-lag" role="img" aria-label="Commanded and measured board tilt, one second either side of this frame"></svg>
-<p class="c-key"><i class="key" style="background:var(--pid)"></i>asked <i class="key dash"></i>measured</p>
+<p class="c-key"><span><i class="key" style="background:var(--pid)"></i>tilt asked</span><span><i class="key dash"></i>tilt measured, ≈ 60 ms late</span></p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">tilt command</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">joint velocities</span><span class="r">500 Hz</span></div>
+</div>
 </article>
 </div>
 </div>
@@ -86,12 +85,12 @@ var VIEW=[290,0,680,610];
 /* which layers belong to each note, and where its number sits on the frame (image pixels) */
 var NOTES={
  1:{name:"Camera",layers:[],pins:[[322,34]]},
- 2:{name:"Perception",layers:["outline","markers","ball"],pins:[[330,500],[655,512]]},
+ 2:{name:"Perception",layers:["outline","markers","ball","vel"],pins:[[330,500],[655,512]]},
  3:{name:"Planner",layers:["route"],pins:[[838,330]]},
- 4:{name:"Controller",layers:["ctl"],pins:[[520,352]]},
+ 4:{name:"Controller",layers:["ctl","vel"],pins:[[556,402]]},
  5:{name:"Arm",layers:["cmd","meas"],pins:[[676,70]]}
 };
-var ALL=["outline","markers","ball","route","ctl"];
+var ALL=["outline","markers","ball","route","vel","ctl"];
 var frame=document.getElementById("c-frame"),fig=document.getElementById("c-fig"),wires=document.getElementById("c-wires");
 var stateEl=document.getElementById("c-state"),allBtn=document.getElementById("c-all");
 var notes={},pins=[],lines=[],locked=0;
@@ -100,7 +99,7 @@ root.querySelectorAll(".c-note").forEach(function(n){notes[n.getAttribute("data-
 function focusOn(n){
   var own=n?NOTES[n].layers:[];
   frame.querySelectorAll(".lp-lyr").forEach(function(g){var k=g.getAttribute("data-k"),mine=own.indexOf(k)>=0;
-    g.classList.toggle("on",mine||(ALL.indexOf(k)>=0&&!(n===5&&k==="ctl")));
+    g.classList.toggle("on",mine||(ALL.indexOf(k)>=0&&!(n===5&&(k==="ctl"||k==="vel"))));
     g.classList.toggle("dim",!!n&&!mine&&!(k==="ball"&&n>=4));});
   Object.keys(notes).forEach(function(k){notes[k].classList.toggle("on",+k===n);notes[k].classList.toggle("dim",!!n&&+k!==n);});
   pins.forEach(function(p){p.el.classList.toggle("on",p.n===n);p.el.classList.toggle("dim",!!n&&p.n!==n);});
@@ -139,7 +138,7 @@ function drawWires(){
 }
 
 L.load().then(function(d){var F=d[0],P=d[1],V=L.values(F,P);
-  L.frame(frame,F,P,VIEW.join(" "),{arrowScale:1.6,thin:true});L.fill(root,V);
+  L.frame(frame,F,P,VIEW.join(" "),{thin:true});L.fill(root,V);
   L.perceptionTiles(root.querySelector("[data-tiles]"),F,P,["rect","notfloor"],true);
   L.lagChart(document.getElementById("c-lag"),F.lag,L.COL.pid,{stack:true});
   buildPins();focusOn(0);drawWires();
