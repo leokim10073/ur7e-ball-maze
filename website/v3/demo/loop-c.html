@@ -57,7 +57,7 @@
 <article class="c-note" tabindex="0" data-n="4">
 <h3><span class="c-num">4</span><a href="../index.html#steer">Controller</a></h3>
 <p>Turns the error into a tilt.</p>
-<p class="c-key"><span><i class="key" style="background:var(--pid)"></i>PID</span><span><i class="key" style="background:var(--lqr)"></i>LQR</span><span><i class="key" style="background:var(--mpc)"></i>MPC</span></p>
+<p class="c-key"><span><i class="key" style="background:var(--pid)"></i>PID</span><span><i class="key" style="background:var(--lqr)"></i>LQR</span><span><i class="key" style="background:var(--mpc)"></i>MPC</span><span>(sketch)</span></p>
 <div class="c-sigs">
 <div class="c-sig"><span class="k">In</span><span class="v">ball state, route</span></div>
 <div class="c-sig"><span class="k">Out</span><span class="v">tilt command</span><span class="r">60 Hz</span></div>
@@ -85,7 +85,7 @@ var NOTES={
  1:{name:"Camera",layers:[],pins:[[322,34]]},
  2:{name:"Perception",layers:["outline","markers","ball"],pins:[[330,500],[655,512]]},
  3:{name:"Planner",layers:["route"],pins:[[838,330]]},
- 4:{name:"Controller",layers:["ctl"],pins:[[556,402]]},
+ 4:{name:"Controller",layers:["ctl"],pins:[[640,362]]},
  5:{name:"Arm",layers:["cmd","meas"],pins:[[676,70]]}
 };
 var ALL=["outline","markers","ball","route","ctl"];
@@ -136,7 +136,15 @@ function drawWires(){
 }
 
 L.load().then(function(d){var F=d[0],P=d[1],V=L.values(F,P);
-  L.frame(frame,F,P,VIEW.join(" "),{thin:true});L.fill(root,V);
+  L.frame(frame,F,P,VIEW.join(" "),{thin:true});
+  // Controller arrows here are a sketch, not recorded commands: three arrows fanned around the route's
+  // direction at the ball, to say "each controller picks its own tilt".
+  (function(){var g=frame.querySelector('[data-k="ctl"]'),defs=frame.querySelector("defs"),b=F.ball_px,R=F.route_px,k=0,best=1e9;
+    while(g.firstChild)g.removeChild(g.firstChild);
+    R.forEach(function(q,i){var d=Math.hypot(q[0]-b[0],q[1]-b[1]);if(d<best){best=d;k=i;}});
+    var q=R[Math.min(R.length-1,k+4)],th=Math.atan2(q[1]-b[1],q[0]-b[0]);
+    [["mpc",0,96],["pid",-0.42,84],["lqr",0.42,68]].forEach(function(c){
+      L.arrow(g,defs,b,[b[0]+c[2]*Math.cos(th+c[1]),b[1]+c[2]*Math.sin(th+c[1])],L.COL[c[0]],{width:4.5});});})();L.fill(root,V);
   L.perceptionTiles(root.querySelector("[data-tiles]"),F,P,["rect","notfloor"],true);
   buildPins();focusOn(0);drawWires();
   window.addEventListener("resize",drawWires);window.addEventListener("load",drawWires);
