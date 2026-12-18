@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/loop.css">
 </head>
 <body>
 <div class="top"><div class="in">
@@ -68,43 +69,64 @@
 </div>
 
 
-<h2 class="sec">One frame, once around the loop</h2>
-<div class="story" id="story">
-<figure class="story-fig">
-<div class="frame">
-<img src="assets/frame/raw.jpg" width="1280" height="720" alt="Overhead webcam frame: the yellow L2 maze held by the arm, four ArUco markers at its corners, the black ball near the lower end of the centre wall">
-<svg id="fs-svg" viewBox="0 0 1280 720" aria-hidden="true"></svg>
+<h2 class="sec" id="story">What each part of the system does</h2>
+<p class="c-lede">Follow 1 to 5.</p>
+
+<div class="c-sheet" id="c-root">
+<svg class="c-wires" id="c-wires" aria-hidden="true"></svg>
+
+<div class="c-col" data-side="left">
+<article class="c-note" tabindex="0" data-n="1">
+<h3><span class="c-num">1</span><a href="#setup">Camera</a></h3>
+<p>Top-down view of the maze.</p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">Out</span><span class="v">compressed image</span><span class="r">60 fps</span></div>
 </div>
-<div class="lagbox" id="fs-lag"><svg id="fs-lag-svg" viewBox="0 0 640 150" role="img" aria-label="Commanded and measured board tilt, one second either side of this frame"></svg></div>
-<figcaption id="fs-cap">Frame <span class="val" data-f="bag_image_index"></span> of PID run 2 on maze L2, <span class="val" data-f="t"></span> s into the run. Camera image as recorded, trimmed to the board on wide screens.</figcaption>
-</figure>
-<div class="steps">
-<div class="step" data-step="camera">
-<h3>The camera sees a frame</h3>
-<p>A webcam above the table sends 60 frames a second. Everything the robot knows about the ball comes out of these pixels.</p>
+</article>
+<article class="c-note" tabindex="0" data-n="2">
+<h3><span class="c-num">2</span><a href="#see">Perception</a></h3>
+<p>Tags → board pose → ball.</p>
+<div data-tiles></div>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">compressed image</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">ball state</span><span class="r">59 Hz</span></div>
 </div>
-<div class="step" data-step="perception">
-<h3>Perception finds the board and the ball</h3>
-<p>The corner markers (yellow rings) locate the board. The ball (white ring) is at <span class="val" data-f="ball_mm"></span>, rolling at <span class="val" data-f="speed"></span>.</p>
-<p><a href="#see">How perception works</a></p>
+</article>
 </div>
-<div class="step" data-step="planner">
-<h3>The planner already has a route</h3>
-<p>The cyan line is the route, planned on the walls of the CAD model. The ball has only 5 to 9 mm to spare on each side.</p>
-<p><a href="#plan">How the route is planned</a></p>
+
+<div class="c-mid">
+<figure class="lp-fig" id="c-fig"><svg id="c-frame" role="img" aria-label="Overhead webcam frame of the L2 maze held by the arm, with the detected markers, the ball, the planned route and the tilt commands drawn on it"></svg></figure>
 </div>
-<div class="step" data-step="controller">
-<h3>The controller picks a tilt</h3>
-<p><i class="ctlkey" style="background:var(--pid)"></i>PID asks for <span class="val" data-f="cmd_pid"></span> of tilt, along the blue arrow. At the same point in their own runs, <i class="ctlkey" style="background:var(--lqr)"></i>LQR asked for <span class="val" data-f="cmd_lqr"></span> and <i class="ctlkey" style="background:var(--mpc)"></i>MPC for <span class="val" data-f="cmd_mpc"></span>.</p>
-<p><a href="#corner" id="fs-to-corner">Follow all three through this corner</a></p>
+
+<div class="c-col" data-side="right">
+<article class="c-note" tabindex="0" data-n="3">
+<h3><span class="c-num">3</span><a href="#plan">Planner</a></h3>
+<p><i class="key" style="background:var(--route)"></i>Path to the goal.</p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">maze map, ball state</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">route</span></div>
 </div>
-<div class="step" data-step="tilt">
-<h3>The arm tilts the board</h3>
-<p>Six joints move together, 500 times a second, to turn the board about its centre. The chart shows the tilt asked for (solid) and the tilt measured (dashed), about 60 ms behind.</p>
-<p><a href="#tilt">How the arm tilts the board</a></p>
+</article>
+<article class="c-note" tabindex="0" data-n="4">
+<h3><span class="c-num">4</span><a href="#steer">Controller</a></h3>
+<p>Turns the error into a tilt.</p>
+<p class="c-key"><span><i class="key" style="background:var(--pid)"></i>PID</span><span><i class="key" style="background:var(--lqr)"></i>LQR</span><span><i class="key" style="background:var(--mpc)"></i>MPC</span></p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">ball state, route</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">tilt command</span><span class="r">60 Hz</span></div>
+</div>
+</article>
+<article class="c-note" tabindex="0" data-n="5">
+<h3><span class="c-num">5</span><a href="#tilt">Arm</a></h3>
+<p>Tilt → joint velocities.</p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">tilt command</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">joint velocities</span><span class="r">500 Hz</span></div>
+</div>
+</article>
 </div>
 </div>
-</div>
+<p class="c-hint"><button type="button" id="c-all" hidden>Show all again</button></p>
 
 
 <h3>Why it's hard</h3>
@@ -637,7 +659,7 @@
 <script src="js/replay.js"></script>
 <script src="js/site.js"></script>
 <script src="js/diagram.js"></script>
-<script src="js/frame-story.js"></script>
+<script src="js/loop.js"></script>
 <script src="js/corner.js"></script>
 </body>
 </html>
