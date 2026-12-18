@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo C: annotated sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="dm-bar"><div class="in"><b>One frame, once around the loop: demos</b>
+<a href="index.html">Overview</a><a href="loop-a.html">A · Flow chart</a><a href="loop-b.html">B · Robot vs MuJoCo</a><a href="loop-c.html" aria-current="page">C · Annotated sheet</a></div></div>
+
+<main class="dm"><div class="wrap">
+<h2>One frame, once around the loop</h2>
+<p class="dm-lede">Everything the system worked out from this one camera frame, drawn on it. Follow the numbers 1 to 5.</p>
+
+<div class="c-sheet" id="c-root">
+<svg class="c-wires" id="c-wires" aria-hidden="true"></svg>
+
+<div class="c-col" data-side="left">
+<article class="c-note" tabindex="0" data-n="1">
+<h3><span class="c-num">1</span>Camera</h3>
+<p>A webcam above the table, 60 frames a second. This is frame <span class="val" data-f="frame"></span> of PID run 2, <span class="val" data-f="t"></span> s in. Everything below comes out of these pixels.</p>
+</article>
+<article class="c-note" tabindex="0" data-n="2">
+<h3><span class="c-num">2</span>Perception</h3>
+<p>Reads the corner tags (<span data-f="nmark"></span> of four here; three are enough), fits the board's pose, then finds the ball in a top-down view of the board.</p>
+<div data-tiles></div>
+<p>Ball at <span class="val" data-f="ball"></span>, rolling at <span class="val" data-f="speed"></span>.</p>
+</article>
+</div>
+
+<div class="c-mid">
+<figure class="lp-fig" id="c-fig"><svg id="c-frame" role="img" aria-label="Overhead webcam frame of the L2 maze held by the arm, with the detected markers, the ball, the planned route and the tilt commands drawn on it"></svg></figure>
+<p class="c-hint"><span id="c-state">Showing every layer.</span><button type="button" id="c-all" hidden>Show all again</button></p>
+</div>
+
+<div class="c-col" data-side="right">
+<article class="c-note" tabindex="0" data-n="3">
+<h3><span class="c-num">3</span>Planner</h3>
+<p><i class="key" style="background:var(--route)"></i>The route to the goal, planned on the walls of the CAD model. The ball has 5 to 9 mm to spare on each side.</p>
+</article>
+<article class="c-note" tabindex="0" data-n="4">
+<h3><span class="c-num">4</span>Controller</h3>
+<p>Each arrow is a tilt asked for at this spot: <i class="key" style="background:var(--pid)"></i>PID <span class="val" data-f="pid"></span> (this run), <i class="key" style="background:var(--lqr)"></i>LQR <span class="val" data-f="lqr"></span> and <i class="key" style="background:var(--mpc)"></i>MPC <span class="val" data-f="mpc"></span> in their own runs.</p>
+</article>
+<article class="c-note" tabindex="0" data-n="5">
+<h3><span class="c-num">5</span>Arm</h3>
+<p>Six joints turn the board about its centre, 500 times a second. The measured tilt (dashed) follows the tilt asked for (solid) about 60 ms behind; here it is at <span class="val" data-f="meas"></span> of <span class="val" data-f="pid"></span>.</p>
+<svg class="lp-lag" id="c-lag" role="img" aria-label="Commanded and measured board tilt, one second either side of this frame"></svg>
+</article>
+</div>
+</div>
+
+<div class="dm-notes">
+<h3>About this variant</h3>
+<ul>
+<li>Nothing to step through: all five stages are on the picture at once, and each note is tied to the thing it describes. Pointing at a note or a number shows that stage alone.</li>
+<li>Reads like a marked-up engineering drawing; a quick reader gets the whole loop in one look.</li>
+<li>Cost: the frame is busy with everything on, the order 1 to 5 is carried only by the numbers, and on a phone the notes sit under the frame with no leader lines.</li>
+<li>The corner flow chart could stay on this page or go; this variant does not replace it.</li>
+</ul>
+</div>
+</div></main>
+
+<script src="loop-common.js"></script>
+<script>
+(function(){
+var L=LOOP,el=L.el,h=L.h,root=document.getElementById("c-root");
+var VIEW=[290,0,680,610];
+/* which layers belong to each note, and where its number sits on the frame (image pixels) */
+var NOTES={
+ 1:{name:"Camera",layers:[],pins:[[322,34]]},
+ 2:{name:"Perception",layers:["outline","markers","ball"],pins:[[330,500],[655,512]]},
+ 3:{name:"Planner",layers:["route"],pins:[[838,330]]},
+ 4:{name:"Controller",layers:["ctl"],pins:[[566,372]]},
+ 5:{name:"Arm",layers:["cmd","meas"],pins:[[676,70]]}
+};
+var ALL=["outline","markers","ball","route","ctl"];
+var frame=document.getElementById("c-frame"),fig=document.getElementById("c-fig"),wires=document.getElementById("c-wires");
+var stateEl=document.getElementById("c-state"),allBtn=document.getElementById("c-all");
+var notes={},pins=[],lines=[],locked=0;
+root.querySelectorAll(".c-note").forEach(function(n){notes[n.getAttribute("data-n")]=n;});
+
+function focusOn(n){
+  var own=n?NOTES[n].layers:[];
+  frame.querySelectorAll(".lp-lyr").forEach(function(g){var k=g.getAttribute("data-k"),mine=own.indexOf(k)>=0;
+    g.classList.toggle("on",mine||(ALL.indexOf(k)>=0&&!(n===5&&k==="ctl")));
+    g.classList.toggle("dim",!!n&&!mine&&!(k==="ball"&&n>=4));});
+  Object.keys(notes).forEach(function(k){notes[k].classList.toggle("on",+k===n);notes[k].classList.toggle("dim",!!n&&+k!==n);});
+  pins.forEach(function(p){p.el.classList.toggle("on",p.n===n);p.el.classList.toggle("dim",!!n&&p.n!==n);});
+  lines.forEach(function(l){l.el.classList.toggle("dim",!!n&&l.n!==n);});
+  stateEl.textContent=n?"Showing "+n+", "+NOTES[n].name+(locked===n?" (held).":"."):"Showing every layer.";
+  allBtn.hidden=!locked;
+}
+function lock(n){locked=locked===n?0:n;focusOn(locked);}
+
+function buildPins(){
+  Object.keys(NOTES).forEach(function(k){var n=+k;NOTES[k].pins.forEach(function(p){
+    var b=h("button","c-pin",fig,k);b.type="button";b.setAttribute("aria-label",k+", "+NOTES[k].name+": show this stage alone");
+    b.style.left=((p[0]-VIEW[0])/VIEW[2]*100)+"%";b.style.top=((p[1]-VIEW[1])/VIEW[3]*100)+"%";
+    b.addEventListener("click",function(){lock(n);});
+    b.addEventListener("mouseenter",function(){if(!locked)focusOn(n);});
+    b.addEventListener("mouseleave",function(){if(!locked)focusOn(0);});
+    pins.push({n:n,el:b});});});
+  Object.keys(notes).forEach(function(k){var n=+k,a=notes[k];
+    a.addEventListener("click",function(){lock(n);});
+    a.addEventListener("keydown",function(e){if(e.target===a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();lock(n);}else if(e.key==="Escape"){locked=0;focusOn(0);}});
+    a.addEventListener("mouseenter",function(){if(!locked)focusOn(n);});
+    a.addEventListener("mouseleave",function(){if(!locked)focusOn(0);});
+    a.addEventListener("focus",function(){if(!locked)focusOn(n);});
+    a.addEventListener("blur",function(){if(!locked)focusOn(0);});});
+  allBtn.addEventListener("click",function(){locked=0;focusOn(0);});
+}
+/* leader lines from each note to its first number on the frame (wide screens only) */
+function drawWires(){
+  wires.innerHTML="";lines=[];
+  if(getComputedStyle(wires).display==="none")return;
+  var R=root.getBoundingClientRect();
+  Object.keys(notes).forEach(function(k){var n=+k,a=notes[k].getBoundingClientRect(),left=notes[k].parentNode.getAttribute("data-side")==="left";
+    var pin=pins.filter(function(p){return p.n===n;})[0].el.getBoundingClientRect();
+    var x1=(left?a.right:a.left)-R.left,y1=a.top+22-R.top,x2=pin.left+pin.width/2-R.left,y2=pin.top+pin.height/2-R.top;
+    lines.push({n:n,el:el("line",{x1:x1,y1:y1,x2:x2,y2:y2},wires)});});
+}
+
+L.load().then(function(d){var F=d[0],P=d[1],V=L.values(F,P);
+  L.frame(frame,F,P,VIEW.join(" "));L.fill(root,V);
+  L.perceptionTiles(root.querySelector("[data-tiles]"),F,P,["rect","notfloor"],true);
+  L.lagChart(document.getElementById("c-lag"),F.lag,L.COL.pid,{stack:true});
+  buildPins();focusOn(0);drawWires();
+  window.addEventListener("resize",drawWires);window.addEventListener("load",drawWires);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawWires);
+}).catch(function(e){L.fail(root,e);});
+})();
+</script>
+</body>
+</html>
