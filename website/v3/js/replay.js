@@ -210,7 +210,7 @@ function loop(ts){
   frame(cur);if(R3)R3.render();
   raf=requestAnimationFrame(loop);
 }
-function build(){buildTop();if(R3)R3.buildBoard();{const M={L1_pid:'9.6',L1_lqr:'≈10.0',L1_mpc:'7.4',L2_pid:'≈14.7',L2_lqr:'18.5',L2_mpc:'≈20.7'}[lv+'_'+cn];$('r-g').textContent=run().t_goal.toFixed(2)+' s';$('r-w').textContent=M+' s';}t0=null;hold=0;cur=reduce?run().pos.length-1:0;}
+function build(){buildTop();if(R3)R3.buildBoard();{/* mean time to goal of the 3 runs in the session the replayed run comes from (2026-12-09: pid_pr101 L1, pid_pr101_fix2 L2, lqr_stall2, mpc_rho1e3) */const M={L1_pid:'9.6',L1_lqr:'8.5',L1_mpc:'7.4',L2_pid:'14.5',L2_lqr:'18.5',L2_mpc:'20.5'}[lv+'_'+cn];$('r-g').textContent=run().t_goal.toFixed(2)+' s';$('r-w').textContent=M+' s';const N={L1_pid:[3,3,5,5],L1_lqr:[4,4,5,5],L1_mpc:[3,3,5,5],L2_pid:[3,3,4,5],L2_lqr:[3,3,5,5],L2_mpc:[4,4,5,5]}[lv+'_'+cn];$('r-robot').textContent=N[0]+' / '+N[1];$('r-sim').textContent=N[2]+' / '+N[3];}t0=null;hold=0;cur=reduce?run().pos.length-1:0;}
 function setPressed(ids,on){ids.forEach(x=>$(x).setAttribute('aria-pressed',x===on));}
 $('m-L1').onclick=()=>{lv='L1';setPressed(['m-L1','m-L2'],'m-L1');build();};
 $('m-L2').onclick=()=>{lv='L2';setPressed(['m-L1','m-L2'],'m-L2');build();};

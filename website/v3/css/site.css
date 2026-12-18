@@ -183,7 +183,7 @@ ul{padding-left:20px;margin:0 0 14px}li{margin:5px 0}
 .chapters b{display:block;font:800 22px var(--head);font-stretch:85%;color:var(--ink)}
 .chapters span{font-size:16px;line-height:1.45}
 .hard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin:16px 0}
-.hard b.big{display:block;font:800 clamp(40px,5vw,64px)/1 var(--head);font-stretch:110%;color:var(--ink);border-top:6px solid var(--maze);padding-top:10px}
+.hard b.big{display:block;font:800 clamp(24px,2.4vw,32px)/1.1 var(--head);font-stretch:105%;color:var(--ink);border-top:6px solid var(--maze);padding-top:10px}
 .hard p{font-size:16px}
 
 /* controller write-ups */
@@ -970,3 +970,7 @@ body.has-navarm .chapnav a[aria-current=page]{border-bottom-color:transparent}
 @media(max-width:760px){.navarm{display:none}body.has-navarm .chapnav a[aria-current=page]{border-bottom-color:var(--maze)}}
 /* desktop: a taller top bar; labels on top, the arm's workspace below them */
 @media(min-width:761px){.top .in{align-items:flex-start}.top .brand,.top .toplinks{padding-top:16px}}
+/* a numbered formula block holding several equations: one per line, number to the right */
+.disp .mrows{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.disp .mrows math{font-size:1.12em;color:var(--ink);margin:0}
+@media(max-width:600px){.disp .mrows{flex:0 0 100%}}
