@@ -31,7 +31,7 @@
 </article>
 <article class="c-note" tabindex="0" data-n="2">
 <h3><span class="c-num">2</span><a href="../index.html#see">Perception</a></h3>
-<p>Corner tags → board pose → ball.</p>
+<p>Tags → board pose → ball.</p>
 <div data-tiles></div>
 <div class="c-sigs">
 <div class="c-sig"><span class="k">In</span><span class="v">compressed image</span></div>
@@ -48,7 +48,7 @@
 <div class="c-col" data-side="right">
 <article class="c-note" tabindex="0" data-n="3">
 <h3><span class="c-num">3</span><a href="../index.html#plan">Planner</a></h3>
-<p><i class="key" style="background:var(--route)"></i>Path to the goal, clear of the walls.</p>
+<p><i class="key" style="background:var(--route)"></i>Path to the goal.</p>
 <div class="c-sigs">
 <div class="c-sig"><span class="k">In</span><span class="v">maze map, ball state</span></div>
 <div class="c-sig"><span class="k">Out</span><span class="v">route</span></div>
@@ -56,7 +56,7 @@
 </article>
 <article class="c-note" tabindex="0" data-n="4">
 <h3><span class="c-num">4</span><a href="../index.html#steer">Controller</a></h3>
-<p>Picks which way to push the ball. Here it is drifting right of the route, so all three push it back.</p>
+<p>Turns the error into a tilt.</p>
 <p class="c-key"><span><i class="key" style="background:var(--pid)"></i>PID</span><span><i class="key" style="background:var(--lqr)"></i>LQR</span><span><i class="key" style="background:var(--mpc)"></i>MPC</span><span><i class="key" style="background:#fff;outline:1px solid var(--ink)"></i>ball motion</span></p>
 <div class="c-sigs">
 <div class="c-sig"><span class="k">In</span><span class="v">ball state, route</span></div>
@@ -65,7 +65,7 @@
 </article>
 <article class="c-note" tabindex="0" data-n="5">
 <h3><span class="c-num">5</span><a href="../index.html#tilt">Arm</a></h3>
-<p>Six joints tilt the board about its centre.</p>
+<p>Tilts the board.</p>
 <svg class="lp-lag" id="c-lag" role="img" aria-label="Commanded and measured board tilt, one second either side of this frame"></svg>
 <p class="c-key"><span><i class="key" style="background:var(--pid)"></i>tilt asked</span><span><i class="key dash"></i>tilt measured, ≈ 60 ms late</span></p>
 <div class="c-sigs">
