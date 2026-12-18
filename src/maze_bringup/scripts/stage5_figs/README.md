@@ -159,3 +159,11 @@ Tests:
 
     PYTHONPATH=src/maze_bringup:src/maze_control python3 -m pytest src/maze_bringup/test/test_s5_compare.py \
         src/maze_bringup/test/test_compare_extract.py src/maze_bringup/test/test_compare_history.py -v
+
+## Sim against robot, paths
+
+`sim_vs_robot_paths.py` draws one figure per level: the sim runs in the top row, the robot runs in the bottom row, one
+column per controller, on the maze map. The figures in `docs/figures/sim-vs-robot/` (used by the root README) are:
+
+    python3 src/maze_bringup/scripts/stage5_figs/sim_vs_robot_paths.py . docs/data/sim_2026-12-10_main \
+        docs/data/stage5_2026-12-09 docs/figures/sim-vs-robot
