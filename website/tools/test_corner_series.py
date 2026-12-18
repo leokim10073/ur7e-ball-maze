@@ -23,3 +23,40 @@ def test_progress_keeps_first_pass():
     v = np.array([0.0, 5.0, 99.0, 6.0, 10.0])
     out = resample_on_progress(s, {"v": v}, np.array([0.5, 0.55]))
     assert np.allclose(out["v"], [5.0, 5.5])
+
+
+def test_route_tangent_on_l_shape():
+    from corner_series import route_tangent
+    assert np.allclose(route_tangent(L_ROUTE, np.array([0.5, 1.5])), [[1, 0], [0, 1]])
+
+
+def test_split_along_across_left_positive():
+    from corner_series import split_along_across
+    along, across = split_along_across(np.array([[1.0, 0], [0, 1.0]]), np.array([[0.1, 0.2], [0.1, 0.2]]))
+    assert np.allclose(along, [0.1, 0.2])
+    assert np.allclose(across, [0.2, -0.1])
+
+
+import os  # noqa: E402
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.skipif(not os.path.isdir(os.path.expanduser("~/Downloads/20261209")), reason="no 12/09 bags")
+def test_series_schema(tmp_path):
+    import json
+    import corner_series
+    corner_series.main(out_path=str(tmp_path / "series.json"))
+    d = json.load(open(tmp_path / "series.json"))
+    assert d["window"] == [0.82, 1.07]
+    n = len(d["grid_s"])
+    keys = ("run", "t", "x", "y", "cross_mm", "speed", "cmd_along_deg", "cmd_across_deg",
+            "state_along_deg", "state_across_deg")
+    for src in ("robot", "sim"):
+        assert sorted(d[src]) == ["lqr", "mpc", "pid"]
+        for tr in d[src].values():
+            for k in keys[1:]:
+                assert len(tr[k]) == n, (src, k)
+    for tr in d["robot"].values():
+        assert len(tr["video_t"]) == n
+        assert all(b >= a for a, b in zip(tr["video_t"], tr["video_t"][1:]))
