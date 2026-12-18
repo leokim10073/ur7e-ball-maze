@@ -72,7 +72,7 @@
 </article>
 </div>
 </div>
-<p class="c-hint"><span id="c-state">Showing every layer.</span><button type="button" id="c-all" hidden>Show all again</button></p>
+<p class="c-hint"><button type="button" id="c-all" hidden>Show all again</button></p>
 </div></main>
 
 <script src="loop-common.js"></script>
@@ -90,7 +90,7 @@ var NOTES={
 };
 var ALL=["outline","markers","ball","route","ctl"];
 var frame=document.getElementById("c-frame"),fig=document.getElementById("c-fig"),wires=document.getElementById("c-wires");
-var stateEl=document.getElementById("c-state"),allBtn=document.getElementById("c-all");
+var allBtn=document.getElementById("c-all");
 var notes={},pins=[],lines=[],locked=0;
 root.querySelectorAll(".c-note").forEach(function(n){notes[n.getAttribute("data-n")]=n;});
 
@@ -102,7 +102,6 @@ function focusOn(n){
   Object.keys(notes).forEach(function(k){notes[k].classList.toggle("on",+k===n);notes[k].classList.toggle("dim",!!n&&+k!==n);});
   pins.forEach(function(p){p.el.classList.toggle("on",p.n===n);p.el.classList.toggle("dim",!!n&&p.n!==n);});
   lines.forEach(function(l){l.el.classList.toggle("dim",!!n&&l.n!==n);});
-  stateEl.textContent=n?"Showing "+n+", "+NOTES[n].name+(locked===n?" (held).":"."):"Showing every layer.";
   allBtn.hidden=!locked;
 }
 function lock(n){locked=locked===n?0:n;focusOn(locked);}
