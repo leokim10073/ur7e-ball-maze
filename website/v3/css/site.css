@@ -1,5 +1,4 @@
-:root{--navh:56px}
-@media(min-width:761px){:root{--navh:62px}}
+:root{--navh:62px}
 /* UR7e ball maze, v3. Colours are taken from the real scene: the grey lab bench, the black and white of the
    ArUco tags, the yellow print of the maze, and the cyan route / yellow trail of the annotated videos. */
 :root{
@@ -967,9 +966,10 @@ body.has-navarm .chapnav a[aria-current=page]{border-bottom-color:transparent}
 .na-cap{fill:#4FA3E0}
 .na-hand{fill:#2B3B55;stroke:rgba(215,225,238,.5);stroke-width:.6}
 .na-finger{fill:#2B3B55;stroke:#D9E0E8;stroke-width:.8}
-@media(max-width:760px){.navarm{display:none}body.has-navarm .chapnav a[aria-current=page]{border-bottom-color:var(--maze)}}
-/* desktop: a taller top bar; labels on top, the arm's workspace below them */
-@media(min-width:761px){.top .in{align-items:flex-start}.top .brand,.top .toplinks{padding-top:16px}}
+/* phones: the same arm at 0.8 size */
+/* labels on top, the arm's workspace below them (all widths) */
+.top .in{align-items:flex-start}.top .brand,.top .toplinks{padding-top:16px}
+@media(max-width:760px){.chapnav{padding-left:30px}}
 /* a numbered formula block holding several equations: one per line, number to the right */
 .disp .mrows{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 .disp .mrows math{font-size:1.12em;color:var(--ink);margin:0}
