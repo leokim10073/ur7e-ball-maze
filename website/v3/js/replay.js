@@ -9,8 +9,8 @@ const sim=[
 {m:'L2',c:'LQR',t:11.98,s:0.29,w:'1.3'},
 {m:'L2',c:'MPC',t:19.88,s:7.62,w:'37.5'}];
 const max=Math.max(...sim.map(r=>r.t));
-document.getElementById('simtab').innerHTML=sim.map((r,i)=>`<tr class="${r.c==='LQR'?'hi':''} ${i===3?'grp':''}"><td>${i%3===0?r.m:''}</td><td>${r.c}</td><td class="n">${r.t.toFixed(2)} ± ${r.s.toFixed(2)}</td><td class="n">${r.w}</td></tr>`).join('');
-document.getElementById('bars').innerHTML=['L1','L2'].map(m=>`<h4>${m}: mean time to goal in MuJoCo</h4>`+sim.filter(r=>r.m===m).map(r=>`<div class="r ${r.c==='LQR'?'lqr':''}"><span>${r.c}</span><div class="t"><i style="width:${(r.t/max*100).toFixed(1)}%"></i></div><span class="n">${r.t.toFixed(1)} s</span></div>`).join('')).join('');
+if(document.getElementById('simtab'))document.getElementById('simtab').innerHTML=sim.map((r,i)=>`<tr class="${r.c==='LQR'?'hi':''} ${i===3?'grp':''}"><td>${i%3===0?r.m:''}</td><td>${r.c}</td><td class="n">${r.t.toFixed(2)} ± ${r.s.toFixed(2)}</td><td class="n">${r.w}</td></tr>`).join('');
+if(document.getElementById('bars'))document.getElementById('bars').innerHTML=['L1','L2'].map(m=>`<h4>${m}: mean time to goal in MuJoCo</h4>`+sim.filter(r=>r.m===m).map(r=>`<div class="r ${r.c==='LQR'?'lqr':''}"><span>${r.c}</span><div class="t"><i style="width:${(r.t/max*100).toFixed(1)}%"></i></div><span class="n">${r.t.toFixed(1)} s</span></div>`).join('')).join('');
 
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

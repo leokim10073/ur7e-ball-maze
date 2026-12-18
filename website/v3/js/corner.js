@@ -99,6 +99,7 @@ function buildPlots(){
     s.addEventListener("pointermove",function(e){if(e.buttons)pick(e);});
   });
   plotsEl.classList.toggle("no-meas",!measBox.checked);
+  var mb=document.getElementById("cn-more");if(mb)plotsEl.classList.toggle("more",mb.checked);
 }
 
 function buildNotes(){
@@ -132,6 +133,8 @@ playBtn.addEventListener("click",function(){if(playing){stop();return;}if(idx>=S
 range.addEventListener("input",function(){stop();idx=Math.round(range.value/1000*(S.grid_s.length-1));render();});
 var rz=null,lastW=0;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(!S||plotsEl.clientWidth===lastW||!plotsEl.clientWidth)return;lastW=plotsEl.clientWidth;buildPlots();render();},150);});
 measBox.addEventListener("change",function(){plotsEl.classList.toggle("no-meas",!measBox.checked);});
+var moreBox=document.getElementById("cn-more");function setMore(){if(!moreBox)return;plotsEl.classList.toggle("more",moreBox.checked);box.classList.toggle("more",moreBox.checked);}
+if(moreBox){moreBox.addEventListener("change",setMore);}
 box.querySelectorAll("[data-src]").forEach(function(b){b.addEventListener("click",function(){stop();setSrc(b.getAttribute("data-src"));});});
 
 Promise.all(["assets/corner/series.json","assets/frame/frame.json"].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}))
