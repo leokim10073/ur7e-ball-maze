@@ -430,3 +430,4 @@ table.meas td{font-size:15px}
 .kc.ours{background:rgba(233,185,58,.14);border-radius:8px;padding:24px 6px 8px}
 .kc.ours::before{content:"\2713";top:-3px;width:22px;height:22px;border:0;box-shadow:none;background:var(--maze);color:var(--ink);font:800 13px/22px var(--head);text-align:center}
 .kc.ours .ks{color:var(--ink);font-weight:800}
+.ltext .eq2{font-size:20px;margin-top:0}.ltext .eq .pr{color:var(--lqr)}
