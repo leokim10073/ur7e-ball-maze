@@ -31,7 +31,7 @@
 .c-pin.dim{opacity:.4}
 .c-hint{font:500 14px var(--head);color:var(--mute);margin:8px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .c-hint button{font:700 14px var(--head);border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:4px 10px;cursor:pointer}
-@media(max-width:1000px){.c-sheet{grid-template-columns:minmax(0,1fr)}.c-mid{order:-1;position:sticky;top:56px;z-index:4;background:var(--bench);padding-bottom:6px}.c-wires{display:none}.c-col{gap:10px}}
+@media(max-width:1000px){.c-sheet{grid-template-columns:minmax(0,1fr)}.c-mid{order:-1;position:sticky;top:var(--navh);z-index:4;background:var(--bench);padding-bottom:6px}.c-wires{display:none}.c-col{gap:10px}}
 
 .c-note h3 a{color:var(--ink);text-decoration-thickness:2px;text-decoration-color:var(--maze);text-underline-offset:4px}
 .c-note h3 a::after{content:" →";font-weight:500;color:var(--mute)}
