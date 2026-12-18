@@ -10,7 +10,8 @@ var clipsEl=document.getElementById("cn-clips"),range=document.getElementById("c
 var S,F,src="robot",idx=0,panels={},cursors=[],playing=false,last=0;
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
 function h(tag,cls,p){var e=document.createElement(tag);if(cls)e.className=cls;if(p)p.appendChild(e);return e;}
-function runNo(name){var m=name.match(/_(\d+)$/);return m?String(+m[1]):name;}
+// Robot folders end in the run number (from 1); sim folders in a 0-based index, shown from 1 like the README.
+function runNo(name,zeroBased){var m=name.match(/_(\d+)$/);return m?String(+m[1]+(zeroBased?1:0)):name;}
 function mmOf(i){return Math.round((S.grid_s[i]-S.grid_s[0])*1000);}
 function idxOfS(s){var g=S.grid_s,best=0;for(var i=1;i<g.length;i++)if(Math.abs(g[i]-s)<Math.abs(g[best]-s))best=i;return best;}
 
@@ -43,7 +44,7 @@ function buildPanels(){
     }else{P.map=mapPanel(vid,tr,c);}
     var cap=h("figcaption","",fig);var bar=h("i","bar",cap);bar.style.background=COL[c];
     h("b","",cap).textContent=NAME[c];
-    h("span","",cap).textContent="run "+runNo(tr.run)+", "+(tr.t[tr.t.length-1]-tr.t[0]).toFixed(1)+" s for the corner";
+    h("span","",cap).textContent="run "+runNo(tr.run,src==="sim")+", "+(tr.t[tr.t.length-1]-tr.t[0]).toFixed(1)+" s for the corner";
     panels[c]=P;
   });
 }
@@ -77,7 +78,8 @@ var PLOTS=[
   {key:["cmd_along_deg","state_along_deg"],title:"Tilt along the route (°), positive speeds the ball up",unit:"°"}];
 function buildPlots(){
   plotsEl.innerHTML="";cursors=[];
-  var W=1000,H=150,m={l:46,r:10,t:10,b:22},n=S.grid_s.length;
+  // viewBox width follows the real width, so labels stay 12 px on a phone instead of shrinking with the chart
+  var W=Math.max(320,Math.min(1000,Math.round(plotsEl.clientWidth||1000))),H=W<600?170:150,m={l:46,r:10,t:10,b:22},n=S.grid_s.length;
   var sx=function(i){return m.l+i/(n-1)*(W-m.l-m.r);};
   PLOTS.forEach(function(P){
     var wrap=h("div","plot",plotsEl);h("div","ttl",wrap).textContent=P.title;
@@ -128,6 +130,7 @@ function tick(ts){if(!playing)return;var dt=last?Math.min((ts-last)/1000,0.1):0;
 function stop(){playing=false;playBtn.textContent="Play";}
 playBtn.addEventListener("click",function(){if(playing){stop();return;}if(idx>=S.grid_s.length-1)idx=0;ps=S.grid_s[idx];playing=true;last=0;playBtn.textContent="Pause";requestAnimationFrame(tick);});
 range.addEventListener("input",function(){stop();idx=Math.round(range.value/1000*(S.grid_s.length-1));render();});
+var rz=null,lastW=0;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(!S||plotsEl.clientWidth===lastW||!plotsEl.clientWidth)return;lastW=plotsEl.clientWidth;buildPlots();render();},150);});
 measBox.addEventListener("change",function(){plotsEl.classList.toggle("no-meas",!measBox.checked);});
 box.querySelectorAll("[data-src]").forEach(function(b){b.addEventListener("click",function(){stop();setSrc(b.getAttribute("data-src"));});});
 

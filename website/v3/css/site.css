@@ -127,7 +127,7 @@ ul{padding-left:20px;margin:0 0 14px}li{margin:5px 0}
 .step .ctlkey{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px}
 .story.flat .story-fig{position:static}
 .story.flat .lyr{opacity:1}
-@media(max-width:900px){.story{grid-template-columns:minmax(0,1fr)}.story-fig{top:56px;z-index:2;background:var(--bench);padding-bottom:6px}.story-fig figcaption{display:none}.top .in{gap:14px}.step{min-height:0;padding:28px 0 8px;background:var(--bench)}.steps{padding-bottom:0}}
+@media(max-width:900px){.story{grid-template-columns:minmax(0,1fr)}.story-fig{top:56px;z-index:2;background:var(--bench);padding-bottom:6px}.story-fig figcaption{font-size:13px;line-height:1.35;margin-top:4px}.top .in{gap:14px}.step{min-height:0;padding:28px 0 8px;background:var(--bench)}.steps{padding-bottom:0}}
 
 /* home: replay, after the story */
 .stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:24px}
