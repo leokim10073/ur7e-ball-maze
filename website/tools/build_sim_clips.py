@@ -90,7 +90,7 @@ def main(folder, ctrls=("pid", "lqr", "mpc")):
         mp4 = os.path.join(out_dir, f"sim_{c}.mp4")
         enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
                                 "-s", f"{w * SCALE}x{h * SCALE}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
-                                "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                                "-crf", "26", "-g", "1", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                                 "-an", mp4], stdin=subprocess.PIPE)
         for t, i in zip(times, idx):
             img = cv2.resize(frames[i][y:y + h, x:x + w], (w * SCALE, h * SCALE), interpolation=cv2.INTER_CUBIC)

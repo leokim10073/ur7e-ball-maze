@@ -73,3 +73,10 @@ def test_crop_box_clamps_to_image():
     x, y, w, h = crop_box([np.array([[-10.0, -4.0], [300.0, 800.0]])], w=280, h=720)
     assert (x, y) == (0, 0)
     assert x + w <= 280 and y + h <= 720
+
+
+def test_notes_sit_inside_the_window():
+    from corner_series import NOTES
+    for notes in NOTES.values():
+        for n in notes:
+            assert 0 <= n["mm"] <= 250 and n["text"]

@@ -17,6 +17,7 @@ BAG_ROOT = os.path.expanduser("~/Downloads/20261209")
 STAGE5 = os.path.join(pc.REPO, "docs/data/stage5_2026-12-09")
 MARKERS = np.array([[-0.121, 0.179], [0.121, 0.179], [0.121, -0.179], [-0.121, -0.179]])
 BALL_R = 0.0125
+ARROW_M_PER_DEG = 0.015  # 1 degree of tilt is drawn as 15 mm on the board
 FRAME_CTRL = "pid"
 
 
@@ -63,6 +64,14 @@ def main(out_dir=os.path.join(pc.OUT, "frame")):
         ic, _ = at_progress(dc, route, s[i])
         others[c] = {"run": pc.RUNS[c], "cmd_deg": deg([dc["tilt_cmd_x"][ic], dc["tilt_cmd_y"][ic]])}
 
+    ball = np.array([d["x"][i], d["y"][i]])
+    cmds = {"pid": [d["tilt_cmd_x"][i], d["tilt_cmd_y"][i]],
+            **{c: np.radians(others[c]["cmd_deg"]) for c in others}}
+    arrows = {}
+    for c, v in cmds.items():
+        end = ball + np.degrees(np.asarray(v, float)) * ARROW_M_PER_DEG
+        arrows[c] = px(np.array([[*ball, BALL_R], [*end, BALL_R]]))
+
     near = np.abs(d["stamp"] - stamp) <= 1.0
     cmd = np.nan_to_num(np.c_[d["tilt_cmd_x"], d["tilt_cmd_y"]][near])
     frame = {
@@ -75,6 +84,7 @@ def main(out_dir=os.path.join(pc.OUT, "frame")):
         "cmd_deg": deg([d["tilt_cmd_x"][i], d["tilt_cmd_y"][i]]),
         "state_deg": deg([d["tilt_state_x"][i], d["tilt_state_y"][i]]),
         "others": others,
+        "arrows_px": arrows,
         "lag": {"t": [round(float(v), 3) for v in d["stamp"][near] - stamp],
                 "cmd_x": deg(cmd[:, 0]), "cmd_y": deg(cmd[:, 1]),
                 "state_x": deg(d["tilt_state_x"][near]), "state_y": deg(d["tilt_state_y"][near])},

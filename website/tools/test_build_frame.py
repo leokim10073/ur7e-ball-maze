@@ -29,3 +29,17 @@ def test_ball_px_inside_image(tmp_path):
     f = json.load(open(tmp_path / "frame.json"))
     x, y = f["ball_px"]
     assert 0 < x < 1280 and 0 < y < 720
+
+
+@pytest.mark.skipif(not HAVE_BAGS, reason="12/09 bags not on this machine")
+def test_arrow_lengths_follow_command_size(tmp_path):
+    import numpy as np
+    build_frame.main(out_dir=str(tmp_path))
+    f = json.load(open(tmp_path / "frame.json"))
+    cmds = {"pid": f["cmd_deg"], "lqr": f["others"]["lqr"]["cmd_deg"], "mpc": f["others"]["mpc"]["cmd_deg"]}
+    lengths = {c: np.linalg.norm(np.subtract(*f["arrows_px"][c][::-1])) for c in cmds}
+    for c in ("lqr", "mpc"):
+        ratio = lengths[c] / lengths["pid"]
+        assert abs(ratio - np.linalg.norm(cmds[c]) / np.linalg.norm(cmds["pid"])) < 0.05
+    for a in f["arrows_px"].values():
+        assert np.allclose(a[0], f["ball_px"], atol=0.5)

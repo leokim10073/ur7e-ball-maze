@@ -64,7 +64,7 @@ def main():
         src = os.path.join(BAG_ROOT, pc.BAGS[c] + ".mp4")
         mp4 = os.path.join(out_dir, f"{c}.mp4")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t0:.3f}", "-i", src, "-t", f"{dur:.3f}",
-                        "-vf", f"crop={w}:{h}:{x}:{y}", "-c:v", "libx264", "-crf", "24", "-preset", "slow",
+                        "-vf", f"crop={w}:{h}:{x}:{y}", "-c:v", "libx264", "-crf", "26", "-g", "1", "-preset", "slow",
                         "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", mp4], check=True)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-frames:v", "1", "-q:v", "3",
                         os.path.join(out_dir, f"{c}.jpg")], check=True)

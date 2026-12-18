@@ -89,6 +89,27 @@ def video_times(bag, stamps, fps):
     return idx / fps
 
 
+# Notes shown under the chapter 05 plots. Each is pinned to a point of the corner (mm from its start) and
+# says only what the plotted runs show; the numbers come from series.json.
+NOTES = {
+    "robot": [
+        {"mm": 172, "text": "PID takes these 250 mm in 2.2 s, against 3.6 s for LQR and 3.5 s for MPC, "
+                            "and its worst miss is the smallest of the three: 14 mm, here on the diagonal."},
+        {"mm": 180, "text": "The MPC run is pushed to the right of the route on the diagonal, 24 mm at most, "
+                            "and needs the rest of the corner to come back."},
+        {"mm": 224, "text": "LQR and MPC both slow almost to a stop near the end of the diagonal "
+                            "(0.03 and 0.01 m/s) while they pull the ball back toward the route."},
+    ],
+    "sim": [
+        {"mm": 116, "text": "In MuJoCo, PID and LQR swing 5 to 6 mm to the left of the route as they pass under "
+                            "the end of the wall."},
+        {"mm": 132, "text": "MPC stays within 2.2 mm of the route through the whole corner."},
+        {"mm": 0, "text": "All three take about 2.5 s here in MuJoCo. On the robot the same code misses by 14 to "
+                          "24 mm; the chapter on putting it together looks at why."},
+    ],
+}
+
+
 def main(out_path=None):
     sys.path.insert(0, os.path.dirname(__file__))
     import cv2
@@ -100,7 +121,8 @@ def main(out_path=None):
     bag_root = os.path.expanduser("~/Downloads/20261209")
     out = {"window": list(pc.CORNER_S), "grid_s": grid.tolist(), "robot": {}, "sim": {},
            "sources": {"robot": "12/09 record runs (docs/data/stage5_2026-12-09)",
-                       "sim": "MuJoCo batch of 12/10 (docs/data/sim_2026-12-10_main/L2)"}}
+                       "sim": "MuJoCo batch of 12/10 (docs/data/sim_2026-12-10_main/L2)"},
+           "notes": NOTES}
     for c in ("pid", "lqr", "mpc"):
         d = pc.load_states(os.path.join(pc.REPO, "docs/data/stage5_2026-12-09", f"{c}_record", pc.RUNS[c]))
         bag = glob.glob(os.path.join(bag_root, pc.BAGS[c], "*.db3"))[0]
