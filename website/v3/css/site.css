@@ -689,3 +689,84 @@ table.meas.tools th:first-child{width:38%}
 table.meas.tools th:last-child{width:52px}
 @media(max-width:600px){table.meas.tools{table-layout:auto}}
 table.meas.tools td{white-space:normal;overflow-wrap:anywhere}
+/* integration: challenge rows, same look as perception */
+#together .ladder{border-bottom:1px solid var(--rule)}
+#together .lstep{margin:0}
+#together .lstep>details,#together .lstep>details[open]{background:none;border:0;border-top:1px solid var(--rule)}
+#together .lstep>details>summary{padding:20px 0;gap:14px}
+#together .lstep .dot{width:1.5em;height:1.5em;border:0;background:var(--ink);color:var(--paper);font:700 15px/1.5em var(--head)}
+#together .lstep .st b{font:800 26px/1.1 var(--head);font-stretch:85%;margin-bottom:4px}
+#together .lstep .q{font:400 17px/1.5 var(--serif)}
+#together .lstep .st b{margin-bottom:0}
+#together .lstep>details>summary{padding:18px 0}
+#together .tgbody{padding:4px 0 30px}
+#together .tgbody>*:first-child{margin-top:0}
+#together .pk1{grid-template-columns:minmax(0,1fr);max-width:none}
+#together .pk1>div{display:block}
+#together .pk3b ul{margin:10px 0 0;padding-left:20px}
+#together .pk3b li{margin:0 0 10px;font-size:16px;line-height:1.5}
+#together .tgfig{margin:24px 0 0;max-width:520px}
+#together table.tgt td{vertical-align:top}
+#together .tgbody h4{margin:28px 0 12px;font:700 19px/1.25 var(--head)}
+#together .tgbody .pk3b h4{margin-top:0}
+#together .pkkey{display:inline;font:inherit;font-weight:700;color:#C8372B;margin:0}
+#together .tgbody p{max-width:none}
+#together svg.tgsweep{display:block;width:100%;background:var(--paper);border:1px solid var(--rule)}
+#together svg.tgsweep .ax{font:500 13px var(--head);fill:#5A6778}
+#together svg.tgsweep .lb{font:700 14px var(--head)}
+#together figure.tgsim{margin:26px 0 0;max-width:760px}
+#together figure.tgsim video{display:block;width:100%;height:auto;background:#111;border:1px solid var(--ink)}
+#together .pk1 .pkcf+.pkcf{margin-top:14px}
+#together .tgstep{margin:0 0 26px}
+#together .tgstep .pkcf{margin:0 0 14px;padding:2px 0 2px 14px;border-left:4px solid var(--ink);text-align:justify;hyphens:auto}
+#together .tgstep .pkcf b.saw,#together .tgstep .pkcf b.test,#together .tgstep .pkcf b.res{display:block;font:800 14px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;text-align:left}
+#together .tgstep .pkcf b.saw{color:#C8372B}
+#together .tgstep .pkcf b.test{color:var(--ink)}
+#together .tgstep .pkcf b.res{color:#1E8E4A}
+#together .tgstep .pkcf:has(b.saw){border-left-color:#C8372B}
+#together .tgstep .pkcf:has(b.res){border-left-color:#1E8E4A}
+#together div.tgsim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:26px 0 0}
+#together div.tgsim figure{margin:0}
+#together div.tgsim video,#together .tgstep video{display:block;width:100%;height:auto;background:#111;border:1px solid var(--ink)}
+#together .tgbars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px;margin:18px 0 10px}
+#together .tgbars h5{font:700 15px var(--head);margin:0 0 8px}
+#together .tgbars .br{display:grid;grid-template-columns:92px minmax(0,1fr) 116px;align-items:center;gap:10px;margin:6px 0;font:500 14px var(--head)}
+#together .tgbars .bt{display:block;height:26px;background:#E3E7EC}
+#together .tgbars .bt i{display:block;height:100%}
+#together .tgbars i.off{background:#C8372B}
+#together .tgbars i.on{background:#1E8E4A}
+#together .tgbars .bv{font-weight:700;font-variant-numeric:tabular-nums}
+#together .tgbars .bv b{color:#1E8E4A;margin-left:4px}
+@media(max-width:900px){#together div.tgsim,#together .tgbars{grid-template-columns:minmax(0,1fr)}}
+#together .tgrow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:center;padding:26px 0;border-top:1px solid var(--rule)}
+#together .tgrow:first-child{border-top:0;padding-top:6px}
+#together .tgrow figure{margin:0}
+#together .tgrow video{display:block;width:100%;height:auto;background:#111;border:1px solid var(--ink)}
+#together .tgtxt{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;align-content:start}
+#together .tgtxt .tgn{grid-row:1 / span 3;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;font:800 17px/36px var(--head);text-align:center}
+#together .tgtxt .pkcf{grid-column:2;margin:0 0 14px;padding:0;border:0;text-align:justify;hyphens:auto}
+#together .tgtxt .pkcf:last-child{margin-bottom:0}
+#together .tgtxt .pkcf b.saw,#together .tgtxt .pkcf b.test,#together .tgtxt .pkcf b.res{display:block;font:800 14px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;text-align:left}
+#together .tgtxt b.saw{color:#C8372B}#together .tgtxt b.test{color:var(--ink)}#together .tgtxt b.res{color:#1E8E4A}
+#together .tgrow .tgbars{grid-template-columns:minmax(0,1fr);gap:18px;margin:0 0 10px}
+#together .tgrow+.note{margin-top:4px}
+@media(max-width:900px){#together .tgrow{grid-template-columns:minmax(0,1fr);gap:18px}}
+#together .tgtxt .tgn{grid-row:1 / span 4}
+#together .tgtxt h5{grid-column:2;font:800 19px/1.25 var(--head);margin:4px 0 8px;color:var(--ink)}
+#together .tgtxt p{grid-column:2;margin:0;text-align:justify;hyphens:auto}
+#together .tgtxt p.tgres{margin-top:14px;padding:12px 14px;background:#E6F3EA;border-left:4px solid #1E8E4A;text-align:left}
+#together .tgtxt p.tgres b{display:block;font:800 12px/1.3 var(--head);letter-spacing:.1em;text-transform:uppercase;color:#1E8E4A;margin-bottom:4px}
+#together .tgtxt p.tgres .pkkey{color:var(--ink)}
+#together .tgtxt p.tgres{margin-top:12px;padding:0;background:none;border:0;text-align:justify}
+#together .tgtxt p.tgres b{display:inline;font:inherit;font-weight:700;letter-spacing:0;text-transform:none;color:#1E8E4A;margin:0}
+#together .tgtxt p.tgres .pkkey{color:var(--ink);font-weight:700}
+#together .tgtxt p.tgres{margin-top:14px;padding:12px 14px;background:#E6F3EA;border-left:4px solid #1E8E4A;text-align:left}
+#together .tgtxt p.tgres b{display:block;font:800 12px/1.3 var(--head);letter-spacing:.1em;text-transform:uppercase;color:#1E8E4A;margin-bottom:4px}
+#together .tgtxt p.tgres .pkkey{color:inherit;font-weight:inherit}
+#together .tgpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:6px 0 8px;padding-top:26px;border-top:1px solid var(--rule)}
+#together .tgpair figure{margin:0}
+#together .tgpair video{display:block;width:100%;height:auto;background:#111;border:1px solid var(--ink)}
+@media(max-width:900px){#together .tgpair{grid-template-columns:minmax(0,1fr)}}
+#together .tgtxt p.tgres{margin-top:12px;padding:0;background:none;border:0;text-align:justify}
+#together .tgtxt p.tgres b{display:inline;font:inherit;font-weight:700;letter-spacing:0;text-transform:none;color:#1E8E4A;margin:0}
+#together .tgtxt p.tgres .pkkey{color:var(--ink);font-weight:700}
