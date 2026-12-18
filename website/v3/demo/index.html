@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One frame, once around the loop: three demos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="dm-bar"><div class="in"><b>One frame, once around the loop: demos</b>
+<a href="index.html" aria-current="page">Overview</a><a href="loop-a.html">A · Flow chart</a><a href="loop-b.html">B · Robot vs MuJoCo</a><a href="loop-c.html">C · Annotated sheet</a></div></div>
+
+<main class="dm"><div class="wrap">
+<h2>Three ways to show one frame going around the loop</h2>
+<p class="dm-lede">All three replace the scroll-through section on the home page. They use the same recorded frame and the same numbers; they differ in form. <a href="../index.html#home">The current version</a> is still on the home page for comparison.</p>
+
+<ul class="dm-cards">
+<li><a href="loop-a.html"><div class="shot"><iframe src="loop-a.html" title="Preview of demo A" tabindex="-1" loading="lazy" aria-hidden="true"></iframe></div>
+<div class="txt"><b>A · Frame + flow chart</b>
+<p>The frame on the left, the loop as a flow chart on the right. Click, hover or arrow-key a block, or press play, and the frame shows what that block did.</p>
+<p class="cost">One screen, no scrolling, and the flow chart takes over the job of the corner diagram. You see one stage at a time.</p></div></a></li>
+<li><a href="loop-b.html"><div class="shot"><iframe src="loop-b.html" title="Preview of demo B" tabindex="-1" loading="lazy" aria-hidden="true"></iframe></div>
+<div class="txt"><b>B · Robot beside MuJoCo</b>
+<p>The robot's camera frame next to the MuJoCo run at the same point of the route, with a row of stage tabs and a robot / MuJoCo table.</p>
+<p class="cost">Shows “same code, sim and real” and checks perception against the truth. The MuJoCo side is drawn from the run's log: no real sim picture of this moment exists yet.</p></div></a></li>
+<li><a href="loop-c.html"><div class="shot"><iframe src="loop-c.html" title="Preview of demo C" tabindex="-1" loading="lazy" aria-hidden="true"></iframe></div>
+<div class="txt"><b>C · Annotated sheet</b>
+<p>Every layer on the frame at once, with five numbered notes tied to the things they describe. Point at a note to see that stage alone.</p>
+<p class="cost">The whole loop in one look, nothing to step through. The frame is busier and the order is carried only by the numbers.</p></div></a></li>
+</ul>
+
+<div class="dm-notes">
+<h3>What is real here</h3>
+<ul>
+<li>The frame, ball state, route, tilt commands and tilt measurements are the recorded values of PID run 2 on maze L2 (9 December), from <code>assets/frame/frame.json</code>.</li>
+<li>The perception pictures (top-down view, “not floor” map, detected tag corners) come from running the repo's perception code again on this frame, offline (<code>demo/build_perception.py</code>). It reads three of the four tags and puts the ball 0.9 mm from the recorded position.</li>
+<li>The MuJoCo numbers in B are from run 2 of the 10 December batch (<code>docs/data/sim_2026-12-10_main</code>), states and ground truth.</li>
+</ul>
+</div>
+</div></main>
+<script>
+/* scale each live preview to its card */
+(function(){function fit(){document.querySelectorAll(".dm-cards .shot").forEach(function(s){s.firstElementChild.style.transform="scale("+(s.clientWidth/1100)+")";});}
+fit();window.addEventListener("resize",fit);})();
+</script>
+</body>
+</html>

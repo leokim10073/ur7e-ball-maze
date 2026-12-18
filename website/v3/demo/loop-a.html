@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo A: frame + flow chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="dm-bar"><div class="in"><b>One frame, once around the loop: demos</b>
+<a href="index.html">Overview</a><a href="loop-a.html" aria-current="page">A · Flow chart</a><a href="loop-b.html">B · Robot vs MuJoCo</a><a href="loop-c.html">C · Annotated sheet</a></div></div>
+
+<main class="dm"><div class="wrap">
+<h2>One frame, once around the loop</h2>
+<p class="dm-lede">Pick a block, or press play, to see what that part of the system did with this one camera frame.</p>
+
+<div class="a-grid" id="a-root">
+<div>
+<figure class="lp-fig"><svg id="a-frame" role="img" aria-label="Overhead webcam frame: the yellow L2 maze held by the arm, four ArUco markers at its corners, the black ball near the lower end of the centre wall"></svg></figure>
+<p class="lp-cap">Frame <span class="val" data-f="frame"></span> of PID run 2 on maze L2, <span class="val" data-f="t"></span> s into the run. Camera image as recorded, cropped to the board.</p>
+<div id="a-extra"></div>
+</div>
+
+<div class="a-side">
+<div class="a-flow">
+<svg id="a-flow" viewBox="0 0 372 196" role="group" aria-label="The control loop: camera, perception, planner, controller, tilt_control, UR7e, and back to the camera"></svg>
+<div class="a-ctl"><button type="button" id="a-play" aria-pressed="false">▶ Play the loop</button><button type="button" id="a-prev" aria-label="Previous block">←</button><button type="button" id="a-next" aria-label="Next block">→</button><span id="a-count"></span></div>
+</div>
+<div class="a-panel" id="a-panel" aria-live="polite"></div>
+</div>
+</div>
+
+<div class="dm-notes">
+<h3>About this variant</h3>
+<ul>
+<li>No scroll steps: the frame, the loop and the text for the chosen block fit in one screen on a laptop.</li>
+<li>The flow chart is the navigation, so the fixed corner diagram is not on this page. On the real site it would only be needed on the chapter pages.</li>
+<li>Six blocks instead of five steps: <code>tilt_control</code> and the UR7e each get their own view.</li>
+<li>Perception pictures come from the repo's Python perception code rerun on this frame (<code>build_perception.py</code>); the robot ran the C++ port of the same steps.</li>
+</ul>
+</div>
+</div></main>
+
+<script src="loop-common.js"></script>
+<script>
+(function(){
+var L=LOOP,el=L.el,h=L.h,root=document.getElementById("a-root");
+var W=100,H=44;
+var BLOCKS=[
+ {k:"camera",x:6,y:24,label:"Camera",show:[],
+  title:"The camera sees a frame",
+  html:'<p>A webcam above the table sends 60 frames a second. Everything the robot knows about the ball comes out of these pixels.</p>',
+  out:"image, 1280 × 720, 60 fps"},
+ {k:"perception",x:136,y:24,label:"Perception",show:["outline","markers","ball"],
+  title:"Perception finds the board, then the ball",
+  html:'<p>The ball is at <span class="val" data-f="ball"></span>, rolling at <span class="val" data-f="speed"></span>.</p><p>Three steps get there, shown under the frame: read the corner tags, fit the board’s pose to them, then look for the ball in a top-down view of the board.</p>',
+  extra:"tiles",
+  out:"ball position and speed, 59 Hz"},
+ {k:"planner",x:266,y:24,label:"Planner",show:["ball","route"],
+  title:"The planner already has a route",
+  html:'<p><i class="key" style="background:var(--route)"></i>The cyan line is the route, planned on the walls of the CAD model. The ball has only 5 to 9 mm to spare on each side.</p>',
+  out:"route to the goal"},
+ {k:"controller",x:266,y:126,label:"Controller",show:["ball","route","ctl"],
+  title:"The controller picks a tilt",
+  html:'<p><i class="key" style="background:var(--pid)"></i>PID asks for <span class="val" data-f="pid"></span> of tilt, along the blue arrow. At the same point in their own runs, <i class="key" style="background:var(--lqr)"></i>LQR asked for <span class="val" data-f="lqr"></span> and <i class="key" style="background:var(--mpc)"></i>MPC for <span class="val" data-f="mpc"></span>.</p><p>Same spot, three different decisions. The controller chapter follows all three through this corner.</p>',
+  out:"tilt command, 60 Hz"},
+ {k:"tilt",x:136,y:126,label:"tilt_control",show:["ball","cmd"],
+  title:"tilt_control turns the tilt into joint speeds",
+  html:'<p><i class="key" style="background:var(--pid)"></i>The arrow is the tilt this run asked for, <span class="val" data-f="pid"></span>. Six joints move together, 500 times a second, to turn the board about its centre.</p>',
+  extra:"lag",
+  out:"six joint velocities, 500 Hz"},
+ {k:"arm",x:6,y:126,label:"UR7e",show:["ball","cmd","meas"],
+  title:"The arm tilts the board, a little late",
+  html:'<p>At this instant the board was at <span class="val" data-f="meas"></span> (dashed arrow) of the <span class="val" data-f="pid"></span> asked for. The chart under the frame shows the measured tilt following the command about 60 ms behind. The ball rolls, and the next frame starts the loop again.</p>',
+  extra:"lag",
+  out:"the board moves, the ball rolls"}
+];
+var WIRES={camera:"M106,46H135",perception:"M236,46H265",planner:"M316,68V125",controller:"M266,148H237",tilt:"M136,148H107",arm:"M56,126V69"};
+var flow=document.getElementById("a-flow"),frame=document.getElementById("a-frame"),panel=document.getElementById("a-panel");
+var play=document.getElementById("a-play"),count=document.getElementById("a-count");
+var extra=document.getElementById("a-extra");
+var cur=0,timer=null,nodes=[],wires={},F,P,V;
+
+function buildFlow(){
+  var defs=el("defs",{},flow),mk=el("marker",{id:"a-ah",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:9,markerHeight:9,markerUnits:"userSpaceOnUse",orient:"auto"},defs);
+  el("path",{d:"M0,0L10,5L0,10z",fill:L.COL.ink},mk);
+  Object.keys(WIRES).forEach(function(k){wires[k]=el("path",{"class":"wire",d:WIRES[k],"marker-end":"url(#a-ah)"},flow);});
+  [["sig",121,16,"image"],["rate",121,84,"60 fps"],["sig",251,16,"ball state"],["rate",251,84,"59 Hz"],["sig",343,101,"route"],
+   ["sig",251,118,"tilt cmd"],["rate",251,186,"60 Hz"],["sig",121,118,"joint vel."],["rate",121,186,"500 Hz"],["sig",29,101,"ball rolls"],
+   ["rate",186,101,"camera to board motion ≈ 60 ms"]].forEach(function(t){el("text",{"class":t[0],x:t[1],y:t[2]},flow).textContent=t[3];});
+  BLOCKS.forEach(function(B,i){
+    var g=el("g",{"class":"blk",tabindex:0,role:"button","aria-pressed":"false","aria-label":B.label+": "+B.title},flow);
+    el("rect",{x:B.x,y:B.y,width:W,height:H},g);el("text",{x:B.x+W/2,y:B.y+H/2+1},g).textContent=B.label;
+    g.addEventListener("click",function(){stop();select(i);});
+    g.addEventListener("mouseenter",function(){if(!timer&&window.matchMedia("(hover:hover)").matches)select(i);});
+    g.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();stop();select(i);}
+      else if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();stop();select((cur+1)%6,true);}
+      else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();stop();select((cur+5)%6,true);}});
+    nodes.push(g);});
+}
+function select(i,focus){
+  cur=i;var B=BLOCKS[i];
+  nodes.forEach(function(g,j){g.classList.toggle("on",j===i);g.setAttribute("aria-pressed",j===i?"true":"false");});
+  Object.keys(wires).forEach(function(k){wires[k].classList.toggle("on",k===B.k);});
+  L.show(frame,B.show);
+  panel.innerHTML="<h3></h3>"+B.html+'<p class="out"></p>';
+  panel.querySelector("h3").textContent=B.title;panel.querySelector(".out").textContent="Out: "+B.out;
+  L.fill(panel,V);
+  extra.innerHTML="";
+  if(B.extra==="tiles"){L.perceptionTiles(extra,F,P);
+    h("p","lp-cap",extra).innerHTML='These three pictures are the repo\'s perception code run again on this frame, offline. It puts the ball <span class="val">'+V.rerun+'</span> from the position the robot recorded.';}
+  if(B.extra==="lag"){var lag=el("svg",{"class":"lp-lag",role:"img","aria-label":"Commanded and measured board tilt, one second either side of this frame"},extra);L.lagChart(lag,F.lag,L.COL.pid,{W:520});
+    h("p","lp-cap",extra).innerHTML='<i class="key" style="background:var(--pid)"></i>tilt asked for &nbsp; <i class="key dash"></i>tilt measured, one second either side of this frame (dotted line).';}
+  count.textContent=(i+1)+" of 6";
+  if(focus)nodes[i].focus();
+}
+function stop(){if(timer){clearInterval(timer);timer=null;}play.setAttribute("aria-pressed","false");play.textContent="▶ Play the loop";}
+play.addEventListener("click",function(){
+  if(timer){stop();return;}
+  play.setAttribute("aria-pressed","true");play.textContent="❚❚ Pause";
+  select(0);timer=setInterval(function(){select((cur+1)%6);},3200);});
+document.getElementById("a-prev").addEventListener("click",function(){stop();select((cur+5)%6);});
+document.getElementById("a-next").addEventListener("click",function(){stop();select((cur+1)%6);});
+
+L.load().then(function(d){F=d[0];P=d[1];V=L.values(F,P);
+  L.frame(frame,F,P,"290 110 680 500");L.fill(root.parentNode,V);buildFlow();select(0);
+}).catch(function(e){L.fail(root,e);});
+})();
+</script>
+</body>
+</html>

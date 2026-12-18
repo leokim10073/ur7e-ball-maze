@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo B: robot beside MuJoCo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="dm-bar"><div class="in"><b>One frame, once around the loop: demos</b>
+<a href="index.html">Overview</a><a href="loop-a.html">A · Flow chart</a><a href="loop-b.html" aria-current="page">B · Robot vs MuJoCo</a><a href="loop-c.html">C · Annotated sheet</a></div></div>
+
+<main class="dm"><div class="wrap">
+<h2>One frame, once around the loop</h2>
+<p class="dm-lede">The same code drives the lab robot and the MuJoCo simulation. Here both are at the same point of the route; pick a stage to see what each did there.</p>
+
+<div id="b-root">
+<div class="b-tabs" role="tablist" aria-label="Stages of the loop" id="b-tabs"></div>
+<div class="b-pair">
+<div class="b-side">
+<h3>Robot <small>PID run 2, 9 December, camera frame <span data-f="frame"></span></small></h3>
+<figure class="lp-fig"><svg id="b-frame" role="img" aria-label="Overhead webcam frame of the L2 maze on the robot, the ball near the lower end of the centre wall"></svg></figure>
+</div>
+<div class="b-side">
+<h3>MuJoCo <small>PID run 2 of the 10 December batch, drawn from its log</small></h3>
+<figure class="lp-fig b-sim"><svg id="b-sim" role="img" aria-label="The L2 maze drawn from the CAD map in the camera's viewpoint, with the simulated ball at the same point of the route"></svg></figure>
+</div>
+</div>
+<div role="tabpanel" id="b-panel" aria-live="polite">
+<p class="b-say" id="b-say"></p>
+<div class="scroll"><table class="b-table" id="b-table"></table></div>
+<div class="b-extra" id="b-extra"></div>
+</div>
+<p class="lp-cap">The MuJoCo picture is drawn from that run's log on the CAD model, from the camera's viewpoint; its camera image was not recorded.</p>
+</div>
+
+</div></main>
+
+<script src="../../data.js"></script>
+<script src="loop-common.js"></script>
+<script>
+(function(){
+var L=LOOP,el=L.el,h=L.h,fmt=L.fmt,mag=L.mag,COL=L.COL,root=document.getElementById("b-root");
+var VIEW="290 110 680 500";
+var STAGES=[
+ {k:"camera",label:"Camera",robot:[],sim:[]},
+ {k:"perception",label:"Perception",robot:["outline","markers","ball"],sim:["outline","markers","est","truth"]},
+ {k:"planner",label:"Planner",robot:["ball","route"],sim:["est","route"]},
+ {k:"controller",label:"Controller",robot:["ball","route","cmd"],sim:["est","route","cmd"]},
+ {k:"arm",label:"Arm",robot:["ball","cmd","meas"],sim:["est","cmd","meas"]}
+];
+var tabsEl=document.getElementById("b-tabs"),frame=document.getElementById("b-frame"),simSvg=document.getElementById("b-sim");
+var say=document.getElementById("b-say"),table=document.getElementById("b-table"),extra=document.getElementById("b-extra");
+var tabs=[],cur=0,F,P,S,V,K;
+
+function buildSim(){
+  var T=L.boardToPx(F),lv=window.MAZE_DATA.levels.L2,sim=P.sim,g;
+  function px(p){return T(p[0],p[1]);}
+  function rect(x0,y0,x1,y1){return L.pts([[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(px));}
+  simSvg.setAttribute("viewBox",VIEW);
+  el("polygon",{"class":"floor",points:rect(-150,-150,150,150)},simSvg);
+  P.walls_mm.forEach(function(w){if(w[5]>0)el("polygon",{"class":"wall",points:rect(w[0],w[1],w[3],w[4])},simSvg);});
+  // the corner pads and the simulator's own ArUco textures (50 mm stickers, top edge toward board +y)
+  var TAGS=[["TL",-121,179],["TR",121,179],["BR",121,-179],["BL",-121,-179]];
+  TAGS.forEach(function(t){var x=t[1],y=t[2],a=px([x-25,y+25]),b=px([x+25,y+25]),c=px([x-25,y-25]);
+    el("polygon",{"class":"wall",points:rect(x-29,y-29,x+29,y+29)},simSvg);
+    el("image",{href:"assets/aruco_"+t[0]+".png",width:1,height:1,preserveAspectRatio:"none",
+      transform:"matrix("+[b[0]-a[0],b[1]-a[1],c[0]-a[0],c[1]-a[1],a[0],a[1]].map(function(v){return v.toFixed(2);}).join(" ")+")"},simSvg);});
+  var defs=el("defs",{},simSvg),Ls={};
+  ["outline","markers","route","trail","truth","est","cmd","meas"].forEach(function(k){Ls[k]=el("g",{"class":"lp-lyr","data-k":k},simSvg);});
+  el("polygon",{points:rect(-150,-150,150,150),fill:"none",stroke:COL.see,"stroke-width":3,"stroke-dasharray":"10 7"},Ls.outline);
+  TAGS.forEach(function(t){var q=[[t[1]-18,t[2]+18],[t[1]+18,t[2]+18],[t[1]+18,t[2]-18],[t[1]-18,t[2]-18]].map(px);
+    el("polygon",{points:L.pts(q),fill:"none",stroke:COL.see,"stroke-width":4},Ls.markers);
+    q.forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:5,fill:COL.see,stroke:"#000","stroke-width":1.5},Ls.markers);});});
+  el("polyline",{points:L.pts(lv.route.map(px)),fill:"none",stroke:"#12A3B0","stroke-width":5,"stroke-linejoin":"round"},Ls.route);
+  var b=[sim.ball.x*1000,sim.ball.y*1000],bp=px(b),tp=px([sim.truth.x*1000,sim.truth.y*1000]);
+  // the ball itself (always shown): a disc of the ball's size at its logged position
+  el("polyline",{points:L.pts(sim.track_mm.map(px)),fill:"none",stroke:COL.mute,"stroke-width":2,"stroke-dasharray":"2 5"},simSvg).setAttribute("class","trail");
+  el("circle",{cx:tp[0],cy:tp[1],r:18.5,fill:"#2B3442"},simSvg);
+  el("circle",{cx:bp[0],cy:bp[1],r:21,fill:"none",stroke:"#fff","stroke-width":7},Ls.est);
+  el("circle",{cx:bp[0],cy:bp[1],r:21,fill:"none",stroke:COL.ink,"stroke-width":3},Ls.est);
+  el("path",{d:"M"+(tp[0]-9)+","+tp[1]+"h18M"+tp[0]+","+(tp[1]-9)+"v18",stroke:COL.maze,"stroke-width":3},Ls.truth);
+  function tip(deg){return px([b[0]+deg[0]*15,b[1]+deg[1]*15]);}  // 1 degree = 15 mm, as on the robot frame
+  L.arrow(Ls.cmd,defs,bp,tip(sim.cmd_deg),COL.pid,{flat:true});
+  L.arrow(Ls.meas,defs,bp,tip(sim.state_deg),COL.ink,{dash:"9 7",width:5,flat:true});
+}
+
+function row(a,b,c){var tr=h("tr","",table);h("td","",tr).innerHTML=a;h("td","",tr).innerHTML=b;h("td","",tr).innerHTML=c;}
+function v(s){return '<span class="val">'+s+'</span>';}
+function xy(o){return v("x = "+fmt(o.x*1000,1)+", y = "+fmt(o.y*1000,1)+" mm");}
+function vel(o){return v("vx = "+fmt(o.vx,2)+", vy = "+fmt(o.vy,2)+" m/s")+" ("+Math.hypot(o.vx,o.vy).toFixed(2)+" m/s)";}
+function deg2(d){return v(mag(d).toFixed(1)+"°")+" ("+fmt(d[0],1)+", "+fmt(d[1],1)+")";}
+
+var TEXT={
+ camera:function(){
+  say.textContent="Both start from an overhead camera image. Only the robot's image exists for this moment.";
+  row("Camera","Logitech C922 above the table, 60 frames a second","MuJoCo's overhead camera, on the same topics as the lab camera");
+  row("This image","Frame "+V.frame+", "+V.t+" s into the run","Not recorded for this batch; see the note under the pictures");},
+ perception:function(){
+  var s=P.sim,e=Math.hypot(s.ball.x-s.truth.x,s.ball.y-s.truth.y)*1000;
+  say.innerHTML="The same perception code runs on both: it reads the corner tags (pink), fits the board, finds the ball, and sends out the <b>ball state</b>, the ball's position and velocity on the board, 59 times a second. Only MuJoCo can say how right it is: the yellow cross is the true ball centre.";
+  row("Ball state: position",xy(F.ball),xy(s.ball));
+  row("Ball state: velocity",vel(F.ball),vel(s.ball));
+  row("True position","Unknown: the robot has no other measurement of the ball",xy(s.truth)+", "+v(e.toFixed(1)+" mm")+" from the estimate");
+  row("Corner tags read",P.nmark_text,"Not logged for this run");
+  L.perceptionTiles(extra,F,P);
+  h("p","lp-cap",extra).innerHTML="How the robot side gets its number, from this frame: the repo's perception code run again offline. It lands "+v(V.rerun)+" from the recorded position.";},
+ planner:function(){
+  say.textContent="One route for both, planned on the walls of the CAD model. The ball has 5 to 9 mm to spare on each side of it.";
+  row("Route","Cyan line, 1.14 m from start to goal","The same route");
+  row("Ball off the route",v(Math.abs(K.robot).toFixed(1)+" mm"),v(Math.abs(K.sim).toFixed(1)+" mm"));
+  row("Along the route",v((F.s*1000).toFixed(0)+" mm")+" from the start","The same point, by construction");},
+ controller:function(){
+  var s=P.sim;
+  say.innerHTML='<i class="key" style="background:var(--pid)"></i>The same PID code picks a tilt in both. The arrows point the way the board is asked to tip, 15 mm of arrow per degree.';
+  row("Tilt asked for",deg2(F.cmd_deg),deg2(s.cmd_deg));
+  row("Ball speed here",v(Math.hypot(F.ball.vx,F.ball.vy).toFixed(2)+" m/s"),v(Math.hypot(s.ball.vx,s.ball.vy).toFixed(2)+" m/s"));
+  row("Why they differ","Different runs: the robot's ball arrives faster and further off the route","");},
+ arm:function(){
+  var s=P.sim;
+  say.innerHTML='The arm follows the command with a delay. Solid arrow: tilt asked for. Dashed arrow: tilt measured at the same instant.';
+  row("Asked for",deg2(F.cmd_deg),deg2(s.cmd_deg));
+  row("Measured",deg2(F.state_deg),deg2(s.state_deg));
+  var box=h("div","b-lags",extra);
+  [[F.lag,"Robot"],[s.lag,"MuJoCo"]].forEach(function(q){var d=h("div","",box);
+    var svg=el("svg",{"class":"lp-lag",role:"img","aria-label":q[1]+": commanded and measured board tilt, one second either side of this moment"},d);L.lagChart(svg,q[0],COL.pid,{W:440});});
+  h("p","lp-cap",extra).innerHTML='<i class="key" style="background:var(--pid)"></i>tilt asked for &nbsp; <i class="key dash"></i>tilt measured, one second either side of this moment. Left: robot. Right: MuJoCo.';}
+};
+
+function select(i,focus){
+  cur=i;var S_=STAGES[i];
+  tabs.forEach(function(b,j){b.setAttribute("aria-selected",j===i?"true":"false");b.tabIndex=j===i?0:-1;});
+  L.show(frame,S_.robot);L.show(simSvg,S_.sim);
+  table.innerHTML="";extra.innerHTML="";
+  var hd=h("tr","",table);h("th","",hd,"");h("th","",hd,"Robot");h("th","",hd,"MuJoCo");
+  TEXT[S_.k]();
+  if(focus)tabs[i].focus();
+}
+function buildTabs(){
+  STAGES.forEach(function(S_,i){
+    var b=h("button","",tabsEl);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-controls","b-panel");
+    h("span","n",b,(i+1)+"");b.appendChild(document.createTextNode(S_.label));
+    b.addEventListener("click",function(){select(i);});
+    b.addEventListener("keydown",function(e){
+      if(e.key==="ArrowRight"){e.preventDefault();select((cur+1)%STAGES.length,true);}
+      else if(e.key==="ArrowLeft"){e.preventDefault();select((cur+STAGES.length-1)%STAGES.length,true);}
+      else if(e.key==="Home"){e.preventDefault();select(0,true);}
+      else if(e.key==="End"){e.preventDefault();select(STAGES.length-1,true);}});
+    tabs.push(b);});
+}
+
+L.load(["../assets/corner/series.json"]).then(function(d){F=d[0];P=d[1];S=d[2];V=L.values(F,P);P.nmark_text=Object.keys(P.markers).length+" of 4 in this frame (3 are enough)";
+  var k=0,best=1e9;S.grid_s.forEach(function(s,i){if(Math.abs(s-F.s)<best){best=Math.abs(s-F.s);k=i;}});
+  K={robot:S.robot.pid.cross_mm[k],sim:S.sim.pid.cross_mm[k]};
+  L.frame(frame,F,P,VIEW);buildSim();L.fill(root,V);buildTabs();select(1);
+}).catch(function(e){L.fail(root,e);});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo C: annotated sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="dm-bar"><div class="in"><b>One frame, once around the loop: demos</b>
+<a href="index.html">Overview</a><a href="loop-a.html">A · Flow chart</a><a href="loop-b.html">B · Robot vs MuJoCo</a><a href="loop-c.html" aria-current="page">C · Annotated sheet</a></div></div>
+
+<main class="dm"><div class="wrap">
+<h2>What each part of the system does</h2>
+<p class="dm-lede">Follow 1 to 5.</p>
+
+<div class="c-sheet" id="c-root">
+<svg class="c-wires" id="c-wires" aria-hidden="true"></svg>
+
+<div class="c-col" data-side="left">
+<article class="c-note" tabindex="0" data-n="1">
+<h3><span class="c-num">1</span><a href="../index.html#setup">Camera</a></h3>
+<p>Top-down view of the maze.</p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">Out</span><span class="v">compressed image</span><span class="r">60 fps</span></div>
+</div>
+</article>
+<article class="c-note" tabindex="0" data-n="2">
+<h3><span class="c-num">2</span><a href="../index.html#see">Perception</a></h3>
+<p>Tags → board pose → ball.</p>
+<div data-tiles></div>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">compressed image</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">ball state</span><span class="r">59 Hz</span></div>
+</div>
+</article>
+</div>
+
+<div class="c-mid">
+<figure class="lp-fig" id="c-fig"><svg id="c-frame" role="img" aria-label="Overhead webcam frame of the L2 maze held by the arm, with the detected markers, the ball, the planned route and the tilt commands drawn on it"></svg></figure>
+</div>
+
+<div class="c-col" data-side="right">
+<article class="c-note" tabindex="0" data-n="3">
+<h3><span class="c-num">3</span><a href="../index.html#plan">Planner</a></h3>
+<p><i class="key" style="background:var(--route)"></i>Path to the goal.</p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">maze map, ball state</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">route</span></div>
+</div>
+</article>
+<article class="c-note" tabindex="0" data-n="4">
+<h3><span class="c-num">4</span><a href="../index.html#steer">Controller</a></h3>
+<p>Turns the error into a tilt.</p>
+<p class="c-key"><span><i class="key" style="background:var(--pid)"></i>PID</span><span><i class="key" style="background:var(--lqr)"></i>LQR</span><span><i class="key" style="background:var(--mpc)"></i>MPC</span></p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">ball state, route</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">tilt command</span><span class="r">60 Hz</span></div>
+</div>
+</article>
+<article class="c-note" tabindex="0" data-n="5">
+<h3><span class="c-num">5</span><a href="../index.html#tilt">Arm</a></h3>
+<p>Tilt → joint velocities.</p>
+<div class="c-sigs">
+<div class="c-sig"><span class="k">In</span><span class="v">tilt command</span></div>
+<div class="c-sig"><span class="k">Out</span><span class="v">joint velocities</span><span class="r">500 Hz</span></div>
+</div>
+</article>
+</div>
+</div>
+<p class="c-hint"><button type="button" id="c-all" hidden>Show all again</button></p>
+</div></main>
+
+<script src="loop-common.js"></script>
+<script>
+(function(){
+var L=LOOP,el=L.el,h=L.h,root=document.getElementById("c-root");
+var VIEW=[290,0,680,610];
+/* which layers belong to each note, and where its number sits on the frame (image pixels) */
+var NOTES={
+ 1:{name:"Camera",layers:[],pins:[[322,34]]},
+ 2:{name:"Perception",layers:["outline","markers","ball"],pins:[[330,500],[655,512]]},
+ 3:{name:"Planner",layers:["route"],pins:[[838,330]]},
+ 4:{name:"Controller",layers:["ctl"],pins:[[640,362]]},
+ 5:{name:"Arm",layers:["cmd","meas"],pins:[[676,70]]}
+};
+var ALL=["outline","markers","ball","route","ctl"];
+var frame=document.getElementById("c-frame"),fig=document.getElementById("c-fig"),wires=document.getElementById("c-wires");
+var allBtn=document.getElementById("c-all");
+var notes={},pins=[],lines=[],locked=0;
+root.querySelectorAll(".c-note").forEach(function(n){notes[n.getAttribute("data-n")]=n;});
+
+function focusOn(n){
+  var own=n?NOTES[n].layers:[];
+  frame.querySelectorAll(".lp-lyr").forEach(function(g){var k=g.getAttribute("data-k"),mine=own.indexOf(k)>=0;
+    g.classList.toggle("on",mine||(ALL.indexOf(k)>=0&&!(n===5&&k==="ctl")));
+    g.classList.toggle("dim",!!n&&!mine&&!(k==="ball"&&n>=4));});
+  Object.keys(notes).forEach(function(k){notes[k].classList.toggle("on",+k===n);notes[k].classList.toggle("dim",!!n&&+k!==n);});
+  pins.forEach(function(p){p.el.classList.toggle("on",p.n===n);p.el.classList.toggle("dim",!!n&&p.n!==n);});
+  lines.forEach(function(l){l.el.classList.toggle("dim",!!n&&l.n!==n);});
+  allBtn.hidden=!locked;
+}
+function lock(n){locked=locked===n?0:n;focusOn(locked);}
+
+function buildPins(){
+  Object.keys(NOTES).forEach(function(k){var n=+k;NOTES[k].pins.forEach(function(p){
+    var b=h("button","c-pin",fig,k);b.type="button";b.setAttribute("aria-label",k+", "+NOTES[k].name+": show this stage alone");
+    b.addEventListener("click",function(){lock(n);});
+    b.addEventListener("mouseenter",function(){if(!locked)focusOn(n);});
+    b.addEventListener("mouseleave",function(){if(!locked)focusOn(0);});
+    pins.push({n:n,el:b,at:p});});});
+  Object.keys(notes).forEach(function(k){var n=+k,a=notes[k];
+    a.addEventListener("click",function(e){if(!e.target.closest("a"))lock(n);});
+    a.addEventListener("keydown",function(e){if(e.target===a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();lock(n);}else if(e.key==="Escape"){locked=0;focusOn(0);}});
+    a.addEventListener("mouseenter",function(){if(!locked)focusOn(n);});
+    a.addEventListener("mouseleave",function(){if(!locked)focusOn(0);});
+    a.addEventListener("focus",function(){if(!locked)focusOn(n);});
+    a.addEventListener("blur",function(){if(!locked)focusOn(0);});});
+  allBtn.addEventListener("click",function(){locked=0;focusOn(0);});
+}
+/* On wide screens the frame is cropped a little taller or narrower so its bottom edge lines up with the
+   bottom of the note columns; the numbers are then put back on their spots. */
+function fit(){
+  var v=VIEW.slice();
+  frame.setAttribute("viewBox",v.join(" "));
+  var W=fig.clientWidth;
+  if(getComputedStyle(wires).display!=="none"){
+    var H=root.clientHeight;
+    if(H>W*v[3]/v[2]+1){
+      v[3]=Math.min(720,v[2]*H/W);
+      if(v[2]*H/W>720){var w=Math.max(612,720*W/H);v[0]+=(v[2]-w)/2;v[2]=w;}
+      frame.setAttribute("viewBox",v.join(" "));}
+  }
+  // the picture can be a little shorter than its box (dark bands above and below); pins follow the picture
+  var h=W*v[3]/v[2],off=Math.max(0,(fig.clientHeight-h)/2);
+  pins.forEach(function(p){p.el.style.left=((p.at[0]-v[0])/v[2]*100)+"%";p.el.style.top=(off+(p.at[1]-v[1])/v[3]*h)+"px";});
+}
+/* leader lines from each note to its first number on the frame (wide screens only) */
+function drawWires(){
+  fit();wires.innerHTML="";lines=[];
+  if(getComputedStyle(wires).display==="none")return;
+  var R=root.getBoundingClientRect();
+  Object.keys(notes).forEach(function(k){var n=+k,a=notes[k].getBoundingClientRect(),left=notes[k].parentNode.getAttribute("data-side")==="left";
+    var pin=pins.filter(function(p){return p.n===n;})[0].el.getBoundingClientRect();
+    var x1=(left?a.right:a.left)-R.left,y1=a.top+22-R.top,x2=pin.left+pin.width/2-R.left,y2=pin.top+pin.height/2-R.top;
+    lines.push({n:n,el:el("line",{x1:x1,y1:y1,x2:x2,y2:y2},wires)});});
+}
+
+L.load().then(function(d){var F=d[0],P=d[1],V=L.values(F,P);
+  L.frame(frame,F,P,VIEW.join(" "),{thin:true});
+  // Controller arrows here are a sketch, not recorded commands: three arrows fanned around the route's
+  // direction at the ball, to say "each controller picks its own tilt".
+  (function(){var g=frame.querySelector('[data-k="ctl"]'),defs=frame.querySelector("defs"),b=F.ball_px,R=F.route_px,k=0,best=1e9;
+    while(g.firstChild)g.removeChild(g.firstChild);
+    R.forEach(function(q,i){var d=Math.hypot(q[0]-b[0],q[1]-b[1]);if(d<best){best=d;k=i;}});
+    var q=R[Math.min(R.length-1,k+4)],th=Math.atan2(q[1]-b[1],q[0]-b[0]);
+    [["mpc",0,96],["pid",-0.42,84],["lqr",0.42,68]].forEach(function(c){
+      L.arrow(g,defs,b,[b[0]+c[2]*Math.cos(th+c[1]),b[1]+c[2]*Math.sin(th+c[1])],L.COL[c[0]],{width:4.5});});})();L.fill(root,V);
+  L.perceptionTiles(root.querySelector("[data-tiles]"),F,P,["rect","notfloor"],true);
+  buildPins();focusOn(0);drawWires();
+  window.addEventListener("resize",drawWires);window.addEventListener("load",drawWires);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawWires);
+}).catch(function(e){L.fail(root,e);});
+})();
+</script>
+</body>
+</html>
