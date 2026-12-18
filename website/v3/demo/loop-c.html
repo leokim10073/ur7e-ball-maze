@@ -65,9 +65,7 @@
 </article>
 <article class="c-note" tabindex="0" data-n="5">
 <h3><span class="c-num">5</span><a href="../index.html#tilt">Arm</a></h3>
-<p>Tilts the board.</p>
-<svg class="lp-lag" id="c-lag" role="img" aria-label="Commanded and measured board tilt, one second either side of this frame"></svg>
-<p class="c-key"><span><i class="key" style="background:var(--pid)"></i>tilt asked</span><span><i class="key dash"></i>tilt measured, ≈ 60 ms late</span></p>
+<p>Tilt → joint velocities.</p>
 <div class="c-sigs">
 <div class="c-sig"><span class="k">In</span><span class="v">tilt command</span></div>
 <div class="c-sig"><span class="k">Out</span><span class="v">joint velocities</span><span class="r">500 Hz</span></div>
@@ -140,7 +138,6 @@ function drawWires(){
 L.load().then(function(d){var F=d[0],P=d[1],V=L.values(F,P);
   L.frame(frame,F,P,VIEW.join(" "),{thin:true});L.fill(root,V);
   L.perceptionTiles(root.querySelector("[data-tiles]"),F,P,["rect","notfloor"],true);
-  L.lagChart(document.getElementById("c-lag"),F.lag,L.COL.pid,{stack:true});
   buildPins();focusOn(0);drawWires();
   window.addEventListener("resize",drawWires);window.addEventListener("load",drawWires);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawWires);
