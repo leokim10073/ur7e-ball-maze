@@ -570,3 +570,33 @@ svg.pkd{display:block;width:100%;height:auto}
 .pkd .ar{stroke:var(--ink);stroke-width:2}
 .pkd .slow{stroke-width:7;stroke:#9AA6B5}
 .pkcap .pkkey{display:inline;font:inherit;font-weight:700;color:#C8372B;margin:0}
+
+/* perception as a ladder, same pattern as Control */
+#see .lstep .pkstep{grid-template-columns:minmax(0,1fr) minmax(0,2fr);padding:18px;border-top:1px solid var(--rule)}
+#see .lstep .pkstep.noeq{grid-template-columns:minmax(0,1fr)}
+#see .lstep .pkstep.noeq>.pk2{grid-column:auto;max-width:820px}
+#see .lstep .pkstep>.pk2{grid-column:auto}
+#see .lstep .pkeqs{align-self:center}
+.pkperf{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;padding:18px;border-top:1px solid var(--rule)}
+.pkperf .pkfig{margin:0}
+.pktxt p{font-size:16.5px;line-height:1.55;margin:0 0 12px;max-width:none}
+@media(max-width:900px){#see .lstep .pkstep,.pkperf{grid-template-columns:minmax(0,1fr)}}
+
+/* perception: the original plain rows, only made collapsible */
+#see .ladder{border-bottom:1px solid var(--rule)}
+#see .lstep{margin:0}
+#see .lstep>details,#see .lstep>details[open]{background:none;border:0;border-top:1px solid var(--rule)}
+#see .lstep>details>summary{padding:20px 0;gap:14px}
+#see .lstep .dot{width:1.5em;height:1.5em;border:0;background:var(--ink);color:var(--paper);font:700 15px/1.5em var(--head)}
+#see .lstep .st b{font:800 26px/1.1 var(--head);font-stretch:85%;margin-bottom:4px}
+#see .lstep .q{font:400 17px/1.5 var(--serif)}
+#see .lstep .pkstep{grid-template-columns:minmax(0,1fr) minmax(0,2fr);padding:4px 0 30px;border-top:0}
+#see .lstep .pkstep.noeq{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+#see .lstep .pkstep.noeq>.pk2{grid-column:2;max-width:none}
+#see .lstep .pkeqs{align-self:start}
+#see .pkperf{padding:4px 0 30px;border-top:0}
+@media(max-width:900px){#see .lstep .pkstep,#see .lstep .pkstep.noeq{grid-template-columns:minmax(0,1fr)}#see .lstep .pkstep.noeq>.pk2{grid-column:auto}}
+#see .lstep .st b{margin-bottom:0}
+#see .lstep>details>summary{padding:18px 0}
+#see .lstep .pkeqs .pkhow{margin:0 0 12px}
+@media(max-width:1100px){.chapnav a{padding-left:6px;padding-right:6px;font-size:14.5px}}
