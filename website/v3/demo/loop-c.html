@@ -16,21 +16,29 @@
 
 <main class="dm"><div class="wrap">
 <h2>One frame, once around the loop</h2>
-<p class="dm-lede">Everything the system worked out from this one camera frame, drawn on it. Follow the numbers 1 to 5.</p>
+<p class="dm-lede">What each part of the system did with this one camera frame. Follow 1 to 5.</p>
 
 <div class="c-sheet" id="c-root">
 <svg class="c-wires" id="c-wires" aria-hidden="true"></svg>
 
 <div class="c-col" data-side="left">
 <article class="c-note" tabindex="0" data-n="1">
-<h3><span class="c-num">1</span>Camera</h3>
-<p>A webcam above the table, 60 frames a second. This is frame <span class="val" data-f="frame"></span> of PID run 2, <span class="val" data-f="t"></span> s in. Everything below comes out of these pixels.</p>
+<h3><span class="c-num">1</span><a href="../index.html#setup">Camera</a></h3>
+<dl class="c-io">
+<dt>Does</dt><dd>Webcam above the table films the board.</dd>
+<dt>Out</dt><dd>Image, 60 times a second (this is frame <span class="val" data-f="frame"></span>).</dd>
+</dl>
 </article>
 <article class="c-note" tabindex="0" data-n="2">
-<h3><span class="c-num">2</span>Perception</h3>
-<p><i class="key" style="background:#FF3D9A"></i>Reads the corner tags (<span data-f="nmark"></span> of four here; three are enough), fits the board's pose, then finds the ball in a top-down view of the board.</p>
+<h3><span class="c-num">2</span><a href="../index.html#see">Perception</a></h3>
+<dl class="c-io">
+<dt>In</dt><dd>The camera image.</dd>
+<dt>Does</dt><dd><i class="key" style="background:#FF3D9A"></i>Reads the corner tags to locate the board, then finds the ball on it.</dd>
+</dl>
 <div data-tiles></div>
-<p>Out: the <b>ball state</b>, 59 times a second. Position <span class="val" data-f="ball"></span>; velocity <span class="val" data-f="vel"></span>.</p>
+<dl class="c-io">
+<dt>Out</dt><dd>Ball state:<br><span class="val" data-f="ball"></span><br><span class="val" data-f="vel"></span></dd>
+</dl>
 </article>
 </div>
 
@@ -41,21 +49,33 @@
 
 <div class="c-col" data-side="right">
 <article class="c-note" tabindex="0" data-n="3">
-<h3><span class="c-num">3</span>Planner</h3>
-<p><i class="key" style="background:var(--route)"></i>The route to the goal, planned on the walls of the CAD model. The ball has 5 to 9 mm to spare on each side.</p>
+<h3><span class="c-num">3</span><a href="../index.html#plan">Planner</a></h3>
+<dl class="c-io">
+<dt>In</dt><dd>Maze walls (CAD) and ball position.</dd>
+<dt>Does</dt><dd>Finds a path to the goal, clear of the walls.</dd>
+<dt>Out</dt><dd><i class="key" style="background:var(--route)"></i>The route.</dd>
+</dl>
 </article>
 <article class="c-note" tabindex="0" data-n="4">
-<h3><span class="c-num">4</span>Controller</h3>
-<p>Each arrow is a tilt asked for at this spot: <i class="key" style="background:var(--pid)"></i>PID <span class="val" data-f="pid"></span> (this run), <i class="key" style="background:var(--lqr)"></i>LQR <span class="val" data-f="lqr"></span> and <i class="key" style="background:var(--mpc)"></i>MPC <span class="val" data-f="mpc"></span> in their own runs.</p>
+<h3><span class="c-num">4</span><a href="../index.html#steer">Controller</a></h3>
+<dl class="c-io">
+<dt>In</dt><dd>Ball state and route.</dd>
+<dt>Does</dt><dd>Picks which way to tilt, and how much.</dd>
+<dt>Out</dt><dd>Tilt command, 60 times a second:<br><span class="c-ctl"><i class="key" style="background:var(--pid)"></i>PID <span class="val" data-f="pid"></span></span> <span class="c-ctl"><i class="key" style="background:var(--lqr)"></i>LQR <span class="val" data-f="lqr"></span></span> <span class="c-ctl"><i class="key" style="background:var(--mpc)"></i>MPC <span class="val" data-f="mpc"></span></span></dd>
+</dl>
 </article>
 <article class="c-note" tabindex="0" data-n="5">
-<h3><span class="c-num">5</span>Arm</h3>
-<p>Six joints turn the board about its centre, 500 times a second. The measured tilt (dashed) follows the tilt asked for (solid) about 60 ms behind; here it is at <span class="val" data-f="meas"></span> of <span class="val" data-f="pid"></span>.</p>
+<h3><span class="c-num">5</span><a href="../index.html#tilt">Arm</a></h3>
+<dl class="c-io">
+<dt>In</dt><dd>The tilt command.</dd>
+<dt>Does</dt><dd>Six joints tilt the board about its centre.</dd>
+<dt>Out</dt><dd>The board tilts, about 60 ms late: now <span class="val" data-f="meas"></span> of the <span class="val" data-f="pid"></span> asked.</dd>
+</dl>
 <svg class="lp-lag" id="c-lag" role="img" aria-label="Commanded and measured board tilt, one second either side of this frame"></svg>
+<p class="c-key"><i class="key" style="background:var(--pid)"></i>asked <i class="key dash"></i>measured</p>
 </article>
 </div>
 </div>
-
 </div></main>
 
 <script src="loop-common.js"></script>
@@ -68,7 +88,7 @@ var NOTES={
  1:{name:"Camera",layers:[],pins:[[322,34]]},
  2:{name:"Perception",layers:["outline","markers","ball"],pins:[[330,500],[655,512]]},
  3:{name:"Planner",layers:["route"],pins:[[838,330]]},
- 4:{name:"Controller",layers:["ctl"],pins:[[566,372]]},
+ 4:{name:"Controller",layers:["ctl"],pins:[[520,352]]},
  5:{name:"Arm",layers:["cmd","meas"],pins:[[676,70]]}
 };
 var ALL=["outline","markers","ball","route","ctl"];
@@ -99,7 +119,7 @@ function buildPins(){
     b.addEventListener("mouseleave",function(){if(!locked)focusOn(0);});
     pins.push({n:n,el:b});});});
   Object.keys(notes).forEach(function(k){var n=+k,a=notes[k];
-    a.addEventListener("click",function(){lock(n);});
+    a.addEventListener("click",function(e){if(!e.target.closest("a"))lock(n);});
     a.addEventListener("keydown",function(e){if(e.target===a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();lock(n);}else if(e.key==="Escape"){locked=0;focusOn(0);}});
     a.addEventListener("mouseenter",function(){if(!locked)focusOn(n);});
     a.addEventListener("mouseleave",function(){if(!locked)focusOn(0);});
@@ -119,7 +139,7 @@ function drawWires(){
 }
 
 L.load().then(function(d){var F=d[0],P=d[1],V=L.values(F,P);
-  L.frame(frame,F,P,VIEW.join(" "));L.fill(root,V);
+  L.frame(frame,F,P,VIEW.join(" "),{arrowScale:1.6,thin:true});L.fill(root,V);
   L.perceptionTiles(root.querySelector("[data-tiles]"),F,P,["rect","notfloor"],true);
   L.lagChart(document.getElementById("c-lag"),F.lag,L.COL.pid,{stack:true});
   buildPins();focusOn(0);drawWires();

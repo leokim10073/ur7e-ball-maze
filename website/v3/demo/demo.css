@@ -104,6 +104,16 @@ main.dm h2{font-size:clamp(30px,3.4vw,46px);margin:0 0 4px}
 .c-hint button{font:700 14px var(--head);border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:4px 10px;cursor:pointer}
 @media(max-width:1000px){.c-sheet{grid-template-columns:minmax(0,1fr)}.c-mid{order:-1;position:sticky;top:0;z-index:4;background:var(--bench);padding-bottom:6px}.c-wires{display:none}.c-col{gap:10px}}
 
+.c-note h3 a{color:var(--ink);text-decoration-thickness:2px;text-decoration-color:var(--maze);text-underline-offset:4px}
+.c-note h3 a::after{content:" →";font-weight:500;color:var(--mute)}
+.c-note h3 a:hover{text-decoration-color:var(--ink)}
+.c-io{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:0;font-size:15px;line-height:1.4}
+.c-io dt{font:700 12.5px/1.75 var(--head);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.c-io dd{margin:0;color:var(--body)}
+.c-io .val{white-space:normal}
+.c-ctl{white-space:nowrap;margin-right:6px}
+.c-key{font:500 13px var(--head);color:var(--mute);margin:4px 0 0}
+.c-key .key{margin-left:6px}
 /* switcher page */
 .dm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin:18px 0 0;padding:0;list-style:none}
 .dm-cards li{margin:0}

@@ -48,14 +48,16 @@ function arrow(g,defs,a,b,color,opt){
   opt=opt||{};var id="lp-ah-"+(uid++),w=opt.width||6;
   var m=el("marker",{id:id,viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:4,markerHeight:4,orient:"auto"},defs);
   el("path",{d:"M0,0L10,5L0,10z",fill:color},m);
-  if(!opt.flat)el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#000","stroke-width":w+4,"stroke-linecap":"round",opacity:.35},g);
+  if(!opt.flat)el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#000","stroke-width":w+3,"stroke-linecap":"round",opacity:.35},g);
   var l=el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,"stroke-width":w,"stroke-linecap":"round","marker-end":"url(#"+id+")"},g);
   if(opt.dash)l.setAttribute("stroke-dasharray",opt.dash);
   return l;
 }
 
 /* The camera frame with one <g class="lp-lyr" data-k="..."> per thing drawn on it. */
-function frame(svg,f,p,viewBox){
+function frame(svg,f,p,viewBox,opt){
+  opt=opt||{};var k=opt.arrowScale||1,aw=opt.thin?{width:4.5}:{};
+  function far(a){return [a[0][0]+(a[1][0]-a[0][0])*k,a[0][1]+(a[1][1]-a[0][1])*k];}
   svg.setAttribute("viewBox",viewBox);
   el("image",{href:RAW,x:0,y:0,width:f.size[0],height:f.size[1]},svg);
   var defs=el("defs",{},svg),L={};
@@ -71,11 +73,11 @@ function frame(svg,f,p,viewBox){
   // planner
   el("polyline",{points:pts(f.route_px),fill:"none",stroke:COL.route,"stroke-width":5,"stroke-linejoin":"round"},L.route);
   // controller: the three recorded commands at this spot
-  ["pid","lqr","mpc"].forEach(function(c){var a=f.arrows_px[c];arrow(L.ctl,defs,a[0],a[1],COL[c]);});
+  ["pid","mpc","lqr"].forEach(function(c){var a=f.arrows_px[c];arrow(L.ctl,defs,a[0],far(a),COL[c],aw);});
   // arm: this run's command, and the tilt measured at the same instant
   var T=tiltToPx(f);
-  arrow(L.cmd,defs,f.ball_px,T(f.cmd_deg),COL.pid);
-  arrow(L.meas,defs,f.ball_px,T(f.state_deg),"#fff",{dash:"9 7",width:5});
+  arrow(L.cmd,defs,f.ball_px,far([f.ball_px,T(f.cmd_deg)]),COL.pid,aw);
+  arrow(L.meas,defs,f.ball_px,far([f.ball_px,T(f.state_deg)]),"#fff",{dash:"9 7",width:opt.thin?4:5});
   return L;
 }
 function show(svg,keys){svg.querySelectorAll(".lp-lyr").forEach(function(g){g.classList.toggle("on",keys.indexOf(g.getAttribute("data-k"))>=0);});}
@@ -121,9 +123,9 @@ function perceptionTiles(parent,f,p,which,brief){
     if(w==="ball"){var q=f.ball_px;
       tile(box,"<b>The ball</b> as the camera sees it, under 40 pixels across.",[q[0]-48,q[1]-48,96,96].join(" "),function(svg){
         el("image",{href:RAW,x:0,y:0,width:f.size[0],height:f.size[1]},svg);});}
-    if(w==="rect")tile(box,brief?"Top-down view of the board, from the fitted pose.":"<b>2. Board pose.</b> The corners fix where the board is, so the frame can be warped to a top-down view of the 300 mm plate.","0 0 "+R[0]+" "+R[1],function(svg){
+    if(w==="rect")tile(box,brief?"Board, seen top-down":"<b>2. Board pose.</b> The corners fix where the board is, so the frame can be warped to a top-down view of the 300 mm plate.","0 0 "+R[0]+" "+R[1],function(svg){
         el("image",{href:"assets/rect.jpg",x:0,y:0,width:R[0],height:R[1]},svg);});
-    if(w==="notfloor")tile(box,brief?"White: not the floor’s colour. Ball score "+b.score.toFixed(2)+", "+p.settings.min_score+" needed.":"<b>3. Ball.</b> White means “not the floor’s colour”; blue is walls, left out. The ball is the white disc with floor around it: score "+b.score.toFixed(2)+", "+p.settings.min_score+" needed.","0 0 "+R[0]+" "+R[1],function(svg){
+    if(w==="notfloor")tile(box,brief?"Ball stands out from the floor":"<b>3. Ball.</b> White means “not the floor’s colour”; blue is walls, left out. The ball is the white disc with floor around it: score "+b.score.toFixed(2)+", "+p.settings.min_score+" needed.","0 0 "+R[0]+" "+R[1],function(svg){
         el("image",{href:"assets/notfloor.png",x:0,y:0,width:R[0],height:R[1]},svg);ring(svg,COL.see);});
   });
   return box;
