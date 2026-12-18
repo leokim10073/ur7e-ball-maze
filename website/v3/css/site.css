@@ -942,3 +942,6 @@ footer .fnote{max-width:none;margin:0;padding:16px 0 18px;border-top:1px solid r
 .bd-n{align-items:center;text-align:center}
 .bd-n b,.bd-n span{text-align:center}
 .bd-k{justify-content:center}
+/* top bar: GitHub link with its mark */
+.toplinks a.ghlink{display:inline-flex;align-items:center;gap:7px}
+.toplinks a.ghlink svg{flex:none}
