@@ -46,3 +46,5 @@
 .c-key{font:500 13px var(--head);color:var(--mute);margin:6px 0 0;display:flex;flex-wrap:wrap;gap:3px 12px}
 @media(prefers-reduced-motion:reduce){.lp-lyr,.c-note{transition:none}}
 .c-lede{font-size:17px;color:var(--mute);margin:6px 0 16px}
+/* overview: the cut-out camera frame sits on the page, no dark box */
+#c-fig{background:none;border:0}

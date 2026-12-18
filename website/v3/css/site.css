@@ -277,7 +277,7 @@ ul{padding-left:20px;margin:0 0 14px}li{margin:5px 0}
 .bars .r.lqr .t i{background:var(--lqr)}
 .bars .r.lqr{color:var(--ink);font-weight:700}
 
-footer{background:var(--night);color:var(--navmute);font:15px var(--head);padding:28px 0 120px}
+footer{background:var(--night);color:var(--navmute);font:15px var(--head);padding:0}
 footer a{color:var(--paper)}
 .lightbox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:3vw;cursor:zoom-out}
 .lightbox.on{display:flex}.lightbox img{max-width:96vw;max-height:92vh;background:#fff}
@@ -888,3 +888,57 @@ table.meas.tools td{white-space:normal;overflow-wrap:anywhere}
 #results table.cntab th,#results table.cntab td{text-align:center}
 #results table.cntab td:first-child{text-align:left}
 #results .lvA>.rs2.one{margin-top:0}
+/* overview: why it's hard, problem then our answer */
+.hard>div{display:flex;flex-direction:column}
+.hard p.hw{margin:6px 0 0}
+.hard p.fx{margin:12px 0 0;padding-left:12px;border-left:3px solid var(--maze);color:var(--ink)}
+.hard p.fx b{font-weight:700}
+.hard a.go{margin-top:auto;padding-top:10px;font:600 14px var(--head)}
+/* cover: the arm and maze cut out of the lab photo, straight on the drafting sheet */
+.title-photo.cut img{border:0;background:none;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45))}
+/* cover: the team line runs under both columns */
+.title>.who{grid-column:1/-1;margin:0;padding-top:14px;border-top:1px solid var(--grid);font:500 15px var(--head);color:var(--navmute)}
+.title{row-gap:12px}
+/* cover: the team, one strip along the bottom edge of the navy */
+.title{padding-bottom:0}
+.title>.crew{grid-column:1/-1;max-width:none;display:flex;align-items:baseline;gap:22px;white-space:nowrap;margin:0;padding:14px 0 16px;border-top:1px solid rgba(184,196,214,.22);color:var(--onnight);font:600 16px var(--head)}
+.title>.crew b{color:var(--maze);font-weight:700}
+.title>.crew small{margin-left:auto;color:var(--navmute);font:500 14px var(--head)}
+@media(max-width:700px){.title>.crew{flex-wrap:wrap;gap:6px 16px;white-space:normal}.title>.crew small{margin-left:0;flex-basis:100%}}
+/* the project name in gold, on the cover and in the bar */
+.brand,.title h1{color:var(--maze)}
+/* overview: the two mazes on a white band, one picture per level with a photo/map switch */
+.band{position:relative;z-index:0;padding:clamp(48px,6vw,84px) 0;--bandbg:var(--paper)}
+.band.g{--bandbg:var(--bench)}
+.band::before{content:"";position:absolute;inset:0 -50vw;z-index:-1;background:var(--bandbg)}
+.band.w+.band.g::before,.band.g+.band.w::before{border-top:1px solid var(--bench2)}
+.band>h2:first-child,.band>h3:first-child{margin-top:0}
+.title:has(+.band){margin-bottom:0}
+.mazes.cards .mp-imgs{display:grid;max-width:420px;margin:0 auto}
+.mazes.cards .mp-img{grid-area:1/1;justify-self:center;align-self:start;width:100%}
+.mazes.cards .mp-img:not(.photo){width:76%}
+.mazes.cards .mazepair[data-v="photo"] .mp-img:not(.photo),.mazes.cards .mazepair[data-v="map"] .mp-img.photo{visibility:hidden}
+.mzbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;max-width:420px;margin:12px auto 0}
+.mzbar .lv{font:800 22px var(--head);color:var(--ink)}
+.mzseg{display:inline-flex;border:1.5px solid var(--ink)}
+.mzseg button{font:600 14px var(--head);padding:5px 14px;border:0;background:none;color:var(--ink);cursor:pointer}
+.mzseg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.mzseg button:focus-visible{outline:2px solid var(--maze);outline-offset:2px}
+.mzfacts{margin-left:auto;color:#5A6B82;font-size:15px}
+@media(max-width:600px){.mazes.cards .pin[style*="--sx:-88%"] b{transform:translateX(-12%);max-width:5.5em;text-align:left}}
+@media(max-width:600px){.mazes.cards .mzbar{margin-top:34px}}
+/* the back/next links live in the navy footer; the copies inside each chapter only feed it */
+body.paged main .pager{display:none}
+main>#home{padding-bottom:0}
+.fpager{display:flex;justify-content:space-between;gap:16px;padding:clamp(32px,4vw,48px) 0}
+.fpager:empty{display:none}
+.fpager a{text-decoration:none;color:var(--paper);font:800 clamp(22px,2.4vw,28px) var(--head);font-stretch:80%;max-width:48%;text-align:left}
+.fpager a span{display:block;font:500 15px var(--head);font-stretch:100%;color:var(--navmute)}
+.fpager a.next{margin-left:auto;text-align:right}
+.fpager a:hover{color:var(--maze)}
+.fpager a:focus-visible{outline:2px solid var(--maze);outline-offset:4px}
+footer .fnote{max-width:none;margin:0;padding:16px 0 18px;border-top:1px solid rgba(184,196,214,.22);font-size:14px}
+/* block diagrams (Arm control, Ball control): text centred in each box */
+.bd-n{align-items:center;text-align:center}
+.bd-n b,.bd-n span{text-align:center}
+.bd-k{justify-content:center}

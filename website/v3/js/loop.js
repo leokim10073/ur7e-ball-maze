@@ -61,7 +61,7 @@ function frame(svg,f,p,viewBox,opt){
   opt=opt||{};var k=opt.arrowScale||1,aw=opt.thin?{width:4.5}:{};
   function far(a){return [a[0][0]+(a[1][0]-a[0][0])*k,a[0][1]+(a[1][1]-a[0][1])*k];}
   svg.setAttribute("viewBox",viewBox);
-  el("image",{href:RAW,x:0,y:0,width:f.size[0],height:f.size[1]},svg);
+  el("image",{href:opt.img||RAW,x:0,y:0,width:f.size[0],height:f.size[1]},svg);
   var defs=el("defs",{},svg),L={};
   ["outline","markers","ball","route","vel","ctl","cmd","meas"].forEach(function(k){L[k]=el("g",{"class":"lp-lyr","data-k":k},svg);});
   // perception: the plate outline from the fitted pose, the detected marker corners, the ball
@@ -196,7 +196,7 @@ function drawWires(){
 }
 
 L.load().then(function(d){var F=d[0],P=d[1];
-  L.frame(frame,F,P,VIEW.join(" "),{thin:true});
+  L.frame(frame,F,P,VIEW.join(" "),{thin:true,img:"assets/frame/raw_cut.webp"});
   // Controller arrows here are a sketch, not recorded commands: three arrows fanned around the route's
   // direction at the ball, to say "each controller picks its own tilt".
   (function(){var g=frame.querySelector('[data-k="ctl"]'),defs=frame.querySelector("defs"),b=F.ball_px,R=F.route_px,k=0,best=1e9;

@@ -27,16 +27,14 @@
 <div class="title-text">
 <h1>UR-aMAZE-ing</h1>
 <p class="tagline">A robot arm that solves a ball maze by tilting it.</p>
-<p class="sub">We built the steering three ways, as PID, LQR and MPC, and ran all three on the same UR7e, with the same camera, on the same two mazes. This site shows how each one works and how they differ on the real robot.</p>
+<p class="sub">Three controllers, PID, LQR and MPC, on one real UR7e and two mazes.</p>
 <p class="cta"><a href="#run">Watch it run</a><a href="#story">See how it works</a></p>
-<p class="who">Tien-Chun (Leo) Chen, Steven Wu, Zhuoren Li, Chelsea Yan. EECS 206A, Fall 2026.</p>
 </div>
-<figure class="title-photo">
-<img src="assets/photo/arm_L1_1200.jpg" srcset="assets/photo/arm_L1_1200.jpg 1200w, assets/photo/arm_L1_2000.jpg 2000w" sizes="(max-width:900px) 92vw, 640px" width="1200" height="900" alt="The UR7e in the lab holding the printed L1 maze by its tab, the black ball resting inside, ArUco markers on the board corners">
-<figcaption>The UR7e holding the L1 maze in the lab.</figcaption>
-</figure>
+<figure class="title-photo cut"><img src="assets/photo/arm_full.webp" width="2000" height="1500" alt="The UR7e holding the printed L1 maze by its tab, the black ball inside, ArUco markers on the board corners"></figure>
+<p class="crew"><b>Team</b><span>Leo Chen</span><span>Steven Wu</span><span>Zhuoren Li</span><span>Chelsea Yan</span><small>EECS 206A, Fall 2026</small></p>
 </header>
 
+<div class="band w">
 <h2 id="run">Watch it run</h2>
 <div class="stage">
 <div>
@@ -66,8 +64,9 @@
 </div>
 </div>
 </div>
+</div>
 
-
+<div class="band g">
 <h2 class="sec" id="story">What each part of the system does</h2>
 <p class="c-lede">Follow 1-5.</p>
 
@@ -126,11 +125,12 @@
 </div>
 </div>
 <p class="c-hint"><button type="button" id="c-all" hidden>Show all again</button></p>
+</div>
 
-
+<div class="band w">
 <h3 id="setup">Two mazes, one robot</h3>
-<div class="mazes">
-<figure class="mazepair">
+<div class="mazes cards">
+<figure class="mazepair" data-v="photo">
 <div class="mp-imgs">
 <div class="mp-img" style="--ar:535/740"><img src="../img/L1_top.png" alt="L1 as the planner sees it: walls from the CAD model, start, goal and the planned route">
 <span class="pin" style="left:90%;top:67%"><i></i><b>Goal</b></span></div>
@@ -138,26 +138,30 @@
 <span class="pin" style="left:5%;top:50%;--below:36px;--sx:-88%"><i></i><b>Gripper holds this tab</b></span>
 <span class="pin" style="left:62%;top:70%"><i></i><b>Yellow felt, so the black walls and ball stand out for the camera</b></span></div>
 </div>
-<figcaption><b>L1</b>: the map and the printed board. 42 mm corridors, route 0.82 m.</figcaption>
+<div class="mzbar"><b class="lv">L1</b><span class="mzseg" role="group" aria-label="L1: photo or map"><button type="button" data-v="photo" aria-pressed="true">Photo</button><button type="button" data-v="map" aria-pressed="false">Map</button></span><span class="mzfacts">42 mm corridors, route 0.82 m</span></div>
 </figure>
-<figure class="mazepair">
+<figure class="mazepair" data-v="photo">
 <div class="mp-imgs">
 <div class="mp-img" style="--ar:535/740"><img src="../img/L2_top.png" alt="L2 as the planner sees it: walls from the CAD model, start, the goal in a pocket and the planned route"></div>
 <div class="mp-img photo" style="--ar:806/900"><img src="assets/photo/board_L2.webp" alt="The printed L2 board from above, with the goal pocket left of centre and the grip tab on the left edge">
 <span class="pin" style="left:44%;top:38%"><i></i><b>Goal, in a pocket</b></span></div>
 </div>
-<figcaption><b>L2</b>: the map and the printed board. 35 mm corridors, route 1.14 m.</figcaption>
+<div class="mzbar"><b class="lv">L2</b><span class="mzseg" role="group" aria-label="L2: photo or map"><button type="button" data-v="photo" aria-pressed="true">Photo</button><button type="button" data-v="map" aria-pressed="false">Map</button></span><span class="mzfacts">35 mm corridors, route 1.14 m</span></div>
 </figure>
 </div>
 <p style="margin-top:18px;max-width:none">Both are 300 × 300 mm plates with a 50 × 60 mm tab for the gripper and four 36 mm ArUco markers. The printed floor has seams and little steps that the map does not; see <a href="#learned">What we learned</a>.</p>
-
-<h3>Why it's hard</h3>
-<div class="hard">
-<div><b class="big">5-9 mm</b><p>The room the 25 mm ball has on each side of a corridor.</p></div>
-<div><b class="big">12 mm</b><p>How far a ball at 0.2 m/s rolls before the robot can react to what the camera saw.</p></div>
-<div><b class="big">6 joints</b><p>All of them move to tilt a board held by one edge about its own centre.</p></div>
 </div>
 
+<div class="band g">
+<h3>Why it's hard</h3>
+<div class="hard">
+<div><b class="big">60 ms</b><p class="hw">From a camera frame to the board starting to move. At 0.2 m/s the ball rolls 12 mm in that time.</p><p class="fx"><b>Our answer:</b> LQR and MPC act on where the ball will be 60 ms later.</p><a class="go" href="#delay">60 ms of delay ›</a></div>
+<div><b class="big">1-2.5°</b><p class="hw">The tilt the ball needs just to start rolling on the printed floor. The controllers may use 4.6° at most.</p><p class="fx"><b>Our answer:</b> every controller adds tilt only while the ball is stuck.</p><a class="go" href="#sim2real">Sim to real ›</a></div>
+<div><b class="big">7.5 Hz</b><p class="hw">The board resonates past the gripper and visibly shakes, about 1 mm at the markers.</p><p class="fx"><b>Our answer:</b> two notch filters cut the shake by about half.</p><a class="go" href="#shake">Board shake ›</a></div>
+</div>
+</div>
+
+<div class="band w">
 <h3>Chapters</h3>
 <ol class="chapters">
 <li><a href="#see"><b>Perception</b><span>From camera pixels to ball position and speed.</span></a></li>
@@ -168,6 +172,8 @@
 <li><a href="#results"><b>Results</b><span>Every run, every controller, both mazes.</span></a></li>
 <li><a href="#learned"><b>What we learned</b><span>What broke and how we fixed it.</span></a></li>
 </ol>
+</div>
+
 <div class="pager"><a class="next" href="#see"><span>Next</span>Perception</a></div>
 </div></section>
 
@@ -694,7 +700,7 @@
 
 <h3>Team</h3>
 <div class="team">
-<div><b>Tien-Chun (Leo) Chen</b><span class="todo">Role and contributions</span></div>
+<div><b>Leo Chen</b><span class="todo">Role and contributions</span></div>
 <div><b>Steven Wu</b><span class="todo">Role and contributions</span></div>
 <div><b>Zhuoren Li</b><span class="todo">Role and contributions</span></div>
 <div><b>Chelsea Yan</b><span>Arm control</span></div>
@@ -715,7 +721,7 @@
 </main>
 
 <div class="lightbox" id="lb" role="dialog" aria-label="Enlarged figure"><img alt=""></div>
-<footer><div class="wrap">UR-aMAZE-ing, EECS 206A, Fall 2026. <a href="https://github.com/leokim10073/ur7e-ball-maze">Source code</a></div></footer>
+<footer><div class="wrap"><nav class="fpager" aria-label="Previous and next chapter"></nav><p class="fnote">UR-aMAZE-ing, EECS 206A, Fall 2026.</p></div></footer>
 
 
 

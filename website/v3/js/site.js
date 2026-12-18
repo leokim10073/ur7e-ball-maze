@@ -80,3 +80,20 @@ function path(xs,ys,sx,sy){return xs.map(function(x,i){return (i?"L":"M")+sx(x).
 
 /* ---------- fit each display equation to its line instead of scrolling ---------- */
 (function(){function fit(){document.querySelectorAll(".disp").forEach(function(d){var m=d.querySelector("math"),n=d.querySelector(".no");if(!m)return;m.style.fontSize="";var narrow=window.innerWidth<=600,avail=d.clientWidth-(n&&!narrow?n.offsetWidth+18:0),need=m.scrollWidth;if(need>avail&&avail>0){m.style.fontSize=(1.14*Math.max(avail/need,0.4)).toFixed(3)+"em";}});}window.addEventListener("load",fit);window.addEventListener("resize",fit);if(document.readyState!=="loading")fit();})();
+
+// overview: switch a maze card between its photo and its map
+document.addEventListener('click', e => {
+  const b = e.target.closest('.mzseg button'); if (!b) return;
+  const fig = b.closest('.mazepair'); fig.dataset.v = b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+
+// the current chapter's back/next links, shown in the navy footer
+(function(){
+  var slot = document.querySelector('footer .fpager'); if (!slot) return;
+  function sync(){
+    var s = document.querySelector('main>section.cur'), p = s && s.querySelector('.pager');
+    slot.innerHTML = p ? p.innerHTML : '';
+  }
+  document.addEventListener('pagechange', sync); sync();
+})();
