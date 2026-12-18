@@ -945,3 +945,12 @@ footer .fnote{max-width:none;margin:0;padding:16px 0 18px;border-top:1px solid r
 /* top bar: GitHub link with its mark */
 .toplinks a.ghlink{display:inline-flex;align-items:center;gap:7px}
 .toplinks a.ghlink svg{flex:none}
+/* lessons: a table and a "next time" note inside each lesson */
+#learned .lstep details>.scroll{margin:18px 22px 6px}
+#learned table.lsn{width:100%}
+#learned table.lsn td:nth-child(2){white-space:nowrap}
+#learned p.lsn-next{max-width:none;margin:12px 22px 22px;padding-left:12px;border-left:3px solid var(--maze)}
+#learned p.lsn-next b{display:block;font:700 15px var(--head);color:var(--ink)}
+#learned table.broke td:last-child{white-space:nowrap}
+@media(max-width:600px){#learned .lstep details>.scroll{margin:14px 12px 6px}#learned p.lsn-next{margin:12px 12px 18px}#learned table.lsn td:nth-child(2){white-space:normal}}
+@media(max-width:600px){#learned table.lsn{min-width:0;table-layout:auto}#learned table.lsn th,#learned table.lsn td{white-space:normal;padding-left:6px;padding-right:6px}#learned table.lsn td:first-child{width:52%}}
