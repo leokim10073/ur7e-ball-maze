@@ -1,5 +1,4 @@
-:root{--navh:56px}
-@media(min-width:761px){:root{--navh:62px}}
+:root{--navh:62px}
 /* UR7e ball maze, v3. Colours are taken from the real scene: the grey lab bench, the black and white of the
    ArUco tags, the yellow print of the maze, and the cyan route / yellow trail of the annotated videos. */
 :root{
@@ -183,7 +182,7 @@ ul{padding-left:20px;margin:0 0 14px}li{margin:5px 0}
 .chapters b{display:block;font:800 22px var(--head);font-stretch:85%;color:var(--ink)}
 .chapters span{font-size:16px;line-height:1.45}
 .hard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin:16px 0}
-.hard b.big{display:block;font:800 clamp(40px,5vw,64px)/1 var(--head);font-stretch:110%;color:var(--ink);border-top:6px solid var(--maze);padding-top:10px}
+.hard b.big{display:block;font:800 clamp(24px,2.4vw,32px)/1.1 var(--head);font-stretch:105%;color:var(--ink);border-top:6px solid var(--maze);padding-top:10px}
 .hard p{font-size:16px}
 
 /* controller write-ups */
@@ -967,6 +966,11 @@ body.has-navarm .chapnav a[aria-current=page]{border-bottom-color:transparent}
 .na-cap{fill:#4FA3E0}
 .na-hand{fill:#2B3B55;stroke:rgba(215,225,238,.5);stroke-width:.6}
 .na-finger{fill:#2B3B55;stroke:#D9E0E8;stroke-width:.8}
-@media(max-width:760px){.navarm{display:none}body.has-navarm .chapnav a[aria-current=page]{border-bottom-color:var(--maze)}}
-/* desktop: a taller top bar; labels on top, the arm's workspace below them */
-@media(min-width:761px){.top .in{align-items:flex-start}.top .brand,.top .toplinks{padding-top:16px}}
+/* phones: the same arm at 0.8 size */
+/* labels on top, the arm's workspace below them (all widths) */
+.top .in{align-items:flex-start}.top .brand,.top .toplinks{padding-top:16px}
+@media(max-width:760px){.chapnav{padding-left:30px}}
+/* a numbered formula block holding several equations: one per line, number to the right */
+.disp .mrows{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.disp .mrows math{font-size:1.12em;color:var(--ink);margin:0}
+@media(max-width:600px){.disp .mrows{flex:0 0 100%}}
