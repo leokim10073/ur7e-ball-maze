@@ -5,8 +5,9 @@ CAD route in `website/data.js` (`levels.L2.route`), left of travel positive, on 
 
 ## Window: route progress s = 0.82 to 1.07 m (of 1.13)
 
-The ball comes along y = -42 mm, turns up at x = 70 mm, runs up to (72, -2) mm, then turns onto the
-diagonal toward the goal pocket (the spec's candidate turn at (82, -12) mm is at s = 0.935). This is where
+In the overhead image: the ball comes down the channel right of the centre wall, rounds the wall's lower
+end, and turns onto the diagonal toward the goal pocket. In board coordinates it passes (20, -42),
+(70, -41), (72, -2) and (36, 34) mm; the spec's candidate turn at (82, -12) mm is at s = 0.935. This is where
 the robot runs differ most: MPC runs leave the route by 22 to 38 mm, LQR by 20 to 37, PID by 13 to 23.
 The MuJoCo runs of the same code stay within 2 to 7 mm here.
 
