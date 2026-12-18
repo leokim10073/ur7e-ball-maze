@@ -770,3 +770,5 @@ table.meas.tools td{white-space:normal;overflow-wrap:anywhere}
 #together .tgtxt p.tgres{margin-top:12px;padding:0;background:none;border:0;text-align:justify}
 #together .tgtxt p.tgres b{display:inline;font:inherit;font-weight:700;letter-spacing:0;text-transform:none;color:#1E8E4A;margin:0}
 #together .tgtxt p.tgres .pkkey{color:var(--ink);font-weight:700}
+.rosg2 .nt{font-size:19px}.rosg2 .ns{font-size:15px}.rosg2 .tp{font-size:15px}
+.rosg2{max-width:none}.rosg2 .nt{font-size:20px}.rosg2 .ns{font-size:15.5px}.rosg2 .tp{font-size:14.5px}
