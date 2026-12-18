@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UR7e Ball Maze</title>
-<meta name="description" content="A UR7e tilts a 3D-printed maze to roll a ball to the goal, steered by PID, LQR or MPC from one overhead webcam. EECS C206A, Fall 2026.">
+<title>UR-aMAZE-ing</title>
+<meta name="description" content="UR-aMAZE-ing: a UR7e tilts a 3D-printed maze to roll a ball to the goal, steered by PID, LQR or MPC from one overhead webcam. EECS C206A, Fall 2026.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="top"><div class="in">
-<a class="brand" href="#home">UR7e ball maze</a>
+<a class="brand" href="#home">UR-aMAZE-ing</a>
 <nav class="chapnav" aria-label="Chapters">
 <a href="#home">Start</a><a href="#setup">Setup</a><a href="#see">See</a><a href="#plan">Plan</a><a href="#tilt">Tilt</a><a href="#steer">Steer</a><a href="#together">Together</a><a href="#results">Results</a><a href="#learned">Lessons</a>
 </nav>
@@ -24,70 +24,30 @@
 <section id="home"><div class="wrap">
 <header class="title">
 <div class="title-text">
-<h1>A robot arm that plays the ball maze</h1>
-<p class="sub">A UR7e holds a 3D-printed maze by one edge and tilts it a few degrees at a time until a 25 mm ball drops into the goal. One webcam watches the ball, the route comes from the CAD file, and PID, LQR or MPC does the steering.</p>
+<h1>UR-aMAZE-ing</h1>
+<p class="tagline">A robot arm that solves a ball maze by tilting it.</p>
+<p class="sub">A webcam watches the ball. A controller decides the tilt. The arm moves the board a few degrees at a time until the ball drops into the goal.</p>
+<p class="cta"><a href="#run">Watch it run</a><a href="#story">See how it works</a></p>
 <p class="who">Tien-Chun (Leo) Chen, Steven Wu, Zhuoren Li, Chelsea Yan. EECS C206A, Fall 2026.</p>
 </div>
 <figure class="title-photo">
 <img src="assets/photo/arm_L1_1200.jpg" srcset="assets/photo/arm_L1_1200.jpg 1200w, assets/photo/arm_L1_2000.jpg 2000w" sizes="(max-width:900px) 92vw, 640px" width="1200" height="900" alt="The UR7e in the lab holding the printed L1 maze by its tab, the black ball resting inside, ArUco markers on the board corners">
-<figcaption>The UR7e holding the L1 maze in the lab, 7 December.</figcaption>
+<figcaption>The UR7e holding the L1 maze in the lab.</figcaption>
 </figure>
 </header>
-<p class="story-lead">Below, one real camera frame from 9 December goes once around the loop.</p>
 
-<div class="story" id="story">
-<figure class="story-fig">
-<div class="frame">
-<img src="assets/frame/raw.jpg" width="1280" height="720" alt="Overhead webcam frame: the yellow L2 maze held by the arm, four ArUco markers at its corners, the black ball near the lower end of the centre wall">
-<svg id="fs-svg" viewBox="0 0 1280 720" aria-hidden="true"></svg>
-</div>
-<div class="lagbox" id="fs-lag"><svg id="fs-lag-svg" viewBox="0 0 640 150" role="img" aria-label="Commanded and measured board tilt, one second either side of this frame"></svg></div>
-<figcaption id="fs-cap">Frame <span class="val" data-f="bag_image_index"></span> of PID run 2 on maze L2, <span class="val" data-f="t"></span> s into the run. Camera image as recorded (trimmed to the board on wide screens); the marks drawn on it come from the same recording.</figcaption>
-</figure>
-<div class="steps">
-<div class="step" data-step="camera">
-<h3>The camera sees a frame</h3>
-<p>A Logitech C922 above the table sends 60 frames a second at 1280 by 720. In this one the ball is passing under the lower end of the centre wall, about to turn onto the diagonal toward the goal.</p>
-<p>Nothing is drawn on the image yet. Everything the robot knows about the ball has to come out of these pixels.</p>
-</div>
-<div class="step" data-step="perception">
-<h3>Perception finds the board and the ball</h3>
-<p>The four ArUco markers (yellow rings) give the board's pose in the camera frame. With it, the ball (white ring) is measured in the board's own coordinates, so tilting the board does not move the answer.</p>
-<p>Here the ball is at <span class="val" data-f="ball_mm"></span> and rolling at <span class="val" data-f="speed"></span>. A Kalman filter smooths the position and estimates the speed.</p>
-<p><a href="#see">How perception works</a></p>
-</div>
-<div class="step" data-step="planner">
-<h3>The planner already has a route</h3>
-<p>The cyan line is the route: A* on the walls from the CAD file, pushed toward the middle of each corridor and cut into straight pieces. The ball has about 5 to 9 mm to spare on each side.</p>
-<p><a href="#plan">How the route is planned</a></p>
-</div>
-<div class="step" data-step="controller">
-<h3>The controller picks a tilt</h3>
-<p><i class="ctlkey" style="background:var(--pid)"></i>PID asks for <span class="val" data-f="cmd_pid"></span> of tilt here, in the direction of the blue arrow. Arrows show which way the ball is pushed; 1° is drawn as 15 mm on the board.</p>
-<p>LQR and MPC passed the same point of the route in their own runs that afternoon. Their commands at that point, drawn from this ball for comparison: <i class="ctlkey" style="background:var(--lqr)"></i>LQR <span class="val" data-f="cmd_lqr"></span> and <i class="ctlkey" style="background:var(--mpc)"></i>MPC <span class="val" data-f="cmd_mpc"></span>. PID and MPC push almost the same way; LQR asks for half as much.</p>
-<p><a href="#corner" id="fs-to-corner">Follow all three through this corner</a></p>
-</div>
-<div class="step" data-step="tilt">
-<h3>The arm tilts the board</h3>
-<p>tilt_control turns the command into six joint velocities, 500 times a second, so the board turns about its own centre. The chart under the frame covers one second either side of this moment: commanded tilt (solid) and the tilt the arm measured (dashed), along both board axes.</p>
-<p>The measured tilt follows the command a little later. From camera frame to board motion takes about 60 ms, and then the next frame arrives.</p>
-<p><a href="#tilt">How the arm tilts the board</a></p>
-</div>
-</div>
-</div>
-
-<h2 style="margin-top:72px">A whole run, replayed</h2>
+<h2 id="run">Watch it run</h2>
 <div class="stage">
 <div>
 <div class="view3d" id="view3d" aria-label="3D replay of a real robot run: the UR7e holds the maze board by its tab and tilts it while the ball rolls to the goal">
 <canvas id="c3d"></canvas>
-<span class="badge">Robot run, 9 Dec 2026</span>
+<span class="badge">Real robot run</span>
 <div class="inset"><svg id="svg" viewBox="-158 -214 316 428" role="img" aria-label="Top view of the board"></svg><span>top view</span></div>
 <p class="hint" id="hint">Drag to turn the view</p>
 </div>
 </div>
 <div>
-<p>Ball position from the overhead camera and board tilt measured by the arm, played back in real time. The arm pose is solved for that tilt with the UR7e kinematics from <code>tilt_control.yaml</code>.</p>
+<p>A real run, played back: the ball as the camera saw it, the board as the arm tilted it.</p>
 <div class="panel">
 <div class="seg" role="group" aria-label="Maze"><button id="m-L1" aria-pressed="true">L1</button><button id="m-L2" aria-pressed="false">L2</button></div>
 <div class="seg" role="group" aria-label="Controller"><button id="c-pid" aria-pressed="false">PID</button><button id="c-lqr" aria-pressed="false">LQR</button><button id="c-mpc" aria-pressed="true">MPC</button></div>
@@ -100,31 +60,70 @@
 <div><b id="r-ty">0.00°</b><span>tilt y</span></div>
 <div><b id="r-g">7.50 s</b><span>this run</span></div><div><b id="r-w">7.4 s</b><span>mean of 3</span></div>
 </div>
-<div class="nums" style="margin-top:22px">
-<div><b>18 / 18</b><span>final robot runs reach the goal</span></div>
-<div><b>300 / 300</b><span>MuJoCo runs reach the goal (30 Nov controllers)</span></div>
-<div><b>≈60 ms</b><span>camera frame to board motion</span></div>
+<div class="nums nums2" style="margin-top:22px">
+<div><b>18 / 18</b><span>robot runs reach the goal</span></div>
+<div><b>300 / 300</b><span>simulated runs reach the goal</span></div>
 </div>
 </div>
 </div>
 
-<h3>Why this is harder than it looks</h3>
+
+<h2 class="sec">One frame, once around the loop</h2>
+<div class="story" id="story">
+<figure class="story-fig">
+<div class="frame">
+<img src="assets/frame/raw.jpg" width="1280" height="720" alt="Overhead webcam frame: the yellow L2 maze held by the arm, four ArUco markers at its corners, the black ball near the lower end of the centre wall">
+<svg id="fs-svg" viewBox="0 0 1280 720" aria-hidden="true"></svg>
+</div>
+<div class="lagbox" id="fs-lag"><svg id="fs-lag-svg" viewBox="0 0 640 150" role="img" aria-label="Commanded and measured board tilt, one second either side of this frame"></svg></div>
+<figcaption id="fs-cap">Frame <span class="val" data-f="bag_image_index"></span> of PID run 2 on maze L2, <span class="val" data-f="t"></span> s into the run. Camera image as recorded, trimmed to the board on wide screens.</figcaption>
+</figure>
+<div class="steps">
+<div class="step" data-step="camera">
+<h3>The camera sees a frame</h3>
+<p>A webcam above the table sends 60 frames a second. Everything the robot knows about the ball comes out of these pixels.</p>
+</div>
+<div class="step" data-step="perception">
+<h3>Perception finds the board and the ball</h3>
+<p>The corner markers (yellow rings) locate the board. The ball (white ring) is at <span class="val" data-f="ball_mm"></span>, rolling at <span class="val" data-f="speed"></span>.</p>
+<p><a href="#see">How perception works</a></p>
+</div>
+<div class="step" data-step="planner">
+<h3>The planner already has a route</h3>
+<p>The cyan line is the route, planned on the walls of the CAD model. The ball has only 5 to 9 mm to spare on each side.</p>
+<p><a href="#plan">How the route is planned</a></p>
+</div>
+<div class="step" data-step="controller">
+<h3>The controller picks a tilt</h3>
+<p><i class="ctlkey" style="background:var(--pid)"></i>PID asks for <span class="val" data-f="cmd_pid"></span> of tilt, along the blue arrow. At the same point in their own runs, <i class="ctlkey" style="background:var(--lqr)"></i>LQR asked for <span class="val" data-f="cmd_lqr"></span> and <i class="ctlkey" style="background:var(--mpc)"></i>MPC for <span class="val" data-f="cmd_mpc"></span>.</p>
+<p><a href="#corner" id="fs-to-corner">Follow all three through this corner</a></p>
+</div>
+<div class="step" data-step="tilt">
+<h3>The arm tilts the board</h3>
+<p>Six joints move together, 500 times a second, to turn the board about its centre. The chart shows the tilt asked for (solid) and the tilt measured (dashed), about 60 ms behind.</p>
+<p><a href="#tilt">How the arm tilts the board</a></p>
+</div>
+</div>
+</div>
+
+
+<h3>Why it's hard</h3>
 <div class="hard">
-<div><b class="big">5 to 9 mm</b><p>All the room the ball has on each side. Corridors are 42 mm on L1 and 35 mm on L2, and the ball is 25 mm across.</p></div>
-<div><b class="big">12 mm</b><p>How far a ball at 0.2 m/s rolls during the 60 ms between the camera seeing it and the board starting to move. Half the clearance is gone before the robot reacts.</p></div>
-<div><b class="big">0.33 m</b><p>From the robot's flange to the middle of the board. The gripper holds a tab on one edge, so tilting the board about its own centre takes all six joints.</p></div>
+<div><b class="big">5 to 9 mm</b><p>The room the 25 mm ball has on each side of a corridor.</p></div>
+<div><b class="big">12 mm</b><p>How far a ball at 0.2 m/s rolls before the robot can react to what the camera saw.</p></div>
+<div><b class="big">6 joints</b><p>All of them move to tilt a board held by one edge about its own centre.</p></div>
 </div>
 
 <h3>Chapters</h3>
 <ol class="chapters">
-<li><a href="#setup"><b>The setup</b><span>Arm, camera, two printed mazes and the MuJoCo twin that runs the same code.</span></a></li>
-<li><a href="#see"><b>Seeing the ball</b><span>From a 1280 by 720 frame to ball position and speed, and how to drop the ArUco tags.</span></a></li>
-<li><a href="#plan"><b>Planning a route</b><span>A* on the CAD map, pushed away from walls and cut into straight segments.</span></a></li>
-<li><a href="#tilt"><b>Tilting the board</b><span>Turning "tilt 2° toward +x" into six joint velocities at 500 Hz.</span></a></li>
-<li><a href="#steer"><b>Steering the ball</b><span>PID, LQR and MPC in plain words, and the same corner driven by all three.</span></a></li>
-<li><a href="#together"><b>Putting it together</b><span>Timing, sim to real, and where the board shake comes from.</span></a></li>
-<li><a href="#results"><b>Results</b><span>300 simulated runs, 18 robot runs and a video of every controller on both mazes.</span></a></li>
-<li><a href="#learned"><b>What we learned</b><span>Five things that broke, our answers to the course staff, and the team.</span></a></li>
+<li><a href="#setup"><b>The setup</b><span>Arm, camera, two printed mazes, one simulator.</span></a></li>
+<li><a href="#see"><b>Seeing the ball</b><span>From camera pixels to ball position and speed.</span></a></li>
+<li><a href="#plan"><b>Planning a route</b><span>A path through the maze that keeps off the walls.</span></a></li>
+<li><a href="#tilt"><b>Tilting the board</b><span>From "tilt 2°" to six joint speeds.</span></a></li>
+<li><a href="#steer"><b>Steering the ball</b><span>PID, LQR and MPC on the same corner.</span></a></li>
+<li><a href="#together"><b>Putting it together</b><span>Timing, sim to real, board shake.</span></a></li>
+<li><a href="#results"><b>Results</b><span>Every run, every controller, both mazes.</span></a></li>
+<li><a href="#learned"><b>What we learned</b><span>What broke and how we fixed it.</span></a></li>
 </ol>
 <div class="pager"><a class="next" href="#setup"><span>Next</span>The setup</a></div>
 </div></section>
@@ -197,7 +196,7 @@
 <div>
 <p>So a tag-less version needs one extra measurement, done once: where the camera sits relative to the robot base (a hand-eye calibration). After that the board pose in the camera frame is</p>
 <p style="font:600 16px var(--head);background:var(--paper);padding:10px 14px;border:1px solid var(--ink)">T_cam→board = T_cam→base · FK(q) · T_flange→board</p>
-<p>and every other step of perception stays as it is. We checked how well this would have worked on the recordings from 9 December, comparing the tilt the camera measured from the tags with the tilt from the joint encoders:</p>
+<p>and every other step of perception stays as it is. We checked how well this would have worked on our robot recordings, comparing the tilt the camera measured from the tags with the tilt from the joint encoders:</p>
 <ul>
 <li>Below 3 Hz, where the steering happens, the two agree with R² of 0.984 to 0.999.</li>
 <li>The median gap between them over the final runs is 0.24°.</li>
@@ -244,7 +243,7 @@
 <p>Consecutive corridors overlap, so a ball inside one is always inside the next at the hand-over. MPC uses (8) directly as a soft constraint; PID and LQR follow the route points, resampled every 5 mm. The planner replans from the ball’s current position when the ball has been more than 3 mm outside every corridor for 3 consecutive frames (about 50 ms), and waits at least 0.4 s after a plan before it counts again, so one bump against a wall does not start a burst of replans.</p>
 </div></details>
 <div class="limits"><h4>A bug we found afterwards</h4>
-<p>When we went back over the robot logs, we found that since 19 November the corridor boxes in the 40 mm channels had been 0 mm wide. MPC's "stay inside the corridor" constraint therefore acted as a pull toward the center line, and nothing more. The path itself was fine, so every run still reached the goal, but the robot runs never tested MPC's main selling point. The steering chapter comes back to this.</p></div>
+<p>When we went back over the robot logs, we found that for weeks the corridor boxes in the 40 mm channels had been 0 mm wide. MPC's "stay inside the corridor" constraint therefore acted as a pull toward the center line, and nothing more. The path itself was fine, so every run still reached the goal, but the robot runs never tested MPC's main selling point. The steering chapter comes back to this.</p></div>
 <div class="pager"><a class="prev" href="#see"><span>Back</span>Seeing the ball</a><a class="next" href="#tilt"><span>Next</span>Tilting the board</a></div>
 </div></section>
 
@@ -338,7 +337,7 @@
 <p>The slider moves all three to the same point of the route, so you compare positions on the maze rather than moments in time. The plots underneath are from the same three runs. Play moves along the route at half the runs' typical speed.</p>
 <div class="corner" id="corner-box">
 <div class="corner-bar">
-<div class="seg" role="group" aria-label="Source"><button data-src="robot" aria-pressed="true">Robot, 9 Dec</button><button data-src="sim" aria-pressed="false">MuJoCo</button></div>
+<div class="seg" role="group" aria-label="Source"><button data-src="robot" aria-pressed="true">Robot</button><button data-src="sim" aria-pressed="false">MuJoCo</button></div>
 <button class="play" id="cn-play">Play</button>
 <span class="src" id="cn-src"></span>
 </div>
@@ -362,7 +361,7 @@
 <div><h4>Paid for it with</h4><ul><li>The noisiest command: about twice the 6-12 Hz content of LQR or MPC</li><li>The most tuning: 10 changes tried and dropped</li></ul></div>
 </div>
 </div>
-<figure style="margin:0"><img class="zoom" src="../img/controller_pid.png" alt="PID block diagram: reference, split the error along and across the path, two loops with integrators, limits, arm and ball"><figcaption>The PID as it ran on 9 December. Click to enlarge.</figcaption></figure>
+<figure style="margin:0"><img class="zoom" src="../img/controller_pid.png" alt="PID block diagram: reference, split the error along and across the path, two loops with integrators, limits, arm and ball"><figcaption>The PID as it ran on the robot. Click to enlarge.</figcaption></figure>
 </div>
 </div>
 
@@ -401,7 +400,7 @@
 </div>
 
 <h3 id="which">So which one is best?</h3>
-<p>On this robot, none of them by a clear margin, and the reasons are more interesting than the ranking. Before the analysis we wrote down seven things MPC should do better than the other two, then checked each against the 20 recorded runs of 9 December:</p>
+<p>On this robot, none of them by a clear margin, and the reasons are more interesting than the ranking. Before the analysis we wrote down seven things MPC should do better than the other two, then checked each against the 20 recorded robot runs:</p>
 <div class="scroll"><table class="verdict">
 <thead><tr><th>Claim</th><th>What MPC should do better</th><th>On the robot</th><th>Why</th></tr></thead>
 <tbody>
@@ -422,7 +421,7 @@
 <p>The result does not depend on the ball’s mass or radius. At the 4.6° tilt limit sin θ and θ differ by 0.1 %, so the model is linearized, and at these angles the two axes decouple. Adding a viscous rolling loss <math><mrow><mi>c</mi></mrow></math>, and the arm as a first-order lag <math><mrow><mi>τ</mi></mrow></math> behind the command with a dead time <math><mrow><mi>d</mi></mrow></math>, gives one model per axis:</p>
 <div class="disp"><math display="block"><mrow><mover accent="true"><mi>p</mi><mo class="acc">˙</mo></mover><mo>=</mo><mi>v</mi><mo>,</mo><mspace width="1.5em"/><mover accent="true"><mi>v</mi><mo class="acc">˙</mo></mover><mo>=</mo><mfrac><mn>5</mn><mn>7</mn></mfrac><mi>g</mi><mi>θ</mi><mo>−</mo><mi>c</mi><mi>v</mi><mo>,</mo><mspace width="1.5em"/><mover accent="true"><mi>θ</mi><mo class="acc">˙</mo></mover><mo>=</mo><mfrac><mrow><mi>u</mi><mrow><mo>(</mo><mrow><mi>t</mi><mo>−</mo><mi>d</mi></mrow><mo>)</mo></mrow><mo>−</mo><mi>θ</mi></mrow><mi>τ</mi></mfrac></mrow></math><span class="no">(22)</span></div>
 <div class="disp"><math display="block"><mrow><mi>x</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi>p</mi></mtd></mtr><mtr><mtd><mi>v</mi></mtd></mtr><mtr><mtd><mi>θ</mi></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><mi>A</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mi>c</mi></mrow></mtd><mtd><mrow><mfrac><mn>5</mn><mn>7</mn></mfrac><mi>g</mi></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mfrac><mn>1</mn><mi>τ</mi></mfrac></mrow></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><mi>B</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mfrac><mn>1</mn><mi>τ</mi></mfrac></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math><span class="no">(23)</span></div>
-<p><math><mrow><mi>τ</mi><mo>=</mo><mn>10</mn></mrow></math> ms and <math><mrow><mi>d</mi><mo>=</mo><mn>60</mn></mrow></math> ms (camera 37 ms, command hold 15 ms, control period 8 ms) were measured on the robot on 6 December; the controllers use <math><mrow><mi>c</mi><mo>=</mo><mn>0.3</mn></mrow></math> s⁻¹. LQR and MPC discretize (23) with a zero-order hold at <math><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mn>60</mn></mfrac></mrow></math> s, <math><mrow><msub><mi>A</mi><mi>d</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>A</mi><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mrow></msup></mrow></math>.</p>
+<p><math><mrow><mi>τ</mi><mo>=</mo><mn>10</mn></mrow></math> ms and <math><mrow><mi>d</mi><mo>=</mo><mn>60</mn></mrow></math> ms (camera 37 ms, command hold 15 ms, control period 8 ms) were measured on the robot; the controllers use <math><mrow><mi>c</mi><mo>=</mo><mn>0.3</mn></mrow></math> s⁻¹. LQR and MPC discretize (23) with a zero-order hold at <math><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mn>60</mn></mfrac></mrow></math> s, <math><mrow><msub><mi>A</mi><mi>d</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>A</mi><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mrow></msup></mrow></math>.</p>
 <h4>PID: along and across the path</h4>
 <p>With <math><mi mathvariant="bold">t</mi></math> and <math><mi mathvariant="bold">n</mi></math> the unit vectors along and across the route at the ball's progress, the command is split as</p>
 <div class="disp"><math display="block"><mrow><mi>u</mi><mo>=</mo><msub><mi>u</mi><mo>∥</mo></msub><mi mathvariant="bold">t</mi><mo>+</mo><msub><mi>u</mi><mo>⊥</mo></msub><mi mathvariant="bold">n</mi></mrow></math><span class="no">(24)</span></div>
@@ -453,7 +452,7 @@
 <svg class="rosg" viewBox="0 0 1310 340" role="img" aria-label="ROS 2 nodes and topics of the system"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ah"/></marker></defs><g><rect x="10" y="140" width="130" height="60" rx="8" class="nb"/><text x="75.0" y="166" class="nt">usb_cam</text><text x="75.0" y="185" class="ns">C922, 60 fps</text></g><g><rect x="300" y="140" width="130" height="60" rx="8" class="nb"/><text x="365.0" y="166" class="nt">perception</text><text x="365.0" y="185" class="ns">board pose, ball</text></g><g><rect x="590" y="140" width="130" height="60" rx="8" class="nb"/><text x="655.0" y="166" class="nt">planner</text><text x="655.0" y="185" class="ns">A*, corridors</text></g><g><rect x="880" y="140" width="130" height="60" rx="8" class="nb"/><text x="945.0" y="166" class="nt">pid | lqr | mpc</text><text x="945.0" y="185" class="ns">ball controller</text></g><g><rect x="1170" y="140" width="130" height="60" rx="8" class="nb"/><text x="1235.0" y="166" class="nt">tilt_control</text><text x="1235.0" y="185" class="ns">500 Hz</text></g><g><rect x="445.0" y="15" width="130" height="60" rx="8" class="nb"/><text x="510.0" y="41" class="nt">cad_map</text><text x="510.0" y="60" class="ns">walls from CAD</text></g><g><rect x="1170" y="265" width="130" height="60" rx="8" class="nb"/><text x="1235.0" y="291" class="nt">UR7e</text><text x="1235.0" y="310" class="ns">ros2_control</text></g><path d="M140,170H298" class="ar" marker-end="url(#ah)"/><text x="220.0" y="146" class="tp" text-anchor="middle">/camera/image_raw</text><text x="220.0" y="161" class="tp" text-anchor="middle">/camera/camera_info</text><path d="M430,170H588" class="ar" marker-end="url(#ah)"/><text x="510.0" y="161" class="tp" text-anchor="middle">/ball/state</text><path d="M720,170H878" class="ar" marker-end="url(#ah)"/><text x="800.0" y="146" class="tp" text-anchor="middle">/maze/path (PID, LQR)</text><text x="800.0" y="161" class="tp" text-anchor="middle">/maze/route (MPC)</text><path d="M1010,170H1168" class="ar" marker-end="url(#ah)"/><text x="1090.0" y="161" class="tp" text-anchor="middle">/board/tilt_cmd</text><path d="M365.0,200V245H945.0V202" class="ar" marker-end="url(#ah)"/><text x="655.0" y="239" class="tp" text-anchor="middle">/ball/state</text><path d="M475.0,75L373.0,138" class="ar" marker-end="url(#ah)"/><path d="M545.0,75L647.0,138" class="ar" marker-end="url(#ah)"/><text x="510.0" y="112" class="tp" text-anchor="middle">/maze/map</text><path d="M1210,200V263" class="ar" marker-end="url(#ah)"/><path d="M1260,265V202" class="ar" marker-end="url(#ah)"/><text x="1202" y="236" class="tp" text-anchor="end">↓ joint velocities</text><text x="1202" y="254" class="tp" text-anchor="end">↑ /joint_states</text></svg>
 
 <h3>Where the 60 ms go</h3>
-<p>We measured the delay on the robot on 6 December. It is the single number every controller has to fight.</p>
+<p>We measured the delay on the robot. It is the single number every controller has to fight.</p>
 <div class="lat" role="img" aria-label="Latency budget: camera 37 ms, command hold 15 ms, control 8 ms, total 60 ms">
 <div style="flex:37;background:#56677A">camera 37 ms</div><div style="flex:15;background:#8A7B63">hold 15</div><div style="flex:8;background:#B4441E">8</div>
 </div>
@@ -485,7 +484,7 @@
 <tr><td>2nd order, 4 Hz</td><td class="n">97%</td><td class="n">22%</td><td class="n">59 ms</td></tr>
 <tr><td>2nd order, 8 Hz</td><td class="n">&gt;99%</td><td class="n">65%</td><td class="n">27 ms</td></tr>
 </tbody></table></div>
-<p class="note">Commanded tilt rate, rms, averaged over all 20 runs of 9 December (12 PID, 14 LQR, 14 MPC axis-runs). The three controllers differ by less than 2 points in every row.</p>
+<p class="note">Commanded tilt rate, rms, averaged over all 20 robot runs (12 PID, 14 LQR, 14 MPC axis-runs). The three controllers differ by less than 2 points in every row.</p>
 <p>A 2nd-order filter at 5 Hz cuts the shake band to a third and keeps 99% of the steering. The catch is in the last column: 46 ms is almost as much delay as the whole loop already has, and none of the three controllers would know the filter is there. LQR and MPC already predict through the 60 ms delay, so the natural next step is to add the filter to the model they predict through. We have not tested that in closed loop.</p>
 <div class="limits"><h4>What this does and doesn't show</h4><p>This is the filter applied to recorded commands, open loop. It shows how much of the shake-band content a filter would remove from the command. It doesn't show how the closed loop would react to the extra delay, or whether less command in 6-12 Hz means less shake at the board, though that is what we'd expect if the command drives the mode. Both need the robot or a MuJoCo run with the filter in the loop, which is the first thing on our list in chapter 08.</p></div>
 <div class="pager"><a class="prev" href="#steer"><span>Back</span>Steering the ball</a><a class="next" href="#results"><span>Next</span>Results</a></div>
@@ -493,16 +492,16 @@
 
 <!-- ======================= 07 RESULTS ======================= -->
 <section id="results"><div class="wrap">
-<header class="chap-head"><h2>Results</h2><p class="job">Every controller reaches the goal on both mazes in all 50 MuJoCo runs each with the 30 November controllers and in all 18 final robot runs. With the final code, MuJoCo PID missed once in five runs on L2.</p></header>
+<header class="chap-head"><h2>Results</h2><p class="job">Every controller reaches the goal on both mazes in all 50 MuJoCo runs each with the earlier controllers and in all 18 final robot runs. With the final code, MuJoCo PID missed once in five runs on L2.</p></header>
 <h3 style="margin-top:0">Simulation</h3>
 <div class="grid2">
 <div class="bars" id="bars"></div>
 <div class="scroll"><table>
 <thead><tr><th>Maze</th><th>Controller</th><th class="n">Time (s)</th><th class="n">Wall contacts</th></tr></thead>
 <tbody id="simtab"></tbody></table>
-<p class="note">50 runs per row in MuJoCo with the controllers of 30 November, before the robot tuning; all 50/50 reached the goal. Time is mean ± standard deviation; wall contacts per run. On L2, MPC needed about 20 replans per run.</p></div>
+<p class="note">50 runs per row in MuJoCo with the earlier controllers, before the robot tuning; all 50/50 reached the goal. Time is mean ± standard deviation; wall contacts per run. On L2, MPC needed about 20 replans per run.</p></div>
 </div>
-<h4>The same code in MuJoCo, 10 December</h4>
+<h4>The final code in MuJoCo</h4>
 <div class="scroll"><table>
 <thead><tr><th>Maze</th><th>Controller</th><th class="n">Reached</th><th class="n">Time (s)</th><th class="n">Wall hits per run</th><th class="n">Replans per run</th></tr></thead>
 <tbody>
@@ -513,9 +512,9 @@
 <tr><td></td><td>LQR</td><td class="n">5 / 5</td><td class="n">12.82 ± 1.05</td><td class="n">4.8</td><td class="n">6.4</td></tr>
 <tr><td></td><td>MPC</td><td class="n">5 / 5</td><td class="n">11.64 ± 0.33</td><td class="n">0.6</td><td class="n">2.2</td></tr>
 </tbody></table></div>
-<p class="note">Five runs per row with start offsets up to 3 mm, on the controller, planner, perception and tilt_control code of the 9 December robot runs (nothing under <code>src/</code> changed in between). Wall hits are counted from the simulator's ground truth. The one failure, L2 PID run 4, timed out at 90 s. These are the runs the MuJoCo view of the corner comparison uses. Data: <code>docs/data/sim_2026-12-10_main</code>.</p>
+<p class="note">Five runs per row with start offsets up to 3 mm, on the controller, planner, perception and tilt_control code of the final robot runs (nothing under <code>src/</code> changed in between). Wall hits are counted from the simulator's ground truth. The one failure, L2 PID run 4, timed out at 90 s. These are the runs the MuJoCo view of the corner comparison uses. Data: <code>docs/data/sim_2026-12-10_main</code>.</p>
 <h3>Real robot</h3>
-<figure><img src="../img/robot_paths_1209.png" alt="Ball paths of the 18 final robot runs on 9 December 2026, one panel per maze and controller, with the planned route dashed"><figcaption>Ball paths of the 18 final robot runs (9 December 2026), three per controller and maze, from the overhead camera. Dashed: planned route. Two LQR runs on L1 were recorded from mid-maze; see the note below the table.</figcaption></figure>
+<figure><img src="../img/robot_paths_1209.png" alt="Ball paths of the 18 final robot runs, one panel per maze and controller, with the planned route dashed"><figcaption>Ball paths of the 18 final robot runs, three per controller and maze, from the overhead camera. Dashed: planned route. Two LQR runs on L1 were recorded from mid-maze; see the note below the table.</figcaption></figure>
 <div class="grid2">
 <div class="scroll"><table>
 <thead><tr><th>Maze</th><th>Controller</th><th class="n">Reached</th><th class="n">Time to goal (s)</th><th class="n">Mean (s)</th></tr></thead>
@@ -541,7 +540,7 @@
 <div><b>0.2 s</b><span>watchdog: levels the board if commands stop</span></div>
 </div>
 <h3 id="videos">Every controller, both mazes</h3>
-<p class="note">Each controller has two recordings, not necessarily of the same run: a phone camera in front of the robot (top row) and the overhead C922 camera from the final runs on 9 December, with the tracked ball drawn on top (bottom row; cyan: planned route, yellow: ball over the last 2 s, green: ball now). Both play at real speed; the ball sits at the start for a few seconds before each run begins. On L1 the route is an S through the three corridors to the goal at the far left. On L2 it spirals inward through the rings to the pocket in the center. Times below are from the overhead camera, three runs per controller and maze (see the table above).</p>
+<p class="note">Each controller has two recordings, not necessarily of the same run: a phone camera in front of the robot (top row) and the overhead C922 camera from the final runs, with the tracked ball drawn on top (bottom row; cyan: planned route, yellow: ball over the last 2 s, green: ball now). Both play at real speed; the ball sits at the start for a few seconds before each run begins. On L1 the route is an S through the three corridors to the goal at the far left. On L2 it spirals inward through the rings to the pocket in the center. Times below are from the overhead camera, three runs per controller and maze (see the table above).</p>
 <div class="vctl"><h4>PID</h4><div class="vpair">
 <figure class="vplay"><div class="vbox"><iframe src="https://drive.google.com/file/d/10aW8kmuvkAHQHOTRrIrn1ANdN-SQV8Dd/preview" title="Maze L1, PID: real UR7e run" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div><figcaption>Maze L1, front view</figcaption></figure>
 <figure class="vplay"><div class="vbox"><iframe src="https://drive.google.com/file/d/11rcfNxv77QVITTZSTlx5XDp791HtWOLY/preview" title="Maze L2, PID: real UR7e run" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div><figcaption>Maze L2, front view</figcaption></figure>
@@ -623,7 +622,7 @@
 </main>
 
 <div class="lightbox" id="lb" role="dialog" aria-label="Enlarged figure"><img alt=""></div>
-<footer><div class="wrap">UR7e Ball Maze, EECS C206A, Fall 2026. <a href="https://github.com/leokim10073/ur7e-ball-maze">Source code</a></div></footer>
+<footer><div class="wrap">UR-aMAZE-ing, EECS C206A, Fall 2026. <a href="https://github.com/leokim10073/ur7e-ball-maze">Source code</a></div></footer>
 
 
 <aside class="loopmap" id="loopmap" aria-label="Where this chapter sits in the control loop">

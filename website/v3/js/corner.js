@@ -117,8 +117,8 @@ function render(){
 }
 function seek(s,newSrc){if(newSrc&&newSrc!==src)setSrc(newSrc);idx=idxOfS(s);render();}
 function setSrc(v){src=v;box.querySelectorAll("[data-src]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-src")===v?"true":"false");});
-  srcEl.textContent=v==="robot"?"Robot record runs of 9 Dec 2026, overhead camera.":
-    "MuJoCo runs of 10 Dec 2026, same code as the robot runs; ball paths from the sim's recorded states, drawn on the CAD map.";
+  srcEl.textContent=v==="robot"?"Robot record runs, overhead camera.":
+    "MuJoCo runs, same code as the robot runs; ball paths from the sim's recorded states, drawn on the CAD map.";
   buildPanels();buildPlots();buildNotes();render();}
 
 var ps=0;  // position while playing, kept continuous so rounding to the grid does not change the pace

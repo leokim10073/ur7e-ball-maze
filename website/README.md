@@ -1,4 +1,4 @@
-# UR7e Ball Maze: project website
+# UR-aMAZE-ing: project website
 
 Static site, no build step. Open `index.html` in a browser to preview.
 
