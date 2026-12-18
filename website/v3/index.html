@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UR-aMAZE-ing</title>
-<meta name="description" content="UR-aMAZE-ing: a UR7e tilts a 3D-printed maze to roll a ball to the goal, steered by PID, LQR or MPC from one overhead webcam. EECS C206A, Fall 2026.">
+<meta name="description" content="UR-aMAZE-ing: a UR7e tilts a 3D-printed maze to roll a ball to the goal, steered by PID, LQR or MPC from one overhead webcam. EECS 206A, Fall 2026.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 <div class="top"><div class="in">
 <a class="brand" href="#home">UR-aMAZE-ing</a>
 <nav class="chapnav" aria-label="Chapters">
-<a href="#home">Start</a><a href="#setup">Setup</a><a href="#see">See</a><a href="#plan">Plan</a><a href="#tilt">Tilt</a><a href="#steer">Steer</a><a href="#together">Together</a><a href="#results">Results</a><a href="#learned">Lessons</a>
+<a href="#home">Start</a><a href="#setup">Setup</a><a href="#see">See</a><a href="#plan">Plan</a><a href="#tilt">Tilt</a><a href="#control">Control</a><a href="#together">Together</a><a href="#results">Results</a><a href="#learned">Lessons</a>
 </nav>
 <div class="toplinks"><a href="https://github.com/leokim10073/ur7e-ball-maze">Code</a><a href="https://docs.google.com/presentation/d/1663ch6W6NkxuBgKQtD6naheDLUHwB3NiSJePv6znGiE/view">Slides</a></div>
 </div></div>
@@ -29,7 +29,7 @@
 <p class="tagline">A robot arm that solves a ball maze by tilting it.</p>
 <p class="sub">We built the steering three ways, as PID, LQR and MPC, and ran all three on the same UR7e, with the same camera, on the same two mazes. This site shows how each one works and how they differ on the real robot.</p>
 <p class="cta"><a href="#run">Watch it run</a><a href="#story">See how it works</a></p>
-<p class="who">Tien-Chun (Leo) Chen, Steven Wu, Zhuoren Li, Chelsea Yan. EECS C206A, Fall 2026.</p>
+<p class="who">Tien-Chun (Leo) Chen, Steven Wu, Zhuoren Li, Chelsea Yan. EECS 206A, Fall 2026.</p>
 </div>
 <figure class="title-photo">
 <img src="assets/photo/arm_L1_1200.jpg" srcset="assets/photo/arm_L1_1200.jpg 1200w, assets/photo/arm_L1_2000.jpg 2000w" sizes="(max-width:900px) 92vw, 640px" width="1200" height="900" alt="The UR7e in the lab holding the printed L1 maze by its tab, the black ball resting inside, ArUco markers on the board corners">
@@ -107,7 +107,7 @@
 </div>
 </article>
 <article class="c-note" tabindex="0" data-n="4">
-<h3><span class="c-num">4</span><a href="#steer">Controller</a></h3>
+<h3><span class="c-num">4</span><a href="#control">Controller</a></h3>
 <p>Turns the error into a tilt.</p>
 <p class="c-key"><span><i class="key" style="background:var(--pid)"></i>PID</span><span><i class="key" style="background:var(--lqr)"></i>LQR</span><span><i class="key" style="background:var(--mpc)"></i>MPC</span></p>
 <div class="c-sigs">
@@ -141,7 +141,7 @@
 <li><a href="#see"><b>Seeing the ball</b><span>From camera pixels to ball position and speed.</span></a></li>
 <li><a href="#plan"><b>Planning a route</b><span>A path through the maze that keeps off the walls.</span></a></li>
 <li><a href="#tilt"><b>Tilting the board</b><span>From "tilt 2°" to six joint speeds.</span></a></li>
-<li><a href="#steer"><b>Steering the ball</b><span>PID, LQR and MPC on the same corner.</span></a></li>
+<li><a href="#control"><b>Control</b><span>PID, LQR and MPC, step by step.</span></a></li>
 <li><a href="#together"><b>Putting it together</b><span>Timing, sim to real, board shake.</span></a></li>
 <li><a href="#results"><b>Results</b><span>Every run, every controller, both mazes.</span></a></li>
 <li><a href="#learned"><b>What we learned</b><span>What broke and how we fixed it.</span></a></li>
@@ -264,7 +264,7 @@
 <p>Consecutive corridors overlap, so a ball inside one is always inside the next at the hand-over. MPC uses (8) directly as a soft constraint; PID and LQR follow the route points, resampled every 5 mm. The planner replans from the ball’s current position when the ball has been more than 3 mm outside every corridor for 3 consecutive frames (about 50 ms), and waits at least 0.4 s after a plan before it counts again, so one bump against a wall does not start a burst of replans.</p>
 </div></details>
 <div class="limits"><h4>A bug we found afterwards</h4>
-<p>When we went back over the robot logs, we found that for weeks the corridor boxes in the 40 mm channels had been 0 mm wide. MPC's "stay inside the corridor" constraint therefore acted as a pull toward the center line, and nothing more. The path itself was fine, so every run still reached the goal, but the robot runs never tested MPC's main selling point. The steering chapter comes back to this.</p></div>
+<p>When we went back over the robot logs, we found that for weeks the corridor boxes in the 40 mm channels had been 0 mm wide. MPC's "stay inside the corridor" constraint therefore acted as a pull toward the center line, and nothing more. The path itself was fine, so every run still reached the goal, but the robot runs never tested MPC's main selling point. The <a href="#compare">comparison in Results</a> comes back to this.</p></div>
 <div class="pager"><a class="prev" href="#see"><span>Back</span>Seeing the ball</a><a class="next" href="#tilt"><span>Next</span>Tilting the board</a></div>
 </div></section>
 
@@ -323,144 +323,147 @@
 <div class="disp"><math display="block"><mrow><msup><mover accent="true"><mi>q</mi><mo>^</mo></mover><mo>′</mo></msup><mo>=</mo><msub><mover accent="true"><mi>q</mi><mo>^</mo></mover><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mfrac><mrow><msub><mover accent="true"><mi>q</mi><mo class="acc">˙</mo></mover><mi>k</mi></msub><mo>+</mo><msub><mover accent="true"><mi>q</mi><mo class="acc">˙</mo></mover><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><mn>2</mn></mfrac><mo>,</mo><mspace width="1.5em"/><msub><mover accent="true"><mi>q</mi><mo>^</mo></mover><mi>k</mi></msub><mo>=</mo><msup><mover accent="true"><mi>q</mi><mo>^</mo></mover><mo>′</mo></msup><mo>+</mo><mi>β</mi><mrow><mo>(</mo><mrow><msub><mi>q</mi><mi>k</mi></msub><mo>−</mo><msup><mover accent="true"><mi>q</mi><mo>^</mo></mover><mo>′</mo></msup></mrow><mo>)</mo></mrow><mo>,</mo><mspace width="1.5em"/><mi>β</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mo>/</mo><mi>τ</mi></mrow></msup></mrow></math><span class="no">(20)</span></div>
 <p>A watchdog on a steady clock sends zero velocities when no command has arrived for 0.2 s or the joint states are older than 20 ms, since the velocity controller has no timeout of its own. The node also holds the arm whenever the UR’s speed scaling is below 100 %, because scaled joint velocities would move the pivot, and it resynchronizes after a joint jump larger than 0.1 rad.</p>
 </div></details>
-<div class="pager"><a class="prev" href="#plan"><span>Back</span>Planning a route</a><a class="next" href="#steer"><span>Next</span>Steering the ball</a></div>
+<div class="pager"><a class="prev" href="#plan"><span>Back</span>Planning a route</a><a class="next" href="#control"><span>Next</span>Control</a></div>
 </div></section>
 
 <!-- ======================= 05 STEER ======================= -->
-<section id="steer"><div class="wrap">
-<header class="chap-head"><h2>Steering the ball</h2><p class="job">Decide, 60 times a second, how far to tilt the board so the ball moves along the route without hitting walls. We built this part three times, with three very different amounts of physics inside.</p></header>
-<dl class="io">
-<div><dt>In</dt><dd>Ball position and velocity, the route</dd></div>
-<div><dt>Out</dt><dd>Desired tilt (θx, θy), 60 Hz</dd></div>
-<div><dt>Limits</dt><dd>4.6° per axis, plus a rate limit</dd></div>
-<div><dt>Shared</dt><dd>Same ball model, same speed profile, same stall integrator</dd></div>
-</dl>
+<section id="control"><div class="wrap">
+<header class="chap-head"><h2>Control</h2><p class="job">Decide, 60 times a second, how far to tilt the board. We built it three ways.</p></header>
+<figure class="bd" aria-label="Block diagram: the ball state from the camera and the route from the planner go into the controller (PID, LQR or MPC), whose tilt command passes the limits and goes to the arm">
+<div class="bd-grid">
+<a class="bd-n bd-route" href="#plan"><b>Route</b><span>from the planner</span></a>
+<span class="bd-a bd-down" aria-hidden="true"><i>path, speed</i></span>
+<a class="bd-n bd-in" href="#see"><b>Ball</b><span>position p, velocity v</span></a>
+<span class="bd-a" aria-hidden="true"><i>p, v · 60 Hz</i></span>
+<div class="bd-n bd-ctl"><b>Controller</b><span class="bd-k"><em style="--k:var(--pid)">PID</em><em style="--k:var(--lqr)">LQR</em><em style="--k:var(--mpc)">MPC</em></span></div>
+<span class="bd-a" aria-hidden="true"><i>θx, θy</i></span>
+<div class="bd-n bd-lim"><b>Limits</b><span>±4.6° per axis, rate limit</span></div>
+<span class="bd-a" aria-hidden="true"><i>tilt</i></span>
+<a class="bd-n bd-out" href="#tilt"><b>Arm</b><span>tilts the board</span></a>
+</div>
+</figure>
 
-<h3 style="margin-top:10px">The physics fits in one line</h3>
-<div class="cols">
-<div>
-<p>A solid ball rolling without slipping on a board tilted by θ accelerates at</p>
-<p style="font:800 34px var(--disp);color:var(--ink);margin:6px 0 14px">a = <sup>5</sup>⁄<sub>7</sub> g sin θ</p>
-<p>The 5/7 is there because some of the energy goes into spinning the ball. Mass and radius drop out. At the angles we use, 1° of tilt gives about 0.12 m/s², and our 4.6° limit gives 0.55 m/s².</p>
-<p>So the board tilt sets the ball's <i>acceleration</i>. To stop a ball you have to tilt against it before it reaches the spot, and the 60 ms delay means you have to do that even earlier than you think. Every controller below is a different answer to "how much earlier, and by how much?"</p>
-</div>
-<div class="aside"><span class="hand">Things all three share</span>
-<ul>
-<li>The same model: the ball above, a viscous rolling loss, and the arm as a 10 ms lag behind a 60 ms delay.</li>
-<li>A reference that moves along the route at a set speed and slows down before turns.</li>
-<li>A stall integrator: if the ball stops on a bump in the print, extra tilt builds up (capped at 3°) until it rolls again, then fades away.</li>
-<li>The same 4.6° tilt cap and rate limit.</li>
-</ul></div>
-</div>
-
-<h3 id="corner">One corner, three controllers</h3>
-<p>The quickest way to see how the three designs differ is to watch them take the same corner. This is the end of maze L2: down the channel beside the centre wall, under its lower end, and onto the diagonal toward the goal. For each controller we took the run whose worst miss in this stretch is the middle one of its runs, so these are typical runs, not the best.</p>
-<p>The slider moves all three to the same point of the route, so you compare positions on the maze rather than moments in time. The plots underneath are from the same three runs. Play moves along the route at half the runs' typical speed.</p>
-<div class="corner" id="corner-box">
-<div class="corner-bar">
-<div class="seg" role="group" aria-label="Source"><button data-src="robot" aria-pressed="true">Robot</button><button data-src="sim" aria-pressed="false">MuJoCo</button></div>
-<button class="play" id="cn-play">Play</button>
-<span class="src" id="cn-src"></span>
-</div>
-<div class="clips" id="cn-clips"></div>
-<div class="scrub"><input type="range" id="cn-s" min="0" max="1000" value="0" step="1" aria-label="Position along the route"><output id="cn-out" for="cn-s"></output></div>
-<div class="toggles"><label><input type="checkbox" id="cn-meas" checked> Show measured tilt (dashed)</label></div>
-<div class="plots" id="cn-plots"></div>
-<ul class="notes" id="cn-notes"></ul>
-</div>
-
-<!-- PID -->
-<div class="ctl" id="pid">
-<div class="ctl-h"><span class="tagc" style="background:var(--pid)">PID</span><h3>Feel your way along</h3></div>
-<p class="one">Split the error in two: along the route, push the ball to the target speed; across it, pull the ball back to the line. No model, just gains.</p>
-<div class="cols">
-<div>
-<p>Think of how you would do it by hand. If the ball is behind schedule, tilt it forward. If it drifts sideways, tilt it back, a bit less if it is already coming back. That is the whole controller, done separately in the two directions that matter: along the path and across it.</p>
-<p>Near the goal it switches to chasing a point 3 cm ahead on the path so the ball settles into the goal pocket. Two slow integrators handle what the gains can't: one adds tilt while the ball is stuck, the other learns the slope of the floor.</p>
-<div class="proscons">
-<div><h4>Good at</h4><ul><li>Needs no model, so nothing to get wrong</li><li>Fastest on L2 on the robot (14.7 s mean)</li></ul></div>
-<div><h4>Paid for it with</h4><ul><li>The noisiest command: about twice the 6-12 Hz content of LQR or MPC</li><li>The most tuning: 10 changes tried and dropped</li></ul></div>
-</div>
-</div>
-<figure style="margin:0"><img class="zoom" src="../img/controller_pid.png" alt="PID block diagram: reference, split the error along and across the path, two loops with integrators, limits, arm and ball"><figcaption>The PID as it ran on the robot. Click to enlarge.</figcaption></figure>
-</div>
-</div>
-
-<!-- LQR -->
-<div class="ctl" id="lqr">
-<div class="ctl-h"><span class="tagc" style="background:var(--lqr)">LQR</span><h3>Know the physics, look 60 ms ahead</h3></div>
-<p class="one">Write down how much each kind of error bothers you, and let the Riccati equation work out the best fixed gains for this ball.</p>
-<div class="cols">
-<div>
-<p>LQR starts from the model. You say what you care about by putting a price on it: 2 cm of position error costs as much as a full 4.6° tilt, 0.1 m/s of speed error as much again. Solving one equation (the discrete Riccati equation) gives a gain matrix that is the best possible trade for that model, and it is solved once, before the run.</p>
-<p>The part that matters most on the robot is the delay predictor. LQR knows which commands are already on their way to the arm, so before it reacts it rolls the measured ball forward 60 ms through the model and reacts to where the ball will be.</p>
-<div class="proscons">
-<div><h4>Good at</h4><ul><li>Fastest in simulation: 8.3 s on L1, 12.0 s on L2</li><li>The smallest command steps; only one change tried and dropped</li></ul></div>
-<div><h4>Paid for it with</h4><ul><li>Ran at the lowest reference speed (0.10 m/s), so slowest on L2 on the robot (18.5 s)</li><li>Only as good as the model; seams in the print are not in it</li></ul></div>
-</div>
-</div>
-<figure style="margin:0"><img class="zoom" src="../img/controller_lqr.png" alt="LQR block diagram with the 60 ms predictor, state feedback, limits, and the cost function"><figcaption>The LQR: predictor, state feedback, the cost and its weights.</figcaption></figure>
-</div>
-</div>
-
-<!-- MPC -->
-<div class="ctl" id="mpc">
-<div class="ctl-h"><span class="tagc" style="background:var(--mpc)">MPC</span><h3>Plan half a second, use the first step</h3></div>
-<p class="one">Every 1/60 s, plan the next 30 tilts so the ball follows the route inside its corridor and within the limits. Send the first one. Throw away the rest and do it again.</p>
-<div class="cols">
-<div>
-<p>MPC uses the same model and the same costs as LQR, but instead of a fixed gain it solves a small optimization problem every cycle (a QP, with OSQP, in under 12 ms). That buys it two things LQR can't do: it knows about the tilt limit and plans around it instead of being clipped by it, and it can treat the corridor walls as constraints.</p>
-<p>If a solve takes too long it plays the next step of its last plan; after five misses in a row it levels the board.</p>
-<div class="proscons">
-<div><h4>Good at</h4><ul><li>Fastest on L1 on the robot: 7.0 to 7.7 s, 7.4 s mean</li><li>The least command power above 2 Hz in every run</li></ul></div>
-<div><h4>Paid for it with</h4><ul><li>Least consistent on L2 (one run took 28.1 s)</li><li>The furthest from its own reference speed: 1.45 to 2.20 times its ideal time</li></ul></div>
-</div>
-</div>
-<figure style="margin:0"><img class="zoom" src="../img/controller_mpc.png" alt="MPC block diagram: reference and corridors, predictor, QP over 30 steps, limits, and the cost and constraints"><figcaption>The MPC: a QP over 30 steps with the corridors as soft constraints.</figcaption></figure>
-</div>
-</div>
-
-<h3 id="which">So which one is best?</h3>
-<p>On this robot, none of them by a clear margin, and the reasons are more interesting than the ranking. Before the analysis we wrote down seven things MPC should do better than the other two, then checked each against the 20 recorded robot runs:</p>
-<div class="scroll"><table class="verdict">
-<thead><tr><th>Claim</th><th>What MPC should do better</th><th>On the robot</th><th>Why</th></tr></thead>
-<tbody>
-<tr><td>T1</td><td>Brake before turns, because it sees them coming</td><td><span class="pill no">did not hold</span></td><td>PID and LQR also slow down before turns, using a hand-made speed profile</td></tr>
-<tr><td>T2</td><td>Plan around the tilt limit</td><td><span class="pill no">did not hold</span></td><td>The limits were active (MPC sat on the tilt limit 5.5-13.6% of the time), but it didn't track better afterwards</td></tr>
-<tr><td>T3</td><td>Treat walls as constraints</td><td><span class="pill no">did not hold</span></td><td>The corridors were 0 mm wide (see <a href="#plan">Planning a route</a>), so this was never really tested</td></tr>
-<tr><td>T4</td><td>Send a smoother command</td><td><span class="pill no">did not hold</span></td><td>Least power above 2 Hz, but LQR made smaller steps</td></tr>
-<tr><td>T5</td><td>Handle the delay inside the model</td><td><span class="pill na">can't tell</span></td><td>LQR has the same predictor</td></tr>
-<tr><td>T6</td><td>Track its own reference best</td><td><span class="pill no">did not hold</span></td><td>It was asked for the highest speed (0.20 m/s against 0.15 and 0.10)</td></tr>
-<tr><td>T7</td><td>Cost more compute (a claim against it)</td><td><span class="pill yes">held</span></td><td>Solves over 12 ms and fallbacks did happen</td></tr>
-</tbody></table></div>
-<p>The settings were not equal: the three controllers ran at different speeds and got very different amounts of tuning time. A more complex controller was not better by itself here. Our data can't rank the methods in general, but it does show where each one's advantage went.</p>
-
-<details class="math"><summary>Show the math <small>ball model, PID, LQR with predictor, MPC (eqs. 21-29)</small></summary><div class="method">
-<h4>Ball model</h4>
+<h3 class="lad" id="ladder">From feedback to MPC</h3>
+<p class="ladlead">Each step adds one idea. The bars on the left show which steps each controller uses. Open any step for the details.</p>
+<div class="lanehead" aria-hidden="true"><span style="--k:var(--pid)">PID</span><span style="--k:var(--lqr)">LQR</span><span style="--k:var(--mpc)">MPC</span></div>
+<div class="ladder">
+<div class="lstep has" style="--k:var(--pid)" id="c-feedback"><span class="lanes" aria-hidden="true"><i class="on end" style="--k:var(--pid)"></i><i></i><i></i></span>
+<details><summary><span class="dot" aria-hidden="true">0</span><span class="st"><b>Feedback, no model</b><span class="q">React to the error you see now.</span></span><span class="plus" aria-hidden="true">+</span></summary>
+<div class="lbody"><div class="ltext"><p class="eq">u = u<sub>∥</sub> t + u<sub>⊥</sub> n</p><p>Along the route, tilt forward if the ball is slower than planned. Across it, tilt back toward the line. The gains are tuned by hand.</p></div><figure class="fig"><svg role="img" aria-label="Top view of the route with the ball beside it. One arrow along the route keeps the speed; one across it pulls the ball back to the line." viewBox="0 0 520 260"><defs><marker id="ah0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>
+<path d="M40 190H380V30" fill="none" stroke="#2FC9D6" stroke-width="6"/>
+<text x="392" y="50" class="m">route</text>
+<line x1="196" y1="142" x2="196" y2="186" stroke="#2A7AD5" stroke-width="3" marker-end="url(#ah0)"/>
+<circle cx="196" cy="124" r="16" fill="#0A1830" stroke="#FFFFFF" stroke-width="2.5"/>
+<line x1="216" y1="124" x2="300" y2="124" stroke="#2A7AD5" stroke-width="3" marker-end="url(#ah0)"/>
+<text x="230" y="112">along: keep the speed</text>
+<text x="208" y="172">across: back to the line</text>
+<text x="40" y="236" class="m">Two separate loops. Gains tuned by hand, no model.</text>
+</svg><figcaption>Top view. The two arrows are the two loops.</figcaption></figure></div>
+<details class="deriv"><summary>Show the full derivation</summary><div class="method">
+<p>With <math><mi mathvariant="bold">t</mi></math> and <math><mi mathvariant="bold">n</mi></math> the unit vectors along and across the route at the ball's progress, the command is split as</p>
+<div class="disp"><math display="block"><mrow><mi>u</mi><mo>=</mo><msub><mi>u</mi><mo>∥</mo></msub><mi mathvariant="bold">t</mi><mo>+</mo><msub><mi>u</mi><mo>⊥</mo></msub><mi mathvariant="bold">n</mi></mrow></math><span class="no">(24)</span></div>
+<div class="disp"><math display="block"><mrow><msub><mi>u</mi><mo>∥</mo></msub><mo>=</mo><msub><mi>k</mi><mi>v</mi></msub><mrow><mo>(</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub><mo>(</mo><mi>s</mi><mo>)</mo><mo>−</mo><msub><mi>v</mi><mi>t</mi></msub><mo>)</mo></mrow><mo>+</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">loss</mi></mrow></msub><mo>+</mo><msub><mi>k</mi><mi>i</mi></msub><mo>∫</mo><msub><mi>e</mi><mi>t</mi></msub><mi>d</mi><mi>t</mi><mo>,</mo><mspace width="1.2em"/><msub><mi>u</mi><mo>⊥</mo></msub><mo>=</mo><msub><mi>k</mi><mi>p</mi></msub><msub><mi>e</mi><mi>n</mi></msub><mo>−</mo><msub><mi>k</mi><mi>d</mi></msub><msub><mi>v</mi><mi>n</mi></msub><mo>+</mo><msub><mi>k</mi><mrow><mi>i</mi><mo>,</mo><mi>n</mi></mrow></msub><mo>∫</mo><msub><mi>e</mi><mi>n</mi></msub><mi>d</mi><mi>t</mi></mrow></math><span class="no">(25)</span></div>
+<p>Along the path, <math><msub><mi>u</mi><mrow><mi mathvariant="normal">loss</mi></mrow></msub></math> = 0.7° cancels the rolling loss and <math><msub><mi>k</mi><mi>v</mi></msub></math> = 0.9 rad/(m/s) holds the speed profile (0.15 m/s, 0.06 m/s at a 90° turn). Across it, a PD with <math><msub><mi>k</mi><mi>p</mi></msub></math> = 2.0 rad/m and <math><msub><mi>k</mi><mi>d</mi></msub></math> = 0.66 rad/(m/s) pulls the ball back to the line, using the filtered velocity rather than a finite difference. The stall integral (<math><msub><mi>k</mi><mi>i</mi></msub></math> = 1.0, capped at 3°) builds only below 1 cm/s; the cross-track integral (4.0, capped at 2°) learns the slope of the floor. In the last 5 cm the PID chases a point 3 cm ahead, <math><mrow><mi>u</mi><mo>=</mo><msub><mi>k</mi><mi>p</mi></msub><mo>(</mo><msub><mi>p</mi><mi>L</mi></msub><mo>−</mo><mi>p</mi><mo>)</mo><mo>−</mo><msub><mi>k</mi><mi>d</mi></msub><mi>v</mi></mrow></math>, and the output is clipped to 4.6° and rate limited to 0.4 rad/s.</p>
+<table class="vals"><tbody><tr><th>k<sub>p</sub>, k<sub>d</sub></th><td>2.0 rad/m, 0.66 rad/(m/s)</td></tr><tr><th>k<sub>v</sub>, u<sub>loss</sub></th><td>0.9 rad/(m/s), 0.7°</td></tr><tr><th>k<sub>i</sub> (stall)</th><td>1.0, cap 3°, below 1 cm/s</td></tr><tr><th>k<sub>i,n</sub> (slope)</th><td>4.0, cap 2°</td></tr><tr><th>v<sub>ref</sub>, v<sub>turn</sub></th><td>0.15 m/s, 0.06 m/s at 90°</td></tr></tbody></table></div></details>
+</details></div>
+<div class="lstep" id="c-model"><span class="lanes" aria-hidden="true"><i></i><i class="on" style="--k:var(--lqr)"></i><i class="on" style="--k:var(--mpc)"></i></span>
+<details><summary><span class="dot" aria-hidden="true">1</span><span class="st"><b>Modeling</b><span class="q">How a tilt turns into ball motion.</span></span><span class="plus" aria-hidden="true">+</span></summary>
+<div class="lbody"><div class="ltext"><p class="eq">a = <sup>5</sup>⁄<sub>7</sub> g sin θ <small>rolling ball</small></p><p>Tilt sets the ball's acceleration. 1° gives about 0.12 m/s².</p><p class="eq">x = [ p, v, θ ] <small>state per axis</small></p><p>The board answers about 70 ms late, so the model has to look ahead.</p></div><figure class="fig"><svg role="img" aria-label="Side view of the tilted board with the ball rolling down it at a = 5/7 g sin theta, and a bar showing the 60 ms delay and 10 ms arm lag." viewBox="0 0 520 290"><defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>
+<line x1="60" y1="170" x2="160" y2="170" stroke="#B8C4D6" stroke-dasharray="4 4"/>
+<line x1="60" y1="170" x2="420" y2="106" stroke="#E9B93A" stroke-width="10" stroke-linecap="round"/>
+<path d="M140 170A80 80 0 0 0 138.8 156" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+<text x="148" y="166" class="i">θ</text>
+<circle cx="247" cy="120" r="17" fill="#0A1830" stroke="#FFFFFF" stroke-width="2.5"/>
+<line x1="222" y1="128" x2="160" y2="139" stroke="#FFFFFF" stroke-width="3" marker-end="url(#ah1)"/>
+<text x="120" y="112" class="i">a = ⁵⁄₇ g sin θ</text>
+<line x1="350" y1="24" x2="350" y2="70" stroke="#B8C4D6" stroke-width="2.5" marker-end="url(#ah1)"/>
+<text x="360" y="52" class="i">g</text>
+<text x="40" y="214">Delay from the camera to the board, about 70 ms:</text>
+<g font-size="12">
+<rect x="40" y="226" width="222" height="26" fill="rgba(215,225,238,.10)" stroke="#FFFFFF"/><text x="48" y="244">camera + filter 37 ms</text>
+<rect x="262" y="226" width="90" height="26" fill="rgba(215,225,238,.10)" stroke="#FFFFFF"/><text x="268" y="244">hold 15</text>
+<rect x="352" y="226" width="48" height="26" fill="rgba(215,225,238,.10)" stroke="#FFFFFF"/><text x="357" y="244">8</text>
+<rect x="400" y="226" width="60" height="26" fill="#E9B93A" stroke="#FFFFFF"/><text x="406" y="244" style="fill:#10233F">arm 10</text>
+</g>
+<text x="40" y="276" class="m">60 ms dead time, then a 10 ms lag. Tilt angle exaggerated.</text>
+</svg><figcaption>Side view of the board.</figcaption></figure></div>
+<details class="deriv"><summary>Show the full derivation</summary><div class="method">
 <p>Consider a solid sphere of mass <math><mrow><mi>m</mi></mrow></math> and radius <math><mrow><mi>r</mi></mrow></math> rolling without slipping on a plane tilted by <math><mrow><mi>θ</mi></mrow></math>. With friction force <math><mrow><mi>F</mi></mrow></math> at the contact, moment of inertia <math><mrow><mi>I</mi><mo>=</mo><mfrac><mn>2</mn><mn>5</mn></mfrac><mi>m</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></math> and <math><mrow><mi>a</mi><mo>=</mo><mi>α</mi><mi>r</mi></mrow></math>:</p>
 <div class="disp"><math display="block"><mrow><mi>m</mi><mi>a</mi><mo>=</mo><mi>m</mi><mi>g</mi><mspace width="0.15em"/><mi mathvariant="normal">sin</mi><mi>θ</mi><mo>−</mo><mi>F</mi><mo>,</mo><mspace width="1em"/><mi>F</mi><mi>r</mi><mo>=</mo><mi>I</mi><mi>α</mi><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><mi>a</mi><mo>=</mo><mfrac><mrow><mi>g</mi><mspace width="0.15em"/><mi mathvariant="normal">sin</mi><mi>θ</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>I</mi><mo>/</mo><mrow><mo>(</mo><mrow><mi>m</mi><msup><mi>r</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mn>5</mn><mn>7</mn></mfrac><mi>g</mi><mspace width="0.15em"/><mi mathvariant="normal">sin</mi><mi>θ</mi></mrow></math><span class="no">(21)</span></div>
 <p>The result does not depend on the ball’s mass or radius. At the 4.6° tilt limit sin θ and θ differ by 0.1 %, so the model is linearized, and at these angles the two axes decouple. Adding a viscous rolling loss <math><mrow><mi>c</mi></mrow></math>, and the arm as a first-order lag <math><mrow><mi>τ</mi></mrow></math> behind the command with a dead time <math><mrow><mi>d</mi></mrow></math>, gives one model per axis:</p>
 <div class="disp"><math display="block"><mrow><mover accent="true"><mi>p</mi><mo class="acc">˙</mo></mover><mo>=</mo><mi>v</mi><mo>,</mo><mspace width="1.5em"/><mover accent="true"><mi>v</mi><mo class="acc">˙</mo></mover><mo>=</mo><mfrac><mn>5</mn><mn>7</mn></mfrac><mi>g</mi><mi>θ</mi><mo>−</mo><mi>c</mi><mi>v</mi><mo>,</mo><mspace width="1.5em"/><mover accent="true"><mi>θ</mi><mo class="acc">˙</mo></mover><mo>=</mo><mfrac><mrow><mi>u</mi><mrow><mo>(</mo><mrow><mi>t</mi><mo>−</mo><mi>d</mi></mrow><mo>)</mo></mrow><mo>−</mo><mi>θ</mi></mrow><mi>τ</mi></mfrac></mrow></math><span class="no">(22)</span></div>
 <div class="disp"><math display="block"><mrow><mi>x</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi>p</mi></mtd></mtr><mtr><mtd><mi>v</mi></mtd></mtr><mtr><mtd><mi>θ</mi></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><mi>A</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mi>c</mi></mrow></mtd><mtd><mrow><mfrac><mn>5</mn><mn>7</mn></mfrac><mi>g</mi></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mrow><mo>−</mo><mfrac><mn>1</mn><mi>τ</mi></mfrac></mrow></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><mi>B</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mfrac><mn>1</mn><mi>τ</mi></mfrac></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math><span class="no">(23)</span></div>
 <p><math><mrow><mi>τ</mi><mo>=</mo><mn>10</mn></mrow></math> ms and <math><mrow><mi>d</mi><mo>=</mo><mn>60</mn></mrow></math> ms (camera 37 ms, command hold 15 ms, control period 8 ms) were measured on the robot; the controllers use <math><mrow><mi>c</mi><mo>=</mo><mn>0.3</mn></mrow></math> s⁻¹. LQR and MPC discretize (23) with a zero-order hold at <math><mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mn>60</mn></mfrac></mrow></math> s, <math><mrow><msub><mi>A</mi><mi>d</mi></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>A</mi><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mrow></msup></mrow></math>.</p>
-<h4>PID: along and across the path</h4>
-<p>With <math><mi mathvariant="bold">t</mi></math> and <math><mi mathvariant="bold">n</mi></math> the unit vectors along and across the route at the ball's progress, the command is split as</p>
-<div class="disp"><math display="block"><mrow><mi>u</mi><mo>=</mo><msub><mi>u</mi><mo>∥</mo></msub><mi mathvariant="bold">t</mi><mo>+</mo><msub><mi>u</mi><mo>⊥</mo></msub><mi mathvariant="bold">n</mi></mrow></math><span class="no">(24)</span></div>
-<div class="disp"><math display="block"><mrow><msub><mi>u</mi><mo>∥</mo></msub><mo>=</mo><msub><mi>k</mi><mi>v</mi></msub><mrow><mo>(</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub><mo>(</mo><mi>s</mi><mo>)</mo><mo>−</mo><msub><mi>v</mi><mi>t</mi></msub><mo>)</mo></mrow><mo>+</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">loss</mi></mrow></msub><mo>+</mo><msub><mi>k</mi><mi>i</mi></msub><mo>∫</mo><msub><mi>e</mi><mi>t</mi></msub><mi>d</mi><mi>t</mi><mo>,</mo><mspace width="1.2em"/><msub><mi>u</mi><mo>⊥</mo></msub><mo>=</mo><msub><mi>k</mi><mi>p</mi></msub><msub><mi>e</mi><mi>n</mi></msub><mo>−</mo><msub><mi>k</mi><mi>d</mi></msub><msub><mi>v</mi><mi>n</mi></msub><mo>+</mo><msub><mi>k</mi><mrow><mi>i</mi><mo>,</mo><mi>n</mi></mrow></msub><mo>∫</mo><msub><mi>e</mi><mi>n</mi></msub><mi>d</mi><mi>t</mi></mrow></math><span class="no">(25)</span></div>
-<p>Along the path, <math><msub><mi>u</mi><mrow><mi mathvariant="normal">loss</mi></mrow></msub></math> = 0.7° cancels the rolling loss and <math><msub><mi>k</mi><mi>v</mi></msub></math> = 0.9 rad/(m/s) holds the speed profile (0.15 m/s, 0.06 m/s at a 90° turn). Across it, a PD with <math><msub><mi>k</mi><mi>p</mi></msub></math> = 2.0 rad/m and <math><msub><mi>k</mi><mi>d</mi></msub></math> = 0.66 rad/(m/s) pulls the ball back to the line, using the filtered velocity rather than a finite difference. The stall integral (<math><msub><mi>k</mi><mi>i</mi></msub></math> = 1.0, capped at 3°) builds only below 1 cm/s; the cross-track integral (4.0, capped at 2°) learns the slope of the floor. In the last 5 cm the PID chases a point 3 cm ahead, <math><mrow><mi>u</mi><mo>=</mo><msub><mi>k</mi><mi>p</mi></msub><mo>(</mo><msub><mi>p</mi><mi>L</mi></msub><mo>−</mo><mi>p</mi><mo>)</mo><mo>−</mo><msub><mi>k</mi><mi>d</mi></msub><mi>v</mi></mrow></math>, and the output is clipped to 4.6° and rate limited to 0.4 rad/s.</p>
-<h4>LQR with a delay predictor</h4>
+<h4>Shared by all three</h4>
+<ul><li>A reference that moves along the route at a set speed and slows down before turns.</li>
+<li>A stall integrator: if the ball stops on a bump in the print, extra tilt builds up (capped at 3°) until it rolls again, then fades away.</li>
+<li>The same 4.6° tilt cap and rate limit.</li></ul>
+</div></details>
+</details></div>
+<div class="lstep" id="c-cost"><span class="lanes" aria-hidden="true"><i></i><i class="on" style="--k:var(--lqr)"></i><i class="on" style="--k:var(--mpc)"></i></span>
+<details><summary><span class="dot" aria-hidden="true">2</span><span class="st"><b>Optimization</b><span class="q">Put a price on error and on tilt.</span></span><span class="plus" aria-hidden="true">+</span></summary>
+<div class="lbody"><div class="ltext"><p class="eq">J = Σ x<sup>T</sup>Q x + r u<sup>2</sup></p><p>Every error and every degree of tilt has a price. Add them up, and the best tilt is the one with the smallest total.</p></div><figure class="fig"><svg role="img" aria-label="Cost against the tilt chosen. The error cost falls as the tilt grows, the tilt cost rises, and their sum has a lowest point: the best tilt." viewBox="0 0 520 260"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>
+<line x1="70" y1="200" x2="484" y2="200" stroke="#B8C4D6" stroke-width="1.5" marker-end="url(#ah2)"/>
+<line x1="70" y1="200" x2="70" y2="26" stroke="#B8C4D6" stroke-width="1.5" marker-end="url(#ah2)"/>
+<text x="60" y="36" text-anchor="end" class="m">cost</text>
+<text x="470" y="222" text-anchor="end" class="m">tilt you choose</text>
+<path d="M70.0 109.2 L74.0 111.5 L78.0 113.7 L82.0 116.0 L86.0 118.2 L90.0 120.4 L94.0 122.5 L98.0 124.7 L102.0 126.8 L106.0 128.8 L110.0 130.9 L114.0 132.9 L118.0 134.9 L122.0 136.8 L126.0 138.7 L130.0 140.6 L134.0 142.5 L138.0 144.3 L142.0 146.1 L146.0 147.9 L150.0 149.7 L154.0 151.4 L158.0 153.0 L162.0 154.7 L166.0 156.3 L170.0 157.9 L174.0 159.5 L178.0 161.0 L182.0 162.5 L186.0 164.0 L190.0 165.5 L194.0 166.9 L198.0 168.3 L202.0 169.6 L206.0 170.9 L210.0 172.2 L214.0 173.5 L218.0 174.7 L222.0 176.0 L226.0 177.1 L230.0 178.3 L234.0 179.4 L238.0 180.5 L242.0 181.6 L246.0 182.6 L250.0 183.6 L254.0 184.6 L258.0 185.5 L262.0 186.4 L266.0 187.3 L270.0 188.2 L274.0 189.0 L278.0 189.8 L282.0 190.5 L286.0 191.3 L290.0 192.0 L294.0 192.6 L298.0 193.3 L302.0 193.9 L306.0 194.5 L310.0 195.1 L314.0 195.6 L318.0 196.1 L322.0 196.5 L326.0 197.0 L330.0 197.4 L334.0 197.8 L338.0 198.1 L342.0 198.4 L346.0 198.7 L350.0 199.0 L354.0 199.2 L358.0 199.4 L362.0 199.6 L366.0 199.7 L370.0 199.8 L374.0 199.9 L378.0 200.0 L382.0 200.0 L386.0 200.0 L390.0 200.0 L394.0 199.9 L398.0 199.8 L402.0 199.7 L406.0 199.5 L410.0 199.3 L414.0 199.1 L418.0 198.9 L422.0 198.6 L426.0 198.3 L430.0 198.0 L434.0 197.6 L438.0 197.2 L442.0 196.8 L446.0 196.3 L450.0 195.8 L454.0 195.3 L458.0 194.8 L462.0 194.2 L466.0 193.6 L470.0 193.0" fill="none" stroke="#2FC9D6" stroke-width="3"/>
+<path d="M70.0 200.0 L74.0 200.0 L78.0 199.9 L82.0 199.9 L86.0 199.8 L90.0 199.6 L94.0 199.5 L98.0 199.3 L102.0 199.1 L106.0 198.8 L110.0 198.5 L114.0 198.2 L118.0 197.9 L122.0 197.5 L126.0 197.1 L130.0 196.7 L134.0 196.2 L138.0 195.7 L142.0 195.2 L146.0 194.6 L150.0 194.1 L154.0 193.5 L158.0 192.8 L162.0 192.2 L166.0 191.5 L170.0 190.7 L174.0 190.0 L178.0 189.2 L182.0 188.4 L186.0 187.5 L190.0 186.7 L194.0 185.7 L198.0 184.8 L202.0 183.8 L206.0 182.9 L210.0 181.8 L214.0 180.8 L218.0 179.7 L222.0 178.6 L226.0 177.4 L230.0 176.3 L234.0 175.1 L238.0 173.8 L242.0 172.6 L246.0 171.3 L250.0 170.0 L254.0 168.6 L258.0 167.2 L262.0 165.8 L266.0 164.4 L270.0 162.9 L274.0 161.4 L278.0 159.9 L282.0 158.3 L286.0 156.7 L290.0 155.1 L294.0 153.5 L298.0 151.8 L302.0 150.1 L306.0 148.4 L310.0 146.6 L314.0 144.8 L318.0 143.0 L322.0 141.1 L326.0 139.2 L330.0 137.3 L334.0 135.4 L338.0 133.4 L342.0 131.4 L346.0 129.4 L350.0 127.3 L354.0 125.2 L358.0 123.1 L362.0 121.0 L366.0 118.8 L370.0 116.6 L374.0 114.3 L378.0 112.1 L382.0 109.8 L386.0 107.4 L390.0 105.1 L394.0 102.7 L398.0 100.3 L402.0 97.8 L406.0 95.3 L410.0 92.8 L414.0 90.3 L418.0 87.7 L422.0 85.1 L426.0 82.5 L430.0 79.9 L434.0 77.2 L438.0 74.5 L442.0 71.7 L446.0 68.9 L450.0 66.1 L454.0 63.3 L458.0 60.4 L462.0 57.5 L466.0 54.6 L470.0 51.7" fill="none" stroke="#E9B93A" stroke-width="3"/>
+<path d="M70.0 109.2 L74.0 111.4 L78.0 113.7 L82.0 115.8 L86.0 118.0 L90.0 120.0 L94.0 122.0 L98.0 123.9 L102.0 125.8 L106.0 127.6 L110.0 129.4 L114.0 131.1 L118.0 132.7 L122.0 134.3 L126.0 135.8 L130.0 137.3 L134.0 138.7 L138.0 140.0 L142.0 141.3 L146.0 142.6 L150.0 143.7 L154.0 144.8 L158.0 145.9 L162.0 146.9 L166.0 147.8 L170.0 148.7 L174.0 149.5 L178.0 150.2 L182.0 150.9 L186.0 151.5 L190.0 152.1 L194.0 152.6 L198.0 153.1 L202.0 153.5 L206.0 153.8 L210.0 154.1 L214.0 154.3 L218.0 154.4 L222.0 154.5 L226.0 154.6 L230.0 154.6 L234.0 154.5 L238.0 154.3 L242.0 154.1 L246.0 153.9 L250.0 153.6 L254.0 153.2 L258.0 152.7 L262.0 152.2 L266.0 151.7 L270.0 151.1 L274.0 150.4 L278.0 149.7 L282.0 148.9 L286.0 148.0 L290.0 147.1 L294.0 146.1 L298.0 145.1 L302.0 144.0 L306.0 142.9 L310.0 141.7 L314.0 140.4 L318.0 139.1 L322.0 137.7 L326.0 136.2 L330.0 134.7 L334.0 133.2 L338.0 131.5 L342.0 129.9 L346.0 128.1 L350.0 126.3 L354.0 124.4 L358.0 122.5 L362.0 120.5 L366.0 118.5 L370.0 116.4 L374.0 114.2 L378.0 112.0 L382.0 109.8 L386.0 107.4 L390.0 105.0 L394.0 102.6 L398.0 100.1 L402.0 97.5 L406.0 94.8 L410.0 92.2 L414.0 89.4 L418.0 86.6 L422.0 83.7 L426.0 80.8 L430.0 77.8 L434.0 74.8 L438.0 71.7 L442.0 68.5 L446.0 65.3 L450.0 62.0 L454.0 58.6 L458.0 55.2 L462.0 51.8 L466.0 48.2 L470.0 44.7" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+<line x1="92" y1="39" x2="118" y2="39" stroke="#FFFFFF" stroke-width="3.5"/><text x="126" y="44" style="fill:#FFFFFF">total</text><line x1="92" y1="61" x2="118" y2="61" stroke="#2FC9D6" stroke-width="3"/><text x="126" y="66" style="fill:#2FC9D6">ball off the route</text><line x1="92" y1="83" x2="118" y2="83" stroke="#E9B93A" stroke-width="3"/><text x="126" y="88" style="fill:#E9B93A">tilt itself</text>
+<line x1="226.5" y1="154.6" x2="226.5" y2="200" stroke="#FFFFFF" stroke-dasharray="4 4"/>
+<circle cx="226.5" cy="154.6" r="7" fill="#0FA985" stroke="#FFFFFF" stroke-width="2"/>
+<text x="226.5" y="140.6" text-anchor="middle" style="font-weight:700">best tilt</text>
+<text x="40" y="246" class="m">Prices: 2 cm of error costs as much as a full 4.6° tilt.</text>
+</svg><figcaption>Too little tilt and the ball drifts off the route; too much and the tilt itself costs. The best tilt is the lowest point of the total.</figcaption></figure></div>
+<details class="deriv"><summary>Show the full derivation</summary><div class="method">
 <p>The LQR tracks a reference moving along the route at <math><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub></mrow></math>. Its state is the error to the reference, the tilt, and the integral of the position error; <math><mrow><msub><mi>u</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub><mo>=</mo><mi>c</mi><msub><mi>v</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub><mo>/</mo><mi>k</mi></mrow></math> is the tilt that holds the reference speed against the rolling loss:</p>
 <div class="disp"><math display="block"><mrow><mi>x</mi><mo>=</mo><msup><mrow><mo>[</mo><mtable><mtr><mtd><mrow><mi>p</mi><mo>−</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub></mrow></mtd><mtd><mrow><mi>v</mi><mo>−</mo><msub><mi>v</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub></mrow></mtd><mtd><mrow><mi>θ</mi><mo>−</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub></mrow></mtd><mtd><mi>z</mi></mtd></mtr></mtable><mo>]</mo></mrow><mi mathvariant="normal">T</mi></msup><mo>,</mo><mspace width="1.5em"/><mi>u</mi><mo>=</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub><mo>−</mo><mi>K</mi><mi>x</mi></mrow></math><span class="no">(25)</span></div>
 <div class="disp"><math display="block"><mrow><mi>J</mi><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><mspace width="0.2em"/><msup><msub><mi>x</mi><mi>k</mi></msub><mi mathvariant="normal">T</mi></msup><mi>Q</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><mi>r</mi><msup><mrow><mo>(</mo><mrow><msub><mi>u</mi><mi>k</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">ref</mi></mrow></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msub><mi>r</mi><mi mathvariant="normal">Δ</mi></msub><msup><mrow><mo>(</mo><mrow><msub><mi>u</mi><mi>k</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>,</mo><mspace width="1.5em"/><mi>Q</mi><mo>=</mo><mi mathvariant="normal">diag</mi><mrow><mo>(</mo><mrow><mn>2500</mn><mo>,</mo><mn>100</mn><mo>,</mo><mn>0</mn><mo>,</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><mo>)</mo></mrow></mrow></math><span class="no">(26)</span></div>
-<p>with <math><mrow><mi>r</mi><mo>=</mo><mn>156</mn></mrow></math> and <math><mrow><msub><mi>r</mi><mi mathvariant="normal">Δ</mi></msub><mo>=</mo><msup><mn>10</mn><mn>4</mn></msup></mrow></math>. The weights are inverse squares of acceptable errors: 2500 = (1/0.02 m)², 100 = (1/0.1 m/s)², 156 = (1/0.08 rad)². The gain comes from the discrete algebraic Riccati equation of the discretized model, iterated to convergence:</p>
+<p>with <math><mrow><mi>r</mi><mo>=</mo><mn>156</mn></mrow></math> and <math><mrow><msub><mi>r</mi><mi mathvariant="normal">Δ</mi></msub><mo>=</mo><msup><mn>10</mn><mn>4</mn></msup></mrow></math>. The weights are inverse squares of acceptable errors: 2500 = (1/0.02 m)², 100 = (1/0.1 m/s)², 156 = (1/0.08 rad)².</p>
+</div></details>
+</details></div>
+<div class="lstep has" style="--k:var(--lqr)" id="c-lqr"><span class="lanes" aria-hidden="true"><i></i><i class="on end" style="--k:var(--lqr)"></i><i class="on" style="--k:var(--mpc)"></i></span>
+<details><summary><span class="dot" aria-hidden="true">3</span><span class="st"><b>Optimal control</b><span class="q">Solve the Riccati equation once: fixed best gains.</span></span><span class="plus" aria-hidden="true">+</span></summary>
+<div class="lbody"><div class="ltext"><p class="eq">u = − K x̂<sub>+60 ms</sub></p><p>The best gains for this ball and these prices, computed once. It reacts to where the ball will be when the tilt lands.</p></div><figure class="fig"><svg role="img" aria-label="Top view: the ball now, the ball predicted 60 ms ahead, and the error from the predicted ball to the reference." viewBox="0 0 520 260"><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>
+<path d="M30 160H480" fill="none" stroke="#2FC9D6" stroke-width="6"/>
+<circle cx="110" cy="130" r="17" fill="#0A1830" stroke="#FFFFFF" stroke-width="2.5"/>
+<text x="84" y="96">now</text>
+<line x1="130" y1="130" x2="212" y2="130" stroke="#EE6F2D" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#ah3)"/>
+<circle cx="232" cy="130" r="17" fill="none" stroke="#EE6F2D" stroke-width="2.5" stroke-dasharray="5 4"/>
+<text x="196" y="96" style="fill:#EE6F2D">+60 ms</text>
+<path d="M352 148l12 12-12 12-12-12z" fill="#FFFFFF"/>
+<text x="338" y="196">reference</text>
+<line x1="252" y1="134" x2="336" y2="156" stroke="#FFFFFF" stroke-width="2.5" marker-end="url(#ah3)"/>
+<text x="282" y="128" class="i">e</text>
+<text x="40" y="232">tilt = − K · e, with K solved once from the Riccati equation</text>
+</svg><figcaption>Top view. LQR reacts to the predicted ball.</figcaption></figure></div>
+<details class="deriv"><summary>Show the full derivation</summary><div class="method">
+<p>The gain comes from the discrete algebraic Riccati equation of the discretized model, iterated to convergence:</p>
 <div class="disp"><math display="block"><mrow><mi>P</mi><mo>=</mo><msup><msub><mi>A</mi><mi>d</mi></msub><mi mathvariant="normal">T</mi></msup><mi>P</mi><msub><mi>A</mi><mi>d</mi></msub><mo>−</mo><msup><msub><mi>A</mi><mi>d</mi></msub><mi mathvariant="normal">T</mi></msup><mi>P</mi><msub><mi>B</mi><mi>d</mi></msub><msup><mrow><mo>(</mo><mrow><mi>r</mi><mo>+</mo><msup><msub><mi>B</mi><mi>d</mi></msub><mi mathvariant="normal">T</mi></msup><mi>P</mi><msub><mi>B</mi><mi>d</mi></msub></mrow><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><msub><mi>B</mi><mi>d</mi></msub><mi mathvariant="normal">T</mi></msup><mi>P</mi><msub><mi>A</mi><mi>d</mi></msub><mo>+</mo><mi>Q</mi><mo>,</mo><mspace width="1.5em"/><mi>K</mi><mo>=</mo><msup><mrow><mo>(</mo><mrow><mi>r</mi><mo>+</mo><msup><msub><mi>B</mi><mi>d</mi></msub><mi mathvariant="normal">T</mi></msup><mi>P</mi><msub><mi>B</mi><mi>d</mi></msub></mrow><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><msub><mi>B</mi><mi>d</mi></msub><mi mathvariant="normal">T</mi></msup><mi>P</mi><msub><mi>A</mi><mi>d</mi></msub></mrow></math><span class="no">(27)</span></div>
 <p>The command-smoothing term is handled by adding the last command to the state and using the command step as the input. The tilt is not measured, so it is estimated by running the lag model on the commands already sent. Those commands are also known for the 60 ms of dead time, so before <math><mrow><mi>K</mi></mrow></math> is applied the measured ball state is predicted 60 ms ahead through the model, in the manner of a Smith predictor.</p>
-<h4>Constrained MPC</h4>
+<table class="vals"><tbody><tr><th>q<sub>pos</sub>, q<sub>vel</sub></th><td>2500, 100</td></tr><tr><th>r, r<sub>Δu</sub></th><td>156, 10<sup>4</sup></td></tr><tr><th>q<sub>int</sub> (stall)</th><td>10<sup>4</sup>, cap 3°</td></tr><tr><th>v<sub>ref</sub>, v<sub>turn</sub></th><td>0.10 m/s, 0.04 m/s at 90°</td></tr><tr><th>look-ahead</th><td>2 cm past the progress</td></tr></tbody></table></div></details>
+</details></div>
+<div class="lstep has" style="--k:var(--mpc)" id="c-mpc"><span class="lanes" aria-hidden="true"><i></i><i></i><i class="on end" style="--k:var(--mpc)"></i></span>
+<details><summary><span class="dot" aria-hidden="true">4</span><span class="st"><b>MPC</b><span class="q">Add a 0.5 s horizon and the limits; solve every cycle.</span></span><span class="plus" aria-hidden="true">+</span></summary>
+<div class="lbody"><div class="ltext"><p class="eq">min J <small>s.t. |u| ≤ 4.6°, inside corridors</small></p><p>Same model and prices as LQR, but it plans 30 steps ahead and keeps to the limits. A new plan every 1/60 s; only the first tilt is sent.</p></div><figure class="fig"><svg role="img" aria-label="Top view: the ball, the corridors, and the planned future ball positions; only the first planned tilt is sent." viewBox="0 0 520 260"><defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>
+<rect x="60" y="140" width="380" height="60" fill="rgba(47,201,214,.07)" stroke="#B8C4D6" stroke-dasharray="5 4"/>
+<rect x="380" y="20" width="60" height="180" fill="rgba(47,201,214,.07)" stroke="#B8C4D6" stroke-dasharray="5 4"/>
+<path d="M70 170H410V30" fill="none" stroke="#2FC9D6" stroke-width="6"/>
+<circle cx="96" cy="170" r="16" fill="#0A1830" stroke="#FFFFFF" stroke-width="2.5"/><circle cx="118" cy="170" r="7" fill="#0FA985" stroke="#0FA985" stroke-width="2"/><circle cx="147" cy="170" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="175" cy="170" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="204" cy="170" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="232" cy="170" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="261" cy="170" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="290" cy="170" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="318" cy="170" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="347" cy="170" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="375" cy="168" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="399" cy="152" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="410" cy="126" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="410" cy="97" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="410" cy="69" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><circle cx="410" cy="40" r="4.5" fill="#0A1830" stroke="#0FA985" stroke-width="2"/><text x="70" y="128" class="m">corridor</text>
+<line x1="122" y1="222" x2="118" y2="182" stroke="#0FA985" stroke-width="2" marker-end="url(#ah4)"/>
+<text x="40" y="240">send the first tilt; throw the other 29 away, plan again in 1/60 s</text>
+</svg><figcaption>Top view. Dots are planned ball positions, every second step of 30. Corridors drawn as designed; in the final runs they were 0 mm wide.</figcaption></figure></div>
+<details class="deriv"><summary>Show the full derivation</summary><div class="method">
 <p>The MPC stacks both axes, <math><mrow><mi>x</mi><mo>=</mo><msup><mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>p</mi><mi>x</mi></msub></mtd><mtd><msub><mi>v</mi><mi>x</mi></msub></mtd><mtd><msub><mi>θ</mi><mi>x</mi></msub></mtd><mtd><msub><mi>p</mi><mi>y</mi></msub></mtd><mtd><msub><mi>v</mi><mi>y</mi></msub></mtd><mtd><msub><mi>θ</mi><mi>y</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mi mathvariant="normal">T</mi></msup></mrow></math>, and every 1/60 s solves a finite-time optimal control problem over <math><mrow><mi>N</mi><mo>=</mo><mn>30</mn></mrow></math> steps (0.5 s):</p>
 <div class="disp"><math display="block"><mrow><mtable columnalign="left" rowspacing="0.45em"><mtr><mtd><mrow><munder><mrow><mi mathvariant="normal">min</mi></mrow><mrow><msub><mi>u</mi><mi>k</mi></msub><mo>,</mo><msub><mi>S</mi><mi>k</mi></msub></mrow></munder><mspace width="0.4em"/><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><mspace width="0.2em"/><mn>2500</mn><msup><mrow><mo>‖</mo><msub><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>R</mi><mi>k</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>100</mn><msup><mrow><mo>‖</mo><msub><mi>v</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>V</mi><mi>k</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>156</mn><msup><mrow><mo>‖</mo><msub><mi>u</mi><mi>k</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi mathvariant="normal">ss</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>‖</mo></mrow><mn>2</mn></msup></mrow></mtd></mtr><mtr><mtd><mrow><mspace width="6.2em"/><mo>+</mo><mn>2</mn><mo>·</mo><msup><mn>10</mn><mn>4</mn></msup><msup><mrow><mo>‖</mo><msub><mi>u</mi><mi>k</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mn>10</mn><mn>3</mn></msup><mo>∑</mo><msub><mi>S</mi><mi>k</mi></msub><mo>+</mo><msup><mn>10</mn><mn>4</mn></msup><msup><mrow><mo>‖</mo><msub><mi>S</mi><mi>k</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></mrow></mtd></mtr></mtable></mrow></math><span class="no">(28)</span></div>
 <div class="disp"><math display="block"><mrow><mtable columnalign="left" rowspacing="0.45em"><mtr><mtd><mrow><mtext>subject to</mtext><mspace width="1em"/><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mi>x</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>,</mo><mspace width="1em"/><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>A</mi><mi>d</mi></msub><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>B</mi><mi>d</mi></msub><msub><mi>u</mi><mi>k</mi></msub><mo>+</mo><msub><mi>E</mi><mi>d</mi></msub><mi>b</mi></mrow></mtd></mtr><mtr><mtd><mrow><mspace width="5.6em"/><mrow><mo>|</mo><msub><mi>u</mi><mi>k</mi></msub><mo>|</mo></mrow><mo>≤</mo><mn>0.08</mn><mo>,</mo><mspace width="1em"/><mrow><mo>|</mo><msub><mi>u</mi><mi>k</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>|</mo></mrow><mo>≤</mo><mn>0.3</mn><mspace width="0.15em"/><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mspace width="5.6em"/><msub><mi mathvariant="normal">lo</mi><mi>k</mi></msub><mo>−</mo><msub><mi>S</mi><mi>k</mi></msub><mo>≤</mo><msub><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>≤</mo><msub><mi mathvariant="normal">hi</mi><mi>k</mi></msub><mo>+</mo><msub><mi>S</mi><mi>k</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>S</mi><mi>k</mi></msub><mo>≥</mo><mn>0</mn></mrow></mtd></mtr></mtable></mrow></math><span class="no">(29)</span></div>
 <p><math><mrow><msub><mi>R</mi><mi>k</mi></msub><mo>,</mo><msub><mi>V</mi><mi>k</mi></msub></mrow></math> are the reference position and velocity along the route, <math><mrow><msub><mi>u</mi><mrow><mi mathvariant="normal">ss</mi><mo>,</mo><mi>k</mi></mrow></msub></mrow></math> the tilt that holds <math><mrow><msub><mi>V</mi><mi>k</mi></msub></mrow></math>, and <math><mrow><msub><mi mathvariant="normal">lo</mi><mi>k</mi></msub><mo>,</mo><msub><mi mathvariant="normal">hi</mi><mi>k</mi></msub></mrow></math> the planner’s corridor bounds. The corridors are soft constraints: the slack <math><mrow><msub><mi>S</mi><mi>k</mi></msub></mrow></math> with an exact linear penalty keeps the problem feasible when noise puts the ball outside, while still pushing it back. The last stage cost is replaced by the LQR’s Riccati matrix <math><mrow><mi>P</mi></mrow></math>, so without active constraints the MPC reduces to the LQR. The tilt bias <math><mrow><mi>b</mi></mrow></math> gives integral action: it absorbs what the board “eats” (stiction, a wall the ball rubs along, a board off level), builds only while the ball is stalled, and is capped at 3°. The QP is built with CasADi and solved by OSQP; a solve longer than 12 ms counts as failed, and after five failures in a row the board is levelled.</p>
-</div></details>
+<table class="vals"><tbody><tr><th>N, step</th><td>30, 1/60 s (0.5 s)</td></tr><tr><th>q<sub>pos</sub>, q<sub>vel</sub></th><td>2500, 100 (as LQR)</td></tr><tr><th>r, r<sub>Δu</sub></th><td>156, 2·10<sup>4</sup></td></tr><tr><th>ρ<sub>lin</sub>, ρ<sub>quad</sub></th><td>10<sup>3</sup>, 10<sup>4</sup></td></tr><tr><th>v<sub>ref</sub>, v<sub>turn</sub></th><td>0.20 m/s, 0.08 m/s at 90°</td></tr><tr><th>k<sub>int</sub> (bias b)</th><td>2.0, cap 3°, builds below 3 cm/s</td></tr></tbody></table></div></details>
+</details></div>
+</div>
+
+<p class="tocmp">How the three did against each other on the robot is in <a href="#compare">Results</a>.</p>
 <div class="pager"><a class="prev" href="#tilt"><span>Back</span>Tilting the board</a><a class="next" href="#together"><span>Next</span>Putting it together</a></div>
 </div></section>
 
@@ -508,7 +511,7 @@
 <p class="note">Commanded tilt rate, rms, averaged over all 20 robot runs (12 PID, 14 LQR, 14 MPC axis-runs). The three controllers differ by less than 2 points in every row.</p>
 <p>A 2nd-order filter at 5 Hz cuts the shake band to a third and keeps 99% of the steering. The catch is in the last column: 46 ms is almost as much delay as the whole loop already has, and none of the three controllers would know the filter is there. LQR and MPC already predict through the 60 ms delay, so the natural next step is to add the filter to the model they predict through. We have not tested that in closed loop.</p>
 <div class="limits"><h4>What this does and doesn't show</h4><p>This is the filter applied to recorded commands, open loop. It shows how much of the shake-band content a filter would remove from the command. It doesn't show how the closed loop would react to the extra delay, or whether less command in 6-12 Hz means less shake at the board, though that is what we'd expect if the command drives the mode. Both need the robot or a MuJoCo run with the filter in the loop, which is the first thing on our list in chapter 08.</p></div>
-<div class="pager"><a class="prev" href="#steer"><span>Back</span>Steering the ball</a><a class="next" href="#results"><span>Next</span>Results</a></div>
+<div class="pager"><a class="prev" href="#control"><span>Back</span>Control</a><a class="next" href="#results"><span>Next</span>Results</a></div>
 </div></section>
 
 <!-- ======================= 07 RESULTS ======================= -->
@@ -560,6 +563,40 @@
 <div><b>0.24°</b><span>joint vs camera tilt, median</span></div>
 <div><b>0.2 s</b><span>watchdog: levels the board if commands stop</span></div>
 </div>
+<h3 id="compare">Three controllers, one corner</h3><span id="corner"></span>
+<p>The quickest way to see how the three designs differ is to watch them take the same corner. This is the end of maze L2: down the channel beside the centre wall, under its lower end, and onto the diagonal toward the goal. For each controller we took the run whose worst miss in this stretch is the middle one of its runs, so these are typical runs, not the best.</p>
+<p>The slider moves all three to the same point of the route, so you compare positions on the maze rather than moments in time. The plots underneath are from the same three runs. Play moves along the route at half the runs' typical speed.</p>
+<div class="corner" id="corner-box">
+<div class="corner-bar">
+<div class="seg" role="group" aria-label="Source"><button data-src="robot" aria-pressed="true">Robot</button><button data-src="sim" aria-pressed="false">MuJoCo</button></div>
+<button class="play" id="cn-play">Play</button>
+<span class="src" id="cn-src"></span>
+</div>
+<div class="clips" id="cn-clips"></div>
+<div class="scrub"><input type="range" id="cn-s" min="0" max="1000" value="0" step="1" aria-label="Position along the route"><output id="cn-out" for="cn-s"></output></div>
+<div class="toggles"><label><input type="checkbox" id="cn-meas" checked> Show measured tilt (dashed)</label></div>
+<div class="plots" id="cn-plots"></div>
+<ul class="notes" id="cn-notes"></ul>
+</div>
+
+<h3 id="tradeoffs">What each one was good at</h3>
+<div class="scroll"><table class="pctab"><thead><tr><th>Controller</th><th>Good at</th><th>Paid for it with</th></tr></thead><tbody><tr><td><span class="tagc" style="background:var(--pid)">PID</span></td><td><ul><li>Needs no model, so nothing to get wrong</li><li>Fastest on L2 on the robot (14.7 s mean)</li></ul></td><td><ul><li>The noisiest command: about twice the 6-12 Hz content of LQR or MPC</li><li>The most tuning: 10 changes tried and dropped</li></ul></td></tr><tr><td><span class="tagc" style="background:var(--lqr)">LQR</span></td><td><ul><li>Fastest in simulation: 8.3 s on L1, 12.0 s on L2</li><li>The smallest command steps; only one change tried and dropped</li></ul></td><td><ul><li>Ran at the lowest reference speed (0.10 m/s), so slowest on L2 on the robot (18.5 s)</li><li>Only as good as the model; seams in the print are not in it</li></ul></td></tr><tr><td><span class="tagc" style="background:var(--mpc)">MPC</span></td><td><ul><li>Fastest on L1 on the robot: 7.0 to 7.7 s, 7.4 s mean</li><li>The least command power above 2 Hz in every run</li></ul></td><td><ul><li>Least consistent on L2 (one run took 28.1 s)</li><li>The furthest from its own reference speed: 1.45 to 2.20 times its ideal time</li></ul></td></tr></tbody></table></div>
+
+<h3 id="which">So which one is best?</h3>
+<p>On this robot, none of them by a clear margin, and the reasons are more interesting than the ranking. Before the analysis we wrote down seven things MPC should do better than the other two, then checked each against the 20 recorded robot runs:</p>
+<div class="scroll"><table class="verdict">
+<thead><tr><th>Claim</th><th>What MPC should do better</th><th>On the robot</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>T1</td><td>Brake before turns, because it sees them coming</td><td><span class="pill no">did not hold</span></td><td>PID and LQR also slow down before turns, using a hand-made speed profile</td></tr>
+<tr><td>T2</td><td>Plan around the tilt limit</td><td><span class="pill no">did not hold</span></td><td>The limits were active (MPC sat on the tilt limit 5.5-13.6% of the time), but it didn't track better afterwards</td></tr>
+<tr><td>T3</td><td>Treat walls as constraints</td><td><span class="pill no">did not hold</span></td><td>The corridors were 0 mm wide (see <a href="#plan">Planning a route</a>), so this was never really tested</td></tr>
+<tr><td>T4</td><td>Send a smoother command</td><td><span class="pill no">did not hold</span></td><td>Least power above 2 Hz, but LQR made smaller steps</td></tr>
+<tr><td>T5</td><td>Handle the delay inside the model</td><td><span class="pill na">can't tell</span></td><td>LQR has the same predictor</td></tr>
+<tr><td>T6</td><td>Track its own reference best</td><td><span class="pill no">did not hold</span></td><td>It was asked for the highest speed (0.20 m/s against 0.15 and 0.10)</td></tr>
+<tr><td>T7</td><td>Cost more compute (a claim against it)</td><td><span class="pill yes">held</span></td><td>Solves over 12 ms and fallbacks did happen</td></tr>
+</tbody></table></div>
+<p>The settings were not equal: the three controllers ran at different speeds and got very different amounts of tuning time. A more complex controller was not better by itself here. Our data can't rank the methods in general, but it does show where each one's advantage went.</p>
+
 <h3 id="videos">Every controller, both mazes</h3>
 <p class="note">Each controller has two recordings, not necessarily of the same run: a phone camera in front of the robot (top row) and the overhead C922 camera from the final runs, with the tracked ball drawn on top (bottom row; cyan: planned route, yellow: ball over the last 2 s, green: ball now). Both play at real speed; the ball sits at the start for a few seconds before each run begins. On L1 the route is an S through the three corridors to the goal at the far left. On L2 it spirals inward through the rings to the pocket in the center. Times below are from the overhead camera, three runs per controller and maze (see the table above).</p>
 <div class="vctl"><h4>PID</h4><div class="vpair">
@@ -610,7 +647,7 @@
 <p>After the demo the staff suggested three improvements. Here is where each one went.</p>
 <div class="fb">
 <div><q>Add a low-pass filter to cut the jitter</q><p>We split the jitter into a 1-3 Hz rocking and a 7-9 Hz shake, then ran the recorded commands through candidate filters. A 2nd-order 5 Hz filter removes two thirds of the shake band but adds 46 ms of delay. <a href="#shake">Chapter 06</a>.</p></div>
-<div><q>Explain the controllers better</q><p>The steering chapter now shows all three controllers taking the same corner of maze L2, on the robot and in MuJoCo, then explains each one in plain words before any equation, lists what each was good at and what it cost, and checks seven claims about MPC against the robot data. <a href="#corner">See the corner</a>.</p></div>
+<div><q>Explain the controllers better</q><p>The <a href="#control">Control</a> chapter now builds the three controllers up one idea at a time, in plain words first with the equations one click away. The comparison, with all three taking the same corner of maze L2 on the robot and in MuJoCo, and the check of seven claims about MPC against the robot data, is in <a href="#compare">Results</a>.</p></div>
 <div><q>Try vision without tags</q><p>Only the board pose needs tags, and the arm already knows it. We checked joint-based board pose against the tags on recorded runs (R² 0.984 to 0.999 below 3 Hz). <a href="#tagless">Chapter 02</a>.</p></div>
 </div>
 
@@ -643,7 +680,7 @@
 </main>
 
 <div class="lightbox" id="lb" role="dialog" aria-label="Enlarged figure"><img alt=""></div>
-<footer><div class="wrap">UR-aMAZE-ing, EECS C206A, Fall 2026. <a href="https://github.com/leokim10073/ur7e-ball-maze">Source code</a></div></footer>
+<footer><div class="wrap">UR-aMAZE-ing, EECS 206A, Fall 2026. <a href="https://github.com/leokim10073/ur7e-ball-maze">Source code</a></div></footer>
 
 
 
