@@ -128,14 +128,17 @@ function buildPins(){
 function fit(){
   var v=VIEW.slice();
   frame.setAttribute("viewBox",v.join(" "));
+  var W=fig.clientWidth;
   if(getComputedStyle(wires).display!=="none"){
-    var H=root.clientHeight,W=fig.clientWidth;
-    if(H>fig.offsetHeight+1){
+    var H=root.clientHeight;
+    if(H>W*v[3]/v[2]+1){
       v[3]=Math.min(720,v[2]*H/W);
       if(v[2]*H/W>720){var w=Math.max(612,720*W/H);v[0]+=(v[2]-w)/2;v[2]=w;}
       frame.setAttribute("viewBox",v.join(" "));}
   }
-  pins.forEach(function(p){p.el.style.left=((p.at[0]-v[0])/v[2]*100)+"%";p.el.style.top=((p.at[1]-v[1])/v[3]*100)+"%";});
+  // the picture can be a little shorter than its box (dark bands above and below); pins follow the picture
+  var h=W*v[3]/v[2],off=Math.max(0,(fig.clientHeight-h)/2);
+  pins.forEach(function(p){p.el.style.left=((p.at[0]-v[0])/v[2]*100)+"%";p.el.style.top=(off+(p.at[1]-v[1])/v[3]*h)+"px";});
 }
 /* leader lines from each note to its first number on the frame (wide screens only) */
 function drawWires(){

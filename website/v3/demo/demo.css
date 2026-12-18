@@ -81,9 +81,10 @@ main.dm h2{font-size:clamp(30px,3.4vw,46px);margin:0 0 4px}
 @media(max-width:700px){.b-pair,.b-lags{grid-template-columns:minmax(0,1fr)}.b-tabs{position:sticky;top:0;z-index:5}.b-tabs button{flex:1 1 auto;padding:11px 3px;font-size:13.5px}.b-tabs .n{display:none}.b-table{font-size:15px}.b-table .val{white-space:normal}.b-table th,.b-table td{padding:8px 8px}.b-table th:first-child,.b-table td:first-child{width:25%}}
 
 /* ---------- C: annotated sheet ---------- */
-.c-sheet{position:relative;display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.1fr) minmax(210px,1fr);gap:clamp(18px,2.6vw,40px);align-items:stretch}
+.c-sheet{position:relative;display:grid;grid-template-columns:minmax(244px,1fr) minmax(0,2.1fr) minmax(244px,1fr);gap:clamp(18px,2.6vw,40px);align-items:stretch}
 .c-col{display:flex;flex-direction:column;justify-content:space-between;gap:14px;position:relative;z-index:2}
 .c-mid{position:relative;z-index:2}
+@media(min-width:1001px){.c-mid{display:flex}.c-mid .lp-fig{flex:1;display:flex;align-items:center}}
 .c-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
 .c-wires line{stroke:var(--ink);stroke-width:1.2}
 .c-wires line.dim{opacity:.15}
@@ -110,6 +111,7 @@ main.dm h2{font-size:clamp(30px,3.4vw,46px);margin:0 0 4px}
 .c-note{padding-bottom:0}
 .c-sigs{margin:10px -12px 0;border-top:1px solid var(--ink);background:var(--bench)}
 .c-sig{display:flex;gap:10px;align-items:baseline;padding:5px 12px;font:600 14.5px/1.35 var(--head);color:var(--ink)}
+.c-sig .v{white-space:nowrap}
 .c-sig+.c-sig{border-top:1px solid var(--rule)}
 .c-sig .k{flex:none;width:28px;font:700 11.5px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .c-sig .r{margin-left:auto;flex:none;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
