@@ -269,10 +269,7 @@ def build():
                 '<b>PID sends the roughest command in every run</b>, about 1.5 times the other two. LQR takes the smallest steps.')
           + met(4, "Fast wiggle in the command", "% of the command's power above 2 Hz",
                 '<b>MPC sends the least fast wiggle in every run.</b> This is the one place where its larger cost on changing the command shows.')
-          + '</div>'
-          '<p><strong class="pkkey">Each controller delivered what its cost asks for.</strong> PID is quick and rough, LQR is slow and takes small steps, '
-          'MPC is smooth but far from its target speed. None is better on all three.</p>'
-          '<p class="note">Wall hits are not shown because the three overlap on both mazes: 4-13 per run on L1 and 27-47 on L2.</p>')
+          + '</div>')
     r5 = ('<div class="lvA">'
           f'<figure style="margin:0">{sess_svg()}<figcaption>Time to goal on L1, two sessions on 9 December. Each bar spans the runs of one controller.</figcaption></figure>'
           '<div><p>Earlier on the same day, on the same L1 board, MPC took 7.0-7.7 s and beat PID in every run. '
@@ -289,7 +286,7 @@ def build():
            + row("res-asked", 1, "What each controller was asked to do", "Different speeds and different costs, so the stopwatch alone cannot compare them.", r1)
            + row("res-sim", 2, "In simulation", "With the physics the controllers were designed for, MPC tracks closest and almost never touches a wall.", r2)
            + row("res-gap", 3, "Sim to real", "The same code on the robot. The controllers that did best in simulation lost the most.", r3)
-           + row("res-robot", 4, "On the robot", "Each controller delivered what its cost asks for, and paid for it somewhere else.", r4)
+           + row("res-robot", 4, "On the robot", "Three measures from the 20 recorded runs. None of the three is best on all of them.", r4)
            + row("res-stable", "", "Limitation: the ranking is not stable", "On the same day and board, MPC was the fastest on L1 in one session and the slowest in the next.", r5)
            + '</div>\n')
     return lad
@@ -298,7 +295,7 @@ def build():
 def main():
     t = PAGE.read_text()
     a = t.index('<section id="results"')
-    m = re.search(r'<div class="corner" id="corner-box">.*?</ul>\n</div>', t[a:], flags=re.S)
+    m = re.search(r'<div class="corner" id="corner-box">.*?id="cn-notes"></div>\n</div>', t[a:], flags=re.S)
     CORNER[0] = m.group(0)
     s0 = t.index('<!--RESULTS-->')
     s1 = t.index('<!--/RESULTS-->') + len('<!--/RESULTS-->')

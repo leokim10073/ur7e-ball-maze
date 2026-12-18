@@ -880,3 +880,10 @@ table.meas.tools td{white-space:normal;overflow-wrap:anywhere}
 #results .lvA>div>p:first-child{margin-top:0}
 #results .rs2.one{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
 @media(max-width:900px){#results .lvA{grid-template-columns:minmax(0,1fr)}}
+#results .cnnotes{margin-top:14px}
+#results table.cntab td:first-child{min-width:0;width:80px;font:800 18px var(--head)}
+#results table.cntab td{font-size:16px;padding-top:10px;padding-bottom:10px}
+#results table.cntab button{font:inherit;color:inherit;background:none;border:0;border-bottom:1px dashed var(--mute);padding:0;cursor:pointer}
+#results table.cntab button span{color:var(--mute);font-size:14px}
+#results table.cntab th,#results table.cntab td{text-align:center}
+#results table.cntab td:first-child{text-align:left}

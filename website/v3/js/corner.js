@@ -103,11 +103,22 @@ function buildPlots(){
 }
 
 function buildNotes(){
+  // one row per controller, computed from the same series the plots draw
   notesEl.innerHTML="";
-  (S.notes[src]||[]).slice().sort(function(a,b){return a.mm-b.mm;}).forEach(function(nt){
-    var li=h("li","",notesEl),b=h("button","",li);b.type="button";
-    b.innerHTML="<b>"+nt.mm+" mm.</b> ";b.appendChild(document.createTextNode(nt.text));
-    b.addEventListener("click",function(){seek(S.grid_s[0]+nt.mm/1000);});});
+  var t=h("table","tgt cntab",notesEl),hd=h("tr","",h("thead","",t));
+  ["","Time for the corner","Worst miss from the route","Slowest speed"].forEach(function(x,i){var th=h("th",i?"n":"",hd);th.textContent=x;});
+  var tb=h("tbody","",t),rows=C.map(function(c){var tr=S[src][c],wi=0,ms=Infinity;
+    tr.cross_mm.forEach(function(v,i){if(v!=null&&Math.abs(v)>Math.abs(tr.cross_mm[wi]))wi=i;});
+    tr.speed.forEach(function(v){if(v!=null&&v<ms)ms=v;});
+    return {c:c,time:tr.t[tr.t.length-1]-tr.t[0],miss:Math.abs(tr.cross_mm[wi]),wi:wi,ms:ms};});
+  function best(k){return Math.min.apply(null,rows.map(function(r){return r[k];}));}
+  var bt=best("time"),bm=best("miss");
+  rows.forEach(function(r){var tr=h("tr","",tb),a=h("td","",tr);a.innerHTML='<b style="color:'+COL[r.c]+'">'+NAME[r.c]+"</b>";
+    var c1=h("td","n",tr);c1.innerHTML=(r.time===bt?"<mark>":"")+r.time.toFixed(1)+" s"+(r.time===bt?"</mark>":"");
+    var c2=h("td","n",tr),b=h("button","",c2);b.type="button";b.title="Move the slider to this point";
+    b.innerHTML=(r.miss===bm?"<mark>":"")+r.miss.toFixed(0)+" mm"+(r.miss===bm?"</mark>":"")+' <span>at '+mmOf(r.wi)+" mm</span>";
+    b.addEventListener("click",function(){seek(S.grid_s[r.wi]);});
+    h("td","n",tr).textContent=r.ms.toFixed(2)+" m/s";});
 }
 
 function render(){
