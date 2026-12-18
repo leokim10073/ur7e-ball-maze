@@ -431,3 +431,5 @@ table.meas td{font-size:15px}
 .kc.ours::before{content:"\2713";top:-3px;width:22px;height:22px;border:0;box-shadow:none;background:var(--maze);color:var(--ink);font:800 13px/22px var(--head);text-align:center}
 .kc.ours .ks{color:var(--ink);font-weight:800}
 .ltext .eq2{font-size:20px;margin-top:0}.ltext .eq .pr{color:var(--lqr)}
+.ltext .eq .tq{box-shadow:inset 0 -4px 0 #2FC9D6}.ltext .eq .tu{box-shadow:inset 0 -4px 0 var(--maze)}.ltext .eq .mp{color:var(--mpc);font-weight:700}
+.ltext .eq .rm{font-style:normal}.ltext .eqw{font-style:normal;font-size:18px}.ltext .eqw i{font-style:italic}
