@@ -270,16 +270,15 @@ def build():
           + met(4, "Fast wiggle in the command", "% of the command's power above 2 Hz",
                 '<b>MPC sends the least fast wiggle in every run.</b> This is the one place where its larger cost on changing the command shows.')
           + '</div>')
-    r5 = ('<div class="lvA">'
+    r5 = (
+          '<div class="lvA">'
           f'<figure style="margin:0">{sess_svg()}<figcaption>Time to goal on L1, two sessions on 9 December. Each bar spans the runs of one controller.</figcaption></figure>'
-          '<div><p>Earlier on the same day, on the same L1 board, MPC took 7.0-7.7 s and beat PID in every run. '
-          'In the recorded session later that day it took 11.0-11.9 s and was the slowest of the three in every run.</p>'
           '<div class="rs2 one">'
           '<p class="pkcf"><b class="cause">Cause: not known</b>The code and the settings were nearly the same in both sessions. '
           'A week later PID alone on L1 took 11.2-20.3 s, against 8.3-10.4 s here. <strong class="pkkey">The gap between sessions is as large as the gap between controllers</strong>, '
           'so this data cannot rank the three methods.</p>'
           '<p class="pkcf"><b class="fix">What would settle it</b>The same speeds and limits for all three, corridors that have real width, and more runs per case, first in MuJoCo. '
-          'It is on our <a href="#next">list of next steps</a>.</p></div></div></div>')
+          'It is on our <a href="#next">list of next steps</a>.</p></div></div>')
     lad = ('<h3 class="lad" id="results-rows" style="margin-top:0">From what we asked for to what we got</h3>\n'
            '<p class="ladlead">Read in order: the settings, the simulator, the step to the robot, and the robot itself.</p>\n'
            '<div class="ladder">\n'
@@ -287,7 +286,7 @@ def build():
            + row("res-sim", 2, "In simulation", "With the physics the controllers were designed for, MPC tracks closest and almost never touches a wall.", r2)
            + row("res-gap", 3, "Sim to real", "The same code on the robot. The controllers that did best in simulation lost the most.", r3)
            + row("res-robot", 4, "On the robot", "Three measures from the 20 recorded runs. None of the three is best on all of them.", r4)
-           + row("res-stable", "", "Limitation: the ranking is not stable", "On the same day and board, MPC was the fastest on L1 in one session and the slowest in the next.", r5)
+           + row("res-stable", "", "Limitation: the ranking is not stable", "On the same day and board, MPC was the fastest on L1 in one session (7.0-7.7 s) and the slowest in the next (11.0-11.9 s).", r5)
            + '</div>\n')
     return lad
 

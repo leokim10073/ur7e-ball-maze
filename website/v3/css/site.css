@@ -887,3 +887,4 @@ table.meas.tools td{white-space:normal;overflow-wrap:anywhere}
 #results table.cntab button span{color:var(--mute);font-size:14px}
 #results table.cntab th,#results table.cntab td{text-align:center}
 #results table.cntab td:first-child{text-align:left}
+#results .lvA>.rs2.one{margin-top:0}
