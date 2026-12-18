@@ -600,3 +600,54 @@ svg.pkd{display:block;width:100%;height:auto}
 #see .lstep>details>summary{padding:18px 0}
 #see .lstep .pkeqs .pkhow{margin:0 0 12px}
 @media(max-width:1100px){.chapnav a{padding-left:6px;padding-right:6px;font-size:14.5px}}
+/* path planning: same rows as perception */
+#plan .cols .method{padding:0;margin-top:10px}
+#plan .cols .method p{max-width:none}
+#plan .cols .disp{max-width:100%;overflow-x:auto}
+#plan .cols .disp{overflow-y:hidden;padding:4px 0}
+#plan .cols .method{margin-top:0}
+#plan .cols .method p:first-child{margin-top:0}
+#plan p.how{max-width:74ch;margin:0 0 6px}
+#plan p.how+.disp,#plan .disp+.disp{max-width:560px}
+#plan .pkstep .disp{margin:6px 0 0;max-width:100%;overflow:hidden}
+#plan .pkstep .disp math{font-size:1em}
+#plan .pkeq .disp{margin:4px 0;max-width:640px}
+#plan .pkstep .disp{flex-wrap:wrap;gap:0;overflow:visible}
+#plan .pkstep .disp math{font-size:.92em;flex:0 0 100%}
+#plan .pkstep .disp .no{margin-left:auto}
+#plan .pkstep .disp{margin:2px 0}
+#plan .pkstep .disp{flex-wrap:nowrap;gap:8px;margin:5px 0;justify-content:space-between}
+#plan .pkstep .disp math{flex:0 1 auto;font-size:.9em;text-align:left}
+#plan .pkstep .disp math[display=block]{margin:0}
+#plan .pkstep .disp{margin:10px 0}
+#plan .pkstep .disp math{font-size:1.1em}
+#plan .lstep .pkstep{grid-template-columns:minmax(0,1fr) minmax(0,2fr);padding:18px;border-top:1px solid var(--rule)}
+#plan .lstep .pkstep.noeq{grid-template-columns:minmax(0,1fr)}
+#plan .lstep .pkstep.noeq>.pk2{grid-column:auto;max-width:820px}
+#plan .lstep .pkstep>.pk2{grid-column:auto}
+#plan .lstep .pkeqs{align-self:center}
+@media(max-width:900px){#plan .lstep .pkstep,.pkperf{grid-template-columns:minmax(0,1fr)}}
+#plan .ladder{border-bottom:1px solid var(--rule)}
+#plan .lstep{margin:0}
+#plan .lstep>details,#plan .lstep>details[open]{background:none;border:0;border-top:1px solid var(--rule)}
+#plan .lstep>details>summary{padding:20px 0;gap:14px}
+#plan .lstep .dot{width:1.5em;height:1.5em;border:0;background:var(--ink);color:var(--paper);font:700 15px/1.5em var(--head)}
+#plan .lstep .st b{font:800 26px/1.1 var(--head);font-stretch:85%;margin-bottom:4px}
+#plan .lstep .q{font:400 17px/1.5 var(--serif)}
+#plan .lstep .pkstep{grid-template-columns:minmax(0,1fr) minmax(0,2fr);padding:4px 0 30px;border-top:0}
+#plan .lstep .pkstep.noeq{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+#plan .lstep .pkstep.noeq>.pk2{grid-column:2;max-width:none}
+#plan .lstep .pkeqs{align-self:start}
+#plan .pkperf{padding:4px 0 30px;border-top:0}
+@media(max-width:900px){#plan .lstep .pkstep,#plan .lstep .pkstep.noeq{grid-template-columns:minmax(0,1fr)}#plan .lstep .pkstep.noeq>.pk2{grid-column:auto}}
+#plan .lstep .st b{margin-bottom:0}
+#plan .lstep>details>summary{padding:18px 0}
+#plan .lstep .pkeqs .pkhow{margin:0 0 12px}
+#plan .pknote{margin:8px 0 0;font:400 15px/1.5 var(--serif);color:var(--mute)}
+#plan .pkstep svg text.tk{font:500 30px var(--head);fill:#5A6778}
+/* cause / fix as two labelled blocks */
+.pk3 .pkcf{margin:16px 0 0;padding:2px 0 2px 14px;border-left:4px solid #C8372B}
+.pk3 .pkcf:has(.fix){border-left-color:#1E8E4A}
+.pk3 .pkcf b{display:block;font:800 14px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;color:#C8372B}
+.pk3 .pkcf b.fix{color:#1E8E4A}
+@media(min-width:901px){.pk3b{row-gap:0}.pk3b>div{display:grid;grid-row:span 5;grid-template-rows:subgrid}.pk3b>div>figure{align-self:start}}
