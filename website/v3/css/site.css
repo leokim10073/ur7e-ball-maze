@@ -267,6 +267,7 @@ ul{padding-left:20px;margin:0 0 14px}li{margin:5px 0}
 .vpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .vbox{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
 .vbox iframe{position:absolute;top:0;left:0;width:200%;height:200%;border:0;transform:scale(.5);transform-origin:0 0}
+.vbox video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
 .vplay{margin:0}.vplay figcaption{text-align:center;font-size:14px}
 .vcam{margin-top:16px}
 .vctl p{max-width:none;margin-top:14px}
